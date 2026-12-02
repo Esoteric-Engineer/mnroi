@@ -4377,8 +4377,14 @@ Game/fn_8042F72C.cpp:
 Game/fn_8042FB28.cpp:
 	.text       start:0x8042FB28 end:0x8042FB58
 
+Game/fn_8042FB58.cpp:
+	.text       start:0x8042FB58 end:0x8042FD74
+
 Game/fn_8042FDBC.c:
-	.text       start:0x8042FDBC end:0x8042FE6C
+	.text       start:0x8042FDBC end:0x8042FF58
+
+Game/fn_80430024.c:
+	.text       start:0x80430024 end:0x8043007C
 
 Game/fn_80431788.c:
 	.text       start:0x80431788 end:0x80431CCC
