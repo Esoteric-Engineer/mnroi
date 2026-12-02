@@ -148,6 +148,11 @@ The MWCC notes from the SDK decomp (Dolphin SDK source shapes, MWCC data placeme
   `addi r0, r30, 0xNN` / `mr r3, r0` / `bl`. That avoids naming the member's class and mangling its
   constructor just to get the prologue right (`Game/fn_800B43F0.cpp`, `GameFlow+0x18C`).
 
+- **A constructor that calls the same member constructor N times in a row, once per offset, has N
+  separate members; a member array `T a[N]` compiles to a loop and comes out short.** Declare
+  `T v0; T v1; ...` (`Game/fn_80430128.cpp`, eight `Vector`s); a loop in the DOL is the array
+  (`Game/fn_8042EA08.cpp`, `fn_8042EA54`).
+
 - **`lhz` / `extsh` / `add this` / `lwz 0x4(same)` / `stw` to a frame temp / `mtlr` / `blrl` off a
   pointer loaded from a fixed object offset is a virtual call.** GCC 2.95 here has no vtable thunks,
   so a vtable entry is 8 bytes (`short delta; short index; void *pfn`) and a `-O0` call reads delta
