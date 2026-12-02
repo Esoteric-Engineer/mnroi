@@ -4261,7 +4261,10 @@ Dolphin/texPalette/TEXGet.c:
 	.sdata2     start:0x80670970 end:0x80670978
 
 Game/fn_80426A2C.cpp:
-	.text       start:0x80426A2C end:0x80426A84
+	.text       start:0x80426A2C end:0x80426BA4
+
+Game/fn_80426D90.cpp:
+	.text       start:0x80426D90 end:0x80426EC4
 
 Game/fn_80426EC4.cpp:
 	.text       start:0x80426EC4 end:0x80426F1C

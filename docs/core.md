@@ -165,7 +165,7 @@ The monitor uses the base's text measure and draw in place of its own font code 
 
 ## 5. Notes
 
-- **The tail is ordered by the first file that emitted each inline** ([`prodg.md`](prodg.md#inline-functions-and-the-tail-of-text)), so a tail run is not one class. 0x80426A2C-0x80428FE0 has its pools in the first kilobyte of `.rodata` (the HUD files at 0x80003808 on): it holds HUD-only inlines (`fn_80426F94` and `fn_80427214` call `fn_800098CC`, `fn_80426AB0` tests `G+0x770`) next to `Color`, `Vector` and the list wrappers. Claim a tail function for this map only if its callers are spread across the game or are in the rows above; leave the rest for the branch that owns their callers.
+- **The tail is ordered by the first file that emitted each inline** ([`prodg.md`](prodg.md#inline-functions-and-the-tail-of-text)), so a tail run is not one class. 0x80426A2C-0x80428FE0 has its pools in the first kilobyte of `.rodata` (the HUD files at 0x80003808 on): it holds HUD-only inlines (`fn_80426F94` and `fn_80427214` call `fn_800098CC`) next to `Color`, `Vector` and the list wrappers. Claim a tail function for this map only if its callers are spread across the game or are in the rows above; leave the rest for the branch that owns their callers.
 - **Call counts in this file are calling functions, not call sites**, counted once per function. `build/GVLE69/asm/` holds stale copies of split files, so a raw `grep -c` over it double-counts. It also lacks the matched units, so count their callers in `src/` too.
 
 ---
@@ -194,8 +194,9 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 16 | Tuning-area gaps | 0x801B3E6C-0x801B4F40, the unclaimed functions | Done |
 | 17 | Math gaps | 0x801BC9DC-0x801BEE2C, the unclaimed functions | Done |
 | 18 | Std inline functions | 0x8046655C-0x80468888 | Done; 0x80465F68-0x8046655C is the model's and graphics' (section 2) |
-| 19 | Rest of the generic tail inlines | the unclaimed functions in 0x8042A7D8-0x80431788 | Done. What is left has callers in one game file (or only in tail functions or vtables), is HUD- or render-only, or is the loading-screen and APT-glue set in 0x8042A858-0x8042EA08. 0x80426A2C-0x8042A7D8, outside every row, still holds unclaimed functions with callers across the game (`fn_80426A84` 95, `fn_80426E88` 21, `fn_80426AB0` 19, `fn_80426DF0` 14): needs planning |
-| 20 | Rename pass | the functions section 4 describes | Names only where section 4 records what a function does; leaf accessors keep `fn_` |
+| 19 | Rest of the generic tail inlines | the unclaimed functions in 0x8042A7D8-0x80431788 | Done. What is left has callers in one game file (or only in tail functions or vtables), is HUD- or render-only, or is the loading-screen and APT-glue set in 0x8042A858-0x8042EA08. |
+| 21 | Generic tail inlines before row 19's range | `fn_80426A84`, `fn_80426AB0`, `fn_80426B04`, `fn_80426B54`, `fn_80426D90`, `fn_80426DF0`, `fn_80426E50`, `fn_80426E88` (0x80426A84-0x80426EC4) | Done; the rest of 0x80426A2C-0x8042A7D8 is HUD-, render- or one-file-only |
+| 20 | Rename pass | the functions section 4 describes | Names only where section 4 records what a function does; leaf accessors keep `fn_`. Naming style (C names or mangled methods) not decided: needs planning before starting |
 
 ---
 
