@@ -4386,6 +4386,39 @@ Game/fn_8042FDBC.c:
 Game/fn_80430024.c:
 	.text       start:0x80430024 end:0x8043007C
 
+Game/fn_804304A0.c:
+	.text       start:0x804304A0 end:0x804304CC
+
+Game/fn_804304CC.cpp:
+	.text       start:0x804304CC end:0x804304FC
+
+Game/fn_804304FC.c:
+	.text       start:0x804304FC end:0x8043057C
+
+Game/fn_804306D8.c:
+	.text       start:0x804306D8 end:0x80430858
+
+Game/fn_804309EC.cpp:
+	.text       start:0x804309EC end:0x80430A7C
+
+Game/fn_80430B30.cpp:
+	.text       start:0x80430B30 end:0x80430B68
+
+Game/fn_80430BA0.c:
+	.text       start:0x80430BA0 end:0x80430BCC
+
+Game/fn_80430BFC.c:
+	.text       start:0x80430BFC end:0x80430C58
+
+Game/fn_80430C58.c:
+	.text       start:0x80430C58 end:0x80430CA8
+
+Game/fn_80430CD8.c:
+	.text       start:0x80430CD8 end:0x80430D34
+
+Game/fn_80430D90.c:
+	.text       start:0x80430D90 end:0x80430DC0
+
 Game/fn_80431788.c:
 	.text       start:0x80431788 end:0x80431CCC
 
