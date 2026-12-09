@@ -70,7 +70,7 @@ Reference: [`splits.md`](splits.md)
 
 ### Step 3: Register the object in `configure.py`
 
-Add it to the `Game` library's `objects` in `config.libs`, which compiles with ProDG at `-O0`. A function in one of the middleware ranges (check with `python3 tools/flavor_map.py <address>`; they have no frame pointer) goes in the `Middleware` library instead, which compiles at `-O2`, and a function in the `-fno-strength-reduce -G0` block adds `cflags=cflags_prodg_middleware_g0` to its `Object`. Name middleware units `RealCore/`, `CSIS/`, `Apt/`, `Havok/` and so on, after the function, and write them as `.c` unless they need classes or `new` (at `-O2`, `cc1` and `cc1plus` agree for anything without classes). `RealCore/fn_8023DAA0.c`, `CSIS/fn_80246024.c`, `Apt/fn_8026799C.c` and `Havok/fn_802E8348.c` are the first matched examples.
+Add it to the `Game` library's `objects` in `config.libs`, which compiles with ProDG at `-O0`. A function in one of the middleware ranges (check with `python3 tools/flavor_map.py <address>`; they have no frame pointer) goes in the `Middleware` library instead, which compiles at `-O2`, and a function in the `-fno-strength-reduce -G0` block adds `cflags=cflags_prodg_middleware_g0` to its `Object`. Name middleware units `RealCore/`, `CSIS/`, `Apt/`, `Havok/` and so on, after the function, and write them as `.c` unless they need classes or `new` (at `-O2`, `cc1` and `cc1plus` agree for anything without classes). `RealCore/fn_8023D994.c`, `CSIS/fn_80246024.c`, `Apt/fn_8026799C.c` and `Havok/fn_802E8348.c` are the first matched examples.
 
 ```python
         "objects": [
