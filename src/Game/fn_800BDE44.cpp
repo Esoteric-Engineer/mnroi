@@ -67,7 +67,7 @@ float fn_800B1884(Ent &actor, int id);
 void *fn_800CE5B0(void *self);
 int fn_8043B31C(void *p);
 int fn_80085D3C(void *actor);
-void fn_8042D1E8(void *p, int a, int b);
+void HandleList_Invoke2(void *p, int a, int b);
 int fn_80095B74(char *g);
 void fn_80095B9C(char *g, int a, int b);
 PEnt *Entity_GetActor(void *self);
@@ -81,7 +81,7 @@ void fn_8019C3AC(Animator *anim, Vector *out, int noTargets);
 void fn_8019C48C(Animator *anim, Vector *out);
 void fn_8019C4D0(Animator *anim, Vector *out);
 void fn_80434368(float *out, void *v, void *m);
-void fn_8042D854(Vector *a, Vector *b);
+void Vector_AddTo(Vector *a, Vector *b);
 float fn_8043B3B0(char *clock);
 void fn_80435530(Vector *v, float s);
 void fn_8042D7B0(Mat4 *m);
@@ -89,12 +89,12 @@ void fn_80433FFC(Vector *v);
 void fn_804342EC(Mat4 *m, Vector *rot);
 void fn_80435754(Vector *v, Mat4 *m);
 int fn_80067050(Ent &actor, Vector *vel);
-void fn_8042DCC0(Mat4 *m);
+void Matrix_Identity(Mat4 *m);
 void Vector_Copy(float *dst, Vector *src);
-void fn_8042F984(float *dst, void *a, void *b);
-void fn_8042F76C(float *v);
-float fn_8042EBF4(Vector *a, float *b);
-void fn_8042FE08(Vector *v, float *axis, float t);
+void Vector_Cross(float *dst, void *a, void *b);
+void Vector_Normalize(float *v);
+float Vector_Dot(Vector *a, float *b);
+void Vector_AddScaledTo(Vector *v, float *axis, float t);
 
 void fn_800BDE44(register void *self)
 {
@@ -102,7 +102,7 @@ void fn_800BDE44(register void *self)
     Vector pos;
     fn_8019C3AC(fn_8009AF80(*Entity_GetActor(self)), &step, 0);
     fn_80434368(&pos.x, &step, Entity_GetActor(self)->mat);
-    fn_8042D854(&pos, fn_800B1724(*Entity_GetActor(self)));
+    Vector_AddTo(&pos, fn_800B1724(*Entity_GetActor(self)));
     fn_80065E10(*Entity_GetActor(self), &pos);
 }
 
@@ -179,16 +179,16 @@ void fn_800BE2F8(register void *self, Vector *up)
     vel.z = 0.0f;
     Mat4 basis;
     fn_8042D7B0(&basis);
-    fn_8042DCC0(&basis);
+    Matrix_Identity(&basis);
     Vector_Copy(basis.m[2], up);
-    fn_8042F984(basis.m[0], lbl_80593DD0, up);
-    fn_8042F76C(basis.m[0]);
-    fn_8042F984(basis.m[1], basis.m[2], basis.m[0]);
-    fn_8042F76C(basis.m[1]);
+    Vector_Cross(basis.m[0], lbl_80593DD0, up);
+    Vector_Normalize(basis.m[0]);
+    Vector_Cross(basis.m[1], basis.m[2], basis.m[0]);
+    Vector_Normalize(basis.m[1]);
     fn_80435754(&vel, &basis);
-    float t = fn_8042EBF4(&cur, basis.m[2]);
+    float t = Vector_Dot(&cur, basis.m[2]);
     t = t < 1.0f ? t : 1.0f;
-    fn_8042FE08(&vel, basis.m[2], t);
+    Vector_AddScaledTo(&vel, basis.m[2], t);
     fn_80065CB0(*Entity_GetActor(self), &vel);
 }
 
@@ -263,18 +263,18 @@ void fn_800BEB28(register Obj *self)
     self->f18 |= 0x40000000;
     fn_800869AC(Entity_GetActor(self), fn_800869D4(Entity_GetActor(self)));
     if (fn_800CE5B0(self))
-        fn_8042D1E8(lbl_805720C4, fn_8043B31C(fn_800CE5B0(self)), 1);
+        HandleList_Invoke2(lbl_805720C4, fn_8043B31C(fn_800CE5B0(self)), 1);
     else if (fn_80085D3C(Entity_GetActor(self)))
-        fn_8042D1E8(lbl_805720C4, 1, 1);
+        HandleList_Invoke2(lbl_805720C4, 1, 1);
 }
 
 void fn_800BEC14(register Obj *self)
 {
     fn_800869AC(Entity_GetActor(self), fn_800B1884(*Entity_GetActor(self), 0x2D));
     if (fn_800CE5B0(self))
-        fn_8042D1E8(lbl_805720C4, fn_8043B31C(fn_800CE5B0(self)), 0);
+        HandleList_Invoke2(lbl_805720C4, fn_8043B31C(fn_800CE5B0(self)), 0);
     else if (fn_80085D3C(Entity_GetActor(self)))
-        fn_8042D1E8(lbl_805720C4, 1, 0);
+        HandleList_Invoke2(lbl_805720C4, 1, 0);
     self->f18 &= ~0x40000000;
 }
 }

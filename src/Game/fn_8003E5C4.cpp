@@ -72,7 +72,7 @@ void fn_8003C5D8(void *cam, Vector *v);
 void fn_8003C69C(void *cam);
 void Vector_Copy(Vector *dst, Vector *src);
 Vector *fn_80430F74(void *cam);
-void fn_80429090(Vector *out, Vector *a, void *b, float s);
+void Vector_AddScaled(Vector *out, Vector *a, void *b, float s);
 float fn_800B2620(Actor *actor);
 void fn_80036F98(void *cam, Vector *a, Vector *b);
 void fn_80042984(void);
@@ -86,10 +86,10 @@ int fn_800419E8(int a);
 int fn_8003F6C8(Rec *rec);
 int fn_80046050(Rec *rec);
 void fn_80044988(void);
-float fn_80426A84(void *p);
+float Clock_GetGameDelta(void *p);
 void fn_8003ECF0(int a);
-unsigned int fn_8042EFF8(void *p);
-void fn_801AFC50(void *p, float a, float b);
+unsigned int Clock_GetGameMs(void *p);
+void Clock_SetGameScale(void *p, float a, float b);
 
 void fn_8003E5C4(void)
 {
@@ -140,7 +140,7 @@ void fn_8003E5C4(void)
                 if (focus)
                     Vector_Copy(&at, focus->s7());
                 else
-                    fn_80429090(&at, fn_80430F74(lbl_8066B750), (char *)lbl_8066B750 + 0x370, 10.0f);
+                    Vector_AddScaled(&at, fn_80430F74(lbl_8066B750), (char *)lbl_8066B750 + 0x370, 10.0f);
             }
             if (focus)
                 at.z += fn_800B2620(focus) * 0.5f;
@@ -187,15 +187,15 @@ void fn_8003E5C4(void)
         if (lbl_8066B7A0 == 3 && lbl_8066B78C == 0) {
             fn_80044988();
         } else if (lbl_8066B798->flags & 8) {
-            lbl_8066B798->f1C -= fn_80426A84(lbl_80593BE8);
-            lbl_8066B798->f18 -= fn_80426A84(lbl_80593BE8);
+            lbl_8066B798->f1C -= Clock_GetGameDelta(lbl_80593BE8);
+            lbl_8066B798->f18 -= Clock_GetGameDelta(lbl_80593BE8);
             if (lbl_8066B798->f18 <= 0.0f)
                 fn_8003ECF0(0);
         }
     }
-    if (lbl_8066B7B4 && fn_8042EFF8(lbl_80593BE8) > lbl_8066B7B4) {
+    if (lbl_8066B7B4 && Clock_GetGameMs(lbl_80593BE8) > lbl_8066B7B4) {
         fn_800449EC(0);
-        fn_801AFC50(lbl_80593BE8, 1.0f, 0.0f);
+        Clock_SetGameScale(lbl_80593BE8, 1.0f, 0.0f);
     }
 }
 }

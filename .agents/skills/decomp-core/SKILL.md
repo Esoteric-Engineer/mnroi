@@ -45,9 +45,10 @@ preconditions, loop, rules, notes and report all apply. Only the steps below cha
   docstrings that cite it (`grep -rn` its path in `docs/` and `tools/`), and require
   `main.dol: OK` as for any match.
 - **Names:**
-  - Keep function symbols `fn_XXXXXXXX` and `extern "C"` until row 20; renaming later means redoing
-    every unit that references them. Names dtk already gives (`__builtin_new`, `__6Vector`,
-    `__5ColorUcUcUcUc`) stay as they are.
+  - Rename symbols only through `config/GVLE69/renames.txt` and `tools/rename.py`, in the form
+    `docs/core.md` row 20 sets (`stdFile_Open`, C linkage); a hand rename misses the units that
+    reference the old name. Everything else stays `fn_XXXXXXXX` and `extern "C"`. Names dtk already
+    gives (`__builtin_new`, `__6Vector`, `__5ColorUcUcUcUc`) stay as they are.
   - The stdio names in `docs/core.md` section 4 (`fopen`, `fread`) are guesses for the docs only.
     Don't give them to symbols, and don't declare them with the libc names in source.
   - **Declare classes locally in each unit**, as the matched units declare `Vector`. Don't add a
@@ -86,7 +87,7 @@ lines: what the function does, and which doc holds the rest (`docs/core.md row N
 worth spending on a local fact the next editor can't get from the docs: the `.rodata` pool the unit
 owns, a symbol it renamed, a struct field only this file explains. Comments inside the file are
 one-liners; an offset in a struct is a trailing `// +0xNN`.
-Keep them minimal: a function symbol (`// fn_801A8B60`), a struct offset, or a literal's text is fine; an
+Keep them minimal: a function symbol (`// fn_8042FB28`), a struct offset, or a literal's text is fine; an
 explanation of *why* the source is shaped as it is belongs in `docs/matching_notes.md`, and a restatement of
 what the code does is not needed. Don't repeat a comment that another unit's header already carries.
 Before the report, reread every comment the run added or edited and cut the ones that fail these tests:

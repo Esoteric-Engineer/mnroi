@@ -47,10 +47,10 @@ void fn_800C05BC(void *self);
 void *fn_800B1724(Ent &actor);
 Vector *fn_800B1750(Ent &actor);
 void Vector_Copy(Vector *dst, void *src);
-void fn_8042FE08(Vector *a, Vector *b, float t);
+void Vector_AddScaledTo(Vector *a, Vector *b, float t);
 void fn_800B16D8(void *node, Vector *out);
-void fn_80429038(Vector *out, Vector *a, void *b);
-float fn_8042EC54(Vector *v);
+void Vector_Sub(Vector *out, Vector *a, void *b);
+float Vector_NormalizeLen(Vector *v);
 int fn_800B0C58(void *node);
 void *fn_800B14A0(void *node);
 void *fn_80085928(void *p);
@@ -72,16 +72,16 @@ extern "C" int fn_800E339C(register Obj *self)
     fn_800C05BC(self);
     Vector_Copy(&self->v430, fn_800B1724(*Entity_GetActor(self)));
     self->v430.z = self->v430.z - 40.0f;
-    fn_8042FE08(&self->v430, fn_800B1750(*Entity_GetActor(self)), 40.0f);
+    Vector_AddScaledTo(&self->v430, fn_800B1750(*Entity_GetActor(self)), 40.0f);
     if (node) {
         Vector v10;
         Vector v20;
         fn_800B16D8(node, &v10);
-        fn_80429038(&v20, &v10, fn_800B1724(*Entity_GetActor(self)));
+        Vector_Sub(&v20, &v10, fn_800B1724(*Entity_GetActor(self)));
         float f30;
         float f34 = v20.z;
         v20.z = 0.0f;
-        f30 = fn_8042EC54(&v20);
+        f30 = Vector_NormalizeLen(&v20);
         if (f34 < -2.0f && f30 > 2.0f) {
             if (fn_800B0C58(node) && fn_80085928(fn_800B14A0(node))) {
                 fn_800B9CE8(fn_80085928(fn_800B14A0(node)), 4, 0, Entity_GetActor(self));

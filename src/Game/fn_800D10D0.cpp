@@ -43,7 +43,7 @@ void fn_800F0C70(void *self, int a, int b, int c, int d);
 float fn_800CC1D4(void *self, int id, Vector *stick);
 Vector *fn_800B1750(Ent &actor);
 char *fn_8043289C(char *g);
-float fn_8042EBF4(Vector *a, void *b);
+float Vector_Dot(Vector *a, void *b);
 int fn_8009B04C(Ent &actor);
 float fn_80199F24(Clip *clip, int tag);
 void fn_8019DB24(Channel *ch, float time);
@@ -84,7 +84,7 @@ int fn_800D10D0(register Obj *self, Channel *ch, int type, int value, int extra)
         float up = stick.z;
         float side = stick.x;
         int go = 0;
-        if (fn_8042EBF4(fn_800B1750(*Entity_GetActor(self)), fn_8043289C(lbl_80552110) + 0x370) < -0.2f)
+        if (Vector_Dot(fn_800B1750(*Entity_GetActor(self)), fn_8043289C(lbl_80552110) + 0x370) < -0.2f)
             side = -side;
         switch (fn_8009B04C(*Entity_GetActor(self))) {
         case 0x120:

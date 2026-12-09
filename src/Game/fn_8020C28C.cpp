@@ -239,9 +239,9 @@ int fn_80081190(void *ev);
 int fn_80081E6C(void *ev);
 int fn_800A4B1C(int a, int b, Vector *out);
 Vector *fn_800B1724(int actor);
-void fn_80429090(Vector *out, Vector *a, Vector *b, float s);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
 int fn_8008291C(void *ev, int i, Vector *out, Vector *out2, int b);
-float fn_804290F8(Vector *a, Vector *b);
+float Vector_Distance(Vector *a, Vector *b);
 float *fn_8042FB28(Vector *v);
 void fn_804354F4(float *dst, Vector *src);
 Scene &fn_80430050(void *p);
@@ -306,7 +306,7 @@ void fn_8046D8C8(IntArray *a, int i);
 void Vector_Copy(Vector *out, Vector *v);
 Path *fn_800ACFA8P(int id) __asm__("fn_800ACFA8");
 void fn_8020F8C0(Suck *self, Vector *pos, Path *path, Vector *out);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
 float fn_80434040(Vector *v);
 void fn_80435530(Vector *v, float s);
 void fn_80066DC4(Ent *e, Vector *v, int a, int b, int c);
@@ -688,7 +688,7 @@ void fn_8020D31C(register cRegionDamage *self, int id, int y)
         int to = fn_80081E6C(ev1);
         if (kind > 0 && !fn_80210364(self)) {
             if (from && to && fn_800A4B1C(from, to, &dir))
-                fn_80429090(&pos, fn_800B1724(to), &dir, -1.0f);
+                Vector_AddScaled(&pos, fn_800B1724(to), &dir, -1.0f);
         } else if (kind > 0) {
             if (fn_800809CC(ev1) && fn_80080A44(ev1) && (!stricmp(lbl_805526EC, "Ironman_1") || !stricmp(lbl_805526EC, "Venom_1"))) {
                 int x = fn_80085954(fn_800809CC(ev1));
@@ -704,7 +704,7 @@ void fn_8020D31C(register cRegionDamage *self, int id, int y)
                 Vector a;
                 Vector b;
                 if (from && to && fn_8008291C(ev3, 1, &a, 0, 0) && fn_8008291C(ev3, 2, &b, 0, 0)) {
-                    if (fn_804290F8(fn_800B1724(to), &a) < fn_804290F8(fn_800B1724(to), &b))
+                    if (Vector_Distance(fn_800B1724(to), &a) < Vector_Distance(fn_800B1724(to), &b))
                         fn_804354F4(fn_8042FB28(&pos), &b);
                     else
                         fn_804354F4(fn_8042FB28(&pos), &a);
@@ -1074,7 +1074,7 @@ void fn_8020F8C0(register Suck *self, Vector *pos, Path *path, Vector *out)
 
     best = 1;
     for (i = 1; i < path->count; i++) {
-        d = fn_804290F8(pos, &path->nodes[i].pos);
+        d = Vector_Distance(pos, &path->nodes[i].pos);
         if (i == 1 || d < bestD) {
             bestD = d;
             best = i;
@@ -1099,9 +1099,9 @@ void fn_8020F9D0(register Suck *self, int a, int b)
             continue;
         fn_8020F8C0(self, fn_800B1724E(e), path, &at);
         if (!self->mode)
-            fn_80429038(&pull, &at, fn_800B1724E(e));
+            Vector_Sub(&pull, &at, fn_800B1724E(e));
         else
-            fn_80429038(&pull, fn_800B1724E(e), &at);
+            Vector_Sub(&pull, fn_800B1724E(e), &at);
         fn_80435530(&pull, self->strength / fn_80434040(&pull));
         fn_80066DC4(e, &pull, 0, 1, 0);
     }

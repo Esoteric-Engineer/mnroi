@@ -30,7 +30,7 @@ int fn_80442E7C(void *obj);
 void fn_8008856C(void *table, int index, int a);
 char *strncpy(char *dst, const char *src, int n);
 int strcmp(const char *a, const char *b);
-void *fn_8042D4CC();
+void *LoadScreen_Instance();
 void fn_8044D8E4(void *x, int a);
 void fn_80015960(void *x, int mode, int a);
 void fn_800876D4(void *table);
@@ -41,7 +41,7 @@ void fn_8012D400(int a);
 void fn_80432AF8(void *level);
 int fn_80131DAC();
 int fn_80131DE4();
-void *fn_80427400();
+void *Loc_Instance();
 void fn_8012EC9C(void *lang);
 void *fn_80122228();
 void fn_80123D60(void *x);
@@ -171,7 +171,7 @@ void Control_SetSelectInfo(int charId0, int live0, int cusType0, int charId1, in
 
 void Control_StartLoad()
 {
-    fn_8044D8E4(fn_8042D4CC(), 0);
+    fn_8044D8E4(LoadScreen_Instance(), 0);
 }
 
 void Control_StartProgressBar(int a, int b)
@@ -179,7 +179,7 @@ void Control_StartProgressBar(int a, int b)
     void *obj;
 
     if (b == 0) {
-        fn_80015960(fn_8042D4CC(), 0, a);
+        fn_80015960(LoadScreen_Instance(), 0, a);
     } else {
         if (a < 0) {
             fn_800876D4(lbl_8054ED80);
@@ -187,9 +187,9 @@ void Control_StartProgressBar(int a, int b)
             fn_80089710(a);
         }
         obj = fn_804326B4(lbl_8054ED80);
-        fn_80015960(fn_8042D4CC(), 1, fn_80442FC4(obj));
+        fn_80015960(LoadScreen_Instance(), 1, fn_80442FC4(obj));
     }
-    fn_8044D8E4(fn_8042D4CC(), 0);
+    fn_8044D8E4(LoadScreen_Instance(), 0);
 }
 
 void Control_StartGame()
@@ -245,7 +245,7 @@ void Control_ToggleLanguage()
     void *lang;
 
     return;
-    lang = fn_80427400();
+    lang = Loc_Instance();
     fn_8012EC9C(lang);
     fn_80123D60(fn_80122228());
 }

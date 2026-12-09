@@ -93,13 +93,13 @@ struct ModelBundle;
 extern "C" {
 void *memset(void *dst, int c, unsigned n);
 int stdFile_Read(void *dst, int size, int count, void *file);
-void *fn_801AC988(unsigned size, const char *tag, int line, int align);
-void *fn_801AC9EC(unsigned size, const char *tag, int line, int align, int a, int b);
-void *fn_801AD324(unsigned size, const char *tag, int line);
+void *Mem_Alloc(unsigned size, const char *tag, int line, int align);
+void *Mem_AllocEx(unsigned size, const char *tag, int line, int align, int a, int b);
+void *Mem_AllocVM(unsigned size, const char *tag, int line);
 void *fn_80234628(char *name, int flags);
 int fn_802360C4(void *part);
 void *fn_8042FB28(Vector *v);
-void fn_8042DCC0(void *m);
+void Matrix_Identity(void *m);
 void fn_801A2B40(Model *model);
 void fn_801A3784(Model *model);
 extern const char lbl_804A2308[];
@@ -136,19 +136,19 @@ extern "C" int fn_80221C08(register Model *model, void *file, ModelBundle *bundl
         stdFile_Read(&b, 1, 1, file);
         s->type = b;
         stdFile_Read(&s->count, 4, 1, file);
-        s->p4 = fn_801AD324(s->count * 6, lbl_804A2308, 0x1D1);
+        s->p4 = Mem_AllocVM(s->count * 6, lbl_804A2308, 0x1D1);
         lbl_8066C5B8 += ALIGN32(s->count * 6);
         model->memSize += ALIGN32(s->count * 6);
         stdFile_Read(s->p4, 6, s->count, file);
         stride = lbl_806707F8[s->type];
         stdFile_Read(&s->count2, 2, 1, file);
-        s->data = fn_801AC9EC(s->count2 * stride, lbl_804A2308, 0x1D9, 2, 0x20, 0);
+        s->data = Mem_AllocEx(s->count2 * stride, lbl_804A2308, 0x1D9, 2, 0x20, 0);
         stdFile_Read(s->data, stride, s->count2, file);
         lbl_8066C5B8 += ALIGN32(s->count2 * stride);
         model->memSize += ALIGN32(s->count2 * stride);
         if (s->type > 2) {
             stride = 6;
-            s->p8 = fn_801AC988(stride * s->count, lbl_804A2308, 0x1E4, 2);
+            s->p8 = Mem_Alloc(stride * s->count, lbl_804A2308, 0x1E4, 2);
             stdFile_Read(s->p8, stride, s->count, file);
             lbl_8066C5B8 += ALIGN32(stride * s->count);
             model->memSize += ALIGN32(stride * s->count);
@@ -157,11 +157,11 @@ extern "C" int fn_80221C08(register Model *model, void *file, ModelBundle *bundl
         }
     }
     stdFile_Read(&u, 2, 1, file);
-    model->p14 = fn_801AC9EC(u * 4, lbl_804A2308, 0x1F1, 2, 0x20, 0);
+    model->p14 = Mem_AllocEx(u * 4, lbl_804A2308, 0x1F1, 2, 0x20, 0);
     model->memSize += ALIGN32(u * 4);
     stdFile_Read(model->p14, 4, u, file);
     stdFile_Read(&model->nIndices, 4, 1, file);
-    model->indices = (unsigned short *)fn_801AD324(model->nIndices * 2, lbl_804A2308, 0x1F7);
+    model->indices = (unsigned short *)Mem_AllocVM(model->nIndices * 2, lbl_804A2308, 0x1F7);
     model->memSize += ALIGN32(model->nIndices * 2);
     model->flags |= 0x800;
     if (stdFile_Read(model->indices, 2, model->nIndices, file) != model->nIndices)
@@ -213,7 +213,7 @@ extern "C" int fn_80221C08(register Model *model, void *file, ModelBundle *bundl
         stdFile_Read(&bone->b40, 1, 1, file);
         stdFile_Read(&bone->b41, 1, 1, file);
         stdFile_Read(&bone->u42, 2, 1, file);
-        fn_8042DCC0(bone);
+        Matrix_Identity(bone);
         stdFile_Read(&bone->rows[0], 0x10, 1, file);
         stdFile_Read(&bone->rows[1], 0x10, 1, file);
         stdFile_Read(&bone->rows[2], 0x10, 1, file);

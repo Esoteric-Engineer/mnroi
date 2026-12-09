@@ -636,13 +636,13 @@ public:
 extern char lbl_80593BE8[];
 
 extern "C" {
-unsigned int fn_8042EFF8(void *g);
+unsigned int Clock_GetGameMs(void *g);
 void *fn_8043E2D4(void *t, int second);
 float fn_8043BA58(void *p);
 float fn_804365A0(void *p);
 void fn_8006C028(void *out, void *t, int b, int c);
 void *fn_80436684(void *p);
-void fn_8042FE08(void *a, void *b, float t);
+void Vector_AddScaledTo(void *a, void *b, float t);
 unsigned int fn_80048C14(void *pl, int v);
 int fn_800B0F0C(void *self);
 void *fn_800B1568(void *self);
@@ -657,7 +657,7 @@ extern "C" void fn_80098D30(register Actor *self, Target *t, int b, void *c, int
 {
     if (d && e)
         return;
-    if (fn_8042EFF8(lbl_80593BE8) < self->f224)
+    if (Clock_GetGameMs(lbl_80593BE8) < self->f224)
         return;
     if (t->f18 < 0.0f ? -t->f18 < 1.5f : t->f18 < 1.5f)
         return;
@@ -682,7 +682,7 @@ extern "C" void fn_80098D30(register Actor *self, Target *t, int b, void *c, int
             Vector v2;
             fn_8006C028(&v2, t, b, 0);
             v1.set(fn_80436684(t->f10));
-            fn_8042FE08(&v1, &v2, -0.1f);
+            Vector_AddScaledTo(&v1, &v2, -0.1f);
             Placement pl;
             if (fn_8004B60C(tmp, (int)&v1, (float *)&v2, 0.2f, (int)&pl))
                 h = fn_80048C14(&pl, 0);
@@ -720,7 +720,7 @@ extern "C" void fn_80098D30(register Actor *self, Target *t, int b, void *c, int
             dead = f28 * 12.0f + 2.0f;
         }
     }
-    self->f224 = fn_8042EFF8(lbl_80593BE8) + 0x258;
+    self->f224 = Clock_GetGameMs(lbl_80593BE8) + 0x258;
 }
 
 struct ActB {
@@ -812,7 +812,7 @@ void *fn_800B1478(void *c);
 float fn_800A4620(void *p);
 int fn_800A464C(void *p);
 int fn_800B11F8(void *c);
-unsigned int fn_8042E96C(void *g);
+unsigned int Clock_GetRealMs(void *g);
 int fn_800B0BEC(void *c);
 void *fn_800B14A0(void *c);
 int fn_80085EEC(void *p);
@@ -822,7 +822,7 @@ ESub *fn_80085954(void *p);
 int fn_8008572C(void *a, void *b);
 int fn_800B18EC(void *a, int b);
 void *fn_800B1750(void *a);
-float fn_8042EBF4(void *a, void *b);
+float Vector_Dot(void *a, void *b);
 void fn_800E8628(void *a, int b);
 int fn_800A3F14(void *p);
 int fn_800A3EE4(void *p);
@@ -831,7 +831,7 @@ int fn_8009AC94(void *self);
 ActD *fn_800ACFA8(int h);
 void fn_8002FD50(void *a, void *b, int c, int d, float f, void *g, void *h, int i, int j, float k, int l, int m, int n, int o);
 EmitObj *fn_800707CC(void *p);
-void fn_8042FDBC(void *out, void *v, float f);
+void Vector_Scale(void *out, void *v, float f);
 int fn_8003119C(void *p);
 void fn_80086A2C(void *p, float f);
 float fn_800B1884(void *p, int v);
@@ -882,7 +882,7 @@ extern "C" float fn_80099228(register Actor *self, Target *t, int b, void *c)
     int g44 = f40 > 4.0f && f40 > fn_8043BA58(fn_80318EB4(&p2));
     int g48 = c && g44;
     if (c && !fn_800B11F8(c)) {
-        g48 = g48 && (fn_8042E96C(lbl_80593BE8) > self->f218 + 1000 || self->f220 != fn_800B13D8(c));
+        g48 = g48 && (Clock_GetRealMs(lbl_80593BE8) > self->f218 + 1000 || self->f220 != fn_800B13D8(c));
     } else {
         g48 = 0;
     }
@@ -904,7 +904,7 @@ extern "C" float fn_80099228(register Actor *self, Target *t, int b, void *c)
             } else if (fn_800B0CC0(self) && !fn_8008572C(e70, fn_800B1478(self))) {
                 i78 = 1;
             } else if (fn_80085954(e70)->mb() && (float)fn_800B18EC(e70, 0x81) < f34) {
-                if (fn_8042EBF4(fn_800B1750(e70), &v60) < 0.5f) {
+                if (Vector_Dot(fn_800B1750(e70), &v60) < 0.5f) {
                     fn_800E8628(fn_80085954(e70), 0x6F);
                     i78 = 0;
                 }
@@ -940,7 +940,7 @@ extern "C" float fn_80099228(register Actor *self, Target *t, int b, void *c)
                     float f8c = fn_800B24D8(self) / fn_800B24D8(e70) * fa;
                     Vector v90;
                     f8c = f8c * 10.0f;
-                    fn_8042FDBC(&v90, &v60, f8c);
+                    Vector_Scale(&v90, &v60, f8c);
                     o88->emit(&v90, 0, 0);
                 }
                 if (!fn_80085EEC(e70) && fn_8003119C(e70)) {
@@ -979,7 +979,7 @@ extern "C" float fn_80099228(register Actor *self, Target *t, int b, void *c)
             break;
         }
         self->f220 = fn_800B13D8(c);
-        self->f218 = fn_8042E96C(lbl_80593BE8);
+        self->f218 = Clock_GetRealMs(lbl_80593BE8);
     }
     if (c && fn_800B0C1C(c)) {
         return 0.0f;
@@ -987,7 +987,7 @@ extern "C" float fn_80099228(register Actor *self, Target *t, int b, void *c)
         if (!g44) {
             return 0.0f;
         } else {
-            if (fn_8042EFF8(lbl_80593BE8) > self->f21C + 250) {
+            if (Clock_GetGameMs(lbl_80593BE8) > self->f21C + 250) {
                 float f8c;
                 f30 = fn_800A4620(fn_800B1478(self));
                 f8c = (fa - 8.0f) * 0.5f;
@@ -995,7 +995,7 @@ extern "C" float fn_80099228(register Actor *self, Target *t, int b, void *c)
                 if (f40 < 64.0f)
                     f8c = 0.0f;
                 if (f8c != 0.0f)
-                    self->f21C = fn_8042EFF8(lbl_80593BE8);
+                    self->f21C = Clock_GetGameMs(lbl_80593BE8);
                 return f30 * f8c;
             } else {
                 return 0.0f;
@@ -1014,11 +1014,11 @@ extern "C" void fn_80099F7C(register Actor *self, int mode, int notify)
         self->f228 = self->f228 > 0 ? -1 : self->f228 - 1;
         break;
     case 1:
-        self->f228 = self->f228 >= -1 ? fn_8042EFF8(lbl_80593BE8) + 5000 : self->f228 + 1;
+        self->f228 = self->f228 >= -1 ? Clock_GetGameMs(lbl_80593BE8) + 5000 : self->f228 + 1;
         break;
     case 2:
         if (self->f228 >= 0)
-            self->f228 = fn_8042EFF8(lbl_80593BE8) + 5000;
+            self->f228 = Clock_GetGameMs(lbl_80593BE8) + 5000;
         break;
     default:
         break;
@@ -1125,12 +1125,12 @@ extern "C" void fn_8009A38C(register Actor *self)
     fn_80097614(self);
 }
 
-extern "C" void fn_8042E438(void *self, void *v);
+extern "C" void Matrix_Copy(void *self, void *v);
 
 // Copies the actor's +0x78 value into its +0x240 Root.
 extern "C" void fn_8009A3C4(register void *self)
 {
-    fn_8042E438((char *)self + 0x240, (char *)self + 0x78);
+    Matrix_Copy((char *)self + 0x240, (char *)self + 0x78);
 }
 
 extern "C" void *fn_8004DCA0(void *a, void *b);
@@ -1364,13 +1364,13 @@ extern "C" int fn_8009AAC8(register Actor *self)
 
 extern "C" void fn_800B16D8(void *, void *);
 extern "C" int fn_8009B108(void *);
-extern "C" void fn_8042D854(void *, int);
+extern "C" void Vector_AddTo(void *, int);
 
 extern "C" void fn_8009AAF8(register Actor *self, register void *p)
 {
     fn_800B16D8(self, p);
     if (fn_8009AAC8(self)) {
-        fn_8042D854(p, fn_8009B108(self));
+        Vector_AddTo(p, fn_8009B108(self));
     }
 }
 
@@ -1539,7 +1539,7 @@ int fn_8009B160(register void *self)
 
 int fn_8009B19C(register void *self)
 {
-    return ((Actor *)self)->f228 >= 0 ? fn_8042EFF8(lbl_80593BE8) < ((Actor *)self)->f228 : 1;
+    return ((Actor *)self)->f228 >= 0 ? Clock_GetGameMs(lbl_80593BE8) < ((Actor *)self)->f228 : 1;
 }
 
 extern "C" void fn_8009B208(register void *self, register int v, register int *out)

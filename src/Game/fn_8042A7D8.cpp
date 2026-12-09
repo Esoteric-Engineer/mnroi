@@ -5,7 +5,7 @@ inline int sn_return_decl(int a) { return a; }
 extern "C" float sinf(float x);
 extern "C" float cosf(float x);
 
-extern "C" void fn_8042A7D8(register float deg, register float *s, register float *c)
+extern "C" void Math_SinCosDeg(register float deg, register float *s, register float *c)
 {
     float rad = deg * 0.017453292f;
     if (s) {

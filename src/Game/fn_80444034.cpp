@@ -2,7 +2,7 @@
 // Class names are guesses.
 
 extern "C" char lbl_804F4C80[];
-extern "C" void *fn_8042A400(void *self, void *owner, int key);
+extern "C" void *Handle_MakeKey(void *self, void *owner, int key);
 
 struct Name
 {
@@ -29,6 +29,6 @@ public:
 
 Impl::Impl(register void *owner, register const void *name)
     : vptr(lbl_804F4C80), owner(owner), name(*(const Name *)name),
-      result((Name *)fn_8042A400(this, owner, ((const Name *)name)->a))
+      result((Name *)Handle_MakeKey(this, owner, ((const Name *)name)->a))
 {
 }

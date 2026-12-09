@@ -16,7 +16,7 @@ class Vec2
 public:
     float x;
     float y;
-    Vec2() __asm__("fn_80426A2C");
+    Vec2() __asm__("Vec2_Init");
 };
 
 class Mat16
@@ -32,25 +32,25 @@ public:
 
 extern "C" {
 double __ieee754_sqrt(double x);
-float fn_8042EBF4(Vector *a, Vector *b);
+float Vector_Dot(Vector *a, Vector *b);
 void Vector_Copy(Vector *dst, Vector *src);
-void fn_8042D80C(Vector *dst, Vector *src);
-void fn_80429090(Vector *out, Vector *a, Vector *b, float s);
+void Vector_Negate(Vector *dst, Vector *src);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
 float *fn_8042FB28(Vector *v);
 float *fn_804304CC(Vector *v);
 int fn_804686B8(Vector *a, Vector *b, Vector *dir, Vector *n, float d);
-float fn_804290F8(Vector *a, Vector *b);
+float Vector_Distance(Vector *a, Vector *b);
 float fn_80441B0C(Vector *a, Vector *b);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
 float *fn_8042E7E4(Vec2 *v);
 void fn_801BBED0(Vector *n, unsigned char *u, unsigned char *v);
 float fn_80440EDC(Vector *v);
-void fn_8042FDBC(Vector *out, Vector *v, float s);
-void fn_8042F984(Vector *out, Vector *a, Vector *b);
-void fn_80428FE0(Vector *out, Vector *a, Vector *b);
-void fn_8042DCC0(Vector *m);
-float fn_8042EC54(Vector *v);
-void fn_8042F76C(Vector *v);
+void Vector_Scale(Vector *out, Vector *v, float s);
+void Vector_Cross(Vector *out, Vector *a, Vector *b);
+void Vector_Add(Vector *out, Vector *a, Vector *b);
+void Matrix_Identity(Vector *m);
+float Vector_NormalizeLen(Vector *v);
+void Vector_Normalize(Vector *v);
 float *fn_8042DC3C(Vector *m, int row, int col);
 void *memset(void *dst, int c, unsigned int n);
 float fn_80434040(Vector *v);
@@ -85,7 +85,7 @@ extern "C" int fn_801BA16C(Vector *start, Vector *dir, float len, Vector *n, flo
     if (dd > len) {
         return 0;
     }
-    dn = -fn_8042EBF4(n, dir);
+    dn = -Vector_Dot(n, dir);
     if (dn <= 0.0f) {
         return 0;
     }
@@ -109,21 +109,21 @@ extern "C" int fn_801BA328(Vector *start, Vector *dir, float len, Vector *m, Vec
     Vector cur;
     float d;
 
-    fn_80429090(&end, start, dir, len);
+    Vector_AddScaled(&end, start, dir, len);
     Vector_Copy(&cur, start);
     for (i = 0; i < 3; i++) {
-        d = fn_8042EBF4(&m[3], &m[i]) + fn_804304CC(&box[1])[i];
+        d = Vector_Dot(&m[3], &m[i]) + fn_804304CC(&box[1])[i];
         if (fn_804686B8(&cur, &end, dir, &m[i], d) == 0) {
             return 0;
         }
         Vector neg;
-        fn_8042D80C(&neg, &m[i]);
-        d = fn_8042EBF4(&m[3], &neg) - fn_804304CC(box)[i];
+        Vector_Negate(&neg, &m[i]);
+        d = Vector_Dot(&m[3], &neg) - fn_804304CC(box)[i];
         if (fn_804686B8(&cur, &end, dir, &neg, d) == 0) {
             return 0;
         }
     }
-    *out = fn_8042EBF4(&cur, dir) - fn_8042EBF4(start, dir);
+    *out = Vector_Dot(&cur, dir) - Vector_Dot(start, dir);
     return 1;
 }
 
@@ -136,8 +136,8 @@ extern "C" int fn_801BA588(Vector *c, float r, Vector *m, Vector *box, float *di
     int i;
 
     for (i = 0; i < 3; i++) {
-        a = fn_8042EBF4(c, &m[i]);
-        b = fn_8042EBF4(&m[3], &m[i]);
+        a = Vector_Dot(c, &m[i]);
+        b = Vector_Dot(&m[3], &m[i]);
         if ((e = a - (b + fn_8042FB28(box)[i])) < 0.0f) {
             sum += e * e;
         } else if ((e = a - (b + fn_8042FB28(&box[1])[i])) > 0.0f) {
@@ -164,8 +164,8 @@ extern "C" int fn_801BA784(Vector *c, float r, Vector *m, Vector *box)
     unsigned char i;
 
     for (i = 0; i < 3; i++) {
-        a = fn_8042EBF4(c, &m[i]);
-        b = fn_8042EBF4(&m[3], &m[i]);
+        a = Vector_Dot(c, &m[i]);
+        b = Vector_Dot(&m[3], &m[i]);
         if (a - r > b + fn_8042FB28(box)[i]) {
             return 0;
         }
@@ -179,7 +179,7 @@ extern "C" int fn_801BA784(Vector *c, float r, Vector *m, Vector *box)
 extern "C" int fn_801BA900(Vector *a, float ra, Vector *b, float rb, float *dist)
 {
     float sum = ra + rb;
-    float d = fn_804290F8(a, b);
+    float d = Vector_Distance(a, b);
 
     if (d > sum) {
         return 0;
@@ -224,7 +224,7 @@ extern "C" int fn_801BAAC4(Vector *a, float ra, Vector *b, float rb, float hb)
     return 1;
 }
 
-extern "C" float fn_801BABC8(Vector *q, Vector *s, Vector *e, Vector *out)
+extern "C" float Geom_ClosestOnSegment(Vector *q, Vector *s, Vector *e, Vector *out)
 {
     Vector se;
     Vector sq;
@@ -232,16 +232,16 @@ extern "C" float fn_801BABC8(Vector *q, Vector *s, Vector *e, Vector *out)
     float l;
     float t;
 
-    fn_80429038(&se, e, s);
-    fn_80429038(&sq, q, s);
-    d = fn_8042EBF4(&sq, &se);
+    Vector_Sub(&se, e, s);
+    Vector_Sub(&sq, q, s);
+    d = Vector_Dot(&sq, &se);
     if (d <= 0.0f) {
         if (out != 0) {
             Vector_Copy(out, s);
         }
         return 0.0f;
     }
-    l = fn_8042EBF4(&se, &se);
+    l = Vector_Dot(&se, &se);
     if (l <= d) {
         if (out != 0) {
             Vector_Copy(out, e);
@@ -250,7 +250,7 @@ extern "C" float fn_801BABC8(Vector *q, Vector *s, Vector *e, Vector *out)
     }
     t = d / l;
     if (out != 0) {
-        fn_80429090(out, s, &se, t);
+        Vector_AddScaled(out, s, &se, t);
     }
     return t;
 }
@@ -259,9 +259,9 @@ extern "C" int fn_801BAD30(Vector *o, Vector *dir, float maxd, Vector *c, float 
 {
     const float r2 = r * r;
     Vector oc;
-    fn_80429038(&oc, c, o);
-    const float b = fn_8042EBF4(&oc, dir);
-    const float cc = fn_8042EBF4(&oc, &oc);
+    Vector_Sub(&oc, c, o);
+    const float b = Vector_Dot(&oc, dir);
+    const float cc = Vector_Dot(&oc, &oc);
 
     if (b < 0.0f && cc > r2) {
         return 0;
@@ -299,7 +299,7 @@ extern "C" int fn_801BAF48(Vector *o, Vector *dir, float len, Vector *verts, Vec
     int sgn;
     int nsgn;
 
-    dn = fn_8042EBF4(n, dir);
+    dn = Vector_Dot(n, dir);
     if (dn < 1e-5f && dn > -1e-5f) {
         return 0;
     }
@@ -314,7 +314,7 @@ extern "C" int fn_801BAF48(Vector *o, Vector *dir, float len, Vector *verts, Vec
     static Vec2 pts[4];
     crossings = 0;
     Vector hit;
-    fn_80429090(&hit, o, dir, t);
+    Vector_AddScaled(&hit, o, dir, t);
     unsigned char u;
     unsigned char v;
     fn_801BBED0(n, &u, &v);
@@ -357,16 +357,16 @@ extern "C" int fn_801BAF48(Vector *o, Vector *dir, float len, Vector *verts, Vec
 extern "C" float fn_801BB7EC(Vector *p0, Vector *p1, Vector *q0, Vector *q1, Vector *outP, Vector *outQ)
 {
     Vector u;
-    fn_80429038(&u, p1, p0);
+    Vector_Sub(&u, p1, p0);
     Vector v;
-    fn_80429038(&v, q1, q0);
+    Vector_Sub(&v, q1, q0);
     Vector w;
-    fn_80429038(&w, p0, q0);
-    float a = fn_8042EBF4(&u, &u);
-    float b = fn_8042EBF4(&u, &v);
-    float c = fn_8042EBF4(&v, &v);
-    float d = fn_8042EBF4(&u, &w);
-    float e = fn_8042EBF4(&v, &w);
+    Vector_Sub(&w, p0, q0);
+    float a = Vector_Dot(&u, &u);
+    float b = Vector_Dot(&u, &v);
+    float c = Vector_Dot(&v, &v);
+    float d = Vector_Dot(&u, &w);
+    float e = Vector_Dot(&v, &w);
     float D = a * c - b * b;
     float sc, sN, sD = D;
     float tc, tN, tD = D;
@@ -415,21 +415,21 @@ extern "C" float fn_801BB7EC(Vector *p0, Vector *p1, Vector *q0, Vector *q1, Vec
 
     Vector cp;
     Vector cq;
-    fn_80429090(&cp, p0, &u, sc);
-    fn_80429090(&cq, q0, &v, tc);
+    Vector_AddScaled(&cp, p0, &u, sc);
+    Vector_AddScaled(&cq, q0, &v, tc);
     if (outP != 0) {
         Vector_Copy(outP, &cp);
     }
     if (outQ != 0) {
         Vector_Copy(outQ, &cq);
     }
-    return fn_804290F8(&cp, &cq);
+    return Vector_Distance(&cp, &cq);
 }
 
 extern "C" int fn_801BBCBC(Vector *p1, Vector *p2, Vector *outPt, Vector *outDir)
 {
     float n11 = fn_80440EDC(p1);
-    float n12 = fn_8042EBF4(p1, p2);
+    float n12 = Vector_Dot(p1, p2);
     float n22 = fn_80440EDC(p2);
     float det = n11 * n22 - n12 * n12;
     register const float eps = 1.1920929e-7f;
@@ -441,13 +441,13 @@ extern "C" int fn_801BBCBC(Vector *p1, Vector *p2, Vector *outPt, Vector *outDir
     float c1 = (n22 * p1->w - n12 * p2->w) * inv;
     float c2 = (n11 * p2->w - n12 * p1->w) * inv;
     Vector dir;
-    fn_8042F984(&dir, p1, p2);
+    Vector_Cross(&dir, p1, p2);
     Vector pt;
     Vector a;
     Vector b;
-    fn_8042FDBC(&a, p1, c1);
-    fn_8042FDBC(&b, p2, c2);
-    fn_80428FE0(&pt, &a, &b);
+    Vector_Scale(&a, p1, c1);
+    Vector_Scale(&b, p2, c2);
+    Vector_Add(&pt, &a, &b);
     Vector_Copy(outPt, &pt);
     Vector_Copy(outDir, &dir);
     return 1;
@@ -488,17 +488,17 @@ extern "C" void fn_801BBED0(register Vector *n, register unsigned char *u, regis
 
 __asm__(".section .rodata\n\t.float 0.0\n\t.float -0.5\n\t.text");
 
-extern "C" void fn_801BC080(Vector *m, Vector *fwd)
+extern "C" void Matrix_FromForward(Vector *m, Vector *fwd)
 {
-    fn_8042DCC0(m);
+    Matrix_Identity(m);
     Vector_Copy(&m[1], fwd);
-    fn_8042F984(m, &m[1], &lbl_80593DE0);
-    if (fn_8042EC54(m) == 0.0f) {
-        fn_8042F984(&m[2], &lbl_80593DC0, &m[1]);
-        fn_8042F76C(&m[2]);
-        fn_8042F984(m, &m[1], &m[2]);
+    Vector_Cross(m, &m[1], &lbl_80593DE0);
+    if (Vector_NormalizeLen(m) == 0.0f) {
+        Vector_Cross(&m[2], &lbl_80593DC0, &m[1]);
+        Vector_Normalize(&m[2]);
+        Vector_Cross(m, &m[1], &m[2]);
     } else {
-        fn_8042F984(&m[2], m, &m[1]);
+        Vector_Cross(&m[2], m, &m[1]);
     }
     memset(&m[3], 0, 0x10);
     *fn_8042DC3C(m, 0, 3) = 0.0f;
@@ -523,7 +523,7 @@ extern "C" void fn_801BC228(Vector *m, Vector *out)
 
     Vector_Copy(&f, &m[1]);
     Vector_Copy(&u, &m[2]);
-    fn_8042D80C(&r, m);
+    Vector_Negate(&r, m);
     fn_8042FB28(&h)[0] = fn_8042FB28(&f)[0];
     fn_8042FB28(&h)[1] = fn_8042FB28(&f)[1];
     fn_8042FB28(&h)[2] = 0.0f;
@@ -546,7 +546,7 @@ extern "C" void fn_801BC228(Vector *m, Vector *out)
     if (len < 0.001f) {
         fn_8042FB28(out)[0] = 90.0f;
     } else {
-        c = fn_8042EBF4(&h, &f) / len;
+        c = Vector_Dot(&h, &f) / len;
         if (c >= 1.0f) {
             fn_8042FB28(out)[0] = 0.0f;
         } else {
@@ -562,7 +562,7 @@ extern "C" void fn_801BC228(Vector *m, Vector *out)
     fn_8042FB28(&h2)[2] = 0.0f;
     len2 = fn_80434040(&h2);
     if (len >= 0.001f) {
-        c = fn_8042EBF4(&h2, &r) / len2;
+        c = Vector_Dot(&h2, &r) / len2;
         if (c >= 1.0f) {
             fn_8042FB28(out)[1] = 0.0f;
         } else if (c <= -1.0f) {

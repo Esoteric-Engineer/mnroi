@@ -263,7 +263,7 @@ extern "C" void fn_80438900(register char *self, register int v)
 }
 
 extern "C" void Vector_Copy(void *dst, void *src);
-extern "C" void fn_80429090(void *out, void *a, void *b, float s);
+extern "C" void Vector_AddScaled(void *out, void *a, void *b, float s);
 extern "C" float fn_80434E0C(char *self);
 extern "C" float fn_80438D68(char *self);
 extern "C" void fn_80438D94(char *self, float s);
@@ -273,7 +273,7 @@ extern "C" void fn_80438928(register char *self, register void *a, register void
     Vector_Copy(self, a);
     Vector_Copy(self + 0x20, b);
     *(float *)(self + 0x30) = s;
-    fn_80429090(self + 0x10, self, self + 0x20, *(float *)(self + 0x30));
+    Vector_AddScaled(self + 0x10, self, self + 0x20, *(float *)(self + 0x30));
 }
 
 extern "C" int fn_804389A8(register char *self, register char *v)
@@ -360,17 +360,17 @@ extern "C" float fn_80438D68(register char *self)
 extern "C" void fn_80438D94(register char *self, register float s)
 {
     *(float *)(self + 0x30) = s;
-    fn_80429090(self + 0x10, self, self + 0x20, *(float *)(self + 0x30));
+    Vector_AddScaled(self + 0x10, self, self + 0x20, *(float *)(self + 0x30));
 }
 
-extern "C" float fn_8042A2B8(float s);
+extern "C" float Math_InvSqrtFast(float s);
 
 extern "C" float fn_80438DF0(register float *v)
 {
     float s;
     float r;
     s = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
-    r = fn_8042A2B8(s);
+    r = Math_InvSqrtFast(s);
     v[0] = v[0] * r;
     v[1] = v[1] * r;
     v[2] = v[2] * r;

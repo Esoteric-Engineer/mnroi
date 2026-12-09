@@ -2,7 +2,7 @@
 extern "C" unsigned int strlen(const char *s);
 extern "C" char *strcpy(char *dst, const char *src);
 extern "C" int sprintf(char *dst, const char *fmt, ...);
-extern "C" void *fn_80427400(void);
+extern "C" void *Loc_Instance(void);
 extern "C" int fn_8042D584(void *locale);
 extern "C" void fn_8011931C(char *a, char *b);
 extern "C" void fn_8045750C(void *self);
@@ -31,7 +31,7 @@ extern "C" void fn_8045D984(register Stream *self, register char *name, register
     while (len > 0 && name[len - 1] != '/' && name[len - 1] != '\\') {
         len--;
     }
-    switch (fn_8042D584(fn_80427400())) {
+    switch (fn_8042D584(Loc_Instance())) {
     case 1:
         strcpy(lang, lbl_804974D0);
         break;

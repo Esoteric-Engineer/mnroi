@@ -18,7 +18,7 @@ class Root
 public:
     char d[0x40];
     Root() __asm__("fn_8042D7B0");
-    void set(Vector *v) __asm__("fn_8042E438");
+    void set(Vector *v) __asm__("Matrix_Copy");
 };
 
 typedef struct Node
@@ -97,13 +97,13 @@ extern void fn_80031048(void *actor, float a, float b, int c, int d);
 extern EActor *fn_80085954(void *actor);
 extern void fn_800BD2D0(void *p, int v);
 extern void *fn_800B1CC8(void *actor);
-extern void fn_8042DCC0(void *root);
+extern void Matrix_Identity(void *root);
 extern void fn_800AFAB0(void *actor, Scene *scene, void *world, void *root, int flag);
 extern void fn_800B16D8(void *actor, void *out);
 extern void *fn_800B1750(void *actor);
 extern void Vector_Copy(void *dst, void *src);
-extern void fn_80429090(void *out, void *a, void *b, float s);
-extern void fn_8042D80C(void *dst, void *src);
+extern void Vector_AddScaled(void *out, void *a, void *b, float s);
+extern void Vector_Negate(void *dst, void *src);
 extern void fn_8042ED2C(void *root, void *a, void *b, float s);
 extern void *fn_800B1724(void *actor);
 extern void fn_8005A828(void *actor, void *p);
@@ -138,7 +138,7 @@ extern "C" void fn_800956D4(register GameState *g)
     Scene *scene = a->scene();
     Root r18;
     if (scene->unk10 == 0) {
-        fn_8042DCC0(&r18);
+        Matrix_Identity(&r18);
     } else {
         Node *node = fn_80432924(g)->scene()->unk13C;
         r18.set(&node->pos);
@@ -153,8 +153,8 @@ extern "C" void fn_800956D4(register GameState *g)
     Vector v80;
     Vector v90;
     float scale = lbl_8066B948;
-    fn_80429090(&v80, &v60, &v70, scale);
-    fn_8042D80C(&v90, &v70);
+    Vector_AddScaled(&v80, &v60, &v70, scale);
+    Vector_Negate(&v90, &v70);
     Root ra8;
     fn_8042ED2C(&ra8, &v80, &v60, 0.0f);
     fn_800AFAB0(b, a->scene(), fn_800B1CC8(a), &ra8, 0);

@@ -102,10 +102,10 @@ extern char lbl_8052F060[]; // the level object
 }
 
 extern "C" {
-void fn_801B60F4(void *list);
-int fn_801B6A44(void *list);
-void *fn_801B5D3C(void *list, int i);
-void fn_801B6040(void *list, void *e);
+void List_Clear(void *list);
+int List_Count(void *list);
+void *List_Get(void *list, int i);
+void List_Add(void *list, void *e);
 void *fn_80444984(void *p, int i);
 void *fn_80444904(void *p, int i);
 int fn_80444740(void *p);
@@ -115,19 +115,19 @@ int fn_804445A4(void *link);
 int fn_804445D8(void *link);
 void Vector_Copy(Vector *dst, Vector *src);
 float fn_8015E580(Vector *a, Vector *b);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
-void fn_8042F76C(Vector *v);
-float fn_8042EBF4(Vector *a, Vector *b);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
+void Vector_Normalize(Vector *v);
+float Vector_Dot(Vector *a, Vector *b);
 extern Vector lbl_80593DE0; // up
 int fn_80444D6C(void *link);
 int fn_80444DE0(void *node);
-void fn_80428FE0(Vector *out, Vector *a, Vector *b);
+void Vector_Add(Vector *out, Vector *a, Vector *b);
 void fn_80435530(Vector *v, float s);
-void fn_801BABC8(Vector *p, Vector *a, Vector *b, Vector *out);
-float fn_804290F8(Vector *a, Vector *b);
+void Geom_ClosestOnSegment(Vector *p, Vector *a, Vector *b, Vector *out);
+float Vector_Distance(Vector *a, Vector *b);
 float fn_801BB7EC(Vector *a, Vector *b, Vector *c, Vector *d, Vector *hit, int e);
 void fn_80447C38(Vector *v);
-void fn_8042FE08(Vector *v, Vector *dir, float t);
+void Vector_AddScaledTo(Vector *v, Vector *dir, float t);
 Ent *fn_800ACFA8(int handle);
 int fn_800B0D64(Ent *e);
 Shape *fn_8009AD80(Ent &e);
@@ -139,22 +139,22 @@ void fn_80436100(Vector *v, Mat4 *m);
 void fn_80435754(Vector *v, Mat4 *m);
 void fn_8042D7B0(Mat4 *m);
 void fn_80434420(Mat4 *dst, Mat4 *src);
-void fn_8042D8A8(Vector *dst, Vector *src);
-void fn_8042D854(Vector *dst, Vector *src);
-float fn_8042CE28(unsigned int n);
+void Vector_SubFrom(Vector *dst, Vector *src);
+void Vector_AddTo(Vector *dst, Vector *src);
+float Math_IntToFloat(unsigned int n);
 Ent *AI_GetEntity(void *ai);
 int AI_GetRingOutCount(Registry *self);
 Volume *AI_GetRingOut(Registry *self, int i);
 Vector *fn_800B1724(Ent *e);
 int fn_8004D2D8(Vector *p, Vector *planes, int count);
 typedef int (*Pred)(void *elem, int key);
-int fn_801B686C(void *list, int key, Pred pred);
-int fn_801B6768(void *list, void *e);
+int List_Find(void *list, int key, Pred pred);
+int List_Remove(void *list, void *e);
 void fn_8009B994(Volume *v, int on);
 int AI_GetDefendRegionCount(Registry *self);
 DefendVolume *AI_GetDefendRegion(Registry *self, int i);
 int fn_800B13D8(Ent *e);
-void fn_80429090(Vector *out, Vector *a, Vector *dir, float t);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *dir, float t);
 extern Colors lbl_8049B0BC; // 0xFFFF0000, 0xFF00FF00, 0xFF0000FF, 0xFF00FFFF, 0xFFFF00FF, 0xFFFFFF00
 void fn_8014601C(Registry *self);
 
@@ -185,48 +185,48 @@ int fn_80145D24(int elem, int handle)
 
 void fn_80145D8C(register Registry *self)
 {
-    fn_801B60F4(self->lists[0]);
-    fn_801B60F4(self->lists[1]);
-    fn_801B60F4(self->lists[3]);
-    fn_801B60F4(self->lists[2]);
-    fn_801B60F4(self->lists[4]);
+    List_Clear(self->lists[0]);
+    List_Clear(self->lists[1]);
+    List_Clear(self->lists[3]);
+    List_Clear(self->lists[2]);
+    List_Clear(self->lists[4]);
 }
 
 void fn_80145DF8(register Registry *self)
 {
     int i;
-    for (i = 0; i < fn_801B6A44(self->lists[0]); i++) {
-        Volume *v = (Volume *)fn_801B5D3C(self->lists[0], i);
+    for (i = 0; i < List_Count(self->lists[0]); i++) {
+        Volume *v = (Volume *)List_Get(self->lists[0], i);
         if (v) {
             delete v;
         }
     }
     int j;
-    for (j = 0; j < fn_801B6A44(self->lists[1]); j++) {
-        Volume *v = (Volume *)fn_801B5D3C(self->lists[1], j);
+    for (j = 0; j < List_Count(self->lists[1]); j++) {
+        Volume *v = (Volume *)List_Get(self->lists[1], j);
         if (v) {
             delete v;
         }
     }
     int k;
-    for (k = 0; k < fn_801B6A44(self->lists[3]); k++) {
-        Volume *v = (Volume *)fn_801B5D3C(self->lists[3], k);
+    for (k = 0; k < List_Count(self->lists[3]); k++) {
+        Volume *v = (Volume *)List_Get(self->lists[3], k);
         if (v) {
             delete v;
         }
     }
     int l;
-    for (l = 0; l < fn_801B6A44(self->lists[2]); l++) {
-        Volume *v = (Volume *)fn_801B5D3C(self->lists[2], l);
+    for (l = 0; l < List_Count(self->lists[2]); l++) {
+        Volume *v = (Volume *)List_Get(self->lists[2], l);
         if (v) {
             delete v;
         }
     }
-    fn_801B60F4(self->lists[0]);
-    fn_801B60F4(self->lists[1]);
-    fn_801B60F4(self->lists[3]);
-    fn_801B60F4(self->lists[2]);
-    fn_801B60F4(self->lists[5]);
+    List_Clear(self->lists[0]);
+    List_Clear(self->lists[1]);
+    List_Clear(self->lists[3]);
+    List_Clear(self->lists[2]);
+    List_Clear(self->lists[5]);
 }
 
 void fn_80145FE4(register Registry *self)
@@ -237,7 +237,7 @@ void fn_80145FE4(register Registry *self)
 // Rebuilds list 5 from the level's path links that climb more than 1 unit
 void fn_8014601C(register Registry *self)
 {
-    fn_801B60F4(self->lists[5]);
+    List_Clear(self->lists[5]);
     Level *level = fn_80430050(lbl_8052F060);
     for (int i = 0; i < level->nodeCount; i++) {
         PathNode *node = &level->nodes[i];
@@ -256,13 +256,13 @@ void fn_8014601C(register Registry *self)
                 continue;
             }
             if (fn_804445D8(link)) {
-                fn_801B6040(self->lists[5], link);
+                List_Add(self->lists[5], link);
             } else if (fn_804445A4(link)) {
                 Vector dir;
-                fn_80429038(&dir, fn_80444688(fn_80444984(link, 0)), fn_80444688(fn_80444904(link, 0)));
-                fn_8042F76C(&dir);
-                if (fn_8042EBF4(&dir, &lbl_80593DE0) > 0.5) {
-                    fn_801B6040(self->lists[5], link);
+                Vector_Sub(&dir, fn_80444688(fn_80444984(link, 0)), fn_80444688(fn_80444904(link, 0)));
+                Vector_Normalize(&dir);
+                if (Vector_Dot(&dir, &lbl_80593DE0) > 0.5) {
+                    List_Add(self->lists[5], link);
                 }
             }
         }
@@ -272,8 +272,8 @@ void fn_8014601C(register Registry *self)
 // The list-5 link whose midpoint is above pos and 2 to 5 units from it
 void *fn_8014630C(register Registry *self, Vector *pos)
 {
-    for (int i = 0; i < fn_801B6A44(self->lists[5]); i++) {
-        PathLink *link = (PathLink *)fn_801B5D3C(self->lists[5], i);
+    for (int i = 0; i < List_Count(self->lists[5]); i++) {
+        PathLink *link = (PathLink *)List_Get(self->lists[5], i);
         if (!link) {
             continue;
         }
@@ -281,7 +281,7 @@ void *fn_8014630C(register Registry *self, Vector *pos)
             continue;
         }
         Vector mid;
-        fn_80428FE0(&mid, fn_80444688(fn_80444904(link, 0)), fn_80444688(fn_80444984(link, 0)));
+        Vector_Add(&mid, fn_80444688(fn_80444904(link, 0)), fn_80444688(fn_80444984(link, 0)));
         fn_80435530(&mid, 0.5f);
         if (mid.z <= pos->z) {
             continue;
@@ -326,8 +326,8 @@ void fn_80146604(register Volume *self, Vector *p, Vector *out)
         Vector_Copy(&b, &self->to[i]);
         q.z = a.z = b.z = 0.0f;
         Vector c;
-        fn_801BABC8(&q, &a, &b, &c);
-        float d = fn_804290F8(&c, &q);
+        Geom_ClosestOnSegment(&q, &a, &b, &c);
+        float d = Vector_Distance(&c, &q);
         if (d < bestDist) {
             Vector_Copy(&best, &self->normal[i]);
             bestDist = d;
@@ -350,8 +350,8 @@ float fn_801467AC(register Volume *self, Vector *p)
         Vector_Copy(&b, &self->to[i]);
         q.z = a.z = b.z = 0.0f;
         Vector c;
-        fn_801BABC8(&q, &a, &b, &c);
-        float d = fn_804290F8(&c, &q);
+        Geom_ClosestOnSegment(&q, &a, &b, &c);
+        float d = Vector_Distance(&c, &q);
         if (d < bestDist) {
             bestDist = d;
         }
@@ -391,7 +391,7 @@ int fn_80146A88(register Volume *self, Vector *from, Vector *to, Vector *hit)
         Colors colors = lbl_8049B0BC;
         Vector mid;
         fn_80447C38(&mid);
-        fn_80428FE0(&mid, &self->from[i], &self->to[i]);
+        Vector_Add(&mid, &self->from[i], &self->to[i]);
         fn_80435530(&mid, 0.5f);
     }
     Vector p;
@@ -412,7 +412,7 @@ int fn_80146A88(register Volume *self, Vector *from, Vector *to, Vector *hit)
         a.z = b.z = e0.z = e1.z = 0.0f;
         Vector h;
         float t = fn_801BB7EC(&e0, &e1, &a, &b, &h, 0);
-        float d = fn_804290F8(&h, &a);
+        float d = Vector_Distance(&h, &a);
         if (t < 0.1f && d < bestDist) {
             Vector_Copy(&best, &h);
             bestDist = d;
@@ -428,21 +428,21 @@ int fn_80146A88(register Volume *self, Vector *from, Vector *to, Vector *hit)
 // Clips the segment a-b (direction dir) to the side of the plane n.p = d below it; 0 if it lies wholly above
 int fn_80146DA4(Vector *a, Vector *b, Vector *dir, Vector *n, float d)
 {
-    float da = fn_8042EBF4(a, n);
-    float db = fn_8042EBF4(b, n);
+    float da = Vector_Dot(a, n);
+    float db = Vector_Dot(b, n);
     float t;
     float k;
     if (da > d) {
         if (db > d) {
             return 0;
         }
-        k = -fn_8042EBF4(dir, n);
+        k = -Vector_Dot(dir, n);
         t = (da - d) / k;
-        fn_8042FE08(a, dir, t);
+        Vector_AddScaledTo(a, dir, t);
     } else if (db > d) {
-        k = fn_8042EBF4(dir, n);
+        k = Vector_Dot(dir, n);
         t = (d - da) / k;
-        fn_80429090(b, a, dir, t);
+        Vector_AddScaled(b, a, dir, t);
     }
     return 1;
 }
@@ -468,7 +468,7 @@ void fn_80146ED0(Volume *vol)
     unsigned int i;
     float dot;
     for (i = 0; i < n; i++, pl++) {
-        dot = fn_8042EBF4(pl, &lbl_80593DE0);
+        dot = Vector_Dot(pl, &lbl_80593DE0);
         if (dot < -0.5f) {
             ground = pl;
             break;
@@ -482,17 +482,17 @@ void fn_80146ED0(Volume *vol)
     for (unsigned int j = 0; j < n; j++, pl++) {
         Vector nrm;
         Vector_Copy(&nrm, pl);
-        fn_8042F76C(&nrm);
-        dot = fn_8042EBF4(&nrm, &lbl_80593DE0);
+        Vector_Normalize(&nrm);
+        dot = Vector_Dot(&nrm, &lbl_80593DE0);
         if (dot > -0.25f && dot < 0.25f) {
             Vector point;
             Vector dir;
             if (fn_801BBCBC(pl, ground, &point, &dir)) {
                 Vector a;
                 Vector b;
-                fn_80429090(&a, &point, &dir, 1000.0f);
+                Vector_AddScaled(&a, &point, &dir, 1000.0f);
                 fn_80433FFC(&dir);
-                fn_80429090(&b, &point, &dir, 1000.0f);
+                Vector_AddScaled(&b, &point, &dir, 1000.0f);
                 unsigned int k = vol->edgeCount;
                 Vector *from = &vol->from[k];
                 Vector *to = &vol->to[k];
@@ -504,7 +504,7 @@ void fn_80146ED0(Volume *vol)
                 fn_804354B8(normal, fn_8042FB28(pl));
                 fn_80435754(normal, &o->xform);
                 normal->z = 0.0f;
-                fn_8042F76C(normal);
+                Vector_Normalize(normal);
                 vol->edgeCount++;
             }
         }
@@ -524,9 +524,9 @@ void fn_80146ED0(Volume *vol)
             fn_80436100(&a, &inv);
             fn_80436100(&b, &inv);
             Vector_Copy(&d, &b);
-            fn_8042D8A8(&d, &a);
-            fn_8042F76C(&d);
-            dot = fn_8042EBF4(&d, pl);
+            Vector_SubFrom(&d, &a);
+            Vector_Normalize(&d);
+            dot = Vector_Dot(&d, pl);
             if (dot < -0.75f || dot > 0.75f) {
                 if (fn_80146DA4(&a, &b, &d, pl, pl->w)) {
                     fn_80436100(&a, &o->xform);
@@ -540,9 +540,9 @@ void fn_80146ED0(Volume *vol)
     Vector c;
     fn_80447C38(&c);
     for (unsigned int k = 0; k < vol->edgeCount; k++) {
-        fn_8042D854(&c, &vol->from[k]);
+        Vector_AddTo(&c, &vol->from[k]);
     }
-    fn_80435530(&c, 1.0f / fn_8042CE28(vol->edgeCount));
+    fn_80435530(&c, 1.0f / Math_IntToFloat(vol->edgeCount));
     c.z = 0.0f;
     Vector_Copy(&vol->center, &c);
 }
@@ -581,13 +581,13 @@ int fn_801475D8(register Registry *self, void *ai, Vector *pos)
 void fn_801477B0(register Registry *self, int handle, int owner)
 {
     if (fn_800ACFA8(handle)) {
-        int idx = fn_801B686C(self->lists[0], handle, fn_80145CB0);
+        int idx = List_Find(self->lists[0], handle, fn_80145CB0);
         if (idx == -1) {
             DamageVolume *v = new DamageVolume;
             v->handle = handle;
             v->owner = owner;
             fn_80146ED0(v);
-            fn_801B6040(self->lists[0], v);
+            List_Add(self->lists[0], v);
             fn_8009B994(v, 0);
         }
     }
@@ -595,9 +595,9 @@ void fn_801477B0(register Registry *self, int handle, int owner)
 
 void fn_80147884(register Registry *self, int handle)
 {
-    int idx = fn_801B686C(self->lists[0], handle, fn_80145CB0);
+    int idx = List_Find(self->lists[0], handle, fn_80145CB0);
     if (idx != -1) {
-        DamageVolume *v = (DamageVolume *)fn_801B5D3C(self->lists[0], idx);
+        DamageVolume *v = (DamageVolume *)List_Get(self->lists[0], idx);
         if (!v) {
             return;
         }
@@ -605,7 +605,7 @@ void fn_80147884(register Registry *self, int handle)
         if (&e && fn_800B0D64(&e)) {
             fn_8009B994(v, 1);
         }
-        idx = fn_801B6768(self->lists[0], v);
+        idx = List_Remove(self->lists[0], v);
         delete v;
     }
 }
@@ -613,24 +613,24 @@ void fn_80147884(register Registry *self, int handle)
 void fn_80147968(register Registry *self, int owner, int handle)
 {
     if (fn_800ACFA8(handle)) {
-        int idx = fn_801B686C(self->lists[1], handle, fn_80145CB0);
+        int idx = List_Find(self->lists[1], handle, fn_80145CB0);
         DefendVolume *v = new DefendVolume;
         v->handle = handle;
         v->owner = owner;
         fn_80146ED0(v);
-        fn_801B6040(self->lists[1], v);
+        List_Add(self->lists[1], v);
     }
 }
 
 void fn_80147A20(register Registry *self, int owner, int handle)
 {
-    int idx = fn_801B686C(self->lists[1], handle, fn_80145CB0);
+    int idx = List_Find(self->lists[1], handle, fn_80145CB0);
     if (idx != -1) {
-        DefendVolume *v = (DefendVolume *)fn_801B5D3C(self->lists[1], idx);
+        DefendVolume *v = (DefendVolume *)List_Get(self->lists[1], idx);
         if (!v) {
             return;
         }
-        idx = fn_801B6768(self->lists[1], v);
+        idx = List_Remove(self->lists[1], v);
         delete v;
     }
 }
@@ -653,12 +653,12 @@ DefendVolume *fn_80147ACC(register Registry *self, Ent *actor)
 void fn_80147B88(register Registry *self, int handle)
 {
     if (fn_800ACFA8(handle)) {
-        int idx = fn_801B686C(self->lists[2], handle, fn_80145CB0);
+        int idx = List_Find(self->lists[2], handle, fn_80145CB0);
         if (idx == -1) {
             RingOutVolume *v = new RingOutVolume;
             v->handle = handle;
             fn_80146ED0(v);
-            fn_801B6040(self->lists[2], v);
+            List_Add(self->lists[2], v);
         }
     }
 }
@@ -666,12 +666,12 @@ void fn_80147B88(register Registry *self, int handle)
 void fn_80147C40(register Registry *self, int handle)
 {
     if (fn_800ACFA8(handle)) {
-        int idx = fn_801B686C(self->lists[3], handle, fn_80145CB0);
+        int idx = List_Find(self->lists[3], handle, fn_80145CB0);
         if (idx == -1) {
             RooftopVolume *v = new RooftopVolume;
             v->handle = handle;
             fn_80146ED0(v);
-            fn_801B6040(self->lists[3], v);
+            List_Add(self->lists[3], v);
         }
     }
 }
@@ -686,14 +686,14 @@ void fn_80147CF8(register Registry *self, int handle)
     if (!e) {
         return;
     }
-    fn_801B6040(self->lists[4], (void *)handle);
+    List_Add(self->lists[4], (void *)handle);
 }
 
 void fn_80147D68(register Registry *self, int handle)
 {
-    int idx = fn_801B686C(self->lists[4], handle, (Pred)fn_80145D24);
+    int idx = List_Find(self->lists[4], handle, (Pred)fn_80145D24);
     if (idx != -1) {
-        idx = fn_801B6768(self->lists[4], (void *)handle);
+        idx = List_Remove(self->lists[4], (void *)handle);
     }
 }
 }

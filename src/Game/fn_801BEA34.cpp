@@ -21,11 +21,11 @@ public:
 extern "C" {
 float *fn_8042FB28(Vector *v);
 int fn_80171F8C(void);
-float fn_8042EC54(Vector *v);
+float Vector_NormalizeLen(Vector *v);
 void fn_804342EC(Mat *m, void *src);
 void fn_80434368(void *a, void *b, Mat *m);
 void fn_80435754(void *a, Mat *m);
-void fn_8042D768(Vector *v, float x, float y, float z, float w);
+void Float4_Init(Vector *v, float x, float y, float z, float w);
 void fn_8042ACC0(Vec2 *v, float x, float y);
 
 Vector lbl_80593DC0;
@@ -41,7 +41,7 @@ again:
     fn_8042FB28(v)[0] = (float)fn_80171F8C() * 4.656613e-10f * 2.0f - 1.0f;
     fn_8042FB28(v)[1] = (float)fn_80171F8C() * 4.656613e-10f * 2.0f - 1.0f;
     fn_8042FB28(v)[2] = (float)fn_80171F8C() * 4.656613e-10f * 2.0f - 1.0f;
-    if (fn_8042EC54(v) > 1.0)
+    if (Vector_NormalizeLen(v) > 1.0)
         goto again;
 }
 
@@ -69,11 +69,11 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
 {
     if (priority == 65535) {
         if (initialize) {
-            fn_8042D768(&lbl_80593DC0, 1.0f, 0.0f, 0.0f, 1.0f);
-            fn_8042D768(&lbl_80593DD0, 0.0f, 1.0f, 0.0f, 1.0f);
-            fn_8042D768(&lbl_80593DE0, 0.0f, 0.0f, 1.0f, 1.0f);
-            fn_8042D768(&lbl_80593DF0, 0.0f, 0.0f, -1.0f, 1.0f);
-            fn_8042D768(&lbl_80593E00, 0.0f, 0.0f, 0.0f, 1.0f);
+            Float4_Init(&lbl_80593DC0, 1.0f, 0.0f, 0.0f, 1.0f);
+            Float4_Init(&lbl_80593DD0, 0.0f, 1.0f, 0.0f, 1.0f);
+            Float4_Init(&lbl_80593DE0, 0.0f, 0.0f, 1.0f, 1.0f);
+            Float4_Init(&lbl_80593DF0, 0.0f, 0.0f, -1.0f, 1.0f);
+            Float4_Init(&lbl_80593E00, 0.0f, 0.0f, 0.0f, 1.0f);
             fn_8042ACC0(&lbl_8066F528, 0.0f, 0.0f);
         } else {
         }

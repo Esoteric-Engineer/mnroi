@@ -36,23 +36,23 @@ char *strncpy(char *dst, const char *src, unsigned n);
 char *strtok(char *str, const char *delim);
 int stricmp(const char *a, const char *b);
 double atof(const char *s);
-void *fn_801AD324(int size, const char *tag, int line);
-void *fn_801AC988(int size, const char *tag, int line, int align);
-void fn_801ACC0C(void *p);
-void fn_801B4094(char *path, const char *ext);
-int fn_801B3FBC(char *path, const char *ext);
-void *fn_801A8368(const char *path, const char *mode, int flags);
+void *Mem_AllocVM(int size, const char *tag, int line);
+void *Mem_Alloc(int size, const char *tag, int line, int align);
+void Mem_Free(void *p);
+void Path_SetExt(char *path, const char *ext);
+int Path_DefaultExt(char *path, const char *ext);
+void *stdFile_OpenByType(const char *path, const char *mode, int flags);
 void stdFile_Close(void *file);
 void fn_801A953C(void *file);
 int stdFile_Read(void *dst, int size, int count, void *file);
-void fn_801A8C08(char *buf, int size, void *file);
-int fn_801A8C84(void *file);
+void stdFile_Gets(char *buf, int size, void *file);
+int stdFile_Eof(void *file);
 int fn_801A8DC0(void *file);
 void fn_80016570();
 int fn_8008F3B8(char *name);
 void *fn_80198DE4(char *name, int flags);
 void fn_801991FC(void *anim);
-void fn_801B4628(void *registry, void *key, void *value);
+void Hashtable_Add(void *registry, void *key, void *value);
 int fn_80090034(register MotionSet *set, int flags);
 void fn_8008F53C(MotionSet *set);
 int fn_8008F6A0(register MotionSet *set, MotionSet *base);
@@ -78,7 +78,7 @@ extern const char lbl_8048A16C[]; // "Animation:Motions"
 
 extern "C" MotionSet *fn_8008FF48(char *name, int flags, int noParse)
 {
-    MotionSet *set = (MotionSet *)fn_801AD324(0x134, lbl_8048A16C, 0x24E);
+    MotionSet *set = (MotionSet *)Mem_AllocVM(0x134, lbl_8048A16C, 0x24E);
 
     if (!set)
         goto fail;
@@ -120,17 +120,17 @@ extern "C" int fn_80090034(register MotionSet *set, int flags)
         animFlags |= 0x800000;
     strncpy(path, set->name, 0x80);
     path[0x7F] = 0;
-    fn_801B4094(path, "NMS");
-    file = fn_801A8368(path, "rb", 6);
+    Path_SetExt(path, "NMS");
+    file = stdFile_OpenByType(path, "rb", 6);
     if (!file)
         goto fail;
     fn_801A953C(file);
     overlay = set->overlays;
     overlay->n = 0;
-    while (!fn_801A8C84(file)) {
+    while (!stdFile_Eof(file)) {
         motion = &lbl_8054FE10[overlay->n];
-        fn_801A8C08(line, 0x1FF, file);
-        if (fn_801A8C84(file))
+        stdFile_Gets(line, 0x1FF, file);
+        if (stdFile_Eof(file))
             break;
         if (line[0] == ';')
             continue;
@@ -294,13 +294,13 @@ extern "C" void fn_80090A68(char *name, int x)
 
     strncpy(path, name, 0x80);
     path[0x7F] = 0;
-    fn_801B3FBC(path, "NMS");
-    fn_801B4094(path, "msres");
-    file = fn_801A8368(path, "rb", 6);
+    Path_DefaultExt(path, "NMS");
+    Path_SetExt(path, "msres");
+    file = stdFile_OpenByType(path, "rb", 6);
     if (!file)
         return;
     lbl_8066D638 = fn_801A8DC0(file);
-    lbl_8066D63C = lbl_8066D634 = (char *)fn_801AC988(lbl_8066D638, lbl_8048A16C, 0x3EA, 2);
+    lbl_8066D63C = lbl_8066D634 = (char *)Mem_Alloc(lbl_8066D638, lbl_8048A16C, 0x3EA, 2);
     stdFile_Read(lbl_8066D634, lbl_8066D638, 1, file);
     while ((tok = fn_800909C4())) {
         set = fn_80090BF8();
@@ -309,11 +309,11 @@ extern "C" void fn_80090A68(char *name, int x)
         strncpy(set->name, tok, 0x20);
         set->name[0x1F] = 0;
         set->refs = 1;
-        fn_801B4628(lbl_8066B8F4, set->name, set);
+        Hashtable_Add(lbl_8066B8F4, set->name, set);
         set->x130 = x;
     }
     stdFile_Close(file);
-    fn_801ACC0C(lbl_8066D634);
+    Mem_Free(lbl_8066D634);
 }
 
 extern "C" MotionSet *fn_80090BF8()
@@ -328,7 +328,7 @@ extern "C" MotionSet *fn_80090BF8()
     char *tok;
     Motion *motion;
 
-    set = (MotionSet *)fn_801AD324(0x134, lbl_8048A16C, 0x41A);
+    set = (MotionSet *)Mem_AllocVM(0x134, lbl_8048A16C, 0x41A);
     if (!set)
         goto fail;
     memset(set, 0, 0x134);

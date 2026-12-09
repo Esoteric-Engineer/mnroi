@@ -57,17 +57,17 @@ extern int lbl_8066B788;
 extern int lbl_8066B78C;
 
 extern "C" {
-unsigned int fn_8042EFF8(void *p);
+unsigned int Clock_GetGameMs(void *p);
 int fn_800ACFA8(int handle);
 void fn_80046B4C(int actor, Node *node, Rec *rec, int kind);
 void *fn_800B1724(int actor);
-void fn_80429038(Vector *out, Vector *a, void *b);
+void Vector_Sub(Vector *out, Vector *a, void *b);
 void Vector_Copy(Vector *dst, Vector *src);
 float fn_80434040(Vector *v);
 float fn_800B2670(int actor);
-void fn_8042F76C(Vector *v);
+void Vector_Normalize(Vector *v);
 void *fn_800B1750(int actor);
-float fn_8042EBF4(Vector *v, void *b);
+float Vector_Dot(Vector *v, void *b);
 void fn_80435530(Vector *v, float f);
 void fn_80065CB0(int actor, Vector *v);
 void fn_8005A828(int actor, Vector *v);
@@ -89,7 +89,7 @@ void fn_80092550(void *g, int x);
 
 int fn_8003F6C8(Rec *p)
 {
-    unsigned int now = fn_8042EFF8(lbl_80593BE8);
+    unsigned int now = Clock_GetGameMs(lbl_80593BE8);
     int actor = fn_800ACFA8(p->handle);
     if (!actor) {
         if (p->flags & 0x40) {
@@ -123,14 +123,14 @@ int fn_8003F6C8(Rec *p)
     }
     if (p->flags & 0x80) {
         Vector v;
-        fn_80429038(&v, &p->pos, fn_800B1724(actor));
+        Vector_Sub(&v, &p->pos, fn_800B1724(actor));
         Vector flat;
         Vector_Copy(&flat, &v);
         flat.z = 0.0f;
         float d = fn_80434040(&flat);
         d -= fn_800B2670(actor);
-        fn_8042F76C(&v);
-        if (d > 0.1f && fn_8042EBF4(&v, fn_800B1750(actor)) > 0.0f) {
+        Vector_Normalize(&v);
+        if (d > 0.1f && Vector_Dot(&v, fn_800B1750(actor)) > 0.0f) {
             fn_80435530(&v, p->radius);
             fn_80065CB0(actor, &v);
             fn_8005A828(actor, &p->pos);

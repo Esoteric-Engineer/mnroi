@@ -15,7 +15,7 @@ Vector::Vector()
     w = 1.0f;
 }
 
-extern "C" void fn_80428FA8(register Vector *v, register float x, register float y, register float z)
+extern "C" void Vector_Set(register Vector *v, register float x, register float y, register float z)
 {
     v->x = x;
     v->y = y;

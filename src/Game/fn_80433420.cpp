@@ -41,7 +41,7 @@ cAttractMovie::cAttractMovie()
 }
 
 extern "C" char lbl_804F3148[];
-extern "C" void fn_8042A350(void *impl);
+extern "C" void RefBase_AddRef(void *impl);
 
 class Link
 {
@@ -54,6 +54,6 @@ public:
 Link::Link(register const Link &other)
 {
     vptr = lbl_804F3148;
-    fn_8042A350(other.impl);
+    RefBase_AddRef(other.impl);
     impl = other.impl;
 }

@@ -49,7 +49,7 @@ int fn_80466298(Obj *self);
 Driver *fn_804661A8(Obj *self);
 void fn_8019A5B4(Owner *owner, float dt, int a);
 float fn_80433D20(void *record, int id, int slot);
-float fn_80426A84(void *g);
+float Clock_GetGameDelta(void *g);
 float fn_801A6884(float cur, float target, float step);
 extern void *lbl_8066C6C8; // the GLOBALS record
 extern char lbl_80593BE8[];
@@ -76,18 +76,18 @@ extern "C" void fn_801A5F8C(register Obj *self, float dt)
     if (fn_804661A8(self))
         fn_804661A8(self)->update();
     if (self->flags & 0x800000) {
-        self->f54 = fn_801A6884(self->f54, fn_80433D20(lbl_8066C6C8, 0x3B, 0), 2.0f * fn_80426A84(lbl_80593BE8));
+        self->f54 = fn_801A6884(self->f54, fn_80433D20(lbl_8066C6C8, 0x3B, 0), 2.0f * Clock_GetGameDelta(lbl_80593BE8));
         self->flags &= ~0x800000;
     } else if (self->f54 != 1.0f)
-        self->f54 = fn_801A6884(self->f54, 1.0f, 2.0f * fn_80426A84(lbl_80593BE8));
+        self->f54 = fn_801A6884(self->f54, 1.0f, 2.0f * Clock_GetGameDelta(lbl_80593BE8));
     if (self->flags & 0x2000000) {
-        self->f58 = fn_801A6884(self->f58, fn_80433D20(lbl_8066C6C8, 0x3A, 0), 2.0f * fn_80426A84(lbl_80593BE8));
+        self->f58 = fn_801A6884(self->f58, fn_80433D20(lbl_8066C6C8, 0x3A, 0), 2.0f * Clock_GetGameDelta(lbl_80593BE8));
         self->flags &= ~0x2000000;
     } else if (self->f58 != 1.0f)
-        self->f58 = fn_801A6884(self->f58, 1.0f, 2.0f * fn_80426A84(lbl_80593BE8));
+        self->f58 = fn_801A6884(self->f58, 1.0f, 2.0f * Clock_GetGameDelta(lbl_80593BE8));
     if (self->flags & 0x4000000) {
-        self->f5C = fn_801A6884(self->f5C, 0.0f, fn_80426A84(lbl_80593BE8) * 5.0f);
+        self->f5C = fn_801A6884(self->f5C, 0.0f, Clock_GetGameDelta(lbl_80593BE8) * 5.0f);
         self->flags &= ~0x4000000;
     } else if (self->f5C != 1.0f)
-        self->f5C = fn_801A6884(self->f5C, 1.0f, fn_80426A84(lbl_80593BE8) * 5.0f);
+        self->f5C = fn_801A6884(self->f5C, 1.0f, Clock_GetGameDelta(lbl_80593BE8) * 5.0f);
 }

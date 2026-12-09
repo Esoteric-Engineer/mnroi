@@ -31,9 +31,9 @@ typedef struct MotionSet
 extern void *lbl_8066B8F4; // the motion-set registry
 extern void fn_80090F7C(MotionSet *set);
 extern void fn_80091028(MotionSet *set);
-extern void fn_801B4AA8(void *registry, char *key);
+extern void Hashtable_Remove(void *registry, char *key);
 extern void fn_8019A51C(void *anim);
-extern void fn_801ACC44(void *p);
+extern void Mem_FreeVM(void *p);
 
 int fn_8008F53C(register MotionSet *set)
 {
@@ -50,13 +50,13 @@ void fn_8008F59C(register MotionSet *set)
     unsigned int j;
 
     fn_80091028(set);
-    fn_801B4AA8(lbl_8066B8F4, set->name);
+    Hashtable_Remove(lbl_8066B8F4, set->name);
     for (i = 0; i < set->count; i++) {
         if (set->overlays[i].n) {
             for (j = 0; j < set->overlays[i].n; j++)
                 fn_8019A51C(set->overlays[i].items[j].anim);
-            fn_801ACC44(set->overlays[i].items);
+            Mem_FreeVM(set->overlays[i].items);
         }
     }
-    fn_801ACC44(set);
+    Mem_FreeVM(set);
 }

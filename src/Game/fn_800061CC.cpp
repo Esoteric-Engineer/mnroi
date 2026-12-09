@@ -45,32 +45,32 @@ extern "C" {
 char *strcpy(char *dst, const char *src);
 char *strstr(const char *s, const char *find);
 char *fn_80131060(int player);
-void fn_801B738C(char *name);
+void Str_ToLower(char *name);
 void fn_80006450(Hud *self, const char *name);
 int strcmp(const char *a, const char *b);
 int sprintf(char *buf, const char *fmt, ...);
 int fn_802CD41C(void *image, int x, int y, int level);
 void fn_802CD5D8(void *image, int x, int y, int level, int color);
-int fn_80427400();
+int Loc_Instance();
 char *fn_8012EB48(int lang);
 Image *fn_80017FB0(void *res, const char *name);
-int fn_80426B04(void *image);
-int fn_80426B54(void *image);
+int Image_GetWidth(void *image);
+int Image_GetHeight(void *image);
 int fn_80426BA4(void *image);
 int fn_80426BF4(void *image);
-void fn_80426A54(Vec2 *v, float x, float y);
+void Vec2_Set(Vec2 *v, float x, float y);
 int fn_801308C0();
 int fn_8013156C();
-void *fn_801B4284(int capacity, const char *name);
-void fn_801B4764(void *registry, void *key, void *value);
-void *fn_801B4938(void *registry, void *key);
-void fn_801B4524(void *registry, int a);
-void fn_801B5BA8(List *list, int capacity, float grow);
-void fn_801B5C74(List *list, int flags);
-int fn_801B6A44(List *list);
-Image *fn_801B5D3C(List *list, int i);
-void fn_801B6040(List *list, void *item);
-void fn_801B6768(List *list, void *item);
+void *Hashtable_Create(int capacity, const char *name);
+void Hashtable_AddInt(void *registry, void *key, void *value);
+void *Hashtable_FindInt(void *registry, void *key);
+void Hashtable_Destroy(void *registry, int a);
+void List_Init(List *list, int capacity, float grow);
+void List_Destroy(List *list, int flags);
+int List_Count(List *list);
+Image *List_Get(List *list, int i);
+void List_Add(List *list, void *item);
+void List_Remove(List *list, void *item);
 }
 
 extern OverlayInfo lbl_8050F820[13];
@@ -101,8 +101,8 @@ extern "C" void fn_800061CC(register Hud *self)
     }
     strcpy(lbl_8050F820[3].buf, name0);
     strcpy(lbl_8050F820[4].buf, name1);
-    fn_801B738C(lbl_8050F820[3].buf);
-    fn_801B738C(lbl_8050F820[4].buf);
+    Str_ToLower(lbl_8050F820[3].buf);
+    Str_ToLower(lbl_8050F820[4].buf);
     fn_80006450(self, "overlay1");
     if (self->versus) {
         fn_80006450(self, "overlay2");
@@ -127,19 +127,19 @@ extern "C" void fn_8000634C(void *dst, void *src, int dx, int dy, int sx, int sy
 extern "C" void fn_80006450(register Hud *self, const char *name)
 {
     register int unused = 2;
-    int lang = fn_80427400();
+    int lang = Loc_Instance();
     const char *suffix = fn_8012EB48(lang);
     void *dst = fn_80017FB0(self->res, name);
     if (dst == 0) {
         return;
     }
-    float w = fn_80426B04(dst);
-    float h = fn_80426B54(dst);
+    float w = Image_GetWidth(dst);
+    float h = Image_GetHeight(dst);
     int xoff = (((PadState *)lbl_8057E430)->buttons & 4) ? lbl_8066FB70 / 2 : 0;
-    void *reg = fn_801B4284(13, "SOverlayInfo");
+    void *reg = Hashtable_Create(13, "SOverlayInfo");
     char buf[0x50];
     List list;
-    fn_801B5BA8(&list, 13, 1.0f);
+    List_Init(&list, 13, 1.0f);
     const int mode = self->versus ? (fn_801308C0() ? 4 : 2) : 1;
     const int mode2 = self->versus ? (fn_8013156C() ? 8 : 16) : -1;
     int i;
@@ -148,58 +148,58 @@ extern "C" void fn_80006450(register Hud *self, const char *name)
             sprintf(buf, "ovr_%s%s", lbl_8050F820[i].buf, suffix);
             Image *image = fn_80017FB0(self->res, buf);
             if (image) {
-                fn_801B6040(&list, image);
-                fn_801B4764(reg, image, &lbl_8050F820[i]);
+                List_Add(&list, image);
+                Hashtable_AddInt(reg, image, &lbl_8050F820[i]);
             }
         }
     }
     OverlayInfo *info = 0;
     int y = 0;
-    while (fn_801B6A44(&list) > 0) {
+    while (List_Count(&list) > 0) {
         int x = 0;
-        int n = fn_801B6A44(&list);
-        void *best = fn_801B5D3C(&list, 0);
+        int n = List_Count(&list);
+        void *best = List_Get(&list, 0);
         int j;
         for (j = 1; j < n; j++) {
-            void *e = fn_801B5D3C(&list, j);
-            if (fn_80426B04(e) > fn_80426B04(best)) {
+            void *e = List_Get(&list, j);
+            if (Image_GetWidth(e) > Image_GetWidth(best)) {
                 best = e;
             }
         }
-        fn_8000634C(dst, best, x, y, 0, 0, fn_80426B04(best), fn_80426B54(best));
-        info = (OverlayInfo *)fn_801B4938(reg, best);
-        info->width = fn_80426B04(best);
-        info->height = fn_80426B54(best);
-        fn_80426A54(&info->offset, fn_80426BA4(best) + xoff, fn_80426BF4(best));
-        fn_80426A54(&info->uv0, x / w, y / h);
-        fn_80426A54(&info->uv1, (fn_80426B04(best) + x) / w, (fn_80426B54(best) + y) / h);
-        x += fn_80426B04(best) + 2;
-        fn_801B6768(&list, best);
-        int rowHeight = fn_80426B54(best);
+        fn_8000634C(dst, best, x, y, 0, 0, Image_GetWidth(best), Image_GetHeight(best));
+        info = (OverlayInfo *)Hashtable_FindInt(reg, best);
+        info->width = Image_GetWidth(best);
+        info->height = Image_GetHeight(best);
+        Vec2_Set(&info->offset, fn_80426BA4(best) + xoff, fn_80426BF4(best));
+        Vec2_Set(&info->uv0, x / w, y / h);
+        Vec2_Set(&info->uv1, (Image_GetWidth(best) + x) / w, (Image_GetHeight(best) + y) / h);
+        x += Image_GetWidth(best) + 2;
+        List_Remove(&list, best);
+        int rowHeight = Image_GetHeight(best);
         int more = 1;
         while (more) {
             void *fit = 0;
-            n = fn_801B6A44(&list);
+            n = List_Count(&list);
             int k;
             for (k = 0; k < n; k++) {
-                void *e = fn_801B5D3C(&list, k);
-                if (fn_80426B04(e) <= fn_80426B04(dst) - x && (fit == 0 || fn_80426B04(e) > fn_80426B04(fit))) {
+                void *e = List_Get(&list, k);
+                if (Image_GetWidth(e) <= Image_GetWidth(dst) - x && (fit == 0 || Image_GetWidth(e) > Image_GetWidth(fit))) {
                     fit = e;
                 }
             }
             if (fit) {
-                fn_8000634C(dst, fit, x, y, 0, 0, fn_80426B04(fit), fn_80426B54(fit));
-                info = (OverlayInfo *)fn_801B4938(reg, fit);
-                info->width = fn_80426B04(fit);
-                info->height = fn_80426B54(fit);
-                fn_80426A54(&info->offset, fn_80426BA4(fit) + xoff, fn_80426BF4(fit));
-                fn_80426A54(&info->uv0, x / w, y / h);
-                fn_80426A54(&info->uv1, (fn_80426B04(fit) + x) / w, (fn_80426B54(fit) + y) / h);
-                x += fn_80426B04(fit) + 2;
-                if (fn_80426B54(fit) > rowHeight) {
-                    rowHeight = fn_80426B54(fit);
+                fn_8000634C(dst, fit, x, y, 0, 0, Image_GetWidth(fit), Image_GetHeight(fit));
+                info = (OverlayInfo *)Hashtable_FindInt(reg, fit);
+                info->width = Image_GetWidth(fit);
+                info->height = Image_GetHeight(fit);
+                Vec2_Set(&info->offset, fn_80426BA4(fit) + xoff, fn_80426BF4(fit));
+                Vec2_Set(&info->uv0, x / w, y / h);
+                Vec2_Set(&info->uv1, (Image_GetWidth(fit) + x) / w, (Image_GetHeight(fit) + y) / h);
+                x += Image_GetWidth(fit) + 2;
+                if (Image_GetHeight(fit) > rowHeight) {
+                    rowHeight = Image_GetHeight(fit);
                 }
-                fn_801B6768(&list, fit);
+                List_Remove(&list, fit);
                 more = 1;
             } else {
                 more = 0;
@@ -207,8 +207,8 @@ extern "C" void fn_80006450(register Hud *self, const char *name)
         }
         y += rowHeight + 2;
     }
-    fn_801B4524(reg, 0);
-    fn_801B5C74(&list, 2);
+    Hashtable_Destroy(reg, 0);
+    List_Destroy(&list, 2);
 }
 
 // Read by fn_80007168 (unmatched); defined here so the .rodata claim ends 8-aligned.

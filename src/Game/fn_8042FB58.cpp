@@ -37,7 +37,7 @@ extern "C" void fn_8042FBE4(register unsigned int *p)
     p[1] = SWAP32(p[1]);
 }
 
-extern "C" void fn_8042FC74(register unsigned int *p)
+extern "C" void ByteSwap32x4(register unsigned int *p)
 {
     p[0] = SWAP32(p[0]);
     p[1] = SWAP32(p[1]);

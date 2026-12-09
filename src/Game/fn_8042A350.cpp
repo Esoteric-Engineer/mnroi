@@ -25,12 +25,12 @@ struct Raw
     const void *vptr;
 };
 
-extern "C" void fn_8042A350(register Raw *self)
+extern "C" void RefBase_AddRef(register Raw *self)
 {
     self->ref++;
 }
 
-extern "C" void fn_8042A37C(register RefBase *self)
+extern "C" void RefBase_Release(register RefBase *self)
 {
     self->ref--;
     if (self->ref == 0) {
@@ -38,13 +38,13 @@ extern "C" void fn_8042A37C(register RefBase *self)
     }
 }
 
-extern "C" int fn_8042A400(register void *self, register int owner, register int key)
+extern "C" int Handle_MakeKey(register void *self, register int owner, register int key)
 {
     return owner % 0x10000 << 16 | key % 0x10000;
 }
 
-extern "C" Raw *fn_8042A744(Raw *self);
-extern "C" void fn_8042A780(Raw *self, int inChrg);
+extern "C" Raw *RefBase_Init(Raw *self);
+extern "C" void RefBase_Destroy(Raw *self, int inChrg);
 
 #define ALIAS(sym) __asm__(".text\n\t.globl " #sym "\n\t.type " #sym ",@function\n" #sym ":");
 #define SIZE(sym, n) __asm__(".size " #sym ", " #n);
@@ -52,13 +52,13 @@ extern "C" void fn_8042A780(Raw *self, int inChrg);
 #define DTOR(dtor)                                                                                 \
     extern "C" void dtor(register Raw *self, register int inChrg)                                  \
     {                                                                                              \
-        fn_8042A780(self, inChrg);                                                                 \
+        RefBase_Destroy(self, inChrg);                                                                 \
     }
 
 #define CTOR(ctor, vt)                                                                             \
     extern "C" Raw *ctor(register Raw *self)                                                       \
     {                                                                                              \
-        fn_8042A744(self);                                                                         \
+        RefBase_Init(self);                                                                         \
         self->vptr = vt;                                                                           \
         return self;                                                                               \
     }
@@ -78,14 +78,14 @@ CTOR(fn_8042A66C, lbl_804F2F70)
 DTOR(fn_8042A6B8)
 CTOR(fn_8042A6F8, lbl_804F2F48)
 
-extern "C" Raw *fn_8042A744(register Raw *self)
+extern "C" Raw *RefBase_Init(register Raw *self)
 {
     self->vptr = lbl_804F3010;
     self->ref = 1;
     return self;
 }
 
-extern "C" void fn_8042A780(register Raw *self, register int inChrg)
+extern "C" void RefBase_Destroy(register Raw *self, register int inChrg)
 {
     self->vptr = lbl_804F3010;
     if (inChrg & 1) {

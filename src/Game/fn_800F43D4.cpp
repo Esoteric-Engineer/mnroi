@@ -8,7 +8,7 @@ public:
     float z;
     float w;
     Vector();
-    Vector(float a, float b, float c, float d) __asm__("fn_8042D768");
+    Vector(float a, float b, float c, float d) __asm__("Float4_Init");
 } __attribute__((aligned(8)));
 
 class Volume
@@ -151,9 +151,9 @@ int fn_800A4130(void *a);
 void *fn_8009AD80(void *a);
 unsigned char fn_8009AB64(void *a);
 int fn_801A5104(void *model, unsigned char kind, unsigned short index, Vector *out, void *world);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
-float fn_8042EC54(Vector *v);
-void fn_80429090(Vector *out, Vector *a, Vector *b, float s);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
+float Vector_NormalizeLen(Vector *v);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
 void fn_8004E9C8(Query *q);
 void fn_80434C88(Query *q);
 void fn_80434CDC(Query *q, int bit);
@@ -166,7 +166,7 @@ void *fn_80434C2C(Slot *s);
 int fn_800B13D8(void *a);
 void fn_800E7A4C(void *self, void *a, Vector *b, Vector *c, int d, unsigned char e, int f, int g, int h, int i);
 void Vector_Copy(Vector *dst, Vector *src);
-unsigned int fn_8042EFF8(void *g);
+unsigned int Clock_GetGameMs(void *g);
 int fn_80095BC4(void *g);
 void fn_80438928(Segment *s, Vector *a, Vector *b, float f);
 void fn_80447670(Segment *s, Vector *a, Vector *b);
@@ -185,13 +185,13 @@ void *fn_80085928(void *a);
 int fn_800CCC28(void *a);
 float fn_800B2670(void *a);
 Vector *fn_800B1724(void *a);
-void fn_8042D854(Vector *a, Vector *b);
+void Vector_AddTo(Vector *a, Vector *b);
 Vector *fn_804471A8(void *p);
 Vector *fn_80437168(void *p);
 int fn_80437194(void *p);
 int fn_80447724(Volume *v);
-void fn_8042F76C(Vector *v);
-float fn_80426A84(void *g);
+void Vector_Normalize(Vector *v);
+float Clock_GetGameDelta(void *g);
 void fn_800B16D8(void *a, Vector *out);
 int fn_8004A758(Vector *a, Vector *b, float r, int c, Placement *p, void *d, int e, int f, int g);
 void *fn_80048A74(Placement *p);
@@ -226,7 +226,7 @@ void fn_800F4664(register Volume *self, Vector *from, Vector *to)
 {
     Vector_Copy(&self->lastFrom, from);
     Vector_Copy(&self->lastTo, to);
-    self->started = fn_8042EFF8(lbl_80593BE8);
+    self->started = Clock_GetGameMs(lbl_80593BE8);
 }
 
 int fn_800F46D8(register Volume *self)
@@ -248,10 +248,10 @@ int fn_800F46D8(register Volume *self)
             return 0;
     }
     Vector dir;
-    fn_80429038(&dir, &to, &from);
-    float len = fn_8042EC54(&dir);
+    Vector_Sub(&dir, &to, &from);
+    float len = Vector_NormalizeLen(&dir);
     Vector mid;
-    fn_80429090(&mid, &from, &dir, len * 0.5f);
+    Vector_AddScaled(&mid, &from, &dir, len * 0.5f);
     Query q;
     fn_8004E9C8(&q);
     fn_80434C88(&q);
@@ -305,10 +305,10 @@ int fn_800F4B58(register Volume *self)
             return 0;
     }
     Vector dir;
-    fn_80429038(&dir, &to, &from);
-    float len = fn_8042EC54(&dir);
+    Vector_Sub(&dir, &to, &from);
+    float len = Vector_NormalizeLen(&dir);
     Vector mid;
-    fn_80429090(&mid, &from, &dir, len * 0.5f);
+    Vector_AddScaled(&mid, &from, &dir, len * 0.5f);
     Query q;
     fn_8004E9C8(&q);
     fn_80434C88(&q);
@@ -369,7 +369,7 @@ int fn_800F4B58(register Volume *self)
                     Vector offset(0.0f, 0.0f, fn_800B2670(target), 1.0f);
                     Vector pos;
                     Vector_Copy(&pos, fn_800B1724(target));
-                    fn_8042D854(&pos, &offset);
+                    Vector_AddTo(&pos, &offset);
                     fn_800E7A4C(self->owner, target, &pos, &normal, tier, 0, 1, self->fromKind, self->fromIndex, data);
                 } else {
                     fn_800E7A4C(self->owner, target, fn_804471A8(fn_804374E8(&res)), fn_80437168(fn_804374E8(&res)), tier, 0, 1, self->fromKind, self->fromIndex, data);
@@ -380,11 +380,11 @@ int fn_800F4B58(register Volume *self)
                 continue;
             }
             if (!fn_80447724(self)) {
-                fn_80429038(&c, &self->lastTo, &self->lastFrom);
-                fn_8042F76C(&c);
+                Vector_Sub(&c, &self->lastTo, &self->lastFrom);
+                Vector_Normalize(&c);
                 for (t = len; t > 0.0f; t -= 0.3f) {
-                    fn_80429090(&a, &self->lastFrom, &c, t);
-                    fn_80429090(&b, &from, &dir, t);
+                    Vector_AddScaled(&a, &self->lastFrom, &c, t);
+                    Vector_AddScaled(&b, &from, &dir, t);
                     fn_80447670(&seg, &a, &b);
                     fn_80447504(&res, &seg);
                     if (body && !lbl_8066BA84) {
@@ -404,7 +404,7 @@ int fn_800F4B58(register Volume *self)
                             Vector offset(0.0f, 0.0f, fn_800B2670(target), 1.0f);
                             Vector pos;
                             Vector_Copy(&pos, fn_800B1724(target));
-                            fn_8042D854(&pos, &offset);
+                            Vector_AddTo(&pos, &offset);
                             fn_800E7A4C(self->owner, target, &pos, &normal, tier, 0, fn_80437194(fn_804374E8(&res)), self->fromKind, self->fromIndex, data);
                         } else {
                             fn_800E7A4C(self->owner, target, fn_804471A8(fn_804374E8(&res)), fn_80437168(fn_804374E8(&res)), tier, 0, fn_80437194(fn_804374E8(&res)), self->fromKind, self->fromIndex, data);
@@ -419,7 +419,7 @@ int fn_800F4B58(register Volume *self)
         }
     }
     if (self->cooldown > 0.0f) {
-        self->cooldown = self->cooldown - fn_80426A84(lbl_80593BE8);
+        self->cooldown = self->cooldown - Clock_GetGameDelta(lbl_80593BE8);
     } else if (!hit && self->cooldown <= 0.0f) {
         Placement p;
         Vector unused0;
@@ -428,9 +428,9 @@ int fn_800F4B58(register Volume *self)
         fn_800B16D8(actor, &start);
         start.z = mid.z;
         Vector ray;
-        fn_80429038(&ray, &mid, &start);
+        Vector_Sub(&ray, &mid, &start);
         ray.z = 0.0f;
-        float r = fn_8042EC54(&ray) + 0.2f;
+        float r = Vector_NormalizeLen(&ray) + 0.2f;
         int found = fn_8004A758(&start, &ray, r, 1, &p, fn_800B24AC(actor), 0, 0, 10);
         if (found) {
             void *target = fn_80048A74(&p);

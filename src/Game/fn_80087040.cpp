@@ -69,7 +69,7 @@ extern "C" {
 extern void *memset(void *dst, int c, unsigned n);
 extern void __builtin_delete(void *p);
 
-extern void fn_801ACE74(const char *name);
+extern void Mem_SetTag(const char *name);
 extern int fn_800887AC(register ScriptTable *table, const char *path);
 extern int fn_80087938(ScriptTable *table, int index);
 extern void Script_Destroy(void *script);
@@ -119,12 +119,12 @@ extern int strspn(const char *s, const char *accept);
 extern char *strlwr(char *s);
 extern int atoi(const char *s);
 extern double atof(const char *s);
-extern void *fn_801A8368(const char *name, const char *mode, int flags); // open a text file
+extern void *stdFile_OpenByType(const char *name, const char *mode, int flags); // open a text file
 extern void stdFile_Close(void *file);
-extern int fn_801A8C08(char *buf, int size, void *file);                 // read one line
-extern int fn_801A8C84(void *file);                                      // at end of file
+extern int stdFile_Gets(char *buf, int size, void *file);                 // read one line
+extern int stdFile_Eof(void *file);                                      // at end of file
 extern void fn_801A953C(void *file);
-extern void fn_801B738C(char *name);
+extern void Str_ToLower(char *name);
 extern void fn_80442918(NameTable *rec, char *name);
 extern void fn_80442964(NameTable *rec, char *name);
 extern void fn_804429B4(NameTable *rec, char *name);
@@ -185,13 +185,13 @@ extern "C" int fn_80087040(void)
         return 0;
     }
     fn_80087658(&lbl_8054ED80);
-    fn_801ACE74("GAME:CHRONS");
+    Mem_SetTag("GAME:CHRONS");
     fn_800887AC(&lbl_8054ED80, "clashsp.nsc");
-    fn_801ACE74("\0"); // not "", which would pool with the parser's
+    Mem_SetTag("\0"); // not "", which would pool with the parser's
     fn_80087658(&lbl_8054EF38);
-    fn_801ACE74("GAME:CHRONS");
+    Mem_SetTag("GAME:CHRONS");
     fn_800887AC(&lbl_8054EF38, "clashmp.nsc");
-    fn_801ACE74("\0");
+    Mem_SetTag("\0");
     lbl_8066B8D0 = 1;
     return 1;
 }
@@ -672,7 +672,7 @@ extern "C" int fn_800887AC(register ScriptTable *table, const char *path)
     int rewards[4];
     unsigned int value;
 
-    file = fn_801A8368(path, "rt", 9);
+    file = stdFile_OpenByType(path, "rt", 9);
     if (file == 0) {
         return 0;
     }
@@ -681,9 +681,9 @@ extern "C" int fn_800887AC(register ScriptTable *table, const char *path)
     table->count = 0;
     fn_801A953C(file);
 
-    while (!fn_801A8C84(file)) {
+    while (!stdFile_Eof(file)) {
         lineNo++;
-        if (fn_801A8C08(line, 0x1FF, file) == 0) {
+        if (stdFile_Gets(line, 0x1FF, file) == 0) {
             break;
         }
         if (line[0] == ';' || line[0] == '#' || (line[0] == '/' && line[1] == '/')) {
@@ -844,11 +844,11 @@ extern "C" int fn_800887AC(register ScriptTable *table, const char *path)
         } else if (strcmp(key, "boss") == 0) {
             n = sscanf(line, "%s %s %s", key, p1, p2);
             if (n == 2) {
-                fn_801B738C(p1);
+                Str_ToLower(p1);
                 sprintf(p3, "plr_%s", p1);
                 fn_804430AC(rec, p3);
             } else if (n == 3) {
-                fn_801B738C(p2);
+                Str_ToLower(p2);
                 sprintf(p3, "plr_alt%s", p2);
                 fn_804430AC(rec, p3);
             } else {

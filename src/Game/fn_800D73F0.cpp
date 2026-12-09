@@ -82,7 +82,7 @@ int fn_800B0CC0(void *p);
 Vector *fn_800B1724(Ent &actor);
 Vector *fn_800B1750(Ent &actor);
 void Vector_Copy(Vector *dst, Vector *src);
-void fn_8042FE08(Vector *out, Vector *dir, float t);
+void Vector_AddScaledTo(Vector *out, Vector *dir, float t);
 int fn_8010CDCC(Ent &self, int event, void *target, int a3, int a4, int a5, int a6);
 void fn_800D5514(void *self);
 void *fn_800B1478(void *p);
@@ -99,11 +99,11 @@ void fn_80065F28(void *p, int v);
 PBody *fn_800B24AC(void *p);
 void *fn_80318E84(void *p);
 void fn_80434BA4(Vector *out, void *v);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
-float fn_8042EC54(Vector *v);
-int fn_801BCB08(Vector *a, Vector *b, float f1, float f2, float *o1, float *o2);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
+float Vector_NormalizeLen(Vector *v);
+int Math_LaunchAngles(Vector *a, Vector *b, float f1, float f2, float *o1, float *o2);
 float *fn_8042FB28(void *p);
-float fn_8042FE6C(Vector *v);
+float Vector_Heading(Vector *v);
 void fn_801BEBBC(Vector *out, void *basis, Vector *in);
 void fn_80435530(Vector *v, float f);
 int fn_800664C0(Ent &actor);
@@ -115,10 +115,10 @@ void fn_800B0738(void *p);
 void fn_80065CB0(Ent &actor, Vector *v);
 float fn_8043D930(void *p);
 void fn_8006668C(Ent &actor, float v);
-int fn_8042EFF8(void *p);
+int Clock_GetGameMs(void *p);
 void fn_8007FD34(void *a, void *b);
 void fn_80067050(Ent &actor, Vector *v);
-float fn_804290F8(Vector *a, Vector *b);
+float Vector_Distance(Vector *a, Vector *b);
 void fn_800BD2D0(void *self, int handle);
 double __ieee754_sqrt(double x);
 }
@@ -134,7 +134,7 @@ extern "C" int fn_800D73F0(register Obj *self, int unused, int type, int value, 
             Vector_Copy(&v30, fn_800B1724(obj));
         } else {
             Vector_Copy(&v30, fn_800B1724(*Entity_GetActor(self)));
-            fn_8042FE08(&v30, fn_800B1750(*Entity_GetActor(self)), 10.0f);
+            Vector_AddScaledTo(&v30, fn_800B1750(*Entity_GetActor(self)), 10.0f);
             v30.z += 3.0f;
         }
         if (f28)
@@ -174,16 +174,16 @@ extern "C" int fn_800D73F0(register Obj *self, int unused, int type, int value, 
             float f88;
             float f8c;
             f54->s5(&v60, 0);
-            fn_80429038(&v70, &v60, &v30);
-            f8c = fn_8042EC54(&v70);
-            if (!fn_801BCB08(&v30, &v60, f58, 20.0f, &f84, &f88))
+            Vector_Sub(&v70, &v60, &v30);
+            f8c = Vector_NormalizeLen(&v70);
+            if (!Math_LaunchAngles(&v30, &v60, f58, 20.0f, &f84, &f88))
                 return 0;
             f80 = f84;
             if (f80 < -50.0f)
                 return 0;
             Vector v90;
             *fn_8042FB28(&v90) = f80;
-            fn_8042FB28(&v90)[2] = fn_8042FE6C(&v70);
+            fn_8042FB28(&v90)[2] = Vector_Heading(&v70);
             fn_8042FB28(&v90)[1] = 0.0f;
             fn_801BEBBC(&v40, lbl_80593DD0, &v90);
             fn_80435530(&v40, f58);
@@ -198,7 +198,7 @@ extern "C" int fn_800D73F0(register Obj *self, int unused, int type, int value, 
             obj.f2DC = fn_8043D930(fn_800B24AC(&obj)->m());
             fn_8006668C(obj, 0.0f);
             obj.flags |= 0x20000;
-            obj.f2E0 = fn_8042EFF8(lbl_80593BE8) + 0x1F4;
+            obj.f2E0 = Clock_GetGameMs(lbl_80593BE8) + 0x1F4;
             fn_8007FD34(&obj, Entity_GetActor(self));
             obj.s28(0);
             Vector va0;
@@ -210,7 +210,7 @@ extern "C" int fn_800D73F0(register Obj *self, int unused, int type, int value, 
             fn_80067050(obj, &va0);
             va0.z = 0.0f;
             Vector_Copy(&vb0, fn_800B1724(obj));
-            t = fn_804290F8(&vc0, &vb0) / (float)__ieee754_sqrt(va0.x * va0.x + va0.y * va0.y);
+            t = Vector_Distance(&vc0, &vb0) / (float)__ieee754_sqrt(va0.x * va0.x + va0.y * va0.y);
             t = t * 1000.0f;
             t = t + 250.0f;
             fn_800BD2D0(self, (unsigned int)t);

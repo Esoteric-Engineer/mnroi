@@ -60,14 +60,14 @@ extern char lbl_8064AA80[];
 
 extern "C" {
 char *strncpy(char *d, const char *s, unsigned int n);
-void fn_804306D8(Vec4 *out, int *in);
+void Vector_ToPoint4(Vec4 *out, int *in);
 void fn_8044513C(char *dst, Vec4 *v);
 void fn_80445BF8(char *dst, Vec4 *v);
 int fn_800AECF4(Ent *self, char *rec, int flag);
-int fn_8042EFF8(char *g);
+int Clock_GetGameMs(char *g);
 int fn_801A0814(int *s, int n);
 void *fn_800B11C8(Ent *self);
-void *fn_801AC988(int size, const char *tag, int line, int flags);
+void *Mem_Alloc(int size, const char *tag, int line, int flags);
 void fn_800B1D20(Ent *self);
 void fn_800AFCA0(Ent *self);
 void fn_800AFCD0(Ent *self);
@@ -85,13 +85,13 @@ extern "C" int fn_800AE534(register Ent *self, Prop *prop, Scene *scene)
     switch (prop->id) {
     case 1: {
         Vec4 v;
-        fn_804306D8(&v, &prop->v.i);
+        Vector_ToPoint4(&v, &prop->v.i);
         fn_8044513C(self->vec78, &v);
         break;
     }
     case 2: {
         Vec4 v;
-        fn_804306D8(&v, &prop->v.i);
+        Vector_ToPoint4(&v, &prop->v.i);
         fn_80445BF8(self->vec78, &v);
         break;
     }
@@ -103,7 +103,7 @@ extern "C" int fn_800AE534(register Ent *self, Prop *prop, Scene *scene)
     }
     case 4:
         if (prop->v.i)
-            self->f28 = fn_8042EFF8(lbl_80593BE8) + prop->v.i;
+            self->f28 = Clock_GetGameMs(lbl_80593BE8) + prop->v.i;
         break;
     case 0xF:
         self->f174 = fn_801A0814(&prop->v.i, 0x10);
@@ -111,7 +111,7 @@ extern "C" int fn_800AE534(register Ent *self, Prop *prop, Scene *scene)
     case 0x1F:
         self->f2C = prop->v.i;
         if (fn_800B11C8(self)) {
-            self->f15C = fn_801AC988(0xF, "Game:Objects", 0x56B, 1);
+            self->f15C = Mem_Alloc(0xF, "Game:Objects", 0x56B, 1);
             self->f160 = 0;
         }
         break;

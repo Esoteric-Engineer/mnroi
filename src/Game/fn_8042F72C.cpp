@@ -31,7 +31,7 @@ struct Flags
     unsigned int bits;
 };
 
-extern "C" void fn_8042A7D8(float deg, float *s, float *c);
+extern "C" void Math_SinCosDeg(float deg, float *s, float *c);
 extern "C" double __ieee754_sqrt(double x);
 
 __asm__(".text\n\t.globl fn_8042F72C\n\t.type fn_8042F72C,@function\nfn_8042F72C:");
@@ -40,7 +40,7 @@ Plane::Plane()
 }
 __asm__(".size fn_8042F72C, 0x40");
 
-extern "C" void fn_8042F76C(register Vector *self)
+extern "C" void Vector_Normalize(register Vector *self)
 {
     float len = __ieee754_sqrt(self->x * self->x + self->y * self->y + self->z * self->z);
     if (len != 0.0f)
@@ -52,11 +52,11 @@ extern "C" void fn_8042F76C(register Vector *self)
     }
 }
 
-extern "C" void fn_8042F838(register Vector *out, register Vector *v, register float deg)
+extern "C" void Vector_RotateZ(register Vector *out, register Vector *v, register float deg)
 {
     float c;
     float s;
-    fn_8042A7D8(deg, &s, &c);
+    Math_SinCosDeg(deg, &s, &c);
     out->x = c * v->x + -s * v->y;
     out->y = s * v->x + c * v->y;
     out->z = v->z;
@@ -67,13 +67,13 @@ extern "C" void fn_8042F8D8(register Vector *out, register Vector *v, register f
     Matrix unused;
     float s;
     float c;
-    fn_8042A7D8(deg, &s, &c);
+    Math_SinCosDeg(deg, &s, &c);
     out->x = c * v->x + s * v->z;
     out->y = v->y;
     out->z = -s * v->x + c * v->z;
 }
 
-extern "C" void fn_8042F984(register Vector *out, register Vector *a, register Vector *b)
+extern "C" void Vector_Cross(register Vector *out, register Vector *a, register Vector *b)
 {
     out->x = a->y * b->z - a->z * b->y;
     out->y = a->z * b->x - a->x * b->z;

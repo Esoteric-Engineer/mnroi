@@ -144,8 +144,8 @@ float fn_80464344(void *ai);
 unsigned int fn_8015EA6C(int n, float *w);
 void *fn_800B1724(Ent &e);
 void Vector_Copy(Vector *dst, void *src);
-void fn_80429038(Vector *out, void *a, Vector *b);
-float fn_8042EC54(Vector *v);
+void Vector_Sub(Vector *out, void *a, Vector *b);
+float Vector_NormalizeLen(Vector *v);
 float fn_800B2670(Ent &e);
 void *fn_800B24AC(Ent &e);
 void *fn_800B1CC8(Ent &e);
@@ -156,11 +156,11 @@ void *fn_800E9AF8(void *actor, float a, float b, float c, int d, void *e);
 int fn_800B0C58(Ent &e);
 void *AI_GetTargetList(void *ai);
 void fn_8014F7B0(void *rec, int v);
-void fn_8042D8A8(Vector *dst, void *src);
+void Vector_SubFrom(Vector *dst, void *src);
 void *AI_GetMoverMoveDest(char *p);
 float fn_8015E580(void *a, void *b);
 void *fn_800B1750(Ent &e);
-float fn_8042EBF4(Vector *v, void *w);
+float Vector_Dot(Vector *v, void *w);
 int fn_801600DC(void *ai, int kind, float f);
 void fn_8015105C(BrainSelf *brain, int id);
 int fn_8009B04C(Ent &e);
@@ -453,8 +453,8 @@ extern "C" int fn_80160950(register TaskSelf *self)
                     Vector dir;
                     Vector_Copy(&from, fn_800B1724(*AI_GetEntity(self->ai)));
                     from.z += 1.0f;
-                    fn_80429038(&dir, fn_800B1724(*fn_80134870(self->ai)), &from);
-                    float len = fn_8042EC54(&dir);
+                    Vector_Sub(&dir, fn_800B1724(*fn_80134870(self->ai)), &from);
+                    float len = Vector_NormalizeLen(&dir);
                     len -= fn_800B2670(*fn_80134870(self->ai));
                     if (!fn_8004A9CC(&from, &dir, len, 0x8000, 0, fn_800B24AC(*AI_GetEntity(self->ai)),
                                      fn_800B1CC8(*AI_GetEntity(self->ai)), 0, 3))
@@ -609,16 +609,16 @@ extern "C" int fn_80161754(register TaskSelf *self)
     if (t) {
         Vector v;
         Vector_Copy(&v, fn_800B1724(*t));
-        fn_8042D8A8(&v, fn_800B1724(*AI_GetEntity(self->ai)));
+        Vector_SubFrom(&v, fn_800B1724(*AI_GetEntity(self->ai)));
         v.z = 0.0f;
-        float dist = fn_8042EC54(&v);
+        float dist = Vector_NormalizeLen(&v);
         float d2 = fn_8015E580(fn_800B1724(*AI_GetEntity(self->ai)), AI_GetMoverMoveDest(AI_GetMover(self->ai)));
         if (!(dist > fn_800B1884(*AI_GetEntity(self->ai), 0xD4)) && !(dist < fn_800B1884(*AI_GetEntity(self->ai), 0xD2))) {
         } else {
             fn_8014B63C(AI_GetMover(self->ai), fn_800B13D8(*t), 0);
         }
         if (!fn_80151430(self->brain)) {
-            float dot = fn_8042EBF4(&v, fn_800B1750(*AI_GetEntity(self->ai)));
+            float dot = Vector_Dot(&v, fn_800B1750(*AI_GetEntity(self->ai)));
             if (dot > 0.99f && dist <= fn_800B1884(*AI_GetEntity(self->ai), 0xD4) + 2.0f
                 && dist >= fn_800B1884(*AI_GetEntity(self->ai), 0xD2)) {
                 float len = dist - MAX(ABS(t->f60 - t->f50), ABS(t->f64 - t->f54));
@@ -745,15 +745,15 @@ extern "C" int fn_801622DC(register TaskSelf *self)
         }
         Vector v;
         Vector_Copy(&v, fn_800B1724(*t));
-        fn_8042D8A8(&v, fn_800B1724(*AI_GetEntity(self->ai)));
+        Vector_SubFrom(&v, fn_800B1724(*AI_GetEntity(self->ai)));
         v.z = 0.0f;
-        float dist = fn_8042EC54(&v);
+        float dist = Vector_NormalizeLen(&v);
         if (!(dist > fn_800B1884(*AI_GetEntity(self->ai), 0xD4)) && !(dist < fn_800B1884(*AI_GetEntity(self->ai), 0xD2))) {
         } else {
             fn_8014B63C(AI_GetMover(self->ai), fn_800B13D8(*t), 0);
         }
         if (!fn_80151430(self->brain)) {
-            float dot = fn_8042EBF4(&v, fn_800B1750(*AI_GetEntity(self->ai)));
+            float dot = Vector_Dot(&v, fn_800B1750(*AI_GetEntity(self->ai)));
             if (dot > 0.95f && dist <= fn_800B1884(*AI_GetEntity(self->ai), 0xD4)) {
                 float len = dist - MAX(ABS(t->f60 - t->f50), ABS(t->f64 - t->f54));
                 if (!fn_8004A9CC((Vector *)fn_800B1724(*AI_GetEntity(self->ai)), &v, len, 0x1F, 0,
@@ -1070,8 +1070,8 @@ extern "C" int fn_80162F80(register TaskSelf *self)
                     Vector dir;
                     Vector_Copy(&from, fn_800B1724(*AI_GetEntity(self->ai)));
                     from.z += 1.0f;
-                    fn_80429038(&dir, fn_800B1724(*fn_80134870(self->ai)), &from);
-                    float len = fn_8042EC54(&dir);
+                    Vector_Sub(&dir, fn_800B1724(*fn_80134870(self->ai)), &from);
+                    float len = Vector_NormalizeLen(&dir);
                     len -= fn_800B2670(*fn_80134870(self->ai));
                     int clear = !fn_8004A9CC(&from, &dir, len, 0x8000, 0, fn_800B24AC(*AI_GetEntity(self->ai)),
                                              fn_800B1CC8(*AI_GetEntity(self->ai)), 0, 3);

@@ -13,7 +13,7 @@ extern "C" {
 void fn_800FE6AC(void *text, int n);
 void fn_800FE7E0(void *text, int inChrg);
 void *fn_800FE284(int id);
-void fn_80426E88(void *text, void *font);
+void Text_SetFont(void *text, void *font);
 void fn_80101188(void *text, float size);
 void fn_80100CAC(void *text, const char *s);
 unsigned int fn_80100514(void *text, float scale);
@@ -97,7 +97,7 @@ void fn_801B6FCC(register CTask *self, const char *s, float *w, float *h)
     float height = 0.0f;
     int done;
 
-    fn_80426E88(self->text, fn_800FE284(3));
+    Text_SetFont(self->text, fn_800FE284(3));
     fn_80101188(self->text, 26.0f);
     done = 0;
     while (!done) {
@@ -127,7 +127,7 @@ void fn_801B71EC(register CTask *self, float x, float y, float z, const char *s)
     char *dst = self->buf;
     int done;
 
-    fn_80426E88(self->text, fn_800FE284(3));
+    Text_SetFont(self->text, fn_800FE284(3));
     fn_80101188(self->text, 26.0f);
     done = 0;
     while (!done) {

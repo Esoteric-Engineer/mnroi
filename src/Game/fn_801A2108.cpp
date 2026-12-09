@@ -19,18 +19,18 @@ struct Model {
 extern "C" {
 char *strncpy(char *dst, const char *src, unsigned n);
 void *memset(void *dst, int c, unsigned n);
-void fn_801B4094(char *path, const char *ext);
+void Path_SetExt(char *path, const char *ext);
 int fn_804660DC(ModelBundle *bundle);
 void fn_801A2588(unsigned char slot);
-void *fn_801A8368(const char *path, const char *mode, int flags);
+void *stdFile_OpenByType(const char *path, const char *mode, int flags);
 void fn_801A953C(void *file);
 int stdFile_Read(void *dst, int size, int count, void *file);
 void stdFile_Close(void *file);
-void *fn_801AC988(unsigned size, const char *tag, int line, int align);
-void *fn_801AD324(unsigned size, const char *tag, int line);
+void *Mem_Alloc(unsigned size, const char *tag, int line, int align);
+void *Mem_AllocVM(unsigned size, const char *tag, int line);
 Model *fn_801A3ECC(char **cursor, unsigned char a, unsigned char b, unsigned char c, unsigned short d);
 int fn_80221C08(Model *model, void *file, ModelBundle *bundle);
-void fn_801B4628(void *registry, const char *name, void *item);
+void Hashtable_Add(void *registry, const char *name, void *item);
 void fn_801A27D4(ModelBundle *bundle, int index, Model *model);
 void fn_8023E98C(void);
 extern const char lbl_8049D44C[];
@@ -65,12 +65,12 @@ extern "C" int fn_801A2108(const char *name, unsigned char slot)
         lbl_8066C660 = 1;
     bundle = &lbl_8057E110[slot];
     strncpy(path, name, 0x20);
-    fn_801B4094(path, lbl_8049D49C);
+    Path_SetExt(path, lbl_8049D49C);
     if (fn_804660DC(bundle))
         fn_801A2588(slot);
     strncpy(bundle->name, path, 0x20);
     bundle->count = 0;
-    file = fn_801A8368(path, lbl_8049D44C, 0x21);
+    file = stdFile_OpenByType(path, lbl_8049D44C, 0x21);
     if (file == 0) {
         lbl_8066C660 = 0;
         return 0;
@@ -86,13 +86,13 @@ extern "C" int fn_801A2108(const char *name, unsigned char slot)
     stdFile_Read(&bundle->count, 4, 1, file);
     stdFile_Read(&bundle->nEntries, 4, 1, file);
     if (bundle->nEntries) {
-        bundle->entries = fn_801AC988(bundle->nEntries * 8, lbl_8049D4A0, 0x51F, 2);
+        bundle->entries = Mem_Alloc(bundle->nEntries * 8, lbl_8049D4A0, 0x51F, 2);
         bundle->nUsed = 0;
     }
     stdFile_Read(&bundle->size, 4, 1, file);
     if (bundle->size == 0)
         goto done;
-    bundle->data = fn_801AD324(bundle->size, lbl_8049D4BC, 0x52B);
+    bundle->data = Mem_AllocVM(bundle->size, lbl_8049D4BC, 0x52B);
     if (bundle->data == 0)
         goto noMemory;
     memset(bundle->data, 0, bundle->size);
@@ -106,7 +106,7 @@ extern "C" int fn_801A2108(const char *name, unsigned char slot)
         model = fn_801A3ECC(&cursor, b4c, b4e, b4d, u50);
         if (!fn_80221C08(model, file, bundle))
             goto readError;
-        fn_801B4628(lbl_8066C5CC, model->name, model);
+        Hashtable_Add(lbl_8066C5CC, model->name, model);
         if (index != -1)
             fn_801A27D4(bundle, index, model);
         lbl_8066C5C0++;

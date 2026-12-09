@@ -121,7 +121,7 @@ SCRIPT_CLASS(cCameraEvent, 0x30, fn_80469C20)
 extern "C" {
 
 char *strncpy(char *dst, const char *src, unsigned int n);
-int fn_801B4628(void *table, void *key, void *value);
+int Hashtable_Add(void *table, void *key, void *value);
 
 extern ScriptClass *lbl_8054D154[];
 extern int lbl_8066B890;
@@ -132,7 +132,7 @@ extern void *lbl_8066D614;
     strncpy(lbl_8054D154[lbl_8066B890]->name, #cls, 0x20);                           \
     lbl_8054D154[lbl_8066B890]->name[0x1F] = 0;                                      \
     lbl_8054D154[lbl_8066B890]->prototype = new cls;                                 \
-    fn_801B4628(lbl_8066D614, lbl_8054D154[lbl_8066B890], lbl_8054D154[lbl_8066B890]); \
+    Hashtable_Add(lbl_8066D614, lbl_8054D154[lbl_8066B890], lbl_8054D154[lbl_8066B890]); \
     lbl_8054D154[lbl_8066B890]->count = 0;                                           \
     lbl_8066B890++;
 

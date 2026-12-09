@@ -13,7 +13,7 @@ int fn_80466878(void *p);
 void fn_801671F8(void *p);
 void fn_80167250(void *p);
 int fn_8042E868(void *p);
-void fn_801AF754(void *p);
+void Clock_PauseGame(void *p);
 void fn_80466828(void *p);
 void fn_80466850(void *p);
 void fn_804325CC(void *p);
@@ -25,8 +25,8 @@ void fn_801AD768(void *a, void *b);
 int fn_804668A4(void);
 int OSGetFontEncode(void);
 int OSInitFont(void *data);
-void *fn_801AC9EC(int size, const char *tag, int line, int a, int align, int b);
-void fn_801ACC0C(void *p);
+void *Mem_AllocEx(int size, const char *tag, int line, int a, int align, int b);
+void Mem_Free(void *p);
 void *fn_801969CC(float c, float d, float e, float f, int a, int b);
 void fn_80196BF0(void *p);
 void fn_80196B30(void *p);
@@ -128,7 +128,7 @@ void fn_8024C670(int v);
 int fn_8021A9EC(int a, int b);
 void fn_8021A5FC(int a);
 void fn_8021A1F0(unsigned int a, int b);
-unsigned int fn_8042D324(void *p);
+unsigned int Clock_GetSystemMs(void *p);
 }
 
 struct PADStatus
@@ -453,7 +453,7 @@ extern "C" void fn_801AD7BC(register CSysMon *self)
             fn_801671F8(fn_80432BC4());
         }
         if (!fn_8042E868(lbl_80552920)) {
-            fn_801AF754(lbl_80593BE8);
+            Clock_PauseGame(lbl_80593BE8);
             fn_80466828(lbl_80593BE8);
             fn_80112B94(1);
             if (fn_801191FC()) {
@@ -500,9 +500,9 @@ extern "C" void fn_801ADC04(register CSysMon *self)
     if (!(lbl_8066BB0C && fn_804668A4())) {
         if (lbl_8066C6AC == 0) {
             size = OSGetFontEncode() == 1 ? 0x120F00 : 0x20120;
-            lbl_8066C6AC = fn_801AC9EC(size, "CSysMon::SysFont", 0x20F, 1, 0x20, 0);
+            lbl_8066C6AC = Mem_AllocEx(size, "CSysMon::SysFont", 0x20F, 1, 0x20, 0);
             if (!OSInitFont(lbl_8066C6AC)) {
-                fn_801ACC0C(lbl_8066C6AC);
+                Mem_Free(lbl_8066C6AC);
                 lbl_8066C6AC = 0;
             }
         }
@@ -531,7 +531,7 @@ extern "C" void fn_801ADDF4(register CSysMon *self)
         self->f94 = 0;
     }
     if (lbl_8066C6AC) {
-        fn_801ACC0C(lbl_8066C6AC);
+        Mem_Free(lbl_8066C6AC);
         lbl_8066C6AC = 0;
     }
     fn_801AF12C(fn_801AF090());
@@ -791,8 +791,8 @@ extern "C" void fn_801AECE8(register CSysMon *self, int reset)
                 fn_8021A1F0(v << 25, 0);
                 fn_80219E64();
             }
-            unsigned int t = fn_8042D324(lbl_80593BE8) + 4;
-            while (fn_8042D324(lbl_80593BE8) < t) {
+            unsigned int t = Clock_GetSystemMs(lbl_80593BE8) + 4;
+            while (Clock_GetSystemMs(lbl_80593BE8) < t) {
             }
         }
     }

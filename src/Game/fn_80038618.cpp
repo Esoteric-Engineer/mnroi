@@ -30,11 +30,11 @@ extern "C" {
 float fn_80433D20(void *record, int id, int slot);
 int fn_80433D70(void *record, int id, int slot);
 float *fn_8042FB28(void *p);
-float fn_801BDE20(float a, float b);
-float fn_801BDA3C(float a);
+float Math_AngleDiff(float a, float b);
+float Math_WrapAngle360(float a);
 void Vector_Copy(Vector *dst, void *src);
-void fn_8042F76C(Vector *v);
-float fn_8042FE6C(Vector *v);
+void Vector_Normalize(Vector *v);
+float Vector_Heading(Vector *v);
 int fn_8003932C(Obj *self, int a, int b);
 int fn_800383D8(Obj *self, int b, float heading, float step, float *out);
 extern void *lbl_8066C6C8; // the GLOBALS record
@@ -51,7 +51,7 @@ extern "C" void fn_80038618(register Obj *self, int a, int b, unsigned int *flag
         return;
     if (*flags & 0x800000) {
         x = fn_80433D20(lbl_8066C6C8, 0x36, 0) * (1.0f / 30.0f) * 3.0f;
-        y = fn_801BDE20(fn_8042FB28(self->v180)[2], self->f1C4);
+        y = Math_AngleDiff(fn_8042FB28(self->v180)[2], self->f1C4);
         if (y > x)
             return;
     }
@@ -59,12 +59,12 @@ extern "C" void fn_80038618(register Obj *self, int a, int b, unsigned int *flag
         Vector v;
         Vector_Copy(&v, &self->vC0);
         v.z = 0.0f;
-        fn_8042F76C(&v);
-        y = fn_8042FE6C(&v) + self->f190 + self->f210;
-        float diff = fn_801BDE20(fn_8042FB28(self->v180)[2], y);
+        Vector_Normalize(&v);
+        y = Vector_Heading(&v) + self->f190 + self->f210;
+        float diff = Math_AngleDiff(fn_8042FB28(self->v180)[2], y);
         float step;
         if (*flags & 0x800000) {
-            float d = fn_801BDE20(fn_8042FB28(self->v180)[2], self->f1C4);
+            float d = Math_AngleDiff(fn_8042FB28(self->v180)[2], self->f1C4);
             step = d > 0.0f ? fn_80433D20(lbl_8066C6C8, 0x37, 0) : -fn_80433D20(lbl_8066C6C8, 0x37, 0);
         } else
             step = diff > 0.0f ? fn_80433D20(lbl_8066C6C8, 0x37, 0) : -fn_80433D20(lbl_8066C6C8, 0x37, 0);
@@ -74,7 +74,7 @@ extern "C" void fn_80038618(register Obj *self, int a, int b, unsigned int *flag
         else if (ABS(diff) > fn_80433D20(lbl_8066C6C8, 0x37, 0) * fn_80433D70(lbl_8066C6C8, 0x38, 0))
             self->f1C4 = y;
         else
-            self->f1C4 = fn_801BDA3C(y + 160.0f);
+            self->f1C4 = Math_WrapAngle360(y + 160.0f);
         *flags |= 0x800000;
     }
 }

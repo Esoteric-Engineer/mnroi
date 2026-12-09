@@ -148,7 +148,7 @@ void *fn_80114950(int a, int id);
 void fn_80114D70(void *p, int v);
 float fn_800B1884(Ent &actor, int id);
 int fn_800861BC(void *actor);
-float fn_80426A84(void *g);
+float Clock_GetGameDelta(void *g);
 int fn_80084A60(void *actor, float f);
 int fn_800C388C(void *self, int a, int b, float f, int c);
 int fn_800CC148(void *self, int id);
@@ -180,10 +180,10 @@ void *fn_800C9FD0(void *self);
 int fn_800B0C1C(void *c);
 void *fn_800B14C8(void *c);
 int fn_800CCCBC(Ent &e);
-void fn_80429038(Vector *out, void *a, void *b);
-void fn_8042F76C(Vector *v);
+void Vector_Sub(Vector *out, void *a, void *b);
+void Vector_Normalize(Vector *v);
 Vector *fn_800B1750(Ent &actor);
-float fn_8042EBF4(Vector *a, Vector *b);
+float Vector_Dot(Vector *a, Vector *b);
 void fn_8005A828(Ent &actor, void *p);
 }
 
@@ -219,7 +219,7 @@ extern "C" void fn_800E5308(register State *self)
     float scale = fn_800B1884(*Entity_GetActor(self), 0x26);
     if (fn_800861BC(Entity_GetActor(self)))
         scale = 0.0f;
-    if (!fn_80084A60(Entity_GetActor(self), fn_80426A84(lbl_80593BE8) * scale)) {
+    if (!fn_80084A60(Entity_GetActor(self), Clock_GetGameDelta(lbl_80593BE8) * scale)) {
         self->s5(2);
         return;
     }
@@ -266,10 +266,10 @@ extern "C" void fn_800E5308(register State *self)
     void *t = fn_800C9FD0(self);
     if (t && fn_800B0C1C(t) && !fn_800CCCBC(*fn_80085954P(fn_800B14C8(t)))) {
         Vector v;
-        fn_80429038(&v, fn_800B1724P(t), fn_800B1724(*Entity_GetActor(self)));
+        Vector_Sub(&v, fn_800B1724P(t), fn_800B1724(*Entity_GetActor(self)));
         v.z = 0.0f;
-        fn_8042F76C(&v);
-        if (fn_8042EBF4(fn_800B1750(*Entity_GetActor(self)), &v) > 0.0f)
+        Vector_Normalize(&v);
+        if (Vector_Dot(fn_800B1750(*Entity_GetActor(self)), &v) > 0.0f)
             fn_8005A828(*Entity_GetActor(self), fn_800B1724P(t));
     }
 }

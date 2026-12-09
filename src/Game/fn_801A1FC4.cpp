@@ -9,7 +9,7 @@ struct ModelBundle {
 extern "C" {
 char *strncpy(char *dst, const char *src, unsigned n);
 int stricmp(const char *a, const char *b);
-void fn_801B4094(char *path, const char *ext);
+void Path_SetExt(char *path, const char *ext);
 int fn_804660DC(ModelBundle *bundle);
 int fn_801A2108(const char *name, unsigned char slot);
 extern const char lbl_8049D49C[];
@@ -23,7 +23,7 @@ extern "C" int fn_801A1FC4(const char *name)
     int i;
 
     strncpy(path, name, 0x20);
-    fn_801B4094(path, lbl_8049D49C);
+    Path_SetExt(path, lbl_8049D49C);
     freeSlot = -1;
     for (i = 2; i <= 5; i++) {
         if (!fn_804660DC(&lbl_8057E110[i])) {

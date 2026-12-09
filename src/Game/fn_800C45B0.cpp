@@ -47,7 +47,7 @@ float fn_80086D54(void *actor);
 int fn_800CC0BC(void *self, int id);
 int fn_800CC60C(void *self);
 void fn_80067050(Ent &actor, Vector *out);
-float fn_8042EC54(Vector *v);
+float Vector_NormalizeLen(Vector *v);
 Vector *fn_800B1750(Ent &actor);
 void Vector_Copy(Vector *dst, Vector *src);
 void fn_80435530(Vector *v, float s);
@@ -61,8 +61,8 @@ int fn_8009AFC8(Ent &actor);
 void *fn_800B1478(void *c);
 int fn_800A4130(void *p);
 int fn_800A4468(void *p);
-float fn_8042EBF4(Vector *a, Vector *b);
-void fn_8042FDBC(Vector *out, Vector *v, float f);
+float Vector_Dot(Vector *a, Vector *b);
+void Vector_Scale(Vector *out, Vector *v, float f);
 int fn_80097CE8(Ent &actor, int a, int mode, float speed, void *set, float blend, float f);
 void fn_8009AEC8(Ent &actor, int v);
 void fn_800BD2D0(void *self, int handle);
@@ -85,7 +85,7 @@ extern "C" int fn_800C45B0(register Obj *self, int a)
             moving = 1;
             Vector v;
             fn_80067050(*Entity_GetActor(self), &v);
-            float len = fn_8042EC54(&v);
+            float len = Vector_NormalizeLen(&v);
             if (len < fn_80086D54(Entity_GetActor(self))) {
                 len = fn_80086D54(Entity_GetActor(self));
                 Vector_Copy(&v, fn_800B1750(*Entity_GetActor(self)));
@@ -154,9 +154,9 @@ extern "C" int fn_800C45B0(register Obj *self, int a)
     }
     Vector v;
     fn_80067050(*Entity_GetActor(self), &v);
-    float len = fn_8042EBF4(&v, fn_800B1750(*Entity_GetActor(self)));
+    float len = Vector_Dot(&v, fn_800B1750(*Entity_GetActor(self)));
     len = len > 0.0f ? len : 0.0f;
-    fn_8042FDBC(&v, fn_800B1750(*Entity_GetActor(self)), len);
+    Vector_Scale(&v, fn_800B1750(*Entity_GetActor(self)), len);
     fn_80065CB0(*Entity_GetActor(self), &v);
     handle = fn_80097CE8(*Entity_GetActor(self), anim, 1, 30.0f, 0, 7.5f, -1.0f);
     if (handle > 0) {

@@ -9,7 +9,7 @@ typedef struct FlagName
 
 extern "C" void *memset(void *dst, int c, unsigned n);
 extern "C" unsigned int fn_800908CC(char *str); // ORs the flags named in a space-separated string
-extern "C" void *fn_801B4284(int capacity, char *name);
+extern "C" void *Hashtable_Create(int capacity, char *name);
 extern "C" void *fn_8008F470(char *name, int a, int b);
 
 extern int lbl_8066B8F0; // the init-done flag
@@ -434,7 +434,7 @@ extern "C" int fn_8008A8A4(void)
     STATE(0x172, "hitReaction_user8", "noloop opt");
     STATE(0x173, "hitReaction_user9", "noloop opt");
 
-    lbl_8066B8F4 = fn_801B4284(0x100, "gameMotion");
+    lbl_8066B8F4 = Hashtable_Create(0x100, "gameMotion");
     if (lbl_8066B8F4 == 0) {
         lbl_8066C660 = 0;
         return 0;

@@ -3,7 +3,7 @@
 extern void fn_801ACFD4(void *p) __asm__("__builtin_vec_delete");
 extern void __builtin_delete(void *p);
 extern void __6Vector(void *v);
-extern void fn_801B5C74(void *list, int inChrg);
+extern void List_Destroy(void *list, int inChrg);
 void BitSet_Destroy(register void **self, register int inChrg);
 void fn_80447F1C(register char *self, register int inChrg);
 
@@ -12,7 +12,7 @@ void fn_80447DBC(register char *self, register int inChrg)
     BitSet_Destroy((void **)(self + 0x508), 2);
     BitSet_Destroy((void **)(self + 0x500), 2);
     fn_80447F1C(self + 0xD0, 2);
-    fn_801B5C74(self + 0xAC, 2);
+    List_Destroy(self + 0xAC, 2);
     BitSet_Destroy((void **)(self + 0x14), 2);
     BitSet_Destroy((void **)(self + 0xC), 2);
     if (inChrg & 1)

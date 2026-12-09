@@ -234,7 +234,7 @@ struct SMat4 {
 
 extern "C" {
 
-void fn_8042DCC0(SMat4 *m);
+void Matrix_Identity(SMat4 *m);
 void Vector_Copy(void *dst, void *src);
 SModel *fn_800B1CC8(SActor *a);
 void *fn_8004DCA0(void *p, float *pos);
@@ -249,7 +249,7 @@ int fn_800822D8(void *name, SMat4 *m, int handle);
 int fn_80082254(void *name, void *pos, int handle)
 {
     SMat4 m;
-    fn_8042DCC0(&m);
+    Matrix_Identity(&m);
     Vector_Copy(m.m[3], pos);
     return fn_800822D8(name, &m, handle);
 }
@@ -276,7 +276,7 @@ int fn_800822D8(void *name, SMat4 *m, int handle)
 void fn_800B16D8(SActor *a, void *out);
 int fn_800B1A98(SActor *a);
 void *fn_800B1668(SActor *a);
-void fn_8042E438(SMat4 *m, void *src);
+void Matrix_Copy(SMat4 *m, void *src);
 void *fn_80441C90(float *pos, void *p);
 void fn_800AFAB0(SActor *a, int b, void *p, SMat4 *m, int c);
 
@@ -296,7 +296,7 @@ int fn_800824AC(register int handle, void *pos)
     if (!a || !fn_800B1A98(a))
         return 0;
     SMat4 m;
-    fn_8042E438(&m, fn_800B1668(a));
+    Matrix_Copy(&m, fn_800B1668(a));
     Vector_Copy(m.m[3], pos);
     void *p = fn_80441C90(m.m[3], fn_800B1CC8(a));
     if (p == 0)
@@ -322,7 +322,7 @@ int fn_800826A8(register int handle, SMat4 *out)
     SActor *a = fn_80081E6C(handle);
     if (a == 0)
         return 0;
-    fn_8042E438(out, fn_800B1668(a));
+    Matrix_Copy(out, fn_800B1668(a));
     return 1;
 }
 
@@ -633,12 +633,12 @@ extern char lbl_80552110[];
 extern char lbl_80593DD0[];
 SActor *fn_80432924(void *game);
 void *fn_8043289C(void *game);
-float fn_804290F8(SVector *a, void *b);
+float Vector_Distance(SVector *a, void *b);
 void fn_8003DBF0(void *p, int a, float f, int b);
 void fn_801BEBBC(SVector *out, void *tbl, int id);
 void fn_80067050(SActor *a, SVector *out);
-void fn_8042F76C(SVector *v);
-float fn_8042EBF4(SVector *a, SVector *b);
+void Vector_Normalize(SVector *v);
+float Vector_Dot(SVector *a, SVector *b);
 
 void fn_800838E0(void *pos)
 {
@@ -647,7 +647,7 @@ void fn_800838E0(void *pos)
         return;
     SVector v;
     fn_800B16D8(p, &v);
-    float d = fn_804290F8(&v, pos);
+    float d = Vector_Distance(&v, pos);
     if (d < 15.0f)
         fn_8003DBF0(fn_8043289C(lbl_80552110), 1000, 0.75f / d, 1);
 }
@@ -661,8 +661,8 @@ int fn_800839B0(int id)
     if (p == 0)
         return 0;
     fn_80067050(p, &b);
-    fn_8042F76C(&b);
-    if (fn_8042EBF4(&b, &a) > 0.0f)
+    Vector_Normalize(&b);
+    if (Vector_Dot(&b, &a) > 0.0f)
         return 1;
     else
         return 0;
@@ -719,11 +719,11 @@ int fn_80083D08(int a, int b, int c, float x, float y, float z, float w)
     return 1;
 }
 
-void fn_801AA414(unsigned short id, float x, float y, int a, int b);
+void Pad_Rumble(unsigned short id, float x, float y, int a, int b);
 
 void fn_80083D78(float x, float y, int a, int b, unsigned short id)
 {
-    fn_801AA414(id, x, y, a, b);
+    Pad_Rumble(id, x, y, a, b);
 }
 
 int fn_804427FC(void *g);
@@ -739,7 +739,7 @@ void fn_80083DE0(float x, float y, int a, int b)
         do {
             if (fn_804427D0(lbl_80552110) && !fn_80442774(fn_804427D0(lbl_80552110)) &&
                 !fn_8044272C(fn_804427D0(lbl_80552110)))
-                fn_801AA414(fn_80442624(fn_804427D0(lbl_80552110)), x, y, a, b);
+                Pad_Rumble(fn_80442624(fn_804427D0(lbl_80552110)), x, y, a, b);
         } while (fn_80094A9C(lbl_80552110));
     }
 }

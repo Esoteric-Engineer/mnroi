@@ -3,21 +3,21 @@
 extern float fn_801BE5A8(float y, float x, int signedResult);
 extern float fn_801BE3C4(float x);
 
-void fn_8042FDBC(register float *out, register float *v, register float s)
+void Vector_Scale(register float *out, register float *v, register float s)
 {
     out[0] = s * v[0];
     out[1] = s * v[1];
     out[2] = s * v[2];
 }
 
-void fn_8042FE08(register float *out, register float *v, register float s)
+void Vector_AddScaledTo(register float *out, register float *v, register float s)
 {
     out[0] += s * v[0];
     out[1] += s * v[1];
     out[2] += s * v[2];
 }
 
-float fn_8042FE6C(register float *v)
+float Vector_Heading(register float *v)
 {
     return fn_801BE5A8(v[1], v[0], 0);
 }

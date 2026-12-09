@@ -48,7 +48,7 @@ void fn_800619C0();
 void fn_80016570();
 void fn_80023010();
 void fn_801A9564(int a);
-void fn_801B4094(char *path, const char *ext);
+void Path_SetExt(char *path, const char *ext);
 void *fn_800A4DF8(const char *name, void *scene, int a);
 int fn_80020B4C(const char *s, int a);
 void fn_80020BF8(int a);
@@ -177,7 +177,7 @@ extern "C" void fn_8002DCEC(register FrameCtx *self, const char *name)
     fn_80016570();
     strncpy(path, name, 0x20);
     path[0x1F] = 0;
-    fn_801B4094(path, "NSD");
+    Path_SetExt(path, "NSD");
     fn_801A9564(0x83400);
     fn_80430050(self)->f120 = fn_800A4DF8(path, fn_80430050(self), 1);
     if (fn_80430050(self)->f120 == 0) {

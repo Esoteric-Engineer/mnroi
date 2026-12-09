@@ -7,7 +7,7 @@ extern void fn_80434988(void *self);
 extern void fn_80436610(void *self);
 extern void fn_80434BA4(void *out, void *v);
 extern void *fn_80434D88(void *self);
-extern void fn_80429090(void *out, void *a, void *b, float s);
+extern void Vector_AddScaled(void *out, void *a, void *b, float s);
 extern void fn_8037E52C(void *a, int b, void *c);
 extern void Vector_Copy(void *dst, void *src);
 
@@ -78,7 +78,7 @@ void fn_80437210(register char *self, register int a, register char *b, register
     fn_8037E52C(local, fn_80438480(fn_80436728((void *)a)), c);
     fn_80436610(local);
     fn_80434BA4(self + 0x20, local);
-    fn_80429090(self + 0x10, fn_804370E8(b), fn_80434D88(b), *(float *)(self + 0x4));
+    Vector_AddScaled(self + 0x10, fn_804370E8(b), fn_80434D88(b), *(float *)(self + 0x4));
     *(int *)(self + 0x30) = a;
     *(int *)(self + 0x34) = *(int *)(c + 0x10);
 }

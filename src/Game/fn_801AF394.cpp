@@ -60,13 +60,13 @@ long long OSGetTime(void);
 void OSTicksToCalendarTime(long long ticks, OSCalendarTime *ct);
 int fn_8023D994(int hz);
 int fn_8023EA4C(void);
-float fn_8042CE28(int x);
+float Math_IntToFloat(int x);
 void fn_8046697C(Clock *self, int time);
 float fn_804669A4(Clock *self);
 int fn_804669D0(Clock *self);
 int fn_804439A4(Clock *self);
 float fn_80435650(Clock *self);
-void fn_801AA368(void);
+void Pad_Reset(void);
 
 Clock *fn_801AF394(register Clock *self);
 void fn_801AF3D4(register Clock *self);
@@ -98,7 +98,7 @@ void fn_801AF3D4(register Clock *self)
     }
     self->scale = 1.0f;
     self->last = fn_8023EA4C();
-    self->time = (int)(fn_8042CE28(self->last) * self->scale);
+    self->time = (int)(Math_IntToFloat(self->last) * self->scale);
     self->fixed = 0;
 }
 
@@ -149,9 +149,9 @@ void fn_801AF71C(register Clock *self)
     fn_801AF668(self);
 }
 
-void fn_801AF754(register Clock *self)
+void Clock_PauseGame(register Clock *self)
 {
-    fn_801AA368();
+    Pad_Reset();
     self->game.paused = 1;
 }
 
@@ -170,7 +170,7 @@ void fn_801AF790(register Clock *self)
     }
     self->last = now;
     if (self->step != 0) {
-        elapsed = (int)(fn_8042CE28(self->step) / self->scale);
+        elapsed = (int)(Math_IntToFloat(self->step) / self->scale);
     }
     self->time = (int)((float)now * self->scale);
 
@@ -184,8 +184,8 @@ void fn_801AF790(register Clock *self)
         self->delta = self->real.dms;
         self->real.dms = self->real.dms ? (self->real.dms > 1000 ? 1000 : self->real.dms) : 1;
         self->real.ms += self->real.dms;
-        self->real.sec = fn_8042CE28(self->real.ms) * 0.001f;
-        self->real.dsec = fn_8042CE28(self->real.dms) * 0.001f;
+        self->real.sec = Math_IntToFloat(self->real.ms) * 0.001f;
+        self->real.dsec = Math_IntToFloat(self->real.dms) * 0.001f;
         self->real.fps = 1.0f / self->real.dsec;
     } else {
         self->real.dms = 0;
@@ -208,7 +208,7 @@ void fn_801AF790(register Clock *self)
         if (self->fixed) {
             dt = self->fixedDt * 1000.0f;
         } else {
-            dt = fn_8042CE28(elapsed) * self->scale;
+            dt = Math_IntToFloat(elapsed) * self->scale;
         }
         dt = dt >= 1.0f ? (dt <= 1000.0f ? dt : 1000.0f) : 1.0f;
         dt *= fn_80435650(self);
@@ -226,7 +226,7 @@ void fn_801AF790(register Clock *self)
 
 __asm__(".section .rodata\n\t.float 0.0\n\t.text"); // orphan at 0x8049E344
 
-float fn_801AFC50(register Clock *self, float scale, float time)
+float Clock_SetGameScale(register Clock *self, float scale, float time)
 {
     float old = self->game.scale;
     if (time <= 0.0f) {

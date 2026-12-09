@@ -61,7 +61,7 @@ extern "C" void fn_8042F3E0(register Slot *self, register unsigned int bits)
     fn_8042FA88(self);
 }
 
-extern "C" void fn_8042F42C(register Binder *self, register Texture *tex, register void *obj)
+extern "C" void TexBinder_Bind(register Binder *self, register Texture *tex, register void *obj)
 {
     if (tex == self->bound && !obj)
         return;

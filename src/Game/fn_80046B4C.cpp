@@ -189,7 +189,7 @@ void fn_80066A48(Actor *a, int b);
 void fn_8006683C(Actor *a, int b);
 void fn_804354B8(void *dst, void *src);
 int fn_80041864(Actor *a, int b, int c);
-void fn_804306D8(Vec4 *out, void *in);
+void Vector_ToPoint4(Vec4 *out, void *in);
 void fn_80070228(Actor *a, int b, float f, void *c, void *d, Vec4 *q);
 int fn_80085EBC(Actor *a);
 Fx *fn_800707CC(Actor *a);
@@ -273,7 +273,7 @@ void fn_80046B4C(int actor, Node *node, Rec *rec, int kind)
         }
         if (fn_80041864(a, 0, 1)) {
             Vec4 q;
-            fn_804306D8(&q, &node->emit.q);
+            Vector_ToPoint4(&q, &node->emit.q);
             fn_80070228(a, b, node->emit.f, p1, p2, &q);
         }
     } else if ((node->flags & 0x2000) && fn_800B0C58(actor)) {
@@ -282,7 +282,7 @@ void fn_80046B4C(int actor, Node *node, Rec *rec, int kind)
             Fx *fx = fn_800707CC(a);
             if (fx) {
                 Vec4 v;
-                fn_804306D8(&v, &node->v70);
+                Vector_ToPoint4(&v, &node->v70);
                 fx->s5(&v, 1, 0);
             }
         }

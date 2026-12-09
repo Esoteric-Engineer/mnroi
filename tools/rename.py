@@ -111,8 +111,9 @@ def plan_symbols(final, sym_text):
 
 def use_pattern(names):
     alt = "|".join(sorted((re.escape(n) for n in names), key=len, reverse=True))
-    # Not part of a longer word or a path, and not a unit file name.
-    return re.compile(rf"(?<![\w/])({alt})(?![\w]|\.(?:c|cpp|s|o|h)\b)")
+    # Not part of a longer word or a path, and not a unit file name. A `\n` or `\t` escape before the name
+    # (an `__asm__` label, "\nfn_X:") still counts as a boundary.
+    return re.compile(rf"(?:(?<![\w/])|(?<=\\[nt]))({alt})(?![\w]|\.(?:c|cpp|s|o|h)\b)")
 
 
 def text_files(dirs, files):

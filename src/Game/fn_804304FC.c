@@ -1,6 +1,6 @@
 /* Vector lerp (docs/core.md row 19). */
 
-void fn_804304FC(register float *out, register float *a, register float *b, register float t)
+void Vector_Lerp(register float *out, register float *a, register float *b, register float t)
 {
     out[0] = a[0] + (b[0] - a[0]) * t;
     out[1] = a[1] + (b[1] - a[1]) * t;

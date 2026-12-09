@@ -238,17 +238,17 @@ SBody *fn_800B24AC(SObj &o);
 void fn_801337F0(int a, int b);
 void fn_80133838(int a);
 int fn_80171F8C();
-int fn_801BCB08(Vector *a, Vector *b, float f1, float f2, float *o1, float *o2);
+int Math_LaunchAngles(Vector *a, Vector *b, float f1, float f2, float *o1, float *o2);
 void fn_801BEBBC(Vector *out, void *m, Vector *in);
 HkRef fn_80317960(SBodyBase &body);
 int fn_80393D0C(SObj *o, char *name, int a, int b);
-void fn_80429038(Vector *out, void *a, void *b);
-float fn_804290F8(void *a, void *b);
+void Vector_Sub(Vector *out, void *a, void *b);
+float Vector_Distance(void *a, void *b);
 float *fn_8042DC3C(void *m, int row, int col);
-float fn_8042EC54(Vector *v);
-unsigned int fn_8042EFF8(void *clock);
+float Vector_NormalizeLen(Vector *v);
+unsigned int Clock_GetGameMs(void *clock);
 float *fn_8042FB28(Vector *v);
-float fn_8042FE6C(Vector *v);
+float Vector_Heading(Vector *v);
 void fn_8043323C(void *p, int on);
 void fn_80435530(Vector *v, float s);
 int fn_804425F8(void *ev);
@@ -655,8 +655,8 @@ void fn_801CBBB4(register cBrooklynBridge_AftershockBoss *self)
     fn_80082440(&self->r40, &a);
     fn_80082440(&self->r38, &b);
     fn_80082440(&self->boss, &at);
-    float da = fn_804290F8(&at, &a);
-    float db = fn_804290F8(&at, &b);
+    float da = Vector_Distance(&at, &a);
+    float db = Vector_Distance(&at, &b);
     if (da < db) {
         fn_8007A738(fn_804425F8(&self->boss), &a);
         self->f94 = 2;
@@ -1349,13 +1349,13 @@ void fn_801CF15C(register cBrooklynBridge_RockBomb *self)
     self->target.y -= 1.0f;
     fn_8006645C(o, 0);
     Vector d;
-    fn_80429038(&d, &self->target, fn_800B1724(o));
-    float len = fn_8042EC54(&d);
+    Vector_Sub(&d, &self->target, fn_800B1724(o));
+    float len = Vector_NormalizeLen(&d);
     float t = len / 0.5f;
     t = t >= 10.0f ? (t <= 100.0f ? t : 100.0f) : 10.0f;
     float a;
     float b;
-    if (!fn_801BCB08(&pos, &self->target, t, 20.0f, &a, &b))
+    if (!Math_LaunchAngles(&pos, &self->target, t, 20.0f, &a, &b))
         a = b = 45.0f;
     float lo = -5.0f;
     float hi = 70.0f;
@@ -1371,7 +1371,7 @@ void fn_801CF15C(register cBrooklynBridge_RockBomb *self)
         else
             ang = 45.0f;
     }
-    float f = fn_8042FE6C(&d);
+    float f = Vector_Heading(&d);
     Vector rot;
     fn_8042FB28(&rot)[0] = ang;
     fn_8042FB28(&rot)[2] = f;
@@ -1400,14 +1400,14 @@ void fn_801CF86C(register cBrooklynBridge_FlameWall *self, unsigned char kind, f
 
     switch (kind) {
     case 10:
-        if (fn_8042EFF8(lbl_80593BE8) < lbl_8066C720) {
+        if (Clock_GetGameMs(lbl_80593BE8) < lbl_8066C720) {
             Script_QueueMessage(self, fn_80171F8C() * 4.656612873077392578125e-10f * 5.0f + 10.0f, 10, 0.0f, 0.0f, 0.0f, 0.0f, 0);
             return;
         }
         fn_801337F0(fn_801D19A4(self), 0);
         fn_80082E24(&self->obj, "bbFirePillarWarn");
         Script_QueueMessage(self, 3.0f, 20, 0.0f, 0.0f, 0.0f, 0.0f, 0);
-        lbl_8066C720 = fn_8042EFF8(lbl_80593BE8) + 8000;
+        lbl_8066C720 = Clock_GetGameMs(lbl_80593BE8) + 8000;
         break;
     case 20:
         if (fn_801D19EC(self)) {

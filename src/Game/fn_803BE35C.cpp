@@ -79,18 +79,18 @@ void fn_803AB27C(Constraint *self);
 void Vector_Copy(Vector *dst, Vector *src);
 int fn_803CE0A0(Constraint *self);
 int fn_803CE0D0(Constraint *self);
-void fn_80428FA8(Vector *v, float x, float y, float z);
+void Vector_Set(Vector *v, float x, float y, float z);
 void fn_8042D7B0(Matrix *m);
 int fn_8039A660(Constraint *self, Matrix *m, unsigned char kind, unsigned char id, int z);
 void fn_80435754(Vector *v, Matrix *m);
-void fn_80429090(Vector *out, Vector *a, Vector *b, float s);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
 void fn_80393698(Owner *owner, Constraint *self);
 void *fn_800ACFA8(int id);
 void fn_80393938(void *actor, Constraint *self, int a);
 int fn_8039D148(Constraint *self);
 void fn_8039D820(Constraint *self, int a);
 Point *fn_803CEC54(Constraint *self, unsigned int i);
-void fn_8042FE08(Point *p, Vector *v, float s);
+void Vector_AddScaledTo(Point *p, Vector *v, float s);
 
 void fn_803BE35C(register Constraint *self)
 {
@@ -106,9 +106,9 @@ void fn_803BE35C(register Constraint *self)
         Vector v8;
         Vector dir;
         if (fn_803CE0D0(self)) {
-            fn_80428FA8(&dir, 0.0f, 0.0f, 1.0f);
+            Vector_Set(&dir, 0.0f, 0.0f, 1.0f);
         } else {
-            fn_80428FA8(&dir, 1.0f, 0.0f, 0.0f);
+            Vector_Set(&dir, 1.0f, 0.0f, 0.0f);
             if (self->owner) {
                 Matrix m;
                 fn_8042D7B0(&m);
@@ -118,7 +118,7 @@ void fn_803BE35C(register Constraint *self)
                     fn_80435754(&dir, &self->owner->world);
             }
         }
-        fn_80429090(&v8, &self->end, &dir, self->length);
+        Vector_AddScaled(&v8, &self->end, &dir, self->length);
         self->s28(&v8, 0);
     }
     self->s67();
@@ -158,7 +158,7 @@ void fn_803BE6BC(register Constraint *self, Vector *v)
             float f = w / (float)n;
             if (p->f24 == 0.0f)
                 continue;
-            fn_8042FE08(p, v, f);
+            Vector_AddScaledTo(p, v, f);
         }
     } else {
         for (unsigned int i = 0; i < n; i++, w += 1.0f) {
@@ -166,7 +166,7 @@ void fn_803BE6BC(register Constraint *self, Vector *v)
             float f = w / (float)n;
             if (p->f24 == 0.0f)
                 continue;
-            fn_8042FE08(p, v, 1.0f - f);
+            Vector_AddScaledTo(p, v, 1.0f - f);
         }
     }
 }

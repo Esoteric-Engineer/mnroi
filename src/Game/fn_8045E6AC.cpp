@@ -2,7 +2,7 @@
 class List
 {
 public:
-    List(int n, float f) __asm__("fn_801B5BA8");
+    List(int n, float f) __asm__("List_Init");
 };
 
 class ListA : public List
@@ -15,13 +15,13 @@ ListA::ListA() : List(4, 1.0f)
 {
 }
 
-extern "C" void fn_801B5C74(void *self, int flag);
+extern "C" void List_Destroy(void *self, int flag);
 extern "C" void __builtin_delete(void *p);
 
 // ListA destructor, hand-written C shape (matching_notes.md)
 extern "C" void fn_8045E6F8(register void *self, register int inChrg)
 {
-    fn_801B5C74(self, 2);
+    List_Destroy(self, 2);
     if (inChrg & 1) {
         __builtin_delete(self);
     } else {
@@ -86,7 +86,7 @@ int Host::Get594()
 
 // Registers an entry on the list at +0x24 (same shape as fn_80433198, over a derived entry class)
 extern "C" void fn_80165118(void *);
-extern "C" void *fn_801B6040(void *list, void *entry);
+extern "C" void *List_Add(void *list, void *entry);
 extern "C" void fn_80165138(void *);
 extern "C" void *fn_804336A8(void *);
 extern "C" void *fn_8043365C(int size, void *owner);
@@ -118,7 +118,7 @@ extern "C" void fn_8045E8B0(register Owner *self, register int a, register int b
 extern char lbl_804F2DE0[];
 extern char lbl_804F58B8[];
 
-extern "C" void *fn_8042A400(void *self, void *owner, int key);
+extern "C" void *Handle_MakeKey(void *self, void *owner, int key);
 extern char lbl_804F5920[];
 extern char lbl_804F58F8[];
 
@@ -198,7 +198,7 @@ void fn_8045EA24(register void *list, HandleE arg)
     register HandleEntry *q = e;
     q->handle = new HandleE(arg);
     e->value = arg.get();
-    fn_801B6040(list, e);
+    List_Add(list, e);
 }
 
 // HandleF (guessed name): the same pair over another handle class.
@@ -240,7 +240,7 @@ void fn_8045EB24(register void *list, HandleF arg)
     register HandleFEntry *q = e;
     q->handle = new HandleF(arg);
     e->value = arg.get();
-    fn_801B6040(list, e);
+    List_Add(list, e);
 }
 
 // Entry constructor over EntryBase (as ListEntry in Game/fn_80433588.cpp); name guessed.
@@ -263,11 +263,11 @@ public:
 ListEntryB::ListEntryB() : vptr(lbl_804F5948) {}
 
 ImplD::ImplD(register const void *name)
-    : vptr(lbl_804F5920), name(*(const int *)name), result(fn_8042A400(this, 0, *(const int *)name))
+    : vptr(lbl_804F5920), name(*(const int *)name), result(Handle_MakeKey(this, 0, *(const int *)name))
 {
 }
 
 ImplE::ImplE(register const void *name)
-    : vptr(lbl_804F58F8), name(*(const int *)name), result(fn_8042A400(this, 0, *(const int *)name))
+    : vptr(lbl_804F58F8), name(*(const int *)name), result(Handle_MakeKey(this, 0, *(const int *)name))
 {
 }

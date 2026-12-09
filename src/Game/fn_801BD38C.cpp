@@ -4,7 +4,7 @@ class Vector
 {
 public:
     float x, y, z, w;
-    Vector(float x, float y, float z, float w) __asm__("fn_8042D768");
+    Vector(float x, float y, float z, float w) __asm__("Float4_Init");
 };
 
 class Vec4
@@ -21,7 +21,7 @@ struct Quat {
 inline int sn_return_decl(int a) { return a; }
 
 extern "C" {
-void fn_8042A7D8(float deg, float *s, float *c);
+void Math_SinCosDeg(float deg, float *s, float *c);
 Vec4 fn_801BD1C0(const Vec4 &a, const Vec4 &b);
 }
 
@@ -30,11 +30,11 @@ extern "C" Vec4 fn_801BD38C(const Vector *angles)
     float s;
     float c;
 
-    fn_8042A7D8(angles->x / 2.0f, &s, &c);
+    Math_SinCosDeg(angles->x / 2.0f, &s, &c);
     Vec4 qx(c, 0.0f, -s, 0.0f);
-    fn_8042A7D8(angles->y / 2.0f, &s, &c);
+    Math_SinCosDeg(angles->y / 2.0f, &s, &c);
     Vec4 qy(c, 0.0f, 0.0f, -s);
-    fn_8042A7D8(angles->z / 2.0f, &s, &c);
+    Math_SinCosDeg(angles->z / 2.0f, &s, &c);
     Vec4 qz(c, -s, 0.0f, 0.0f);
     Vec4 r = fn_801BD1C0(fn_801BD1C0(qz, qy), qx);
     return r;

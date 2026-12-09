@@ -27,7 +27,7 @@ extern char lbl_80593CF0[]; // pool
 extern int lbl_8066C6CC;
 extern void *lbl_8066C6D0;  // the NVB registry
 extern void *lbl_8066C6C8;  // the GLOBALS record
-extern void *fn_801A8368(char *name, char *mode, int flags);
+extern void *stdFile_OpenByType(char *name, char *mode, int flags);
 extern void fn_801A953C(void *file);
 extern int stdFile_Read(void *dst, int size, int nclasses, void *file);
 extern void stdFile_Close(void *file);
@@ -36,9 +36,9 @@ extern unsigned int *fn_801B31E4(void *pool, int size);
 extern void fn_801B33EC(NdbClass *cls, char *name, int a, int b);
 extern NdbField *fn_801B346C(NdbClass *cls, int idx);
 extern void fn_801B2674(NdbClass *cls);
-extern void fn_8042FC74(unsigned int *elem);
+extern void ByteSwap32x4(unsigned int *elem);
 extern void fn_801B3C4C(void);
-extern void *fn_801B4284(int size, char *tag);
+extern void *Hashtable_Create(int size, char *tag);
 extern void *fn_801B301C(char *a, char *b);
 extern char *lbl_80593C70[]; // class table, lbl_8066C6CC entries
 extern int strcmp(const char *a, const char *b);
@@ -61,7 +61,7 @@ extern "C" int fn_801B26DC(void)
     int size;
 
     lbl_8066C6CC = 0;
-    file = fn_801A8368(lbl_8049E4E8, lbl_8049E4F8, 9);
+    file = stdFile_OpenByType(lbl_8049E4E8, lbl_8049E4F8, 9);
     if (file == 0) {
         return 0;
     }
@@ -121,7 +121,7 @@ extern "C" int fn_801B26DC(void)
             case -0x2779:
                 fld->data = fn_801B31E4(lbl_80593CF0, 0x10);
                 stdFile_Read(fld->data, 1, 0x10, file);
-                fn_8042FC74(fld->data);
+                ByteSwap32x4(fld->data);
                 break;
             case -0x277A:
                 stdFile_Read(&size, 1, 4, file);
@@ -137,7 +137,7 @@ extern "C" int fn_801B26DC(void)
         fn_801B2674(cls);
     }
     stdFile_Close(file);
-    lbl_8066C6D0 = fn_801B4284(0x20, lbl_8049E4FC);
+    lbl_8066C6D0 = Hashtable_Create(0x20, lbl_8049E4FC);
     fn_801B3C4C();
     lbl_8066C6C8 = fn_801B301C(lbl_8049E508, lbl_8049E510);
     return 1;

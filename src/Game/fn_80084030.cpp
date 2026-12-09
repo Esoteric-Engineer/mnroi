@@ -317,7 +317,7 @@ extern "C" {
 
 int fn_8008582C(Actor *actor);
 int fn_8043B31C(int h);
-void fn_80428EEC(void *p, int id);
+void HandleList_Invoke(void *p, int id);
 
 void fn_80084734(register Actor *self, int i, float v)
 {
@@ -360,7 +360,7 @@ int fn_80084A60(register Actor *self, float v)
         return 1;
     if (self->f324 < v) {
         if (self->f2FC && !fn_8008582C(self))
-            fn_80428EEC(lbl_8057217C, fn_8043B31C(self->f2FC));
+            HandleList_Invoke(lbl_8057217C, fn_8043B31C(self->f2FC));
         return 0;
     }
     self->f324 -= v;
@@ -429,7 +429,7 @@ void Vector_Copy(void *dst, void *src);
 void fn_80050B04(Actor *self, int a, int b);
 void fn_800981B4(Actor *self);
 void fn_80070870(Actor *self);
-void fn_80429090(SVector *out, void *a, void *b, float t);
+void Vector_AddScaled(SVector *out, void *a, void *b, float t);
 SKind *fn_80435340(int p);
 int fn_8004B2DC(int p, VectorTriple *t, int *key, Placement *out);
 int fn_8004B150(int p, VectorTriple *t, Placement *out);
@@ -467,7 +467,7 @@ int fn_80084E2C(register Actor *self, void *pos, float *out)
     if (!fn_80086E2C(self))
         return 0;
     SVector a;
-    fn_80429090(&a, pos, lbl_80593DE0, 0.05f);
+    Vector_AddScaled(&a, pos, lbl_80593DE0, 0.05f);
     VectorTriple t(&a, lbl_80593DF0, 0.1f);
     Placement p;
     if (fn_80435340(self->f388)->v2() == 0x18) {
@@ -490,7 +490,7 @@ int fn_80084E2C(register Actor *self, void *pos, float *out)
 
 struct SVec4 {
     float v[4];
-    SVec4(float x, float y, float z, float w) __asm__("fn_8042D768");
+    SVec4(float x, float y, float z, float w) __asm__("Float4_Init");
 };
 
 extern "C" {

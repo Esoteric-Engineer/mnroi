@@ -57,8 +57,8 @@ extern void *memset(void *dst, int c, unsigned n);
 extern void *memcpy(void *dst, const void *src, unsigned n);
 extern char *strncpy(char *dst, const char *src, unsigned int n);
 
-extern void *fn_801AD324(int size, const char *tag, int align);
-extern void fn_801ACC44(void *p);
+extern void *Mem_AllocVM(int size, const char *tag, int align);
+extern void Mem_FreeVM(void *p);
 extern int fn_80118E5C(void);
 extern void fn_80118F18(int mode);
 extern void fn_80119224(int channel, int volume);
@@ -73,7 +73,7 @@ extern void fn_80123214(void *pads, int on);
 extern void fn_80124B94(void *pads, int slot, int v);
 extern void fn_80124C4C(void *pads, int slot, int v);
 extern void fn_801AF4CC(void *clock, void *date);
-extern int fn_8042E96C(void *clock);
+extern int Clock_GetRealMs(void *clock);
 
 extern Profile *lbl_8066BE20;
 extern int lbl_8066C640;
@@ -127,7 +127,7 @@ extern "C" SaveBuffer *fn_8011C578(register SaveBuffer *buf)
 extern "C" void fn_8011C5B0(register SaveBuffer *buf, int size)
 {
     fn_8011C628(buf);
-    buf->cur = (char *)fn_801AD324(size, "Game:SaveBuffer", 0x3C);
+    buf->cur = (char *)Mem_AllocVM(size, "Game:SaveBuffer", 0x3C);
     memset(buf->cur, 0, size);
     buf->base = buf->cur;
     buf->size = size;
@@ -136,7 +136,7 @@ extern "C" void fn_8011C5B0(register SaveBuffer *buf, int size)
 extern "C" void fn_8011C628(register SaveBuffer *buf)
 {
     if (buf->base) {
-        fn_801ACC44(buf->base);
+        Mem_FreeVM(buf->base);
     }
     buf->cur = 0;
     buf->base = 0;
@@ -881,13 +881,13 @@ extern "C" int fn_8011EC90(register Profile *self)
 
 extern "C" void fn_8011ED0C(register Profile *self)
 {
-    self->unk19C = fn_8042E96C(lbl_80593BE8);
+    self->unk19C = Clock_GetRealMs(lbl_80593BE8);
 }
 
 extern "C" void fn_8011ED50(register Profile *self)
 {
     if (self->unk19C) {
-        int now = fn_8042E96C(lbl_80593BE8);
+        int now = Clock_GetRealMs(lbl_80593BE8);
 
         if (now != self->unk19C) {
             self->unk198 += (unsigned int)(now - self->unk19C) / 1000;

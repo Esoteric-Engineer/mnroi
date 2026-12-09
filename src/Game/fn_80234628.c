@@ -26,12 +26,12 @@ extern char lbl_804A3348[]; // "dflt"
 
 char *strncpy(char *dst, const char *src, unsigned long n);
 int strcmp(const char *a, const char *b);
-void fn_801A8E54(void *file, const char *fmt, ...);
+void stdFile_Printf(void *file, const char *fmt, ...);
 void fn_801A9334(void *file);
-void fn_801B4094(char *path, const char *ext);
-void *fn_801A8368(const char *path, const char *mode, int flags);
+void Path_SetExt(char *path, const char *ext);
+void *stdFile_OpenByType(const char *path, const char *mode, int flags);
 void stdFile_Close(void *file);
-void fn_801B4628(void *registry, void *key, void *value);
+void Hashtable_Add(void *registry, void *key, void *value);
 Material *fn_80234BC4(const char *name);
 Material *fn_80234F44(void *file, const char *name);
 Material *fn_80235820(const char *name);
@@ -48,7 +48,7 @@ Material *fn_80234628(char *name, int keep)
     m = fn_80234BC4(name);
     if (m != 0) {
         if (lbl_8066C860 != 0 && fn_802368FC(m) == 0) {
-            fn_801A8E54(lbl_8066C860, lbl_804A3344, name);
+            stdFile_Printf(lbl_8066C860, lbl_804A3344, name);
             fn_801A9334(lbl_8066C860);
         }
         if ((keep ^ 1) & 1) {
@@ -59,13 +59,13 @@ Material *fn_80234628(char *name, int keep)
     if (lbl_8066C85C == 0) {
         strncpy(path, name, 0x20);
         path[0x1F] = 0;
-        fn_801B4094(path, lbl_804A333C);
-        file = fn_801A8368(path, lbl_804A3340, 1);
+        Path_SetExt(path, lbl_804A333C);
+        file = stdFile_OpenByType(path, lbl_804A3340, 1);
         if (file != 0) {
             m = fn_80234F44(file, name);
             if (m != 0) {
                 fn_802366BC(m, name);
-                fn_801B4628(lbl_8066C84C, m->name, m);
+                Hashtable_Add(lbl_8066C84C, m->name, m);
                 if ((keep ^ 1) & 1) {
                     fn_80236860(m);
                 }
@@ -79,7 +79,7 @@ Material *fn_80234628(char *name, int keep)
     m = fn_80235820(name);
     if (m != 0) {
         fn_802366BC(m, name);
-        fn_801B4628(lbl_8066C84C, m->name, m);
+        Hashtable_Add(lbl_8066C84C, m->name, m);
         if ((keep ^ 1) & 1) {
             fn_80236860(m);
         }

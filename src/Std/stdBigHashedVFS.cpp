@@ -153,11 +153,11 @@ char *strchr(const char *s, int c);
 int sprintf(char *dst, const char *fmt, ...);
 int printf(const char *fmt, ...);
 void OSFatal(GXColor fg, GXColor bg, const char *msg);
-void fn_801B738C(char *name);
-void fn_801B4094(char *path, const char *ext);
-void *fn_801B4284(int hint, char *name);
-void fn_801B4764(void *registry, unsigned int key, const void *value);
-void *fn_801B4938(void *registry, unsigned int key);
+void Str_ToLower(char *name);
+void Path_SetExt(char *path, const char *ext);
+void *Hashtable_Create(int hint, char *name);
+void Hashtable_AddInt(void *registry, unsigned int key, const void *value);
+void *Hashtable_FindInt(void *registry, unsigned int key);
 void *fn_80466BA0(void *p, int align);
 int fn_80244404(const char *path, int a, int b);
 void fn_80244444(int dev, int pos, void *buf, int len, int b);
@@ -243,7 +243,7 @@ int fn_801B1270(register FileSys *fs, const char *path, int flags)
     fn_80242244(bf->dev, &bf->disc, &size);
     char bh[0x80];
     strcpy(bh, path);
-    fn_801B4094(bh, "BH");
+    Path_SetExt(bh, "BH");
     long long bhDisc;
     if (fn_802421AC(bh, 1, &bhDisc, &size)) {
         sprintf(tag, "BH File (%s)", bh);
@@ -251,11 +251,11 @@ int fn_801B1270(register FileSys *fs, const char *path, int flags)
         fn_802443B0(bh, bf->bh, size, 0);
         BHFile *&idx = bf->bh;
         const int n = idx->count();
-        void *tbl = fn_801B4284(n, bh);
+        void *tbl = Hashtable_Create(n, bh);
         for (int i = 0; i < n; i++) {
             const Rec *const rec = idx->rec(i);
             const unsigned int key = ((Rec *)rec)->hash();
-            fn_801B4764(tbl, key, rec);
+            Hashtable_AddInt(tbl, key, rec);
         }
         bf->hash = tbl;
     }
@@ -290,13 +290,13 @@ int fn_801B183C(register stdBigHashedVFS *self, const char *path, int mode, int 
     }
     char lower[0x100];
     strcpy(lower, path);
-    fn_801B738C(lower);
+    Str_ToLower(lower);
     unsigned int hash = fn_801B104C(lower);
     BFIter it;
     BF *found = 0;
     for (it = self->openBF.begin(); it.get() != 0 && found == 0; it.next(0)) {
         if (all || strcmp(it.get()->name, sub) == 0) {
-            Rec *rec = (Rec *)fn_801B4938(it.get()->hash, hash);
+            Rec *rec = (Rec *)Hashtable_FindInt(it.get()->hash, hash);
             if (rec) {
                 off = rec->off();
                 size = rec->size();

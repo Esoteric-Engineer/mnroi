@@ -55,7 +55,7 @@ extern "C" {
 int fn_801AC3B4(const char *name, int size, int flags);
 void fn_8038AEB8(void *p);
 void fn_803CB1F0(void *p);
-void *fn_801B4284(int capacity, const char *name);
+void *Hashtable_Create(int capacity, const char *name);
 void fn_8039DAA0(const char *name, void *(*factory)(), int size);
 void *fn_803F61D0();
 void *fn_803DD070();
@@ -101,7 +101,7 @@ extern "C" void fn_8039E22C(register EffectSystem *self)
     lbl_8066C660 = 1;
     fn_803CB1F0(self->f900);
     self->f39E0 = 1;
-    lbl_8066CC5C = fn_801B4284(0x80, lbl_804BC120);
+    lbl_8066CC5C = Hashtable_Create(0x80, lbl_804BC120);
     fn_8039DAA0(lbl_804BC12C, fn_803F61D0, 0xF0); // controller
     fn_8039DAA0(lbl_804BC138, fn_803DD070, 0x120); // trail
     fn_8039DAA0(lbl_804BC140, fn_803CDA10, 0x290); // partsys

@@ -67,10 +67,10 @@ int fn_80434C2CT(Slot *s) __asm__("fn_80434C2C");
 int fn_800B0F0C(void *c);
 void *fn_800CD9F4(void *self);
 int fn_800B13D8(void *c);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
-float fn_8042EC54(Vector *v);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
+float Vector_NormalizeLen(Vector *v);
 Vector *fn_800B1750(Ent &actor);
-float fn_8042EBF4(Vector *a, Vector *b);
+float Vector_Dot(Vector *a, Vector *b);
 int fn_800B0CC0(void *c);
 void *fn_800B1478(void *c);
 PEnt *fn_800B1478P(void *c) __asm__("fn_800B1478");
@@ -133,13 +133,13 @@ extern "C" Target *fn_800E89B0(register void *self, float minDot, float radius, 
         if (fn_800B0CC0(cand) && fn_800B11F8(*fn_800B1478P(cand)))
             continue;
         cand->s5(&v2, 0);
-        fn_80429038(&v1, &v2, &pos);
+        Vector_Sub(&v1, &v2, &pos);
         dz = v1.z < 0.0f ? -v1.z : v1.z;
         v1.z = 0.0f;
         if (dz > 10.0f)
             continue;
-        dist = fn_8042EC54(&v1) * 0.2f;
-        dot = fn_8042EBF4(&fwd, &v1);
+        dist = Vector_NormalizeLen(&v1) * 0.2f;
+        dot = Vector_Dot(&fwd, &v1);
         if (dot < minDot)
             continue;
         score = dist * 10.0f;
@@ -224,15 +224,15 @@ extern "C" void *fn_800E906C(register void *self, int a, int b)
         if (fn_800CD9F4(self) == (void *)fn_800B13D8(cand))
             continue;
         cand->s5(&v2, 0);
-        fn_80429038(&v1, &v2, &v3);
+        Vector_Sub(&v1, &v2, &v3);
         f188c = v1.z;
         v1.z = 0.0f;
         if (a && f188c > 1.0f)
             continue;
         else if (!a && f188c < -1.0f)
             continue;
-        f1890 = fn_8042EC54(&v1) * 0.2f;
-        f1894 = fn_8042EBF4(fn_800B1750(*Entity_GetActor(self)), &v1);
+        f1890 = Vector_NormalizeLen(&v1) * 0.2f;
+        f1894 = Vector_Dot(fn_800B1750(*Entity_GetActor(self)), &v1);
         if (f1894 < f189c)
             continue;
         score = f1890 * 10.0f;

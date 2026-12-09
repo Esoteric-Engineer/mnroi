@@ -60,7 +60,7 @@ struct EObj {
     char pad14[0x18 - 0x14];
     unsigned int f18;
     char pad1C[0xB8 - 0x1C];
-    unsigned int fB8; // a time on the fn_8042EFF8 clock
+    unsigned int fB8; // a time on the Clock_GetGameMs clock
     char padBC[0x3AC - 0xBC];
 };
 
@@ -125,7 +125,7 @@ void fn_800C05BC(void *self);
 Ent *fn_800CD9B0(void *self);
 ActSub *fn_800C9FD0A(void *self) __asm__("fn_800C9FD0");
 Vector *fn_800B1724(Ent &actor);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
 Vector *fn_8042FB28(Vector *v);
 float fn_800B1884(Ent &actor, int id);
 ActSub *fn_800E89B0A(void *self, float minDot, float radius, int useOwner, Vector *dir, int all) __asm__("fn_800E89B0");
@@ -133,8 +133,8 @@ Act *fn_800B14C8(void *c);
 int fn_800CC6DC(EObj &c);
 int fn_800CCC28O(EObj &c) __asm__("fn_800CCC28");
 int fn_800C4D70(void *self, int a, float f, int b);
-float fn_8042EC54(Vector *v);
-float fn_8042EBF4(Vector *a, Vector *b);
+float Vector_NormalizeLen(Vector *v);
+float Vector_Dot(Vector *a, Vector *b);
 void Vector_Copy(Vector *dst, Vector *src);
 int fn_800B13D8(Ent &a);
 int fn_800B13D8P(void *e) __asm__("fn_800B13D8");
@@ -149,7 +149,7 @@ int fn_800861EC(void *actor);
 void *fn_8009AE00(Ent &actor);
 float fn_8008FD58(void *set, int motion);
 void fn_8006683C(Ent &a, void *e);
-void fn_80429090(Vector *out, Vector *a, Vector *b, float s);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
 int fn_800B24AC(Ent &e);
 int fn_80048EBC(void *a, Vector *v, int b, int c, int d, float f, int e);
 void fn_80066A48(Ent &a, void *e);
@@ -241,7 +241,7 @@ extern "C" int fn_800E07A4(register Obj *self, int retarget)
         ctrl = fn_80085954O(target);
         if (!ctrl)
             return 0;
-        fn_80429038(&v40, fn_800B1724(*target), fn_800B1724(*Entity_GetActor(self)));
+        Vector_Sub(&v40, fn_800B1724(*target), fn_800B1724(*Entity_GetActor(self)));
         az = v40.z < 0.0f ? -v40.z : v40.z;
         fn_8042FB28(&v40)->z = 0.0f;
     } else {
@@ -261,13 +261,13 @@ extern "C" int fn_800E07A4(register Obj *self, int retarget)
             goto fail;
         if (fn_800C4D70(ctrl, 1, 1.0f, 0))
             goto fail;
-        fn_80429038(&v40, fn_800B1724(*target), fn_800B1724(*Entity_GetActor(self)));
+        Vector_Sub(&v40, fn_800B1724(*target), fn_800B1724(*Entity_GetActor(self)));
         az = v40.z < 0.0f ? -v40.z : v40.z;
         fn_8042FB28(&v40)->z = 0.0f;
-        dist = fn_8042EC54(&v40);
+        dist = Vector_NormalizeLen(&v40);
         if (dist <= 0.0001f)
             goto fail;
-        dot = fn_8042EBF4(fn_800B1750(*Entity_GetActor(self)), &v40);
+        dot = Vector_Dot(fn_800B1750(*Entity_GetActor(self)), &v40);
         self->f3F4 = 0;
         if (az > 1.5f)
             goto fail;
@@ -302,7 +302,7 @@ extern "C" int fn_800E07A4(register Obj *self, int retarget)
     reach = fn_8008FD58(fn_8009AE00(*Entity_GetActor(self)), motion);
     fn_8006683C(*Entity_GetActor(self), target);
     self->f4E4 = fn_800B13D8P(target);
-    fn_80429090(&v28, fn_800B1724(*target), fn_800B1750(*target), reach);
+    Vector_AddScaled(&v28, fn_800B1724(*target), fn_800B1750(*target), reach);
     if (!retarget) {
         if (fn_80048EBC(self->s22(), &v28, 0, fn_800B24AC(*target), Entity_GetActor(self)->s21(), -0.11f, 0)) {
             fn_80066A48(*Entity_GetActor(self), target);

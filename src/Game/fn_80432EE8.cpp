@@ -1,7 +1,7 @@
 // Pushes a new {Link copy, Link::get()} entry onto the list; the by-value Link is destroyed here.
 // Class names are guesses.
 
-extern "C" void *fn_801B6040(void *list, void *entry);
+extern "C" void *List_Add(void *list, void *entry);
 
 inline int sn_return_decl(int a) { return a; }
 
@@ -29,5 +29,5 @@ void fn_80432EE8(register void *list, Link arg)
     register Entry *q = e;
     q->link = new Link(arg);
     e->value = arg.get();
-    fn_801B6040(list, e);
+    List_Add(list, e);
 }

@@ -1,8 +1,8 @@
 /* Distance between two points (docs/core.md row 19). */
 
-extern float fn_8042A2B8(float x);
+extern float Math_InvSqrtFast(float x);
 
-float fn_804310C0(register float *a, register float *b)
+float Vector_DistanceFast(register float *a, register float *b)
 {
     float sum;
     float r;
@@ -13,6 +13,6 @@ float fn_804310C0(register float *a, register float *b)
     sum = sum + d * d;
     d = b[2] - a[2];
     sum = sum + d * d;
-    r = fn_8042A2B8(sum);
+    r = Math_InvSqrtFast(sum);
     return sum * r;
 }

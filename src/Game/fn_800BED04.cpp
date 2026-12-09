@@ -209,14 +209,14 @@ void fn_800BD3A8(void *self, int handle);
 void *fn_800CE5B0(void *self);
 int fn_8008582C(void *actor);
 int fn_8043B31C(void *p);
-void fn_80428EEC(void *p, int v);
+void HandleList_Invoke(void *p, int v);
 void fn_800BE9AC(void *actor, int v);
 void fn_8001C258(void *actor, int enable);
 Handle *fn_80393B28(Ent &actor, Handle *h);
 void fn_80393798(Ent &actor, int id);
 void fn_800C05BC(void *self);
 int fn_804439A4(void *x);
-unsigned int fn_8042EFF8(void *x);
+unsigned int Clock_GetGameMs(void *x);
 int fn_8044272C(void *slot);
 int fn_80091874(void *g);
 void fn_800FA7B4(void *owner);
@@ -227,7 +227,7 @@ int fn_80432870(void *g);
 int fn_80085EEC(void *actor);
 void fn_80092550(void *g, int unused);
 int fn_8003FD60(int a, int b);
-unsigned int fn_8042F024(void *x);
+unsigned int Clock_GetGameDeltaMs(void *x);
 void fn_800C7F98(void *self, unsigned int t);
 int fn_800CA3AC(void *self, int type);
 void fn_800CA034(void *self, int v);
@@ -284,7 +284,7 @@ extern "C" int fn_800BED04(register Obj *self, int a, int b)
                 fn_800BD2D0(self, h);
             fn_80097CE8(*Entity_GetActor(self), 0x1D, 1, 30.0f, 0, 7.5f, -1.0f);
         } else if (fn_80086B1C(Entity_GetActor(self)) && fn_800CE5B0(self) && !fn_8008582C(Entity_GetActor(self))) {
-            fn_80428EEC(lbl_80572130, fn_8043B31C(fn_800CE5B0(self)));
+            HandleList_Invoke(lbl_80572130, fn_8043B31C(fn_800CE5B0(self)));
         }
     done:
         fn_800BE9AC(Entity_GetActor(self), 1);
@@ -315,7 +315,7 @@ extern "C" void fn_800BF488(register Obj *self)
 
     if (fn_804439A4(lbl_80593BE8) != 0)
         return;
-    if (fn_8042EFF8(lbl_80593BE8) > self->fB4)
+    if (Clock_GetGameMs(lbl_80593BE8) > self->fB4)
         self->fB0 = 0;
     if (!(fn_800CE5B0(self) != 0 && fn_8044272C(fn_800CE5B0(self)) != 0)) {
         if (self->owner != 0)
@@ -336,7 +336,7 @@ extern "C" void fn_800BF488(register Obj *self)
         return;
     }
     if (fn_8003FD60(fn_800B13D8(*Entity_GetActor(self)), 0) != 0) {
-        fn_800C7F98(self, fn_8042F024(lbl_80593BE8));
+        fn_800C7F98(self, Clock_GetGameDeltaMs(lbl_80593BE8));
     } else if (lbl_8066A160[self->type].fn != 0) {
         (self->*(lbl_8066A160[self->type].fn))();
     }

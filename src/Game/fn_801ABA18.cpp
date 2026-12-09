@@ -45,7 +45,7 @@ char *strncpy(char *dst, const char *src, unsigned int n);
 void *fn_8023F2F8(const char *name, unsigned int size, int flags);
 void *fn_8023F2D4(const char *name, unsigned int size, int align, int a, int heap);
 void *fn_8023F328(const char *name, unsigned int size, int heap);
-void *fn_801AC9EC(unsigned int size, const char *name, int c, int kind, int align, int f);
+void *Mem_AllocEx(unsigned int size, const char *name, int c, int kind, int align, int f);
 void fn_80245584(void *a, void *b, unsigned int n);
 void fn_8024538C(void *a, void *b, unsigned int n);
 void fn_8023F63C(void *p);
@@ -53,7 +53,7 @@ int fn_8023FCE8(void *p);
 int fn_8023FCF0(void *p);
 void fn_8023FE2C(void *p, unsigned int size);
 void fn_8023F58C(int id);
-void *fn_801AD37C(unsigned int size, const char *name, int c, int align);
+void *Mem_AllocVMAligned(unsigned int size, const char *name, int c, int align);
 
 extern void *lbl_8066C66C;       // main heap block
 extern int lbl_8066C670;         // VM base
@@ -74,7 +74,7 @@ void fn_801ABA18(int a, int b, int c, int d, int e)
 {
 }
 
-int fn_801ABA48(void)
+int Mem_Init(void)
 {
     void *lo = 0;
     void *hi = 0;
@@ -281,12 +281,12 @@ void *fn_801AC7A0(HeapPick *pick, const char *name, unsigned int size, int align
     return p;
 }
 
-void *fn_801AC988(unsigned int size, const char *name, int align, int flags)
+void *Mem_Alloc(unsigned int size, const char *name, int align, int flags)
 {
-    return fn_801AC9EC(size, name, align, flags, 0, 0);
+    return Mem_AllocEx(size, name, align, flags, 0, 0);
 }
 
-void *fn_801AC9EC(unsigned int size, const char *name, int c, int kind, int align, int f)
+void *Mem_AllocEx(unsigned int size, const char *name, int c, int kind, int align, int f)
 {
     void *p;
     unsigned int sz;
@@ -296,7 +296,7 @@ void *fn_801AC9EC(unsigned int size, const char *name, int c, int kind, int alig
     HeapPick pick;
 
     if (lbl_8066C688 == 0) {
-        fn_801ABA48();
+        Mem_Init();
     }
     sz = size;
     tag = lbl_804D398C[0] == 0 ? name : lbl_804D398C;
@@ -329,17 +329,17 @@ void fn_801ACBC4(void *a, void *b, unsigned int n)
     fn_8024538C(a, b, n);
 }
 
-void fn_801ACC0C(void *p)
+void Mem_Free(void *p)
 {
     fn_8023F63C(p);
 }
 
-void fn_801ACC44(void *p)
+void Mem_FreeVM(void *p)
 {
     fn_8023F63C(p);
 }
 
-void *fn_801ACC7C(void *p, unsigned int size, const char *name, int flags)
+void *Mem_Realloc(void *p, unsigned int size, const char *name, int flags)
 {
     unsigned int have; // never set in the original
     unsigned int old;
@@ -348,10 +348,10 @@ void *fn_801ACC7C(void *p, unsigned int size, const char *name, int flags)
     void *q;
 
     if (p == 0) {
-        return fn_801AC988(size, name, 0, flags);
+        return Mem_Alloc(size, name, 0, flags);
     }
     if (size == 0) {
-        fn_801ACC0C(p);
+        Mem_Free(p);
         return 0;
     }
     old = fn_8023FCE8(p);
@@ -369,7 +369,7 @@ void *fn_801ACC7C(void *p, unsigned int size, const char *name, int flags)
         return p;
     }
     kind = fn_8023FCF0(p);
-    q = fn_801AC988(size, name, 0, kind == 0x100 ? 1 : 2);
+    q = Mem_Alloc(size, name, 0, kind == 0x100 ? 1 : 2);
     if (q == 0) {
         return 0;
     }
@@ -384,7 +384,7 @@ void fn_801ACE18(unsigned int *total, unsigned int *used)
     *used = fn_8023FD34(lbl_8066C674);
 }
 
-void fn_801ACE74(const char *tag)
+void Mem_SetTag(const char *tag)
 {
     if (tag != 0) {
         strncpy(lbl_804D398C, tag, 0x20);
@@ -396,27 +396,27 @@ void fn_801ACE74(const char *tag)
 void *operator new(register __SIZE_TYPE__ size)
 {
     if (lbl_8066C688 == 0) {
-        fn_801ABA48();
+        Mem_Init();
     }
-    return fn_801AC988(size, "new", 0, 2);
+    return Mem_Alloc(size, "new", 0, 2);
 }
 
 void *operator new[](register __SIZE_TYPE__ size)
 {
     if (lbl_8066C688 == 0) {
-        fn_801ABA48();
+        Mem_Init();
     }
-    return fn_801AC988(size, "new[]", 0, 2);
+    return Mem_Alloc(size, "new[]", 0, 2);
 }
 
 void operator delete(register void *p)
 {
-    fn_801ACC0C(p);
+    Mem_Free(p);
 }
 
 void operator delete[](register void *p)
 {
-    fn_801ACC0C(p);
+    Mem_Free(p);
 }
 
 extern "C" {
@@ -470,18 +470,18 @@ void fn_801AD1E8(int *cls)
     *cls = -99;
 }
 
-void *fn_801AD324(unsigned int size, const char *name, int c)
+void *Mem_AllocVM(unsigned int size, const char *name, int c)
 {
-    return fn_801AD37C(size, name, c, 0);
+    return Mem_AllocVMAligned(size, name, c, 0);
 }
 
-void *fn_801AD37C(unsigned int size, const char *name, int c, int align)
+void *Mem_AllocVMAligned(unsigned int size, const char *name, int c, int align)
 {
     void *p;
     HeapPick pick;
 
     if (lbl_8066C688 == 0) {
-        fn_801ABA48();
+        Mem_Init();
     }
     pick.heap = lbl_8066C674;
     if (lbl_8066C680 != -99) {
@@ -495,7 +495,7 @@ void *fn_801AD37C(unsigned int size, const char *name, int c, int align)
         p = fn_8023F328(name, size, pick.heap | 0x400);
     }
     if (p == 0) {
-        return fn_801AC9EC(size, name, c, align, 0, 0);
+        return Mem_AllocEx(size, name, c, align, 0, 0);
     }
     return p;
 }

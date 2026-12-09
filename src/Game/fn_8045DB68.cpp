@@ -1,5 +1,5 @@
 // Implementation objects behind HandleA/B/C (docs/versus.md section 5, row 2): base constructor, vptr, key, lookup. Class names are guesses.
-extern "C" void *fn_8042A400(void *self, void *owner, int key);
+extern "C" void *Handle_MakeKey(void *self, void *owner, int key);
 
 extern char lbl_804F5808[], lbl_804F57E0[], lbl_804F57B8[];
 
@@ -36,7 +36,7 @@ public:
 };
 
 ImplA::ImplA(register const void *name)
-    : vptr(lbl_804F5808), name(*(const int *)name), result(fn_8042A400(this, 0, *(const int *)name))
+    : vptr(lbl_804F5808), name(*(const int *)name), result(Handle_MakeKey(this, 0, *(const int *)name))
 {
 }
 
@@ -52,7 +52,7 @@ public:
 };
 
 ImplB::ImplB(register const void *name)
-    : vptr(lbl_804F57E0), name(*(const int *)name), result(fn_8042A400(this, 0, *(const int *)name))
+    : vptr(lbl_804F57E0), name(*(const int *)name), result(Handle_MakeKey(this, 0, *(const int *)name))
 {
 }
 
@@ -68,7 +68,7 @@ public:
 };
 
 ImplC::ImplC(register const void *name)
-    : vptr(lbl_804F57B8), name(*(const int *)name), result(fn_8042A400(this, 0, *(const int *)name))
+    : vptr(lbl_804F57B8), name(*(const int *)name), result(Handle_MakeKey(this, 0, *(const int *)name))
 {
 }
 
@@ -314,7 +314,7 @@ Pair2::Pair2(register const char *a, register const char *b, register int c, reg
 
 // Loads the music bank "<dir>/<name>.mpf" and starts its streams (the .mus files), then sets the music volume.
 extern "C" int sprintf(char *dst, const char *fmt, ...);
-extern "C" void *fn_801A89C0(char *path, unsigned *size, const char *tag, int a, int b);
+extern "C" void *stdFile_Load(char *path, unsigned *size, const char *tag, int a, int b);
 extern "C" int fn_80266134(void *buf);
 extern "C" void fn_8011931C(char *a, char *b);
 extern "C" int fn_8026A57C(unsigned id, char *path, int a);
@@ -332,7 +332,7 @@ extern "C" void fn_8026B0A0(int a, int b);
 extern "C" void fn_802654BC(int a);
 extern "C" void fn_8026633C(int a);
 extern "C" void fn_80264D20(unsigned id, int a);
-extern "C" void fn_801ACC0C(void *p);
+extern "C" void Mem_Free(void *p);
 
 extern char lbl_80497B14[], lbl_80497B20[], lbl_80497B2C[], lbl_80497B3C[], lbl_80497B50[];
 extern char lbl_8066D808[8];
@@ -361,7 +361,7 @@ extern "C" void fn_8045E354(register MusicBank *self)
         return;
     }
     sprintf(buf, lbl_80497B14, self->dir, self->name);
-    self->data = fn_801A89C0(buf, &self->size, lbl_80497B20, 2, 0x10);
+    self->data = stdFile_Load(buf, &self->size, lbl_80497B20, 2, 0x10);
     lbl_8066BDD4 += self->size;
     a = fn_80266134(self->data);
     sprintf(buf, lbl_80497B2C, self->dir);
@@ -413,7 +413,7 @@ extern "C" void fn_8045E618(register MusicBank *self)
         fn_80264D20(0x11000002, 0);
     }
     fn_8026633C(-1);
-    fn_801ACC0C(self->data);
+    Mem_Free(self->data);
     self->data = 0;
     lbl_8066BDD4 -= self->size;
 }

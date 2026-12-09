@@ -128,19 +128,19 @@ int fn_80085EEC(void *e);
 int fn_800B13D8(void *e);
 int fn_800B18EC(Ent &e, int id);
 PEnt *fn_800B14A0p(void *e) __asm__("fn_800B14A0");
-int fn_8042EFF8(void *g);
+int Clock_GetGameMs(void *g);
 void fn_8008656C(void *e, int v);
 void *fn_80085954(void *e);
 void *fn_800C9FD0(void *e);
 float fn_800B1884(void *e, int id);
 void fn_800E89B0(void *e, float a, float b, int c, int d, int e2);
-float fn_804290F8(void *a, void *b);
+float Vector_Distance(void *a, void *b);
 Ctl *fn_80085954c(void *e) __asm__("fn_80085954");
 int fn_800B18ECv(void *e, int id) __asm__("fn_800B18EC");
 int fn_8015F384(void *a);
 int sprintf(char *dst, const char *fmt, ...);
 int fn_800FE284(int index);
-int fn_80426E88(void *text, int font);
+int Text_SetFont(void *text, int font);
 void fn_80100C50(void *text, int a);
 void fn_8042AC7C(void *text, unsigned int color);
 int fn_800B92DC(void **text, const char *s, float x, float y);
@@ -151,18 +151,18 @@ Vector *fn_800B1724v(Ent &actor) __asm__("fn_800B1724");
 void Vector_Copy(Vector *dst, Vector *src);
 void *fn_804304CC(void *p);
 void fn_804354B8(void *dst, void *src);
-void fn_80428FA8(Vector *v, float x, float y, float z);
+void Vector_Set(Vector *v, float x, float y, float z);
 int fn_804427FC(char *g);
 void *fn_8046315C(char *g);
 float fn_804631B8(void *cam);
 float *fn_8042FB28(Vector *v);
-float fn_801BDA3C(float a);
+float Math_WrapAngle360(float a);
 void fn_801BEC2C(Vector *v, Vector *rot);
 void fn_80435530(Vector *v, float s);
-void fn_8042D854(Vector *dst, Vector *src);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
-float fn_8042EC54(Vector *v);
-float fn_8042FE6C(Vector *v);
+void Vector_AddTo(Vector *dst, Vector *src);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
+float Vector_NormalizeLen(Vector *v);
+float Vector_Heading(Vector *v);
 int fn_800B24AC(Ent &e);
 int fn_800B1CC8i(Ent &e) __asm__("fn_800B1CC8");
 Tgt *AI_GetEntity(void *ai);
@@ -291,7 +291,7 @@ extern "C" void fn_80148178(register AiObj *self)
         if (self->nNear < sizeof self->nearId / sizeof self->nearId[0]) {
             t = fn_800B18EC(*fn_800B14A0p(fn_800ACFA8(id)), 0xB7);
             self->nearId[self->nNear] = id;
-            self->seenAt[self->nNear] = fn_8042EFF8(lbl_80593BE8) + (t >> 1);
+            self->seenAt[self->nNear] = Clock_GetGameMs(lbl_80593BE8) + (t >> 1);
             fn_8008656C(e58, 1);
             self->nNear++;
         }
@@ -315,7 +315,7 @@ extern "C" void fn_80148440(register AiObj *self)
             gone = 1;
         else {
             Actor &owner = *fn_800ACFA8(self->owner);
-            if (&owner && fn_804290F8(fn_800B1724(&e), fn_800B1724(&owner)) > self->radius)
+            if (&owner && Vector_Distance(fn_800B1724(&e), fn_800B1724(&owner)) > self->radius)
                 gone = 1;
             else
                 gone = 0;
@@ -346,7 +346,7 @@ extern "C" void fn_80148644(register AiObj *self)
             drop = 1;
         if (!fn_80147FA4(self, id))
             drop = 1;
-        int dt = fn_8042EFF8(lbl_80593BE8) - self->engagedSince[i];
+        int dt = Clock_GetGameMs(lbl_80593BE8) - self->engagedSince[i];
         if (&e && dt > fn_800B18ECv(&e, 0xB7) && !fn_80085954c(&e)->busy())
             drop = 1;
         if (drop) {
@@ -391,8 +391,8 @@ extern "C" void fn_80148644(register AiObj *self)
         if (best != -1) {
             min = fn_800B18EC(*fn_800B14A0p(fn_800ACFA8(self->nearId[best])), 0xB7);
             self->engaged[self->nEngaged] = self->nearId[best];
-            self->engagedSince[self->nEngaged] = fn_8042EFF8(lbl_80593BE8);
-            self->engagedAt[best] = fn_8042EFF8(lbl_80593BE8);
+            self->engagedSince[self->nEngaged] = Clock_GetGameMs(lbl_80593BE8);
+            self->engagedAt[best] = Clock_GetGameMs(lbl_80593BE8);
             self->nEngaged++;
         }
     }
@@ -408,7 +408,7 @@ extern "C" void fn_80148B08(register AiObj *self)
 extern "C" void fn_80148B50(register AiObj *self, float x, float y)
 {
     char buf[0x80];
-    fn_80426E88(lbl_8066D6DC, fn_800FE284(6));
+    Text_SetFont(lbl_8066D6DC, fn_800FE284(6));
     fn_80100C50(lbl_8066D6DC, 0);
     fn_8042AC7C(lbl_8066D6DC, 0xFFB0B020);
     int i;
@@ -450,7 +450,7 @@ extern "C" int fn_80148D30(Tgt *self, Tgt *center, float dist, int start, int co
     int done = 0;
     int i = start;
     while (!done) {
-        fn_80428FA8(&pos, 0.0f, 1.0f, 0.0f);
+        Vector_Set(&pos, 0.0f, 1.0f, 0.0f);
         if (byCamera) {
             void *cam = 0;
             if (fn_804427FC(lbl_80552110))
@@ -459,25 +459,25 @@ extern "C" int fn_80148D30(Tgt *self, Tgt *center, float dist, int start, int co
                 float spread = 30.0f;
                 float ang = fn_804631B8(cam) - spread / 2.0f - count * spread / 2.0f + (i + 1) * spread;
                 *fn_8042FB28(&rot) = 0.0f;
-                fn_8042FB28(&rot)[2] = fn_801BDA3C(ang);
+                fn_8042FB28(&rot)[2] = Math_WrapAngle360(ang);
                 fn_8042FB28(&rot)[1] = 0.0f;
                 fn_801BEC2C(&pos, &rot);
             }
         } else {
             float step = 360.0f / count;
             *fn_8042FB28(&rot) = 0.0f;
-            fn_8042FB28(&rot)[2] = fn_801BDA3C(i * step + fn_8042FE6C(&fwd));
+            fn_8042FB28(&rot)[2] = Math_WrapAngle360(i * step + Vector_Heading(&fwd));
             fn_8042FB28(&rot)[1] = 0.0f;
             fn_801BEC2C(&pos, &rot);
         }
         fn_80435530(&pos, d);
-        fn_8042D854(&pos, fn_800B1724v(*center));
+        Vector_AddTo(&pos, fn_800B1724v(*center));
         pos.z = fn_800B1724v(*self)->z;
         Vector from;
         Vector dir;
         center->s5(&from, 0);
-        fn_80429038(&dir, &pos, &from);
-        float len = fn_8042EC54(&dir);
+        Vector_Sub(&dir, &pos, &from);
+        float len = Vector_NormalizeLen(&dir);
         int clear = !fn_8004A9CC(&from, &dir, len, 0x8000, 0, fn_800B24AC(*center), fn_800B1CC8i(*center), 0, 3);
         if (clear)
             done = 1;
@@ -526,7 +526,7 @@ extern "C" int fn_80149388(void *ai, float dist, Vector *out, int byCamera)
     Vector_Copy(&best, fn_800B1724v(t));
     Vector spot;
     if (fn_80148D30(AI_GetEntity(ai), &t, dist, slot, n, &spot, byCamera, 1)) {
-        float d = fn_804290F8(&spot, fn_800B1724v(*AI_GetEntity(ai)));
+        float d = Vector_Distance(&spot, fn_800B1724v(*AI_GetEntity(ai)));
         if (d < bestDist) {
             bestDist = d;
             Vector_Copy(&best, &spot);

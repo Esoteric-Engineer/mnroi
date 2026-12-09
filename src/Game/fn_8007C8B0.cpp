@@ -45,7 +45,7 @@ int fn_8007C8B0()
 }
 
 ScriptMsg *fn_8007DA4C();
-unsigned int fn_8042EFF8(void *clock);
+unsigned int Clock_GetGameMs(void *clock);
 extern char lbl_80593BE8[];
 void fn_8007D960(ScriptMsg *e);
 void fn_8007E0C0(ScriptInst *t, unsigned char kind, float a, float b, float c, float d, int e);
@@ -56,7 +56,7 @@ int Script_DeliverMessages()
 {
     ScriptMsg *e;
 
-    while (fn_8007DA4C() && fn_8007DA4C()->time < fn_8042EFF8(lbl_80593BE8)) {
+    while (fn_8007DA4C() && fn_8007DA4C()->time < Clock_GetGameMs(lbl_80593BE8)) {
         e = fn_8007DA4C();
         e->target->count--;
         fn_8007D960(e);
@@ -116,7 +116,7 @@ struct ParamEntity {
     ParamScript *script; // +0x14C
 };
 
-void *fn_801AC988(int size, char *tag, int line, int x);
+void *Mem_Alloc(int size, char *tag, int line, int x);
 int stdFile_Read(void *buf, int size, int n, void *file);
 
 #define SWAP32(x) ((unsigned int)(x) >> 24 | ((unsigned int)(x) >> 8 & 0xFF00) | ((unsigned int)(x) & 0xFF00) << 8 | (unsigned int)(x) << 24)
@@ -131,7 +131,7 @@ int fn_8007CABC(ParamEntity *ent, unsigned int count, void *file)
     s = ent->script;
     if (s == 0) {
     }
-    s->links = (ParamLink *)fn_801AC988(count * 8, "Scripts:Params", 0xD4, 1);
+    s->links = (ParamLink *)Mem_Alloc(count * 8, "Scripts:Params", 0xD4, 1);
     if (s->links == 0)
         return 0;
     for (i = 0; i < count; i++) {
@@ -163,7 +163,7 @@ int fn_8007CABC(ParamEntity *ent, unsigned int count, void *file)
             if (stdFile_Read(&len, 4, 1, file) != 1)
                 goto fail;
             len = SWAP32(len);
-            l->str = (char *)fn_801AC988(len + 1, "Scripts:Params", 0x107, 1);
+            l->str = (char *)Mem_Alloc(len + 1, "Scripts:Params", 0x107, 1);
             if (l->str == 0)
                 goto nomem;
             if (len == 0)
@@ -342,12 +342,12 @@ int fn_8007D594(register ScriptInst *target, unsigned int time, unsigned char ki
 
 int Script_QueueMessage(register ScriptInst *target, float delay, unsigned char kind, float a, float b, float c, float d, int e)
 {
-    return fn_8007D594(target, fn_8042EFF8(lbl_80593BE8) + (unsigned int)(delay * 1000.0f), kind, a, b, c, d, e);
+    return fn_8007D594(target, Clock_GetGameMs(lbl_80593BE8) + (unsigned int)(delay * 1000.0f), kind, a, b, c, d, e);
 }
 
 int Script_QueueMessageMs(register ScriptInst *target, unsigned int delay, unsigned char kind, float a, float b, float c, float d, int e)
 {
-    return fn_8007D594(target, fn_8042EFF8(lbl_80593BE8) + delay, kind, a, b, c, d, e);
+    return fn_8007D594(target, Clock_GetGameMs(lbl_80593BE8) + delay, kind, a, b, c, d, e);
 }
 
 int fn_8007D594(register ScriptInst *target, unsigned int time, unsigned char kind, float a, float b, float c, float d, int e)
@@ -359,7 +359,7 @@ int fn_8007D594(register ScriptInst *target, unsigned int time, unsigned char ki
     unsigned char next;
     unsigned char pidx;
 
-    if (time >= fn_8042EFF8(lbl_80593BE8) + 600000)
+    if (time >= Clock_GetGameMs(lbl_80593BE8) + 600000)
         return 0;
     prev = 0;
     idx = fn_8007DB7C();

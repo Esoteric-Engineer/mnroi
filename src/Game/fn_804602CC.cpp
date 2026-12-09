@@ -10,13 +10,13 @@ public:
 inline int sn_return_decl(int a) { return a; }
 
 extern "C" {
-void fn_8042DCC0(Matrix *m);
+void Matrix_Identity(Matrix *m);
 void fn_8043AC1C(Matrix *self, Matrix *b);
 
 void fn_804602CC(register Matrix *self, register float *s)
 {
     Matrix t;
-    fn_8042DCC0(&t);
+    Matrix_Identity(&t);
     t.m[0][0] = s[0];
     t.m[1][1] = s[1];
     t.m[2][2] = s[2];

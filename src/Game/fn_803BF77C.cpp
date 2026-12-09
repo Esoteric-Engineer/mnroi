@@ -74,9 +74,9 @@ extern char lbl_8064E8A0[];
 
 extern "C" {
 int fn_803CCFD4(Constraint *self);
-float fn_804310C0(Vector *a, Vector *b);
+float Vector_DistanceFast(Vector *a, Vector *b);
 int fn_803CE040(Constraint *self);
-float fn_80426A84(void *p);
+float Clock_GetGameDelta(void *p);
 Actor *fn_800ACFA8(int id);
 int fn_800B0F0C(Actor *actor);
 void *fn_800B1568(Actor *actor);
@@ -112,10 +112,10 @@ int fn_803C0158(Constraint *self, int a);
 void fn_803BF77C(register Constraint *self)
 {
     if (fn_803CCFD4(self)) {
-        self->length = fn_804310C0(&self->pos, &self->end);
+        self->length = Vector_DistanceFast(&self->pos, &self->end);
         self->length = ABS(self->length);
     } else if (fn_803CE040(self) && self->length != 0.0f) {
-        self->length -= fn_80426A84(lbl_80593BE8) * self->rate;
+        self->length -= Clock_GetGameDelta(lbl_80593BE8) * self->rate;
         if (self->length < 0.0f)
             self->length = 0.0f;
     }
@@ -141,7 +141,7 @@ void fn_803BF9D4(register Constraint *self)
     if (!fn_8039D01C(self))
         return;
     fn_8039C2E0(self);
-    float dt = fn_80426A84(lbl_80593BE8);
+    float dt = Clock_GetGameDelta(lbl_80593BE8);
     if (dt == 0.0f)
         return;
     fn_80394088(self, dt);

@@ -5,7 +5,7 @@ extern const float lbl_8048AAA4[]; // another unit's .rodata pool
 extern const float lbl_8048A830[]; // 0.0f, in another unit's .rodata pool
 
 extern void fn_8042A514(void *self, void *name);
-extern void fn_80428FA8(void *v, float x, float y, float z);
+extern void Vector_Set(void *v, float x, float y, float z);
 extern void fn_800ACA34(void *self, int a);
 extern void fn_804443E8(void *self, int a);
 extern int fn_800B0C58(void *p);
@@ -55,7 +55,7 @@ float fn_804442BC(register char *self, register float x)
 
 void fn_804442F0(register char *self, register float s)
 {
-    fn_80428FA8(self + 0x20, s, s, s);
+    Vector_Set(self + 0x20, s, s, s);
     if (s != lbl_8048A830[0])
         *(unsigned int *)(self + 4) |= 0x800;
     else
@@ -326,7 +326,7 @@ void fn_80444F20(register char *self, register int a, register int b, register i
 }
 
 extern void Vector_Copy(void *self, int a);
-extern void fn_801B6768(void *self, int a);
+extern void List_Remove(void *self, int a);
 extern void fn_80445590(float *m, float *angles);
 
 void fn_80444FB4(register char *self, register int a)
@@ -358,7 +358,7 @@ void fn_804450B8(register void *self, register int a)
 
 void fn_804450F8(register char *self, register int a)
 {
-    fn_801B6768(self + 0x324, a);
+    List_Remove(self + 0x324, a);
 }
 
 void fn_8044513C(register void *self, register int a)

@@ -36,7 +36,7 @@ extern char lbl_8064AA80[];
 extern "C" {
 void *fn_800FD5FC(char *name, int flag);
 void fn_8042D7B0(void *m);
-void fn_8042E438(void *m, void *q);
+void Matrix_Copy(void *m, void *q);
 int fn_800A1014(void *self);
 void *fn_800B24AC(void *self);
 void *fn_80318E84(void *p);
@@ -63,7 +63,7 @@ extern "C" void fn_8009F010(register Obj *self, void *v)
         if (tmpl) {
             Mat m;
             fn_8042D7B0(&m);
-            fn_8042E438(&m, self->f78);
+            Matrix_Copy(&m, self->f78);
             if (fn_800A1014(self) && fn_800B24AC(self))
                 fn_80434BA4(m.pos, fn_80318E84(fn_800B24AC(self)));
             void *obj = fn_800AD0DC(tmpl, fn_800B1A98(self), fn_800B1CC8(self), self->f78, fn_8009AC94(self));

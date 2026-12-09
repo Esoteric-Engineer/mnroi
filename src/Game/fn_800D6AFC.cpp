@@ -77,11 +77,11 @@ void *fn_80318E84(void *p);
 void *fn_800B24AC(void *p);
 int fn_800B13D8(Ent &actor);
 void fn_8009AD04(void *p, int v);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
-float fn_8042EC54(Vector *v);
-int fn_801BCB08(Vector *a, Vector *b, float f1, float f2, float *o1, float *o2);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
+float Vector_NormalizeLen(Vector *v);
+int Math_LaunchAngles(Vector *a, Vector *b, float f1, float f2, float *o1, float *o2);
 float *fn_8042FB28(void *p);
-float fn_8042FE6C(Vector *v);
+float Vector_Heading(Vector *v);
 void fn_801BEBBC(Vector *out, void *basis, Vector *in);
 void fn_80435530(Vector *v, float f);
 int fn_800B0C58(void *p);
@@ -90,7 +90,7 @@ void *fn_80085928(void *p);
 void fn_800B9CE8(void *a, int b, void *c, void *d);
 Vector *fn_800B1750(Ent &actor);
 void Vector_Copy(Vector *dst, Vector *src);
-void fn_8042F76C(Vector *v);
+void Vector_Normalize(Vector *v);
 int fn_800A4370(void *p);
 int fn_800B1D48(void *p);
 int fn_800664C0(Ent &actor);
@@ -153,16 +153,16 @@ extern "C" void fn_800D6AFC(register Obj *self)
             float f68;
             float f6c;
             f34->s5(&v40, 0);
-            fn_80429038(&v50, &v40, &v10);
-            f6c = fn_8042EC54(&v50);
-            if (!fn_801BCB08(&v10, &v40, f38, 20.0f, &f64, &f68))
+            Vector_Sub(&v50, &v40, &v10);
+            f6c = Vector_NormalizeLen(&v50);
+            if (!Math_LaunchAngles(&v10, &v40, f38, 20.0f, &f64, &f68))
                 goto fallback;
             f60 = f64;
             if (f60 < -50.0f)
                 goto fallback;
             Vector v70;
             *fn_8042FB28(&v70) = f60;
-            fn_8042FB28(&v70)[2] = fn_8042FE6C(&v50);
+            fn_8042FB28(&v70)[2] = Vector_Heading(&v50);
             fn_8042FB28(&v70)[1] = 0.0f;
             fn_801BEBBC(&v20, lbl_80593DD0, &v70);
             fn_80435530(&v20, f38);
@@ -173,7 +173,7 @@ extern "C" void fn_800D6AFC(register Obj *self)
     fallback:
         Vector_Copy(&v20, fn_800B1750(*Entity_GetActor(self)));
         v20.z += 0.2f;
-        fn_8042F76C(&v20);
+        Vector_Normalize(&v20);
         fn_80435530(&v20, f38);
     done:
         if (fn_800A4370(f0c) && fn_800B1D48(f0c) == 3 && fn_800664C0(*f0c) && fn_800B0CC0(f0c)) {

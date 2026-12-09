@@ -14,7 +14,7 @@ class Vec2
 public:
     float x; // +0x0
     float y; // +0x4
-    Vec2() __asm__("fn_80426A2C");
+    Vec2() __asm__("Vec2_Init");
 };
 
 struct AIObject {
@@ -133,9 +133,9 @@ int fn_80132FE4(void *p);
 void fn_80148B08(void *p);
 void fn_801497A8(void);
 extern int sprintf(char *dst, const char *fmt, ...);
-void fn_80426A54(Vec2 *v, float x, float y);
+void Vec2_Set(Vec2 *v, float x, float y);
 int fn_800FE284(int index);
-int fn_80426E88(void *text, int font);
+int Text_SetFont(void *text, int font);
 void fn_80101188(void *text, float height);
 void fn_80100C50(void *text, int a);
 void fn_8042AC7C(void *text, unsigned int color);
@@ -269,10 +269,10 @@ extern "C" void fn_80132838(void)
     void *p;
     float step;
     int j;
-    fn_80426A54(&v, x, y);
+    Vec2_Set(&v, x, y);
     ai = lbl_8056A72C[lbl_8066BF2C];
     if (ai) {
-        fn_80426E88(lbl_8066D6DC, fn_800FE284(6));
+        Text_SetFont(lbl_8066D6DC, fn_800FE284(6));
         fn_80101188(lbl_8066D6DC, 13.0f);
         fn_80100C50(lbl_8066D6DC, 0);
         fn_8042AC7C(lbl_8066D6DC, 0xFFB0B000);
@@ -697,8 +697,8 @@ extern "C" void fn_80133B94(void *actor, int a, int b, int c)
 extern "C" {
 void *BitSet_Init(void *p);
 void BitSet_Resize(void *p, unsigned int count);
-void fn_801B5BA8(void *p, int n, float f);
-void fn_801B5E38(void *p, int n);
+void List_Init(void *p, int n, float f);
+void List_SetCapacity(void *p, int n);
 void fn_80461904(void *p);
 void fn_80461A68(void *p);
 void __6Vector(void *p);
@@ -712,7 +712,7 @@ extern "C" AIObject *fn_80133C8C(register AIObject *self, void *ent)
 
     BitSet_Init((char *)self + 0xc);
     BitSet_Init((char *)self + 0x14);
-    fn_801B5BA8((char *)self + 0xac, 4, 1.0f);
+    List_Init((char *)self + 0xac, 4, 1.0f);
     fn_80461904((char *)self + 0xd0);
     fn_80461A68((char *)self + 0x210);
     BitSet_Init((char *)self + 0x500);
@@ -736,7 +736,7 @@ extern "C" AIObject *fn_80133C8C(register AIObject *self, void *ent)
     self->f594 = 0;
     self->f558 = 0;
     self->f55C = 0;
-    fn_801B5E38((char *)self + 0xac, 0x2b);
+    List_SetCapacity((char *)self + 0xac, 0x2b);
     self->f550 = 0;
     self->f554 = 0;
     self->f53C = 0;
@@ -753,7 +753,7 @@ void fn_8014DDD4(void *p, AIObject *ai);
 void fn_8014A3B4(void *p, AIObject *ai);
 void BitSet_ClearAll(void *p);
 void fn_801343B0(AIObject *ai);
-void fn_801B60F4(void *p);
+void List_Clear(void *p);
 void fn_801B6A70(void *p, int (*cmp)(void *, void *));
 void fn_8014DE30(void *p);
 void fn_8014A554(void *p);
@@ -796,7 +796,7 @@ extern "C" void fn_80133E5C(register AIObject *self, void *ent)
     self->f20 = 0;
     self->f24 = 0;
     fn_801343B0(self);
-    fn_801B60F4(self->fAC);
+    List_Clear(self->fAC);
     fn_801B6A70(self->fAC, fn_80133A6C);
     self->f564 = 0;
     self->f590 = 0;
@@ -894,7 +894,7 @@ extern "C" void fn_80134280(register AIObject *self)
 extern "C" {
 float fn_800B1884(Ent &e, int id);
 int fn_800B18EC(Ent &e, int id);
-float fn_8042CE28(int v);
+float Math_IntToFloat(int v);
 }
 
 // Reads 22 PLAYER tuning fields (ids 0x8B-0xA4, 0xF6, 0xF7) into +0x598.
@@ -902,8 +902,8 @@ extern "C" void fn_801343B0(register AIObject *self)
 {
     self->f598[0] = fn_800B1884(*AI_GetEntity(self), 0x8B);
     self->f598[1] = fn_800B1884(*AI_GetEntity(self), 0x8C);
-    self->f598[2] = fn_8042CE28(fn_800B18EC(*AI_GetEntity(self), 0xA4));
-    self->f598[3] = fn_8042CE28(fn_800B18EC(*AI_GetEntity(self), 0x8D));
+    self->f598[2] = Math_IntToFloat(fn_800B18EC(*AI_GetEntity(self), 0xA4));
+    self->f598[3] = Math_IntToFloat(fn_800B18EC(*AI_GetEntity(self), 0x8D));
     self->f598[4] = fn_800B1884(*AI_GetEntity(self), 0x8E);
     self->f598[5] = fn_800B1884(*AI_GetEntity(self), 0x8F);
     self->f598[6] = fn_800B1884(*AI_GetEntity(self), 0x90);
@@ -1018,7 +1018,7 @@ extern float lbl_8066BF40;
 extern AIWorld *lbl_8066BF54;
 int fn_80444DA0(void *e);
 Vector *fn_80444688(void *e);
-float fn_804310C0(Vector *a, Vector *b);
+float Vector_DistanceFast(Vector *a, Vector *b);
 ViewOwner *fn_8043289C(void *g);
 int fn_801B9324(void *p, Vector *pos, float r);
 int fn_8015EC1C(float chance);
@@ -1036,7 +1036,7 @@ extern "C" int fn_80134940(void *e, Vector *pos, short kind, void *list)
     if (!fn_80444DA0(e)) {
         return 0;
     }
-    if (fn_804310C0(fn_80444688(e), pos) < lbl_8066BF3C) {
+    if (Vector_DistanceFast(fn_80444688(e), pos) < lbl_8066BF3C) {
         return 0;
     }
     ViewOwner *owner = fn_8043289C(lbl_80552110);
@@ -1081,7 +1081,7 @@ int fn_80135400(AIObject *ai, float t, Vector *pos);
 int AI_TestCondition(void *ai, int bit);
 void *fn_8013726C(AIObject *ai);
 void *fn_80147ACC(void *rec, void *actor);
-unsigned int fn_8042EFF8(void *clock);
+unsigned int Clock_GetGameMs(void *clock);
 int fn_80134D64(AIObject *ai);
 }
 
@@ -1108,11 +1108,11 @@ extern "C" void fn_80134BE0(register AIObject *self, float t)
         }
     }
     if (self->f53C) {
-        if (fn_8042EFF8(lbl_80593BE8) < self->f53C) {
+        if (Clock_GetGameMs(lbl_80593BE8) < self->f53C) {
             return;
         }
     } else {
-        self->f53C = fn_8042EFF8(lbl_80593BE8) + lbl_8066BF38;
+        self->f53C = Clock_GetGameMs(lbl_80593BE8) + lbl_8066BF38;
         return;
     }
     fn_80134D64(self);
@@ -1152,7 +1152,7 @@ Ent *fn_800CD9B0(Ent &actor);
 Ent *fn_800B1590(Ent &actor);
 void fn_800F880C(Ent &actor, Ent *other, int a, int b);
 int fn_80393D0C(Ent &actor, const char *name, int a, int b);
-void fn_8042DCC0(Matrix *m);
+void Matrix_Identity(Matrix *m);
 void fn_8043432C(Matrix *m, Vector *pos);
 void *fn_800B1A98(Ent &actor);
 int fn_80461714(void *e, int a);
@@ -1188,7 +1188,7 @@ extern "C" int fn_80134D64(register AIObject *self)
         self->f550 = fn_80393D0C(*AI_GetEntity(self), "peonTeleQuick", 0xff, 0xff);
         {
             Matrix m;
-            fn_8042DCC0(&m);
+            Matrix_Identity(&m);
             fn_8043432C(&m, fn_80444688(spot));
             fn_800AFAB0(*AI_GetEntity(self), fn_800B1A98(*AI_GetEntity(self)), fn_80461714(spot, 0), &m, 0);
         }
@@ -1282,9 +1282,9 @@ struct AIWorldD : AIWorld { // matching_notes 44
 
 extern "C" {
 AIWorldD *fn_80442080D(AIObject *ai) __asm__("AI_GetEntity");
-float fn_804290F8(Vector *a, Vector *b);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
-float fn_8042EC54(Vector *v);
+float Vector_Distance(Vector *a, Vector *b);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
+float Vector_NormalizeLen(Vector *v);
 int fn_8004A9CC(Vector *from, Vector *dir, float len, unsigned int mask, void *hit, void *body, int b, int c, int d);
 void *AI_GetMover(AIObject *ai);
 void *fn_800B24ACE(Ent &actor) __asm__("fn_800B24AC");
@@ -1297,7 +1297,7 @@ extern "C" int fn_80135400(register AIObject *self, float t, Vector *pos)
     if (AI_TestCondition(self, 0x39)) {
         return 1;
     }
-    float d = fn_804290F8(pos, fn_800B1724(*AI_GetEntity(self)));
+    float d = Vector_Distance(pos, fn_800B1724(*AI_GetEntity(self)));
     if (d > t) {
         return 1;
     }
@@ -1308,8 +1308,8 @@ extern "C" int fn_80135400(register AIObject *self, float t, Vector *pos)
     fn_8042DC84V(&to, pos);
     to.z += dz;
     Vector dir;
-    fn_80429038(&dir, &to, &eye);
-    float len = fn_8042EC54(&dir);
+    Vector_Sub(&dir, &to, &eye);
+    float len = Vector_NormalizeLen(&dir);
     if (fn_8004A9CC(&eye, &dir, len, 8, 0, fn_800B24ACE(*AI_GetEntity(self)), 0, 0, 0)) {
         float r = fn_8014C0B8(AI_GetPath(AI_GetMover(self)), self, fn_800B1724(*AI_GetEntity(self)), pos);
         if (r >= t || r == 0.0f) {
@@ -1504,11 +1504,11 @@ extern "C" {
 void *AI_GetNextAction(void *e);
 void AI_SetNextAction(void *e, int v);
 typedef int (*EventPred)(void *e, void *key);
-int fn_801B686C(void *list, void *key, EventPred pred);
+int List_Find(void *list, void *key, EventPred pred);
 void fn_8013880C(void *e);
-void fn_801B6040(void *list, void *e);
-int fn_801B6A44(void *list);
-void *fn_801B5D3C(void *list, int i);
+void List_Add(void *list, void *e);
+int List_Count(void *list);
+void *List_Get(void *list, int i);
 int AI_IsActionActive(AIAction *e);
 unsigned int AI_GetActionStart(AIAction *e);
 unsigned int AI_GetActionDuration(AIAction *e);
@@ -1516,7 +1516,7 @@ void AI_SetActionActive(AIAction *e, int v);
 void AI_SetActionEnd(AIAction *e, unsigned int now);
 unsigned int AI_GetActionEnd(AIAction *e);
 unsigned int AI_GetActionCooldown(AIAction *e);
-void fn_801B6130(void *list, int i);
+void List_RemoveAt(void *list, int i);
 void fn_8013880CE(AIAction *e) __asm__("fn_8013880C");
 }
 
@@ -1530,27 +1530,27 @@ extern "C" void fn_80135D64(register AIObject *self, void *list)
         void *cur = e;
         e = AI_GetNextAction(e);
         AI_SetNextAction(cur, 0);
-        if (AI_GetActionBehavior(cur) != -1 && fn_801B686C(self->fAC, cur, 0) != -1) {
+        if (AI_GetActionBehavior(cur) != -1 && List_Find(self->fAC, cur, 0) != -1) {
             fn_8013880C(cur);
         } else {
-            fn_801B6040(self->fAC, cur);
+            List_Add(self->fAC, cur);
         }
     }
 }
 
 extern "C" void fn_80135E48(register AIObject *self)
 {
-    unsigned int now = fn_8042EFF8(lbl_80593BE8);
+    unsigned int now = Clock_GetGameMs(lbl_80593BE8);
     int i;
-    for (i = fn_801B6A44(self->fAC) - 1; i >= 0; i--) {
-        AIAction *e = (AIAction *)fn_801B5D3C(self->fAC, i);
+    for (i = List_Count(self->fAC) - 1; i >= 0; i--) {
+        AIAction *e = (AIAction *)List_Get(self->fAC, i);
         if (e) {
             if (AI_IsActionActive(e) && now - AI_GetActionStart(e) >= AI_GetActionDuration(e)) {
                 AI_SetActionActive(e, 0);
                 AI_SetActionEnd(e, now);
             }
             if (!AI_IsActionActive(e) && now - AI_GetActionEnd(e) >= AI_GetActionCooldown(e)) {
-                fn_801B6130(self->fAC, i);
+                List_RemoveAt(self->fAC, i);
                 fn_8013880CE(e);
             }
         }
@@ -1558,22 +1558,22 @@ extern "C" void fn_80135E48(register AIObject *self)
 }
 
 extern "C" {
-void fn_801B60F4(void *list);
+void List_Clear(void *list);
 unsigned int AI_GetActionControlCount(void *e);
 int AI_GetActionControl(void *e, unsigned int i);
 }
 
 extern "C" void fn_80135F94(register AIObject *self)
 {
-    int n = fn_801B6A44(self->fAC);
+    int n = List_Count(self->fAC);
     int i;
     for (i = 0; i < n; i++) {
-        AIAction *e = (AIAction *)fn_801B5D3C(self->fAC, i);
+        AIAction *e = (AIAction *)List_Get(self->fAC, i);
         if (e) {
             fn_8013880CE(e);
         }
     }
-    fn_801B60F4(self->fAC);
+    List_Clear(self->fAC);
 }
 
 extern "C" int fn_80136040(void *item, void *key)
@@ -1616,13 +1616,13 @@ extern "C" int fn_80136214(register AIObject *self, int id)
 {
     int found = 0;
     int idx = 0;
-    while ((idx = fn_801B686C(self->fAC, (void *)id, fn_80136040)) != -1) {
+    while ((idx = List_Find(self->fAC, (void *)id, fn_80136040)) != -1) {
         found = 1;
-        AIAction *e = (AIAction *)fn_801B5D3C(self->fAC, idx);
+        AIAction *e = (AIAction *)List_Get(self->fAC, idx);
         if (e) {
             fn_8013880CE(e);
         }
-        fn_801B6130(self->fAC, idx);
+        List_RemoveAt(self->fAC, idx);
     }
     return found;
 }
@@ -1631,13 +1631,13 @@ extern "C" int fn_801362DC(register AIObject *self, int id)
 {
     int found = 0;
     int idx = 0;
-    while ((idx = fn_801B686C(self->fAC, (void *)id, fn_801360C0)) != -1) {
+    while ((idx = List_Find(self->fAC, (void *)id, fn_801360C0)) != -1) {
         found = 1;
-        AIAction *e = (AIAction *)fn_801B5D3C(self->fAC, idx);
+        AIAction *e = (AIAction *)List_Get(self->fAC, idx);
         if (e) {
             fn_8013880CE(e);
         }
-        fn_801B6130(self->fAC, idx);
+        List_RemoveAt(self->fAC, idx);
     }
     return found;
 }
@@ -1646,13 +1646,13 @@ extern "C" int fn_801363A4(register AIObject *self, int id)
 {
     int found = 0;
     int idx = 0;
-    while ((idx = fn_801B686C(self->fAC, (void *)id, fn_80136140)) != -1) {
+    while ((idx = List_Find(self->fAC, (void *)id, fn_80136140)) != -1) {
         found = 1;
-        AIAction *e = (AIAction *)fn_801B5D3C(self->fAC, idx);
+        AIAction *e = (AIAction *)List_Get(self->fAC, idx);
         if (e) {
             fn_8013880CE(e);
         }
-        fn_801B6130(self->fAC, idx);
+        List_RemoveAt(self->fAC, idx);
     }
     return found;
 }
@@ -1672,16 +1672,16 @@ extern "C" void fn_8013646C(register AIObject *self, unsigned int event, Ent *sr
     }
     switch (event) {
     case 1:
-        self->f2C = fn_8042EFF8(lbl_80593BE8);
+        self->f2C = Clock_GetGameMs(lbl_80593BE8);
         break;
     case 6:
-        self->f30 = fn_8042EFF8(lbl_80593BE8);
+        self->f30 = Clock_GetGameMs(lbl_80593BE8);
         if (other && fn_800B13D8(*other)) {
             self->f24 = fn_800B13D8(*other);
         }
         break;
     case 2:
-        self->f38 = fn_8042EFF8(lbl_80593BE8);
+        self->f38 = Clock_GetGameMs(lbl_80593BE8);
         if (other && fn_800B13D8(*other)) {
             self->f20 = fn_800B13D8(*other);
         }
@@ -1689,7 +1689,7 @@ extern "C" void fn_8013646C(register AIObject *self, unsigned int event, Ent *sr
     case 3:
         break;
     case 4:
-        self->f34 = fn_8042EFF8(lbl_80593BE8);
+        self->f34 = Clock_GetGameMs(lbl_80593BE8);
         self->f28 = fn_8009B04C(*src);
         break;
     case 5:
@@ -1699,10 +1699,10 @@ extern "C" void fn_8013646C(register AIObject *self, unsigned int event, Ent *sr
     case 8:
         break;
     case 9:
-        self->f3C = fn_8042EFF8(lbl_80593BE8);
+        self->f3C = Clock_GetGameMs(lbl_80593BE8);
         break;
     case 10:
-        self->f40 = fn_8042EFF8(lbl_80593BE8);
+        self->f40 = Clock_GetGameMs(lbl_80593BE8);
         break;
     }
 }
@@ -1714,30 +1714,30 @@ int BitSet_Test(void *bits, int bit);
 
 extern "C" void fn_80136678(register AIObject *self)
 {
-    if (self->f2C && self->f2C + 3000 < fn_8042EFF8(lbl_80593BE8)) {
+    if (self->f2C && self->f2C + 3000 < Clock_GetGameMs(lbl_80593BE8)) {
         self->f2C = 0;
         BitSet_Clear(self->f14, 1);
     }
-    if (self->f30 && self->f30 + 3000 < fn_8042EFF8(lbl_80593BE8)) {
+    if (self->f30 && self->f30 + 3000 < Clock_GetGameMs(lbl_80593BE8)) {
         self->f30 = 0;
         BitSet_Clear(self->f14, 6);
         self->f24 = 0;
     }
-    if (self->f34 && self->f34 + 1000 < fn_8042EFF8(lbl_80593BE8)) {
+    if (self->f34 && self->f34 + 1000 < Clock_GetGameMs(lbl_80593BE8)) {
         self->f34 = 0;
         BitSet_Clear(self->f14, 4);
         self->f28 = 0;
     }
-    if (self->f38 && self->f38 + 3000 < fn_8042EFF8(lbl_80593BE8)) {
+    if (self->f38 && self->f38 + 3000 < Clock_GetGameMs(lbl_80593BE8)) {
         self->f38 = 0;
         BitSet_Clear(self->f14, 2);
         self->f20 = 0;
     }
-    if (self->f3C && self->f3C + 1000 < fn_8042EFF8(lbl_80593BE8)) {
+    if (self->f3C && self->f3C + 1000 < Clock_GetGameMs(lbl_80593BE8)) {
         self->f3C = 0;
         BitSet_Clear(self->f14, 9);
     }
-    if (self->f40 && self->f40 + 1000 < fn_8042EFF8(lbl_80593BE8)) {
+    if (self->f40 && self->f40 + 1000 < Clock_GetGameMs(lbl_80593BE8)) {
         self->f40 = 0;
         BitSet_Clear(self->f14, 10);
     }
@@ -1995,7 +1995,7 @@ extern "C" void fn_80137298(register AIObject *self, int kind, AIMoveOut *out)
         Vector v;
         fn_8042DC84V(&v, AI_GetMoverHeading(AI_GetMover(self)));
         fn_8042FB28(&v)->z = 0.0f;
-        float len = fn_8042EC54(&v);
+        float len = Vector_NormalizeLen(&v);
         fn_8042DC84V(&out->f20, &v);
         out->f18 = len;
         out->f10 = v.x;
@@ -2005,7 +2005,7 @@ extern "C" void fn_80137298(register AIObject *self, int kind, AIMoveOut *out)
         Vector v;
         fn_8042DC84V(&v, AI_GetMoverHeading(AI_GetMover(self)));
         v.y = 0.0f;
-        float len = fn_8042EC54(&v);
+        float len = Vector_NormalizeLen(&v);
         fn_8042DC84V(&out->f20, &v);
         out->f18 = len;
         out->f10 = v.x;
@@ -2056,7 +2056,7 @@ char *fn_80462288(AIBehavior *b);
 void fn_800B16D8(Ent &actor, Vector *pos);
 float fn_800B2620(Ent &actor);
 ViewOwner *fn_80094630(void *g);
-void fn_80430750(ScreenPos *out, Vector *pos, void *view);
+void Vector_TransformPoint4(ScreenPos *out, Vector *pos, void *view);
 void fn_804615A4(ViewObj *view, ScreenPos *pos, int a);
 TargetEnt *fn_80134870T(AIObject *ai) __asm__("fn_80134870");
 }
@@ -2147,8 +2147,8 @@ extern "C" void fn_80137494(register AIObject *self, float x, float y)
     y = 340.0f;
     {
         int j;
-        for (j = 0; j < fn_801B6A44(self->fAC); j++) {
-            AIAction *e = (AIAction *)fn_801B5D3C(self->fAC, j);
+        for (j = 0; j < List_Count(self->fAC); j++) {
+            AIAction *e = (AIAction *)List_Get(self->fAC, j);
             AIBehavior *def = &lbl_80571814[AI_GetActionBehavior(e)];
             const char *name = fn_80462288(def);
             if (!name) {
@@ -2163,7 +2163,7 @@ extern "C" void fn_80137494(register AIObject *self, float x, float y)
         ScreenPos scr;
         fn_800B16D8(*AI_GetEntity(self), &pos);
         fn_8042FB28(&pos)->z += fn_800B2620(*AI_GetEntity(self));
-        fn_80430750(&scr, &pos, fn_80094630(lbl_80552110)->f3A0->fC0);
+        Vector_TransformPoint4(&scr, &pos, fn_80094630(lbl_80552110)->f3A0->fC0);
         fn_804615A4(fn_80094630(lbl_80552110)->f3A0, &scr, 1);
         if (scr.z < 0.0f) {
             return;

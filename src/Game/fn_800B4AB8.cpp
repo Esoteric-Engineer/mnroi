@@ -30,9 +30,9 @@ int fn_80094A9C(char *g);
 int fn_80126DF0(void);
 void fn_8010226C(int port);
 int fn_8012D63C(int port);
-void fn_801AA368(void);
+void Pad_Reset(void);
 void fn_801280F4(void);
-void fn_801AF754(char *globals);
+void Clock_PauseGame(char *globals);
 void fn_80112B2C(int a);
 void fn_8011C284(void *obj, int a);
 int fn_800B4FC0(GameFlow *flow);
@@ -70,14 +70,14 @@ extern "C" void fn_800B4AB8(register GameFlow *self, unsigned short port)
     if (found == 0) {
         return;
     }
-    fn_801AA368();
+    Pad_Reset();
     fn_801280F4();
     if (player != self->unplugged[0] && player != self->unplugged[1]) {
         self->unplugged[self->numUnplugged++] = player;
         self->unk4 = 1;
         if (fn_800B4FC0(self) == 1 && flag) {
             self->unk8 = 1;
-            fn_801AF754(lbl_80593BE8);
+            Clock_PauseGame(lbl_80593BE8);
             if (fn_804329E0(lbl_8052F060) && self->unk14 == 0) {
                 fn_80112B2C(1);
                 fn_8011C284(lbl_8066BE10, 1);

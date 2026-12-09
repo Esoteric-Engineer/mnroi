@@ -1,4 +1,4 @@
-// Per-frame audio update (a guess from its callees): a position for fn_804304FC, the 48 cue records and the volume pair at lbl_8066BD6C/70.
+// Per-frame audio update (a guess from its callees): a position for Vector_Lerp, the 48 cue records and the volume pair at lbl_8066BD6C/70.
 // The role-index branch is in docs/versus.md section 4.3. Float pool through extern_pool at 0x804976F8.
 
 inline int sn_return_decl(int a) { return a; }
@@ -38,13 +38,13 @@ extern int fn_804427A4(void *g);
 extern char *fn_80094630(void *g);
 extern char *fn_8043289C(void *g);
 extern int fn_80432A60(void *level);
-extern unsigned int fn_8042EFF8(void *p);
+extern unsigned int Clock_GetGameMs(void *p);
 extern void Vector_Copy(void *dst, void *src);
 extern void fn_800B16D8(Ent &actor, Vector *out);
-extern void fn_80428FA8(Vector *v, float x, float y, float z);
-extern void fn_80428FE0(Vector *out, Vector *a, Vector *b);
-extern void fn_8042FDBC(Vector *out, Vector *v, float f);
-extern void fn_804304FC(void *a, void *b, Vector *pos, float f);
+extern void Vector_Set(Vector *v, float x, float y, float z);
+extern void Vector_Add(Vector *out, Vector *a, Vector *b);
+extern void Vector_Scale(Vector *out, Vector *v, float f);
+extern void Vector_Lerp(void *a, void *b, Vector *pos, float f);
 extern unsigned int fn_8010C7EC(void *obj, int a, int b);
 extern void fn_80114E2C(int index);
 extern void fn_80112884(void);
@@ -79,7 +79,7 @@ void fn_8011389C(void)
     if (lbl_8066BD18 == 0) {
         lbl_8066BD90 = -1;
     } else if (lbl_8066BD90 == -1) {
-        lbl_8066BD90 = fn_8042EFF8(lbl_80593BE8);
+        lbl_8066BD90 = Clock_GetGameMs(lbl_80593BE8);
     }
     if (fn_80432A60(lbl_8052F060) != 2) {
         char *focus;
@@ -94,20 +94,20 @@ void fn_8011389C(void)
             float level = 0.5f;
             if (fn_80432844(lbl_80552110) || fn_80432870(lbl_80552110)) {
                 Vector sum;
-                fn_80428FA8(&sum, 0.0f, 0.0f, 0.0f);
+                Vector_Set(&sum, 0.0f, 0.0f, 0.0f);
                 for (unsigned int i = 0; i < fn_80434900(lbl_80552110); i++) {
                     Vector p;
                     fn_800B16D8(*fn_80443D44(lbl_80552110, i), &p);
-                    fn_80428FE0(&sum, &sum, &p);
+                    Vector_Add(&sum, &sum, &p);
                 }
-                fn_8042FDBC(&pos, &sum, 1.0f / fn_80434900(lbl_80552110));
+                Vector_Scale(&pos, &sum, 1.0f / fn_80434900(lbl_80552110));
                 level = fn_8010C7EC(lbl_8066D808, 1, 0xcc) / 32767.0f;
             } else {
                 if (fn_80432924(lbl_80552110))
                     fn_800B16D8(*fn_80432924(lbl_80552110), &pos);
                 level = fn_8010C7EC(lbl_8066D808, 1, 0xcb) / 32767.0f;
             }
-            fn_804304FC(lbl_80567750, lbl_80567730, &pos, level);
+            Vector_Lerp(lbl_80567750, lbl_80567730, &pos, level);
         }
     }
     lbl_8066F074 = 0;

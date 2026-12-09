@@ -17,7 +17,7 @@ extern char lbl_8054ED80[]; // the object fn_804326B4 turns into a tuning record
 
 extern void *fn_804326B4(void *obj);
 extern const char *fn_804426AC(void *record);
-extern void *fn_80427400(void);
+extern void *Loc_Instance(void);
 extern char *fn_8012F32C(void *table, const char *key);
 
 const char *fn_801315A8(void)
@@ -27,7 +27,7 @@ const char *fn_801315A8(void)
 
     name = fn_804426AC(fn_804326B4(lbl_8054ED80));
     if (*name == '~') {
-        localised = fn_8012F32C(fn_80427400(), name + 1);
+        localised = fn_8012F32C(Loc_Instance(), name + 1);
         if (localised == 0) {
             return lbl_8049A584;
         }

@@ -12,7 +12,7 @@ class Vector
 public:
     float x, y, z, w;
     Vector();
-    Vector(float x, float y, float z, float w) __asm__("fn_8042D768");
+    Vector(float x, float y, float z, float w) __asm__("Float4_Init");
 };
 
 class Handle
@@ -92,14 +92,14 @@ int fn_80465A6C(Channel *ch);  // flags & 0x4000
 void fn_8019D128(Channel *ch, Vec4 *rot, Vector *pos);
 void fn_8019CEA0(Channel *ch, Vec4 *rot, Vector *pos);
 Vec4 fn_80465728(Vec4 a, Vec4 *b, float t);
-void fn_804304FC(Vector *dst, Vector *a, Vector *b, float t);
+void Vector_Lerp(Vector *dst, Vector *a, Vector *b, float t);
 void fn_8019C75C(Target *t, Vec4 *rot, Vector *pos);
 void Vector_Copy(Vector *dst, Vector *src);
 void *fn_80465ACC(Animator *anim);
 Attachment *fn_801A4C58(void *model, int kind);
-void fn_8042D854(Vector *a, Vector *b);
-void fn_8042D8A8(Vector *a, Vector *b);
-void fn_80429038(Vector *dst, Vector *a, Vector *b);
+void Vector_AddTo(Vector *a, Vector *b);
+void Vector_SubFrom(Vector *a, Vector *b);
+void Vector_Sub(Vector *dst, Vector *a, Vector *b);
 void fn_80447C38(Vector *v);
 float fn_801BCF14(Vec4 *q);
 }
@@ -136,7 +136,7 @@ extern "C" void fn_8019BA58(register Animator *self, int force, int root, int no
         *self->layerRot = Vec4();
         for (unsigned int m = 0; m < self->nodes; m++) {
             self->rot[m] = fn_80465728(self->rot[m], &self->layerRot[m], w);
-            fn_804304FC(&self->pos[m], &self->pos[m], &self->layerPos[m], w);
+            Vector_Lerp(&self->pos[m], &self->pos[m], &self->layerPos[m], w);
         }
     }
     if (!noTargets) {
@@ -158,16 +158,16 @@ extern "C" void fn_8019BA58(register Animator *self, int force, int root, int no
         Vector_Copy(&v, self->pos);
         Attachment *a = fn_801A4C58(fn_80465ACC(self), 0x11);
         if (a) {
-            fn_8042D854(&v, &self->pos[a->node]);
-            fn_8042D8A8(&self->pos[1], &self->pos[a->node]);
+            Vector_AddTo(&v, &self->pos[a->node]);
+            Vector_SubFrom(&self->pos[1], &self->pos[a->node]);
             Attachment *b = fn_801A4C58(fn_80465ACC(self), 0x16);
             if (b)
-                fn_8042D8A8(&self->pos[b->node], &self->pos[a->node]);
+                Vector_SubFrom(&self->pos[b->node], &self->pos[a->node]);
         }
         if (self->flags & 1)
             fn_80447C38(&self->rootStep);
         else
-            fn_80429038(&self->rootStep, &v, &self->rootPos);
+            Vector_Sub(&self->rootStep, &v, &self->rootPos);
         Vector_Copy(&self->rootPos, &v);
         fn_80447C38(self->pos);
         if (self->nodes > 1) {

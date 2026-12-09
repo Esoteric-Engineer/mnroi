@@ -41,7 +41,7 @@ char *fn_801B3F00(char *path)
     return dot;
 }
 
-int fn_801B3FBC(char *path, const char *ext)
+int Path_DefaultExt(char *path, const char *ext)
 {
     char *e = fn_801B3F00(path);
     if (e == 0) {
@@ -52,7 +52,7 @@ int fn_801B3FBC(char *path, const char *ext)
     return 0;
 }
 
-void fn_801B4038(char *path)
+void Path_StripExt(char *path)
 {
     char *e = fn_801B3F00(path);
     if (e != 0) {
@@ -60,9 +60,9 @@ void fn_801B4038(char *path)
     }
 }
 
-void fn_801B4094(char *path, const char *ext)
+void Path_SetExt(char *path, const char *ext)
 {
-    fn_801B4038(path);
+    Path_StripExt(path);
     strcat(path, ".");
     strcat(path, ext);
 }

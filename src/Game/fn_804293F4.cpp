@@ -1,8 +1,8 @@
 // The callback handles' Impl constructors, destructors, copy constructors, get and invoke (docs/core.md row 19, section 4.4).
 // Class names are guesses, shared with Game/fn_80428314.cpp.
 
-extern "C" void fn_8042A350(void *impl);
-extern "C" void fn_8042A37C(void *impl);
+extern "C" void RefBase_AddRef(void *impl);
+extern "C" void RefBase_Release(void *impl);
 extern "C" void __builtin_delete(void *p);
 
 extern "C" char lbl_804F2DE0[];
@@ -24,7 +24,7 @@ struct Name
     void (*fn)();
 };
 
-extern "C" Name *fn_8042A400(void *self, void *owner, int key);
+extern "C" Name *Handle_MakeKey(void *self, void *owner, int key);
 
 class OtherBase
 {
@@ -86,7 +86,7 @@ IMPL(ImplD, BaseD, (int a, int b, int c))
     __asm__(".text\n\t.globl " #sym "\n\t.type " #sym ",@function\n" #sym ":");                    \
     Cls::Cls(register void *owner, register const Arg *name)                                       \
         : vptr(vt), owner(owner), name(*(const Name *)name),                                       \
-          result(fn_8042A400(this, owner, *(const int *)name))                                     \
+          result(Handle_MakeKey(this, owner, *(const int *)name))                                     \
     {                                                                                              \
     }                                                                                              \
     __asm__(".size " #sym ", 0x7C");
@@ -112,7 +112,7 @@ struct Handle
     extern "C" void cdtor(register Handle *self, register int inChrg)                          \
     {                                                                                              \
         self->vptr = vt;                                                                           \
-        fn_8042A37C(self->impl);                                                                   \
+        RefBase_Release(self->impl);                                                                   \
         if (inChrg & 1) {                                                                          \
             __builtin_delete(self);                                                                \
         } else {                                                                                   \
@@ -123,7 +123,7 @@ struct Handle
     extern "C" Handle *copy(register Handle *self, register const Handle *other)                   \
     {                                                                                              \
         self->vptr = vt;                                                                           \
-        fn_8042A350(other->impl);                                                                  \
+        RefBase_AddRef(other->impl);                                                                  \
         self->impl = other->impl;                                                                  \
         return self;                                                                               \
     }                                                                                              \

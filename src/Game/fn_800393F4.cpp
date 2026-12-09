@@ -7,7 +7,7 @@ struct Obj;
 extern "C" {
 float fn_80433D20(void *record, int id, int slot);
 float fn_804351DC(Obj *self);
-float fn_8042E998(char *globals);
+float Clock_GetRealDelta(char *globals);
 extern void *lbl_8066C6C8;  // the GLOBALS record
 extern char lbl_80593BE8[]; // the globals object of Game/fn_80443908.cpp
 }
@@ -55,10 +55,10 @@ extern "C" void fn_800393F4(register Obj *self, unsigned int a, unsigned int b)
         self->f144 = target;
     else
         self->f144 = self->f144 < target
-            ? (fn_8042E998(lbl_80593BE8) * rate + self->f144 > target
-                ? target : self->f144 + fn_8042E998(lbl_80593BE8) * rate)
-            : (self->f144 - fn_8042E998(lbl_80593BE8) * rate < target
-                ? target : self->f144 - fn_8042E998(lbl_80593BE8) * rate);
+            ? (Clock_GetRealDelta(lbl_80593BE8) * rate + self->f144 > target
+                ? target : self->f144 + Clock_GetRealDelta(lbl_80593BE8) * rate)
+            : (self->f144 - Clock_GetRealDelta(lbl_80593BE8) * rate < target
+                ? target : self->f144 - Clock_GetRealDelta(lbl_80593BE8) * rate);
     if (self->i1FC != 0 || self->f220 < 1.0f)
         self->f144 += self->f218;
 }

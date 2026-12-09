@@ -87,10 +87,10 @@ struct Obj {
 extern "C" {
 void *memset(void *dst, int c, unsigned int n);
 float fn_80433D20(void *record, int id, int slot);
-float fn_801BDB9C(float v);
-void fn_8042DCC0(void *m);
+float Math_WrapAngle180(float v);
+void Matrix_Identity(void *m);
 void Vector_Copy(Vector *dst, Vector *src);
-void fn_80428FA8(Vector *v, float x, float y, float z);
+void Vector_Set(Vector *v, float x, float y, float z);
 extern void *lbl_8066C6C8; // the GLOBALS record
 extern float lbl_8066D5C0;
 }
@@ -116,9 +116,9 @@ extern "C" void fn_80033D2C(register Obj *self)
     self->f220 = 1.0f;
     self->f258 = 0.0f;
     memset(&self->v290, 0, 0x10);
-    self->f2A8 = fn_801BDB9C(-80.0f);
-    self->f2AC = fn_801BDB9C(80.0f);
-    fn_8042DCC0(self->m360);
+    self->f2A8 = Math_WrapAngle180(-80.0f);
+    self->f2AC = Math_WrapAngle180(80.0f);
+    Matrix_Identity(self->m360);
     self->f3A4 = 0;
     self->f3A8 = 1;
     memset(self->a3BC, 0, 0x160);
@@ -142,9 +142,9 @@ extern "C" void fn_80033D2C(register Obj *self)
     self->f1C8 = 0;
     memset(&self->v520, 0, 0x10);
     memset(&self->v530, 0, 0x10);
-    fn_80428FA8(&self->v180, lbl_8066D5C0, 0.0f, 0.0f);
-    fn_80428FA8(&self->v2B0, 0.2606f, 0.6303f, 0.9546f);
-    fn_80428FA8(&self->v310, -14.0f, 0.0f, 0.0f);
+    Vector_Set(&self->v180, lbl_8066D5C0, 0.0f, 0.0f);
+    Vector_Set(&self->v2B0, 0.2606f, 0.6303f, 0.9546f);
+    Vector_Set(&self->v310, -14.0f, 0.0f, 0.0f);
     self->fE0 = 0;
     self->f544 = -1;
     self->f540 = 0;

@@ -1,6 +1,6 @@
 // Fast inverse square root, one Newton step (docs/core.md row 19).
 
-extern "C" float fn_8042A2B8(register float x)
+extern "C" float Math_InvSqrtFast(register float x)
 {
     float half = x * 0.5f;
     int i = *(int *)&x;

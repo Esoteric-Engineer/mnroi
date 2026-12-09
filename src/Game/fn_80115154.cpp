@@ -24,8 +24,8 @@ int fn_80114EEC(int bank, int event);
 void fn_80112214(void *rec, int bank, int flag);
 int fn_800419AC(void);
 void fn_80041074(void *obj, void *rec, int bank, int event, int flag);
-int fn_8042EFF8(void *g);
-unsigned int fn_801B4938(void *registry, unsigned int key);
+int Clock_GetGameMs(void *g);
+unsigned int Hashtable_FindInt(void *registry, unsigned int key);
 
 void fn_80115154(int bank, int event)
 {
@@ -47,7 +47,7 @@ void fn_80115154(int bank, int event)
         return;
     }
     if (lbl_8066BD18 != 0) {
-        result = fn_8042EFF8(lbl_80593BE8) - lbl_8066BD90;
+        result = Clock_GetGameMs(lbl_80593BE8) - lbl_8066BD90;
         if (result <= 2499 && result >= 0) {
             return;
         }
@@ -55,9 +55,9 @@ void fn_80115154(int bank, int event)
     lbl_80568DB0.bank = bank;
     lbl_80568DB0.event = event;
     fn_80112214(lbl_80567720, bank, 0);
-    result = fn_801B4938(lbl_80568DB0.fallback, (bank << 9) | event);
+    result = Hashtable_FindInt(lbl_80568DB0.fallback, (bank << 9) | event);
     if (result == 0) {
-        result = fn_801B4938(lbl_80568DB0.fallback, event | 0xFA000);
+        result = Hashtable_FindInt(lbl_80568DB0.fallback, event | 0xFA000);
     }
     if (result != 0) {
         ((void (*)())result)();

@@ -19,11 +19,11 @@ extern const char lbl_804BC674[];
 extern const char lbl_804BC680[];
 
 extern "C" {
-void *fn_801AC988(unsigned size, const char *tag, int line, int align);
-void *fn_801A8368(const char *name, const char *mode, int flags);
+void *Mem_Alloc(unsigned size, const char *tag, int line, int align);
+void *stdFile_OpenByType(const char *name, const char *mode, int flags);
 void fn_801A953C(void *file);
-int fn_801A8C84(void *file);
-int fn_801A8C08(char *buf, int size, void *file);
+int stdFile_Eof(void *file);
+int stdFile_Gets(char *buf, int size, void *file);
 void stdFile_Close(void *file);
 char *strtok(char *s, const char *delim);
 int fn_80480344(const char *name);
@@ -46,16 +46,16 @@ extern "C" int fn_803A38DC(register EffectCache *self)
     ok = 1;
     self->count = 0;
     if (self->buffer == 0) {
-        self->buffer = fn_801AC988(300000, lbl_804BC65C, 0xEDE, 2);
+        self->buffer = Mem_Alloc(300000, lbl_804BC65C, 0xEDE, 2);
     }
-    file = fn_801A8368(lbl_804BC674, lbl_804BC680, 9);
+    file = stdFile_OpenByType(lbl_804BC674, lbl_804BC680, 9);
     if (file == 0) {
         return 0;
     }
     fn_801A953C(file);
-    while (!fn_801A8C84(file)) {
+    while (!stdFile_Eof(file)) {
         line++;
-        if (fn_801A8C08(lbl_8064E470, 0x1FF, file) == 0) {
+        if (stdFile_Gets(lbl_8064E470, 0x1FF, file) == 0) {
             break;
         }
         if (lbl_8064E470[0] == ';') {

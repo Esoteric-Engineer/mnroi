@@ -48,7 +48,7 @@ float fn_800B1884(Ent &actor, int id);
 int fn_8009B04C(Ent &actor);
 void fn_80067050(Ent &actor, Vector *v);
 float fn_80440EDC(Vector *v);
-unsigned int fn_8042EFF8(void *g);
+unsigned int Clock_GetGameMs(void *g);
 void fn_8009AEC8(Ent &actor, int v);
 int fn_800CC2E0(void *self);
 void fn_800BDF20(void *self);
@@ -60,12 +60,12 @@ int fn_80041F00(int v);
 void fn_80040CE0(void *actor, Vector *v, float f, int z);
 void *fn_800B1724(Ent &actor);
 Vector *fn_800B1750(Ent &actor);
-void fn_80429038(Vector *out, Vector *a, void *b);
+void Vector_Sub(Vector *out, Vector *a, void *b);
 void Vector_Copy(Vector *dst, void *src);
 float fn_80434040(Vector *v);
 float fn_800B2670(Ent &actor);
-void fn_8042F76C(Vector *v);
-float fn_8042EBF4(Vector *a, Vector *b);
+void Vector_Normalize(Vector *v);
+float Vector_Dot(Vector *a, Vector *b);
 void fn_80435530(Vector *v, float s);
 void fn_80065CB0(Ent &actor, Vector *v);
 void fn_8005A828(Ent &actor, Vector *p);
@@ -83,11 +83,11 @@ extern "C" void fn_800E3934(register Obj *self)
     fn_80067050(*Entity_GetActor(self), &v18);
     if (fn_80440EDC(&v18) < 1.0f) {
         if (self->f55C == 0)
-            self->f55C = fn_8042EFF8(lbl_80593BE8);
+            self->f55C = Clock_GetGameMs(lbl_80593BE8);
     } else {
         self->f55C = 0;
     }
-    if (self->f55C != 0 && self->f55C + 3000 < fn_8042EFF8(lbl_80593BE8)) {
+    if (self->f55C != 0 && self->f55C + 3000 < Clock_GetGameMs(lbl_80593BE8)) {
         fn_8009AEC8(*Entity_GetActor(self), 0);
         self->s5(6);
         return;
@@ -127,14 +127,14 @@ extern "C" void fn_800E3934(register Obj *self)
         }
         f14 = fn_800C4D70(self, 1, 0.0f, 1);
         Vector v30;
-        fn_80429038(&v30, &self->v430, fn_800B1724(*Entity_GetActor(self)));
+        Vector_Sub(&v30, &self->v430, fn_800B1724(*Entity_GetActor(self)));
         Vector v40;
         Vector_Copy(&v40, &v30);
         v40.z = 0.0f;
         float f28 = fn_80434040(&v40);
         f28 = f28 - fn_800B2670(*Entity_GetActor(self));
-        fn_8042F76C(&v30);
-        if (f28 > 0.1f && fn_8042EBF4(&v30, fn_800B1750(*Entity_GetActor(self))) > 0.0f) {
+        Vector_Normalize(&v30);
+        if (f28 > 0.1f && Vector_Dot(&v30, fn_800B1750(*Entity_GetActor(self))) > 0.0f) {
             if (isFlag)
                 fn_80435530(&v30, fn_800B1884(*Entity_GetActor(self), 0xA1));
             else

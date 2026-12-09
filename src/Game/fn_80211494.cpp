@@ -68,10 +68,10 @@ void fn_8002DB78(void *p);
 void fn_80081C68();
 void fn_80441FAC(cScript *self);
 void fn_8007975C(cScript *self, int inChrg);
-void fn_801B6040(void *list, void *e);
-void fn_801B6768(void *list, void *e);
-int fn_801B6A44(void *list);
-cHelpText *fn_801B5D3C(void *list, int i);
+void List_Add(void *list, void *e);
+void List_Remove(void *list, void *e);
+int List_Count(void *list);
+cHelpText *List_Get(void *list, int i);
 void fn_8042AC7C(Text *text, unsigned int color);
 void fn_8042AC20(Text *text, float x, float y);
 void fn_800FEB38(Text *text, int a, int b, float c, int d, int e, int f, int g);
@@ -83,7 +83,7 @@ char *fn_802124A4(cHelpText *self);
 int fn_800FC3DC(char *name);
 void fn_80100CAC(Text *text, int a);
 int fn_800FE284(int a);
-void fn_80426E88(Text *text, int a);
+void Text_SetFont(Text *text, int a);
 void fn_80101188(Text *text, float a);
 void fn_80426D90(Text *text);
 void Script_QueueMessage(cScript *self, float seconds, int kind, float a, float b, float c, float d, int e);
@@ -99,9 +99,9 @@ void fn_8046B6C8(void *ev, int x);
 unsigned int fn_802125E0(cCountDown *self);
 int fn_8007C034(void *ev);
 void fn_80086410(int actor);
-void fn_80428EEC(void *p, int v);
-void fn_801B5BA8(void *list, int capacity, float grow);
-void fn_801B5C74(void *list, int inChrg);
+void HandleList_Invoke(void *p, int v);
+void List_Init(void *list, int capacity, float grow);
+void List_Destroy(void *list, int inChrg);
 char *Script_GetParamString(cScript *self, unsigned int i);
 float Script_GetParamFloat(cScript *self, unsigned int i);
 int Script_GetParamInt(cScript *self, unsigned int i);
@@ -157,14 +157,14 @@ cHelpText *fn_802116B0(register cHelpText *self)
     fn_80441FAC(self);
     self->vptr = lbl_80503350;
     self->text = 0;
-    fn_801B6040(lbl_80593E10, self);
+    List_Add(lbl_80593E10, self);
     return self;
 }
 
 void fn_80211714(register cHelpText *self, int inChrg)
 {
     self->vptr = lbl_80503350;
-    fn_801B6768(lbl_80593E10, self);
+    List_Remove(lbl_80593E10, self);
     fn_8007975C(self, inChrg);
 }
 
@@ -179,8 +179,8 @@ void fn_80211770()
     int offset = (((PadState *)lbl_8057E430)->buttons & 4) ? 0x6B : 0;
     int i;
 
-    for (i = 0; i < fn_801B6A44(lbl_80593E10); i++) {
-        Text *&text = fn_801B5D3C(lbl_80593E10, i)->text;
+    for (i = 0; i < List_Count(lbl_80593E10); i++) {
+        Text *&text = List_Get(lbl_80593E10, i)->text;
 
         if (text) {
             int j;
@@ -205,8 +205,8 @@ void fn_802119E8()
 {
     int i;
 
-    for (i = 0; i < fn_801B6A44(lbl_80593E10); i++) {
-        Text *&text = fn_801B5D3C(lbl_80593E10, i)->text;
+    for (i = 0; i < List_Count(lbl_80593E10); i++) {
+        Text *&text = List_Get(lbl_80593E10, i)->text;
 
         if (text)
             fn_80426DF0(text);
@@ -248,7 +248,7 @@ void fn_80211BB4(register cHelpText *self, int a, int b, int kind, float x, floa
     if (!self->shown) {
         if (self->text) {
             fn_80100CAC(self->text, fn_800FC3DC(fn_802124A4(self)));
-            fn_80426E88(self->text, fn_800FE284(1));
+            Text_SetFont(self->text, fn_800FE284(1));
             fn_80101188(self->text, 20.0f);
             fn_80426D90(self->text);
             self->shown = 1;
@@ -349,7 +349,7 @@ void fn_8021219C(register cCountDown *self, unsigned char kind, float a, float b
     case 10:
         self->ms -= 1000;
         fn_801316BC(self->ms);
-        fn_80428EEC(lbl_80572514, self->ms);
+        HandleList_Invoke(lbl_80572514, self->ms);
         if (self->ms == 0) {
             char ev[8];
 
@@ -374,9 +374,9 @@ void fn_80212380(int initialize, int priority)
 {
     if (priority == 65535) {
         if (initialize)
-            fn_801B5BA8(lbl_80593E10, 8, 1.0f);
+            List_Init(lbl_80593E10, 8, 1.0f);
         else
-            fn_801B5C74(lbl_80593E10, 2);
+            List_Destroy(lbl_80593E10, 2);
     }
 }
 

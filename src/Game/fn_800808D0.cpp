@@ -130,17 +130,17 @@ extern "C" {
 
 int fn_801BC9DC(SVector *from, SVector *to, float speed, float g, float *t);
 void *fn_800FD5FC(void *name, int x);
-void fn_80429038(SVector *out, SVector *a, SVector *b);
-void fn_8042F76C(SVector *v);
+void Vector_Sub(SVector *out, SVector *a, SVector *b);
+void Vector_Normalize(SVector *v);
 float *fn_8042FB28(SVector *v);
-float fn_8042FE6C(SVector *v);
+float Vector_Heading(SVector *v);
 extern char lbl_80593DD0[];
 void fn_801BEBBC(SVector *a, void *b, SVector *c);
-void fn_801BC080(SMat4 *m, SVector *v);
+void Matrix_FromForward(SMat4 *m, SVector *v);
 void Vector_Copy(void *dst, void *src);
 SObj *fn_800503B8(void *tmpl, SMat4 *m, SActor *owner, int h, int a, int b, int c, int d);
 void fn_8006683C(SObj *o, SActor *owner);
-void fn_8042FDBC(SVector *out, SVector *v, float f);
+void Vector_Scale(SVector *out, SVector *v, float f);
 void fn_80065CB0(SObj *o, SVector *v);
 void fn_80065AF8(SObj *o, int a, int b);
 void fn_8009FDC4(SObj *o, int a);
@@ -157,15 +157,15 @@ int fn_80080C88(void *name, SVector *from, SVector *to, float speed, int handle)
     if (tmpl == 0)
         return 0;
     SVector dir;
-    fn_80429038(&dir, to, from);
-    fn_8042F76C(&dir);
+    Vector_Sub(&dir, to, from);
+    Vector_Normalize(&dir);
     SVector v;
     *fn_8042FB28(&v) = speed;
-    fn_8042FB28(&v)[2] = fn_8042FE6C(&dir);
+    fn_8042FB28(&v)[2] = Vector_Heading(&dir);
     fn_8042FB28(&v)[1] = 0.0f;
     fn_801BEBBC(&dir, lbl_80593DD0, &v);
     SMat4 m;
-    fn_801BC080(&m, &dir);
+    Matrix_FromForward(&m, &dir);
     Vector_Copy((char *)&m + 0x30, from);
     SActor *owner = fn_800ACFA8(handle);
     SObj *obj = fn_800503B8(tmpl, &m, owner, owner ? fn_800B13D8A(owner) : 0, 0, 0, 0, 1);
@@ -173,7 +173,7 @@ int fn_80080C88(void *name, SVector *from, SVector *to, float speed, int handle)
         return 0;
     if (owner)
         fn_8006683C(obj, owner);
-    fn_8042FDBC(&obj->vel, &dir, t);
+    Vector_Scale(&obj->vel, &dir, t);
     fn_80065CB0(obj, &obj->vel);
     fn_80065AF8(obj, 1, 0);
     fn_8009FDC4(obj, 1);

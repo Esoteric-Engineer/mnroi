@@ -1,7 +1,7 @@
 // The two-argument callback handles' for-each and invoke (docs/core.md row 19, section 4.4).
 
-extern "C" void *fn_801B5D3C(void *list, int index);
-extern "C" int fn_801B6A44(void *list);
+extern "C" void *List_Get(void *list, int index);
+extern "C" int List_Count(void *list);
 
 class ImplVT
 {
@@ -26,12 +26,12 @@ struct Entry
 
 extern "C" void fn_8042D280(Handle *self, int a, int b);
 
-extern "C" void fn_8042D1E8(register void *list, register int a, register int b)
+extern "C" void HandleList_Invoke2(register void *list, register int a, register int b)
 {
     Entry *e;
     int i = 0;
-    while (i < fn_801B6A44(list)) {
-        e = (Entry *)fn_801B5D3C(list, i);
+    while (i < List_Count(list)) {
+        e = (Entry *)List_Get(list, i);
         fn_8042D280(e->link, a, b);
         i++;
     }

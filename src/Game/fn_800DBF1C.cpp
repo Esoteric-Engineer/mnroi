@@ -8,7 +8,7 @@ public:
     float z;
     float w;
     Vector();
-    Vector(float x, float y, float z, float w) __asm__("fn_8042D768");
+    Vector(float x, float y, float z, float w) __asm__("Float4_Init");
 } __attribute__((aligned(8)));
 
 struct Ent {
@@ -80,7 +80,7 @@ int fn_800DDCB4(void *self, int a, int b);
 void fn_800BEAC0(void *self, int v);
 void fn_80067050(Ent &actor, Vector *v);
 float fn_800B1884(Ent &actor, int id);
-float fn_80426A84(void *p);
+float Clock_GetGameDelta(void *p);
 int fn_80084A60(void *actor, float f);
 void fn_800D3398(void *self);
 void fn_800BE638(void *self);
@@ -95,9 +95,9 @@ int fn_800CC85C(void *self);
 void fn_800BE2F8(void *self, Vector *v);
 Vector *fn_800B1724(Ent &actor);
 Vector *fn_800B1750(Ent &actor);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
-float fn_8042EC54(Vector *v);
-float fn_8042EBF4(Vector *a, Vector *b);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
+float Vector_NormalizeLen(Vector *v);
+float Vector_Dot(Vector *a, Vector *b);
 void fn_8005A9B8(Ent &actor, Vector *dir);
 int fn_800CC6DC(Ent &c);
 void fn_80065E54(void *p, Vector *v);
@@ -218,7 +218,7 @@ extern "C" void fn_800DBF1C(register Melee *self)
         case 0x3F:
         case 0x40:
             self->f18 |= 0x80000000;
-            fn_80084A60(Entity_GetActor(self), fn_800B1884(*Entity_GetActor(self), 0x29) * fn_80426A84(lbl_80593BE8));
+            fn_80084A60(Entity_GetActor(self), fn_800B1884(*Entity_GetActor(self), 0x29) * Clock_GetGameDelta(lbl_80593BE8));
             fn_800D3398(self);
             fn_800BE638(self);
             fc = 1;
@@ -248,10 +248,10 @@ extern "C" void fn_800DBF1C(register Melee *self)
                 f8 = 0;
             if (f8) {
                 Vector v28;
-                fn_80429038(&v28, fn_800B1724(*fn_800C9FD0(self)), fn_800B1724(*Entity_GetActor(self)));
+                Vector_Sub(&v28, fn_800B1724(*fn_800C9FD0(self)), fn_800B1724(*Entity_GetActor(self)));
                 v28.z = 0.0f;
-                float f38 = fn_8042EC54(&v28);
-                if (f38 > 0.4f && fn_8042EBF4(&v28, fn_800B1750(*Entity_GetActor(self))) > 0.5f)
+                float f38 = Vector_NormalizeLen(&v28);
+                if (f38 > 0.4f && Vector_Dot(&v28, fn_800B1750(*Entity_GetActor(self))) > 0.5f)
                     fn_8005A9B8(*Entity_GetActor(self), &v28);
             }
             if (fn_800B0C58(fn_800C9FD0(self)) && fn_80085954(fn_800B14A0(fn_800C9FD0(self)))

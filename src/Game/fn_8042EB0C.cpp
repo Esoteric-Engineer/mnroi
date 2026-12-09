@@ -45,14 +45,14 @@ extern "C" void fn_8042EBB4(register Vector *self, register float x, register fl
     self->z = z;
 }
 
-extern "C" float fn_8042EBF4(register Vector *a, register Vector *b)
+extern "C" float Vector_Dot(register Vector *a, register Vector *b)
 {
     return a->x * b->x + a->y * b->y + a->z * b->z;
 }
 
 extern "C" double __ieee754_sqrt(double x);
 
-extern "C" float fn_8042EC54(register Vector *self)
+extern "C" float Vector_NormalizeLen(register Vector *self)
 {
     float len = __ieee754_sqrt(self->x * self->x + self->y * self->y + self->z * self->z);
     if (len != 0.0f)
@@ -65,13 +65,13 @@ extern "C" float fn_8042EC54(register Vector *self)
     return len;
 }
 
-extern "C" void fn_8042DCC0(Matrix *m);
-extern "C" void fn_80429038(void *out, void *a, void *b);
+extern "C" void Matrix_Identity(Matrix *m);
+extern "C" void Vector_Sub(void *out, void *a, void *b);
 extern "C" void Vector_Copy(void *dst, void *src);
-extern "C" void fn_8042F838(void *out, void *axis, float angle);
+extern "C" void Vector_RotateZ(void *out, void *axis, float angle);
 extern "C" void fn_8042F8D8(void *out, void *axis, float angle);
-extern "C" void fn_8042F984(void *out, void *a, void *b);
-extern "C" void fn_8042F76C(void *v);
+extern "C" void Vector_Cross(void *out, void *a, void *b);
+extern "C" void Vector_Normalize(void *v);
 extern Vector lbl_80593DC0;
 extern Vector lbl_80593DE0;
 
@@ -80,26 +80,26 @@ extern "C" void fn_8042ED2C(register Matrix *m, register Vector *eye, register V
     Vector dir;
     Vector unused;
     Matrix scratch;
-    fn_8042DCC0(m);
-    fn_80429038(&dir, target, eye);
-    if (fn_8042EC54(&dir) == 0.0f)
+    Matrix_Identity(m);
+    Vector_Sub(&dir, target, eye);
+    if (Vector_NormalizeLen(&dir) == 0.0f)
         return;
     Vector_Copy(m->m[1], &dir);
-    if ((fn_8042EBF4((Vector *)m->m[1], &lbl_80593DE0) < 0.0f ? -fn_8042EBF4((Vector *)m->m[1], &lbl_80593DE0)
-                                                               : fn_8042EBF4((Vector *)m->m[1], &lbl_80593DE0))
+    if ((Vector_Dot((Vector *)m->m[1], &lbl_80593DE0) < 0.0f ? -Vector_Dot((Vector *)m->m[1], &lbl_80593DE0)
+                                                               : Vector_Dot((Vector *)m->m[1], &lbl_80593DE0))
         > 0.999)
     {
-        fn_8042F838(&dir, &lbl_80593DC0, roll);
-        fn_8042F984(m->m[2], &dir, m->m[1]);
-        fn_8042F76C(m->m[2]);
-        fn_8042F984(m->m[0], m->m[1], m->m[2]);
+        Vector_RotateZ(&dir, &lbl_80593DC0, roll);
+        Vector_Cross(m->m[2], &dir, m->m[1]);
+        Vector_Normalize(m->m[2]);
+        Vector_Cross(m->m[0], m->m[1], m->m[2]);
     }
     else
     {
         fn_8042F8D8(&dir, &lbl_80593DE0, roll);
-        fn_8042F984(m->m[0], m->m[1], &dir);
-        fn_8042F76C(m->m[0]);
-        fn_8042F984(m->m[2], m->m[0], m->m[1]);
+        Vector_Cross(m->m[0], m->m[1], &dir);
+        Vector_Normalize(m->m[0]);
+        Vector_Cross(m->m[2], m->m[0], m->m[1]);
     }
     Vector_Copy(m->m[3], eye);
     m->at(0, 3) = 0.0f;
@@ -136,12 +136,12 @@ struct Words
     void *f4C;
 };
 
-extern "C" void *fn_8042EFF8(register Words *self)
+extern "C" void *Clock_GetGameMs(register Words *self)
 {
     return self->f44;
 }
 
-extern "C" void *fn_8042F024(register Words *self)
+extern "C" void *Clock_GetGameDeltaMs(register Words *self)
 {
     return self->f4C;
 }

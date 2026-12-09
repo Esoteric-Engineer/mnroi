@@ -64,10 +64,10 @@ inline int sn_return_decl(int a) { return a; }
 
 extern "C" {
 extern int lbl_8066C7D8; // frame counter
-void fn_8042E438(Matrix *dst, Matrix *src);
+void Matrix_Copy(Matrix *dst, Matrix *src);
 int fn_80466268(Instance *self);
 void fn_804602CC(Matrix *m, Vector *scale);
-void fn_8042DCC0(Matrix *m);
+void Matrix_Identity(Matrix *m);
 void Vector_Copy(Vector *dst, Vector *src);
 void fn_8043570C(Matrix *out, Matrix *a, Matrix *b);
 Vector *fn_80441334(Instance *self, int i);
@@ -76,7 +76,7 @@ void fn_8019D5E0(Instance *self, Matrix *parent, int force);
 Attachment *fn_801A1908(Model *model, unsigned char kind);
 Attachment *fn_801A19B0(Model *model, unsigned char kind, unsigned short index);
 void fn_80446420(Matrix *m, Attachment *a);
-void fn_8042DA10(Vector *out, Vector *v, Matrix *m);
+void Vector_TransformPoint(Vector *out, Vector *v, Matrix *m);
 
 void fn_801A479C(register Instance *self, Matrix *world, int force)
 {
@@ -86,7 +86,7 @@ void fn_801A479C(register Instance *self, Matrix *world, int force)
         return;
     self->frame = lbl_8066C7D8;
     Matrix base;
-    fn_8042E438(&base, world);
+    Matrix_Copy(&base, world);
     if (fn_80466268(self))
         fn_804602CC(&base, &self->scale);
     if (self->animator == 0) {
@@ -96,7 +96,7 @@ void fn_801A479C(register Instance *self, Matrix *world, int force)
         unsigned int i;
         unsigned int n = self->model->nodes;
         for (i = 0, out = self->matrices, node = self->model->nodeList; i < n; i++, out++, node++) {
-            fn_8042DCC0(&local);
+            Matrix_Identity(&local);
             Vector_Copy(&local.r[3], &node->offset);
             if (node->parent < 0)
                 fn_8043570C(out, &base, &local);
@@ -127,7 +127,7 @@ void fn_801A4AB4(register Instance *self, int node, Vector *out)
 
 void fn_801A4B08(register Instance *self, int node, Matrix *out)
 {
-    fn_8042E438(out, &self->matrices[node]);
+    Matrix_Copy(out, &self->matrices[node]);
     Vector_Copy(&out->r[3], fn_80441334(self, node));
 }
 
@@ -230,7 +230,7 @@ int fn_801A5104(register Instance *self, unsigned char kind, unsigned short inde
         fn_801A479C(self, world, 0);
     Matrix m;
     fn_801A4B08(self, a->node, &m);
-    fn_8042DA10(out, &a->matrix.r[3], &m);
+    Vector_TransformPoint(out, &a->matrix.r[3], &m);
     return 1;
 }
 
@@ -243,7 +243,7 @@ int fn_801A51F4(register Instance *self, unsigned char kind, Vector *out, Matrix
         fn_801A479C(self, world, 0);
     Matrix m;
     fn_801A4B08(self, a->node, &m);
-    fn_8042DA10(out, &a->matrix.r[3], &m);
+    Vector_TransformPoint(out, &a->matrix.r[3], &m);
     return 1;
 }
 
@@ -258,7 +258,7 @@ int fn_801A52D0(register Instance *self, unsigned int i, Vector *out, Matrix *wo
         fn_801A479C(self, world, 0);
     Matrix m;
     fn_801A4B08(self, a->node, &m);
-    fn_8042DA10(out, &a->matrix.r[3], &m);
+    Vector_TransformPoint(out, &a->matrix.r[3], &m);
     return 1;
 }
 

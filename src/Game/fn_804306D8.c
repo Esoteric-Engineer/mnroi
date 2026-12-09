@@ -1,7 +1,7 @@
 /* A point to homogeneous copy, an empty constructor and a 4x4 point transform (docs/core.md row 19).
    The pool 0x80484E7C is read through extern_pool. */
 
-float *fn_804306D8(register float *out, register float *in)
+float *Vector_ToPoint4(register float *out, register float *in)
 {
     out[0] = in[0];
     out[1] = in[1];
@@ -15,7 +15,7 @@ void *fn_80430728(register void *self)
     return self;
 }
 
-void fn_80430750(register float *out, register float *v, register float *m)
+void Vector_TransformPoint4(register float *out, register float *v, register float *m)
 {
     out[0] = m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12];
     out[1] = m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13];

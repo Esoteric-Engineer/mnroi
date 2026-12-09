@@ -18,8 +18,8 @@ typedef struct Registry
     Node **buckets;
 } Registry;
 
-extern void *fn_801AD324(int size, char *tag, int line);
-extern void fn_801ACC44(void *p);
+extern void *Mem_AllocVM(int size, char *tag, int line);
+extern void Mem_FreeVM(void *p);
 extern void *memset(void *dst, int c, unsigned n);
 extern char *strncpy(char *dst, const char *src, unsigned n);
 extern int strnicmp(const char *a, const char *b, int n);
@@ -37,18 +37,18 @@ Node *fn_801B4E84(register Registry *reg, register const char *key, register int
 Node *fn_801B4F40(register Registry *reg, register int id, register int hash);
 int fn_801B4FDC(register int n);
 
-Registry *fn_801B4284(int hint, char *name)
+Registry *Hashtable_Create(int hint, char *name)
 {
     Registry *reg;
 
-    reg = fn_801AD324(0x2C, "Game:Hashtables", 0x5B);
+    reg = Mem_AllocVM(0x2C, "Game:Hashtables", 0x5B);
     if (reg == 0) {
         return 0;
     }
     lbl_8066C6D8 += 0x2C;
     memset(reg, 0, 0x2C);
     reg->bucketCount = fn_801B4DB4(hint);
-    reg->buckets = fn_801AD324(reg->bucketCount * 4, "Game:Hashtables", 0x68);
+    reg->buckets = Mem_AllocVM(reg->bucketCount * 4, "Game:Hashtables", 0x68);
     if (reg->buckets == 0) {
         return 0;
     }
@@ -93,7 +93,7 @@ void fn_801B4454(int n)
     Node *nodes;
     unsigned int i;
 
-    nodes = fn_801AD324(n * 0x14, "Game:Hashtables", 0x98);
+    nodes = Mem_AllocVM(n * 0x14, "Game:Hashtables", 0x98);
     if (nodes == 0) {
         return;
     }
@@ -104,7 +104,7 @@ void fn_801B4454(int n)
     }
 }
 
-void fn_801B4524(Registry *reg, int check)
+void Hashtable_Destroy(Registry *reg, int check)
 {
     unsigned int i;
     Node *node;
@@ -123,11 +123,11 @@ void fn_801B4524(Registry *reg, int check)
         i++;
     }
     lbl_8066C6D8 -= reg->bucketCount * 4 + 0x2C;
-    fn_801ACC44(reg->buckets);
-    fn_801ACC44(reg);
+    Mem_FreeVM(reg->buckets);
+    Mem_FreeVM(reg);
 }
 
-int fn_801B4628(Registry *reg, void *key, void *value)
+int Hashtable_Add(Registry *reg, void *key, void *value)
 {
     int hash;
     Node *head;
@@ -154,7 +154,7 @@ int fn_801B4628(Registry *reg, void *key, void *value)
     return 1;
 }
 
-int fn_801B4764(Registry *reg, int id, void *value)
+int Hashtable_AddInt(Registry *reg, int id, void *value)
 {
     int hash;
     Node *head;
@@ -182,7 +182,7 @@ int fn_801B4764(Registry *reg, int id, void *value)
     return 1;
 }
 
-void *fn_801B48AC(Registry *reg, void *key)
+void *Hashtable_Find(Registry *reg, void *key)
 {
     Node *node;
     int hash;
@@ -196,7 +196,7 @@ void *fn_801B48AC(Registry *reg, void *key)
     }
 }
 
-void *fn_801B4938(Registry *reg, int id)
+void *Hashtable_FindInt(Registry *reg, int id)
 {
     Node *node;
     int hash;
@@ -228,7 +228,7 @@ int fn_801B49C4(Registry *reg, Node *node, int hash)
     return 1;
 }
 
-int fn_801B4AA8(Registry *reg, void *key)
+int Hashtable_Remove(Registry *reg, void *key)
 {
     int hash;
     Node *node;
@@ -238,7 +238,7 @@ int fn_801B4AA8(Registry *reg, void *key)
     return fn_801B49C4(reg, node, hash);
 }
 
-int fn_801B4B28(Registry *reg, Node *node, void *key)
+int Hashtable_RemoveNode(Registry *reg, Node *node, void *key)
 {
     return fn_801B49C4(reg, node, fn_801B4CA0(key, reg->bucketCount));
 }

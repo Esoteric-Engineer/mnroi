@@ -1,7 +1,7 @@
 // c:/Clash/mainline/Code/Game/handlers/control.cpp, from PAL60_IsRequested (0x80106028); see Game/fn_80104E88.cpp.
 
 extern "C" {
-void *fn_80427400();
+void *Loc_Instance();
 int fn_8042D584(void *locale);
 }
 
@@ -26,5 +26,5 @@ int GetRunMode()
 
 int clashControl_GetLanguage()
 {
-    return fn_8042D584(fn_80427400());
+    return fn_8042D584(Loc_Instance());
 }

@@ -89,9 +89,9 @@ extern "C" {
 ESub *fn_80085954(void *actor);
 void *fn_800B1724(Ent &actor);
 void *fn_800B1750(Ent &actor);
-void fn_80429038(Vector *out, Vector *a, void *b);
-void fn_8042F76C(Vector *v);
-float fn_8042EBF4(void *a, Vector *b);
+void Vector_Sub(Vector *out, Vector *a, void *b);
+void Vector_Normalize(Vector *v);
+float Vector_Dot(void *a, Vector *b);
 int fn_800B18EC(void *actor, int id);
 float fn_800B1884(Ent &actor, int id);
 void fn_800E673C(void *self, int a, int b, void *c, Vector *d, void *e, unsigned char flags, unsigned char f2);
@@ -140,7 +140,7 @@ void fn_8009E998(void *self, void *p, int two, int e, float f1, Vector *c, void 
 PBody *fn_800B24AC(void *a);
 void *fn_80318EB4(PBody *p);
 void fn_80434BA4(Vector *out, void *v);
-void fn_8042FDBC(Vector *out, void *v, float f);
+void Vector_Scale(Vector *out, void *v, float f);
 void fn_80435530(Vector *v, float f);
 float fn_800B24D8(void *a);
 void fn_80069254(void *a, Vector *c, void *d, float f, Vector *v, int flag);
@@ -227,10 +227,10 @@ extern "C" int fn_800A0488(void *a0, void *a1, int a2, void *a3, Vector *a4, voi
             res = 1;
         } else if (!(s0 & 2)) {
             Vector v;
-            fn_80429038(&v, a4, fn_800B1724(*(Ent *)a3));
+            Vector_Sub(&v, a4, fn_800B1724(*(Ent *)a3));
             v.z = 0.0f;
-            fn_8042F76C(&v);
-            float d = fn_8042EBF4(fn_800B1750(*(Ent *)a3), &v);
+            Vector_Normalize(&v);
+            float d = Vector_Dot(fn_800B1750(*(Ent *)a3), &v);
             float lim = 0.3f;
             if (d < lim) {
                 res = 0;
@@ -281,7 +281,7 @@ extern "C" void fn_800A09C0(void *self, void *a, Vector *c, void *d, float f2, i
     if (self && fn_800B24AC(self))
         fn_80434BA4(&v, fn_80318EB4(fn_800B24AC(self)));
     else
-        fn_8042FDBC(&v, d, f2);
+        Vector_Scale(&v, d, f2);
     if (flag) {
         if (two == 2) {
             memset(&v, 0, 0x10);
@@ -306,7 +306,7 @@ extern "C" int fn_800A0B48(void *self, void *p, int type, void *x, Vector *c, vo
             if (self && fn_800B24AC(self))
                 fn_80434BA4(&v, fn_80318EB4(fn_800B24AC(self)));
             else
-                fn_8042FDBC(&v, d, f2);
+                Vector_Scale(&v, d, f2);
             fn_80066DC4(x, &v, 0, 0, 0);
             fn_80066794(x, 1);
         }

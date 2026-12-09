@@ -39,8 +39,8 @@ struct BufAlloc { // the same object, for the plain functions
 
 extern "C" {
 void fn_8045E2A4(BufAlloc *self, int inChrg);
-void *fn_801AC988(unsigned int size, const char *tag, int line, int kind);
-void fn_801ACC0C(void *p);
+void *Mem_Alloc(unsigned int size, const char *tag, int line, int kind);
+void Mem_Free(void *p);
 int fn_8023F604(void);
 int fn_8023F378(int id, const char *name, void *base, unsigned int size, int a, int b, int c, int d);
 int fn_8023FDBC(int id);
@@ -60,7 +60,7 @@ BufAlloc lbl_80593C58;
 
 __asm__(".text\n\t.globl fn_801B0B40\n\t.type fn_801B0B40,@function\nfn_801B0B40:");
 BufferAllocator::BufferAllocator(unsigned int size)
-    : buf((char *)fn_801AC988(size, "BufferAllocator", 34, 2)), heap(0), cls(0), refs(1)
+    : buf((char *)Mem_Alloc(size, "BufferAllocator", 34, 2)), heap(0), cls(0), refs(1)
 {
     heap = fn_8023F604();
     cls = fn_8023F378(heap, "BuffMan", buf, size, 0x20, 0x80, 0, 0x800);
@@ -76,7 +76,7 @@ void fn_801B0C00(register BufAlloc *self, int inChrg)
     }
     fn_8023F58C(self->heap);
     if (self->buf != 0) {
-        fn_801ACC0C(self->buf);
+        Mem_Free(self->buf);
         self->buf = 0;
     }
     fn_8045E2A4(self, inChrg);

@@ -9,9 +9,9 @@ struct Matrix {
 };
 
 extern "C" {
-float fn_8042EBF4(Vector *a, Vector *b);
-void fn_8042FE08(Vector *out, Vector *dir, float t);
-void fn_80429090(Vector *out, Vector *a, Vector *b, float s);
+float Vector_Dot(Vector *a, Vector *b);
+void Vector_AddScaledTo(Vector *out, Vector *dir, float t);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
 
 int fn_804686B8(register Vector *a, register Vector *b, register Vector *dir, register Vector *n, register float d)
 {
@@ -20,19 +20,19 @@ int fn_804686B8(register Vector *a, register Vector *b, register Vector *dir, re
     float t;
     float den;
 
-    da = fn_8042EBF4(a, n);
-    db = fn_8042EBF4(b, n);
+    da = Vector_Dot(a, n);
+    db = Vector_Dot(b, n);
     if (da > d) {
         if (db > d) {
             return 0;
         }
-        den = -fn_8042EBF4(dir, n);
+        den = -Vector_Dot(dir, n);
         t = (da - d) / den;
-        fn_8042FE08(a, dir, t);
+        Vector_AddScaledTo(a, dir, t);
     } else if (db > d) {
-        den = fn_8042EBF4(dir, n);
+        den = Vector_Dot(dir, n);
         t = (d - da) / den;
-        fn_80429090(b, a, dir, t);
+        Vector_AddScaled(b, a, dir, t);
     }
     return 1;
 }

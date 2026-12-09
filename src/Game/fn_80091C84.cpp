@@ -55,7 +55,7 @@ void fn_8009717C(void *slot);
 void fn_8011C008(int x, int cue);
 int fn_8005287C(void);
 void fn_800528EC(void);
-void fn_80428EEC(void *x, int on);
+void HandleList_Invoke(void *x, int on);
 void fn_80432D00(void *x, int on);
 void fn_80432DF8(void *x);
 void fn_8043323C(void *x, int y);
@@ -65,7 +65,7 @@ void fn_80132CDC(void);
 void fn_8013367C(void);
 void fn_80133658(void);
 void fn_8007FF3C(void);
-int fn_8042F024(void *clock);
+int Clock_GetGameDeltaMs(void *clock);
 void fn_8002D90C(void *level, char *name);
 
 void fn_80091C84(register GameState *self)
@@ -94,7 +94,7 @@ void fn_80091C84(register GameState *self)
                 return;
             if (!fn_8005287C())
                 return;
-            fn_80428EEC(lbl_80572254, 1);
+            HandleList_Invoke(lbl_80572254, 1);
             lbl_80552110.phase = 4;
             fn_80132B88();
             fn_80432D00(lbl_80552920, 1);
@@ -109,7 +109,7 @@ void fn_80091C84(register GameState *self)
             if (!fn_8005287C())
                 return;
             if (self->f77C == 0) {
-                fn_80428EEC(lbl_8057209C, 1);
+                HandleList_Invoke(lbl_8057209C, 1);
                 self->f77C = 1;
             }
             done = 1;
@@ -156,7 +156,7 @@ void fn_80091C84(register GameState *self)
                 return;
             fn_8043323C(lbl_80571EA4, 0);
             fn_8011C008(lbl_8066BE10, 0x1c);
-            fn_80428EEC(lbl_80571F10, 1);
+            HandleList_Invoke(lbl_80571F10, 1);
             self->phase = 9;
             self->timer = 2000;
             fn_800528EC();
@@ -169,8 +169,8 @@ void fn_80091C84(register GameState *self)
                 fn_8007FF3C();
             break;
         case 9:
-            self->timer -= fn_8042F024(lbl_80593BE8);
-            self->f768 += fn_8042F024(lbl_80593BE8);
+            self->timer -= Clock_GetGameDeltaMs(lbl_80593BE8);
+            self->f768 += Clock_GetGameDeltaMs(lbl_80593BE8);
             if (self->timer > 0)
                 return;
             self->phase = 4;
@@ -203,15 +203,15 @@ void fn_80091C84(register GameState *self)
             }
             break;
         case 13:
-            self->timer -= fn_8042F024(lbl_80593BE8);
-            self->f768 += fn_8042F024(lbl_80593BE8);
+            self->timer -= Clock_GetGameDeltaMs(lbl_80593BE8);
+            self->f768 += Clock_GetGameDeltaMs(lbl_80593BE8);
             if (self->timer > 0)
                 return;
             fn_8009717C(fn_804317BC(self, self->f758));
             break;
         case 8:
-            self->timer -= fn_8042F024(lbl_80593BE8);
-            self->f768 += fn_8042F024(lbl_80593BE8);
+            self->timer -= Clock_GetGameDeltaMs(lbl_80593BE8);
+            self->f768 += Clock_GetGameDeltaMs(lbl_80593BE8);
             if (self->timer > 0)
                 return;
             fn_80133658();

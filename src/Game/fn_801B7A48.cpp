@@ -6,8 +6,8 @@ unsigned int strlen(const char *s);
 char *strcpy(char *dst, const char *src);
 char *strcat(char *dst, const char *src);
 int sscanf(const char *s, const char *fmt, ...);
-void *fn_801A89C0(const char *path, int *size, const char *tag, int a, int b);
-void fn_801ACC0C(void *p);
+void *stdFile_Load(const char *path, int *size, const char *tag, int a, int b);
+void Mem_Free(void *p);
 }
 
 struct Table;
@@ -15,7 +15,7 @@ struct Table;
 extern "C" {
 Table *fn_801B74AC(int count, int unused);
 int fn_801B7708(Table *t, const char *key, void *value);
-void *fn_801B782C(Table *t, const char *key);
+void *StrTable_Find(Table *t, const char *key);
 }
 
 class Var
@@ -82,7 +82,7 @@ extern "C" void fn_801B7B40(register StdVar *self, const char *name, const Var *
     if (self->ready == 0) {
         return;
     }
-    p = (Var *)fn_801B782C(self->table, name);
+    p = (Var *)StrTable_Find(self->table, name);
     if (p != 0) {
         *p = *v;
     } else {
@@ -102,7 +102,7 @@ extern "C" void fn_801B7C20(register StdVar *self, const char *name, const char 
 
     cur = fn_801B7E24(self, name);
     if (cur != 0) {
-        e = (Var *)fn_801B782C(self->table, name);
+        e = (Var *)StrTable_Find(self->table, name);
         if (strlen(s) <= strlen(cur)) {
             strcpy(cur, s);
             return;
@@ -132,7 +132,7 @@ extern "C" void fn_801B7D5C(register StdVar *self, const char *name, float f)
 
 extern "C" int fn_801B7DC4(register StdVar *self, const char *name)
 {
-    if (fn_801B782C(self->table, name) != 0) {
+    if (StrTable_Find(self->table, name) != 0) {
         return 1;
     } else {
         return 0;
@@ -146,7 +146,7 @@ extern "C" char *fn_801B7E24(register StdVar *self, const char *name)
     if (0) {
         sCount++;
     }
-    e = (Var *)fn_801B782C(self->table, name);
+    e = (Var *)StrTable_Find(self->table, name);
     if (e != 0) {
         return e->s;
     }
@@ -157,7 +157,7 @@ extern "C" int fn_801B7E9C(register StdVar *self, const char *name)
 {
     Var *e;
 
-    e = (Var *)fn_801B782C(self->table, name);
+    e = (Var *)StrTable_Find(self->table, name);
     if (e != 0) {
         return e->i;
     }
@@ -293,7 +293,7 @@ extern "C" int fn_801B8530(register StdVar *self, const char *path, const char *
     int size = 0;
     char *buf;
 
-    buf = (char *)fn_801A89C0(path, &size, "Game:stdVar", 1, 0x10);
+    buf = (char *)stdFile_Load(path, &size, "Game:stdVar", 1, 0x10);
     if (buf != 0) {
         if (buf[0] == (char)0xEF && *(buf + 1) == (char)0xBB && *(buf + 2) == (char)0xBF) {
             buf[0] = '\r';
@@ -301,7 +301,7 @@ extern "C" int fn_801B8530(register StdVar *self, const char *path, const char *
             *(buf + 2) = '\r';
         }
         count = fn_801B83A8(self, buf, size, prefix);
-        fn_801ACC0C(buf);
+        Mem_Free(buf);
     }
     return count;
 }

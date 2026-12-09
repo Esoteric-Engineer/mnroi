@@ -76,14 +76,14 @@ typedef struct PlaneSet
     Plane *planes;       // +0x20
 } PlaneSet;
 
-extern float fn_8042EBF4(void *a, void *b);
+extern float Vector_Dot(void *a, void *b);
 
 int fn_80436AE8(register PlaneSet *self, register void *p)
 {
     unsigned int i = 0;
     while (i < self->count)
     {
-        if (fn_8042EBF4(&self->planes[i], p) - self->planes[i].d < 0.0f)
+        if (Vector_Dot(&self->planes[i], p) - self->planes[i].d < 0.0f)
             return 0;
         i++;
     }

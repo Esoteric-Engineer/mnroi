@@ -113,7 +113,7 @@ struct Shape { // 0x70
     Shape(void *handle, char *name, unsigned char kind, unsigned short sub, float f, ShapeXf *xf) __asm__("fn_80077EF4");
 };
 
-struct ShapeArr { // fn_801B5BA8's container
+struct ShapeArr { // List_Init's container
     int d[9];
 };
 
@@ -172,8 +172,8 @@ void *fn_80077064(MemRaw *self, int size, int k);
 void fn_80077330(MemRaw *self, int size, int align);
 void fn_80077358(MemRaw *self, int size, int align);
 SBody *fn_800B24AC(SObj &o);
-void *fn_801AC9EC(int size, char *tag, int line, int a, int align, int b);
-void fn_801ACC0C(void *p);
+void *Mem_AllocEx(int size, char *tag, int line, int a, int align, int b);
+void Mem_Free(void *p);
 void fn_802E2974(MemRaw *self, int inChrg);
 void fn_802E29B0(MemRaw *self);
 int fn_802E2BE0(MemRaw *self, int size);
@@ -197,24 +197,24 @@ void fn_80076FDC(MemRaw *self, void *p, int k);
 extern Repo *lbl_8066FB2C; // ShapeRepository
 extern int lbl_8066B888;
 
-Repo *fn_801B4284R(int capacity, char *name) __asm__("fn_801B4284");
+Repo *fn_801B4284R(int capacity, char *name) __asm__("Hashtable_Create");
 void *__builtin_new(int size);
 void __builtin_delete(void *p);
 char *strncpy(char *d, const char *s, int n);
 int fn_80441EA0(ShapeEntry *e);
-void fn_801B4B28(Repo *r, RepoNode *n, int key);
-void *fn_801B48AC(void *table, char *name);
-int fn_801B4628(Repo *r, int key, ShapeEntry *e);
-void fn_801B4094(char *path, char *ext);
-void *fn_801A8368(char *path, char *mode, int flags);
+void Hashtable_RemoveNode(Repo *r, RepoNode *n, int key);
+void *Hashtable_Find(void *table, char *name);
+int Hashtable_Add(Repo *r, int key, ShapeEntry *e);
+void Path_SetExt(char *path, char *ext);
+void *stdFile_OpenByType(char *path, char *mode, int flags);
 void stdFile_Close(void *file);
-void fn_801B5BA8(ShapeArr *a, int cap, float grow);
-int fn_801B6A44(ShapeArr *a);
-void *fn_801B5D3C(ShapeArr *a, int i);
-void fn_801B60F4(ShapeArr *a);
-void fn_801B5C74(ShapeArr *a, int inChrg);
-void fn_801B6040(ShapeArr *a, Shape *s);
-void fn_801B5E38(ShapeArr *a, int n);
+void List_Init(ShapeArr *a, int cap, float grow);
+int List_Count(ShapeArr *a);
+void *List_Get(ShapeArr *a, int i);
+void List_Clear(ShapeArr *a);
+void List_Destroy(ShapeArr *a, int inChrg);
+void List_Add(ShapeArr *a, Shape *s);
+void List_SetCapacity(ShapeArr *a, int n);
 int stdFile_Read(void *buf, int size, int n, void *file);
 float fn_8043D570(Shape *s);
 void *fn_8043D544(Shape *s);
@@ -225,7 +225,7 @@ int stricmp(const char *a, const char *b);
 void fn_8043B878(void *h);
 void fn_8006EAC4(SMat4 *m, float *q);
 void fn_80434BA4(float *out, float *v);
-void fn_8042DCC0(SMat4 *m);
+void Matrix_Identity(SMat4 *m);
 void fn_8042D7B0(SMat4 *m);
 void fn_8006EB5C(float *q, SMat4 *m);
 void fn_80385F34(float f, ShapeXf *xf);
@@ -398,12 +398,12 @@ void fn_80076770(register MemRaw *self, int inChrg)
         void **p = self->free40;
 
         self->free40 = (void **)*self->free40;
-        fn_801ACC0C(p);
+        Mem_Free(p);
     }
     fn_802E2974(self, inChrg);
 }
 
-inline void *sn_havok_tag(int size) { return fn_801AC9EC(size, "Havok", 0, 2, 0x40, 0); }
+inline void *sn_havok_tag(int size) { return Mem_AllocEx(size, "Havok", 0, 2, 0x40, 0); }
 
 void fn_800767EC(register MemRaw *self, int out)
 {
@@ -474,7 +474,7 @@ void *fn_80076B44(register MemRaw *self, int size, int align)
         self->stats.bigUsed += size;
         if (self->stats.bigUsed > self->stats.bigPeak)
             self->stats.bigPeak = self->stats.bigUsed;
-        void *q = fn_801AC9EC(size, "Havok", 0x2ad, 2, 0x40, 0);
+        void *q = Mem_AllocEx(size, "Havok", 0x2ad, 2, 0x40, 0);
         return q;
     }
 }
@@ -490,7 +490,7 @@ void fn_80076CDC(register MemRaw *self, void *p, int size, int align)
             fn_80076FDC(self, p, k);
         } else {
             self->stats.bigUsed -= size;
-            fn_801ACC0C(p);
+            Mem_Free(p);
         }
     }
 }
@@ -563,7 +563,7 @@ void *fn_80077064(register MemRaw *self, register int size, register int k)
         int n = bs;
 
         if (self->f4C + bs > self->f48) {
-            void **page = (void **)fn_801AC9EC(0x2040, "Havok", 0x87, 2, 0x40, 0);
+            void **page = (void **)Mem_AllocEx(0x2040, "Havok", 0x87, 2, 0x40, 0);
 
             *page = self->free40;
             self->free40 = page;
@@ -588,7 +588,7 @@ void *fn_80077064(register MemRaw *self, register int size, register int k)
     } else {
         int row = k;
         int bs = self->a94[row];
-        void **page = (void **)fn_801AC9EC(0x2040, "Havok", 0xc7, 2, 0x40, 0);
+        void **page = (void **)Mem_AllocEx(0x2040, "Havok", 0xc7, 2, 0x40, 0);
 
         if (self->free40) {
             *page = *self->free40;
@@ -655,7 +655,7 @@ void fn_80077404()
         for (node = lbl_8066FB2C->buckets[i]; node; node = next) {
             next = node->next;
             val = node->val;
-            fn_801B4B28(lbl_8066FB2C, node, fn_80441EA0(val));
+            Hashtable_RemoveNode(lbl_8066FB2C, node, fn_80441EA0(val));
             if (val) {
                 fn_8007794C(val, 3);
             } else {
@@ -673,17 +673,17 @@ Shape *fn_800774FC(void *handle, char *name, char *sname, unsigned char kind, un
 
 ShapeEntry *fn_800775B4(char *name, int flag, unsigned short cap)
 {
-    if (fn_801B48AC(lbl_8066FB2C, name))
+    if (Hashtable_Find(lbl_8066FB2C, name))
         return 0;
     ShapeEntry *e = new ShapeEntry(name, flag, cap);
 
-    fn_801B4628(lbl_8066FB2C, fn_80441EA0(e), e);
+    Hashtable_Add(lbl_8066FB2C, fn_80441EA0(e), e);
     return e;
 }
 
 ShapeEntry *fn_8007766C(char *name, int create, int flag, unsigned short cap)
 {
-    ShapeEntry *e = (ShapeEntry *)fn_801B48AC(lbl_8066FB2C, name);
+    ShapeEntry *e = (ShapeEntry *)Hashtable_Find(lbl_8066FB2C, name);
 
     if (!e && create)
         e = fn_800775B4(name, flag, cap);
@@ -705,8 +705,8 @@ int fn_800777C4(char *name, int flag)
     char path[0x80];
 
     strncpy(path, name, 0x20);
-    fn_801B4094(path, "nhg");
-    void *file = fn_801A8368(path, "rb", 0x21);
+    Path_SetExt(path, "nhg");
+    void *file = stdFile_OpenByType(path, "rb", 0x21);
 
     if (!file)
         return 0;
@@ -720,7 +720,7 @@ int fn_800777C4(char *name, int flag)
 
 ShapeEntry *fn_8007788C(register ShapeEntry *self, char *name, int flag, unsigned short cap)
 {
-    fn_801B5BA8(&self->arr, cap, 1.0f);
+    List_Init(&self->arr, cap, 1.0f);
     if (name) {
         strncpy(self->name, name, 0x20);
         self->name[0x1f] = 0;
@@ -737,16 +737,16 @@ void fn_8007794C(register ShapeEntry *self, int inChrg)
     unsigned short i;
     register Shape *s;
 
-    for (i = 0; i < fn_801B6A44(&self->arr); i++) {
-        s = (Shape *)fn_801B5D3C(&self->arr, i);
+    for (i = 0; i < List_Count(&self->arr); i++) {
+        s = (Shape *)List_Get(&self->arr, i);
 
         if (s) {
             fn_80078010(s, 3);
         } else {
         }
     }
-    fn_801B60F4(&self->arr);
-    fn_801B5C74(&self->arr, 2);
+    List_Clear(&self->arr);
+    List_Destroy(&self->arr, 2);
     if (inChrg & 1) {
         __builtin_delete(self);
     } else {
@@ -757,7 +757,7 @@ Shape *fn_80077A2C(register ShapeEntry *self, void *handle, char *name, unsigned
 {
     Shape *s = new Shape(handle, name, kind, sub, f, xf);
 
-    fn_801B6040(&self->arr, s);
+    List_Add(&self->arr, s);
     return s;
 }
 
@@ -785,8 +785,8 @@ Shape *fn_80077BC0(register ShapeEntry *self, char *name, unsigned char kind, un
     Shape *s;
     unsigned short i;
 
-    for (i = 0; i < fn_801B6A44(&self->arr); i++) {
-        s = (Shape *)fn_801B5D3C(&self->arr, i);
+    for (i = 0; i < List_Count(&self->arr); i++) {
+        s = (Shape *)List_Get(&self->arr, i);
         if (fn_804415C8(s) == kind && fn_804415F8(s) == sub
             && ((name && !stricmp(fn_80441E74(s), name)) || (!name && !*fn_80441E74(s))))
             return s;
@@ -799,8 +799,8 @@ int fn_80077D0C(register ShapeEntry *self, unsigned char kind)
     Shape *s;
     unsigned short i;
 
-    for (i = 0; i < fn_801B6A44(&self->arr); i++) {
-        s = (Shape *)fn_801B5D3C(&self->arr, i);
+    for (i = 0; i < List_Count(&self->arr); i++) {
+        s = (Shape *)List_Get(&self->arr, i);
         if (fn_804415C8(s) == kind)
             return 1;
     }
@@ -816,11 +816,11 @@ int fn_80077DD0(register ShapeEntry *self, void *file)
     stdFile_Read(self->name, 1, 0x20, file);
     stdFile_Read(&self->flags, 2, 1, file);
     stdFile_Read(&n, 2, 1, file);
-    fn_801B5E38(&self->arr, n);
+    List_SetCapacity(&self->arr, n);
     for (i = 0; i < n; i++) {
         s = new Shape(0, 0, 0, 0, 0.0f, 0);
         fn_8007810C(s, file);
-        fn_801B6040(&self->arr, s);
+        List_Add(&self->arr, s);
     }
     return 1;
 }
@@ -843,7 +843,7 @@ Shape *fn_80077EF4(register Shape *self, void *handle, char *name, unsigned char
         fn_80434BA4(self->mat.m[3], xf->pos);
     } else {
         self->scale = 1.0f;
-        fn_8042DCC0(&self->mat);
+        Matrix_Identity(&self->mat);
     }
     return self;
 }
@@ -896,7 +896,7 @@ int fn_800781FC(void *file)
         e = new ShapeEntry(0, 0, 0x40);
         if (!fn_80077DD0(e, file))
             return 0;
-        if (!fn_801B4628(lbl_8066FB2C, fn_80441EA0(e), e)) {
+        if (!Hashtable_Add(lbl_8066FB2C, fn_80441EA0(e), e)) {
             if (e) {
                 fn_8007794C(e, 3);
             } else {
@@ -1043,9 +1043,9 @@ public:
 
 extern "C" {
 
-void *fn_801B4284(int capacity, char *name);
-void *fn_801B48AC(void *table, char *name);
-void fn_801ACC0C(void *p);
+void *Hashtable_Create(int capacity, char *name);
+void *Hashtable_Find(void *table, char *name);
+void Mem_Free(void *p);
 void fn_8007D1B0(cScript *self);
 void fn_8007D8B0(cScript *self);
 ScriptClass *fn_8007A2C4(cScript *self);
@@ -1078,7 +1078,7 @@ int fn_8007891C()
 {
     if (lbl_8066B898 != 0)
         return 0;
-    lbl_8066D614 = fn_801B4284(0x3F, "ScriptClasses");
+    lbl_8066D614 = Hashtable_Create(0x3F, "ScriptClasses");
     lbl_8066D618 = 0;
     lbl_8066D61C = 1;
     lbl_8066B898 = 1;
@@ -1087,7 +1087,7 @@ int fn_8007891C()
 
 ScriptClass *ScriptClass_Find(char *name)
 {
-    return (ScriptClass *)fn_801B48AC(lbl_8066D614, name);
+    return (ScriptClass *)Hashtable_Find(lbl_8066D614, name);
 }
 
 cScript *Script_Create(char *name, int init)
@@ -1131,9 +1131,9 @@ void Script_Destroy(cScript *self)
         for (i = 0; i < self->nlinks; i++) {
             link = &self->links[i];
             if (link->p != 0 && (link->type == 7 || link->type == 8 || link->type == 9))
-                fn_801ACC0C(link->p);
+                Mem_Free(link->p);
         }
-        fn_801ACC0C(self->links);
+        Mem_Free(self->links);
     }
     delete self;
 }

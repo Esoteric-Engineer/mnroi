@@ -78,10 +78,10 @@ extern "C" {
 Act *Entity_GetActor(void *self);
 void *fn_800B1724(Ent &node);
 float fn_800B1884(Ent &actor, int id);
-float fn_804290F8(void *a, void *b);
+float Vector_Distance(void *a, void *b);
 int fn_80171F8C(void);
-void fn_80429038(void *out, void *a, void *b);
-void fn_8042F76C(void *v);
+void Vector_Sub(void *out, void *a, void *b);
+void Vector_Normalize(void *v);
 Vector *fn_800B1750(Ent &actor);
 void Vector_Copy(void *dst, void *src);
 int fn_800ACD20(Ent &actor, int id);
@@ -105,7 +105,7 @@ int fn_800B1668(Ent &c);
 int fn_801A5104(void *f, int kind, unsigned short a, void *vec, int e);
 int fn_800B1318(Ent &actor);
 float fn_800B2620(Ent &actor);
-void fn_80429090(void *out, void *a, void *b, float s);
+void Vector_AddScaled(void *out, void *a, void *b, float s);
 void *fn_800B14A0(void *e);
 void *fn_80085928(void *e);
 int fn_800CCC28(void *e);
@@ -113,10 +113,10 @@ int fn_800CC6DC(void *e);
 int fn_800CD064(void *self);
 int fn_800CD7D4(void *self);
 void fn_8005A9B8(Ent &actor, Vector *dir);
-void fn_8042D80C(void *dst, void *src);
+void Vector_Negate(void *dst, void *src);
 void fn_8042D7B0(void *p);
 int fn_800862DC(void *actor);
-void fn_801BC080(void *m, void *v);
+void Matrix_FromForward(void *m, void *v);
 int fn_800B13D8(Ent &actor);
 void *fn_800503B8(void *tpl, void *m, void *actor, int a, int b, int c, int d, int e);
 void fn_800A1100(void *p, void *target, int a);
@@ -129,7 +129,7 @@ void fn_8010D050(void *actor, int event, int bank, int a2, int a3, void *target,
 
 extern "C" void fn_800F0AA0(register Obj *self, void *dir, TObj *target, void *out)
 {
-    float dist = fn_804290F8(fn_800B1724(*Entity_GetActor(self)), fn_800B1724(*(Ent *)target));
+    float dist = Vector_Distance(fn_800B1724(*Entity_GetActor(self)), fn_800B1724(*(Ent *)target));
     float spread = 0.0f;
     float lo = fn_800B1884(*Entity_GetActor(self), 7);
     float hi = fn_800B1884(*Entity_GetActor(self), 8);
@@ -141,8 +141,8 @@ extern "C" void fn_800F0AA0(register Obj *self, void *dir, TObj *target, void *o
         Vector v;
         target->s5(&v, 0);
         v.z += spread;
-        fn_80429038(out, &v, dir);
-        fn_8042F76C(out);
+        Vector_Sub(out, &v, dir);
+        Vector_Normalize(out);
     }
 }
 
@@ -188,7 +188,7 @@ extern "C" int fn_800F0C70(register Obj *self, int retarget, int noTarget, int f
         if (fn_800B1318(*Entity_GetActor(self)) == 1)
             Vector_Copy(&v20, fn_800B1724(*Entity_GetActor(self)));
         else
-            fn_80429090(&v20, fn_800B1724(*Entity_GetActor(self)), &lbl_80593DE0, fn_800B2620(*Entity_GetActor(self)) * 0.9f);
+            Vector_AddScaled(&v20, fn_800B1724(*Entity_GetActor(self)), &lbl_80593DE0, fn_800B2620(*Entity_GetActor(self)) * 0.9f);
     }
     if (at)
         Vector_Copy(&v20, at);
@@ -198,14 +198,14 @@ extern "C" int fn_800F0C70(register Obj *self, int retarget, int noTarget, int f
         if (fn_800B0C58(f50)
             && (fn_800CCC28(fn_80085928(fn_800B14A0(f50))) || fn_800CC6DC(fn_80085928(fn_800B14A0(f50))) == 0xD))
             v60.z += 0.2f;
-        fn_80429038(&v30, &v60, &v20);
-        fn_8042F76C(&v30);
+        Vector_Sub(&v30, &v60, &v20);
+        Vector_Normalize(&v30);
         if (!fn_800CD064(self) && !fn_800CD7D4(self))
             fn_8005A9B8(*Entity_GetActor(self), &v30);
         if (fn_800CC60C(self))
             fn_800F0AA0(self, &v20, f50, &v30);
     } else if (noTarget) {
-        fn_8042D80C(&v30, fn_800B1750(*Entity_GetActor(self)));
+        Vector_Negate(&v30, fn_800B1750(*Entity_GetActor(self)));
         fn_8005A9B8(*Entity_GetActor(self), &v30);
     } else {
         Vector_Copy(&v30, fn_800B1750(*Entity_GetActor(self)));
@@ -214,9 +214,9 @@ extern "C" int fn_800F0C70(register Obj *self, int retarget, int noTarget, int f
     Mtx m;
     fn_8042D7B0(&m);
     if (!fn_800862DC(Entity_GetActor(self)) && Entity_GetActor(self)->s57(0.15f))
-        fn_801BC080(&m, fn_800B1750(*Entity_GetActor(self)));
+        Matrix_FromForward(&m, fn_800B1750(*Entity_GetActor(self)));
     else
-        fn_801BC080(&m, &v30);
+        Matrix_FromForward(&m, &v30);
     Vector_Copy((char *)&m + 0x30, &v20);
     void *f58 = fn_800503B8(f18, &m, Entity_GetActor(self), fn_800B13D8(*Entity_GetActor(self)), 0, 0, 0, 1);
     if (f58) {

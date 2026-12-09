@@ -7,7 +7,7 @@ class Vec2
 public:
     float x;
     float y;
-    Vec2() __asm__("fn_80426A2C");
+    Vec2() __asm__("Vec2_Init");
 };
 
 class Vec2Owner

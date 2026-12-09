@@ -43,8 +43,8 @@ int CARDRead(CardFileInfo *info, void *buf, int length, int offset);
 int CARDClose(CardFileInfo *info);
 int CARDDelete(int chan, const char *name);
 void *memcpy(void *dst, const void *src, unsigned int n);
-void *fn_801AC988(unsigned int size, const char *tag, int line, int kind);
-void fn_801ACC0C(void *p);
+void *Mem_Alloc(unsigned int size, const char *tag, int line, int kind);
+void Mem_Free(void *p);
 Slot &fn_80431E9C(Card *card, int i);
 Slot *fn_80431E9C_p(Card *card, int i) __asm__("fn_80431E9C");
 int fn_80431E68(Slot *slot);
@@ -163,7 +163,7 @@ int fn_801A9DCC(register Slot *self, const char *name, void *data, int size, int
         return 0;
     }
     if (alloc != 0) {
-        buf = (char *)fn_801AC988(len, "MemUnit:Buffer", 190, 1);
+        buf = (char *)Mem_Alloc(len, "MemUnit:Buffer", 190, 1);
         memcpy(buf, data, size);
     }
     r = CARDWrite(&info, buf, len, 0);
@@ -171,7 +171,7 @@ int fn_801A9DCC(register Slot *self, const char *name, void *data, int size, int
         goto fail;
     }
     if (alloc != 0) {
-        fn_801ACC0C(buf);
+        Mem_Free(buf);
     }
     r = CARDClose(&info);
     if (r != 0) {
@@ -180,7 +180,7 @@ int fn_801A9DCC(register Slot *self, const char *name, void *data, int size, int
     return 1;
 fail:
     if (alloc != 0 && buf != 0) {
-        fn_801ACC0C(buf);
+        Mem_Free(buf);
     }
     return 0;
 }
@@ -198,7 +198,7 @@ int fn_801A9F78(register Slot *self, const char *name, void *dst, int size, int 
     }
     if (alloc != 0) {
         len = fn_80466764(self, size);
-        buf = (char *)fn_801AC988(len, "MemUnit:Buffer", 236, 1);
+        buf = (char *)Mem_Alloc(len, "MemUnit:Buffer", 236, 1);
     } else {
         len = size;
         buf = (char *)dst;
@@ -209,7 +209,7 @@ int fn_801A9F78(register Slot *self, const char *name, void *dst, int size, int 
     }
     if (alloc != 0) {
         memcpy(dst, buf, size);
-        fn_801ACC0C(buf);
+        Mem_Free(buf);
     }
     r = CARDClose(&info);
     if (r != 0) {

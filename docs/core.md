@@ -14,10 +14,10 @@ See also:
 
 ## 1. Entry Points
 
-- **Startup.** `fn_8002F070` calls the memory manager's init `fn_801ABA48`, the file layer's init `fn_801A7DF0` and the `stdVar` init `fn_801B8530`. `fn_801A7DF0` allocates the open-file table (section 4.1), fills the search folders (`fn_801A8FC4`, section 4.2) and mounts `CLASH.BIG` (`fn_801A935C`).
+- **Startup.** `fn_8002F070` calls the memory manager's init `Mem_Init`, the file layer's init `stdFile_Init` and the `stdVar` init `fn_801B8530`. `stdFile_Init` allocates the open-file table (section 4.1), fills the search folders (`stdFile_InitFolders`, section 4.2) and mounts `CLASH.BIG` (`stdFile_MountBig`).
 - **Allocation.** `__builtin_new` (295 calling functions), `__builtin_delete` (158), `__builtin_vec_new`, `__builtin_vec_delete`, and the tagged allocator (section 4.3). `__builtin_new` and `__builtin_vec_new` also run the memory init lazily.
 - **Files.** `stdFile_Open(path, mode)` opens, `stdFile_Close(handle)` closes (32 calling functions), `stdFile_Read(ptr, size, count, handle)` reads (46). Callers include the tuning init `fn_801B26DC` and the model loaders.
-- **Pad.** `fn_801AA1E8` (`PADInit`, `SISetSamplingRate`) is called from the video and GX init `fn_80219900`.
+- **Pad.** `Pad_Init` (`PADInit`, `SISetSamplingRate`) is called from the video and GX init `fn_80219900`.
 - **System monitor.** `fn_801AD6F0` registers `fn_801AD768` as its `CTask` callback (section 4.7), which polls the reset button (`fn_801AEAE8`) and the drive (`fn_801AD7BC`). `fn_801AEBFC` polls the reset button alone, for the memory-card manager (0x8011F270).
 
 ---
@@ -34,22 +34,22 @@ All of it is `-O0` game code. A `.ctors` entry (`_GLOBAL_.I`) ends a file that h
 | 0x801AA1E8-0x801ABA18 | **Pad manager**: init, read, reset, rumble (`PADControlMotor`), stick math (`__ieee754_sqrtf`). `.rodata` 0x8049D8F0-0x8049D960, ending with the button-bit table 0x8049D950 | 12 |
 | 0x801ABA18-0x801AD588 | **Memory manager** (section 4.3). Starts at `fn_801ABA18`, the empty callback the init passes to `VMSetLogStatsCallback` and its only reference. `.rodata` 0x8049D960-0x8049DAF0, ending with `"new[]"`; the rest of the file reads none | 2 |
 | 0x801AD588-0x801AF394 | **System monitor** (`CSysMon`, `Game/fn_801AD588.cpp`). `.rodata` 0x8049DAF0-0x8049E308: first 0x148 bytes of strings no code reads (`"cMoviePlayer:Instance"`, `"Memcard:Thread"`, font names; inline functions' tags, a guess), then the localized drive messages that `.data` 0x804D39AC (`[4 languages][6]`) points to, then the pools; 0x8049E304 is padding before the time file's 8-aligned pool. The memory manager's `.data` 0x804D398C (0x20) sits just before. `_GLOBAL_.I` 0x801AF358 | 13 |
-| 0x801AF394-0x801AFEC0 | **Frame clock** `lbl_80593BE8` (section 4.8). One file: it starts after the system monitor's `_GLOBAL_.I` and ends with its own at 0x801AFE84, which runs the constructor `fn_801AF394`; no function-end pairs, since the constructor sets the flag. `.rodata` 0x8049E308-0x8049E3AC: its pools to 0x8049E350, then `fn_8042CE28`'s pool copy and five `"Memcard:*"` tags that no code reads (left unclaimed: an 8-aligned 0xA4 section, which ngcas would pad to 0xA8) | 14 |
+| 0x801AF394-0x801AFEC0 | **Frame clock** `lbl_80593BE8` (section 4.8). One file: it starts after the system monitor's `_GLOBAL_.I` and ends with its own at 0x801AFE84, which runs the constructor `fn_801AF394`; no function-end pairs, since the constructor sets the flag. `.rodata` 0x8049E308-0x8049E3AC: its pools to 0x8049E350, then `Math_IntToFloat`'s pool copy and five `"Memcard:*"` tags that no code reads (left unclaimed: an 8-aligned 0xA4 section, which ngcas would pad to 0xA8) | 14 |
 | 0x801AFEC0-0x801B0B40 | **File back end**, its own file: the open-file record's methods. No `.rodata`. Start: the time file's `_GLOBAL_.I` `fn_801AFE84` ends the file before. End: `Std/BufferAllocator.cpp` asserts at line 140 in its third function `fn_801B0C90`, which leaves no room for these 0xC80 bytes ahead of it; the back end reaches the allocator only through the `.sdata` pointer `lbl_8066C6B8` (set by `fn_801AFEC0`) with virtual calls | 5 |
 | 0x801B0B40-0x801B104C | **`Std/BufferAllocator.cpp`** (the default allocation path in `fn_801B0C90`). `.rodata` 0x8049E3AC-0x8049E3F4. The object is `lbl_80593C58` (`.bss`, 0x18), which the file layer's init hands to the back end | 5 |
 | 0x801B104C-0x801B2620 | **`Std/stdBigHashedVFS.cpp`** (assert paths in `fn_801B1270` and `fn_801B1D74`). `.rodata` 0x8049E3F4-0x8049E4DC, from its own `"bf:"` (the constructor's, emitted first) to `"Decompession Buffer"` | 6 |
 | 0x801B2620-0x801B26DC | **`stdBitmap`** (`.rodata` 0x8049E4DC, the registry name; the DOL gives no path). Its class table `lbl_80593C70` (`.bss`, 32 slots, count `lbl_8066C6CC`) is filled by the tuning init `Game/fn_801B26DC.cpp`, which follows | 7 |
 | 0x801B26DC-0x801B50BC | Tuning ([`characters.md`](characters.md) section 4), then two C files. **Path-string helpers** 0x801B3E6C-0x801B4284 are called game-wide and by neither neighbour; their only `.rodata` is the `"."` at 0x8049E55C, between the NVB loader's strings and the registry's tag, so they are taken as their own file. **`Game:Hashtables` registry** 0x801B4284-0x801B50BC, `.rodata` 0x8049E560-0x8049E620 (tag, two unread dump formats, the bucket-count primes) | 16 |
 | 0x801B50BC-0x801B5BA8 | **`KVList` and `KSList`** (`Game:KVList` `fn_801B5400`, `Game:KSList` `fn_801B59F0`). `.rodata` 0x8049E620-0x8049E660. Starts at the `KVList` constructor: 0x801B4F40-0x801B50BC are registry C (`register` parameters, called only from the registry at 0x801B4764-0x801B4D7C) | 8 |
-| 0x801B5BA8-0x801B6AF0 | **`Game:List`** (`fn_801B5E38`), a growable pointer array. `.rodata` 0x8049E660-0x8049E680 | 9 |
+| 0x801B5BA8-0x801B6AF0 | **`Game:List`** (`List_SetCapacity`), a growable pointer array. `.rodata` 0x8049E660-0x8049E680 | 9 |
 | 0x801B6AF0-0x801B6D8C | **Small-object allocator wrapper** over the tail's SOA class (0x80467494-0x8046859C, `Game/fn_80467494.cpp`), built only by the APT glue (0x8011D244-0x8011EDE0) from one of the two 13-bin tables `lbl_8049E680` and `lbl_8049E71C` (`{u32 size; u16 ?, count, ?}`). `.rodata` 0x8049E680-0x8049E8FC: the tables, then unread SOA stats formats, `"[CPUSPAM]"`, a 1.0f, and the recurring font-name header block (`"UI/eafont0"` to `"EAS SansCondensed"`), which closes a file's `.rodata`. So `CTask`'s pool at 0x8049E8FC starts the next file. The empty startup stub `fn_801B6D70` is pair-less on either side; it is put at this file's end (a guess) | 15 |
 | 0x801B6D8C-0x801B738C | **`CTask`**, `CSysMon`'s base class (section 4.7). `.rodata` from 0x8049E8FC: its pools to 0x8049E920, then `"Utils:Strings"`, `"rb"` and floats to 0x8049E97C that no code reads | 15 |
-| 0x801B738C-0x801B7A48 | **String helpers and the string hash table**: in-place lowercase `fn_801B738C` and the seeded djb2 hash `fn_801B741C` (both called game-wide), then a table that only `stdVar` uses. No `.rodata`. The edge with `stdVar` is a guess from the code: before it, free functions over a table parameter; from it, `stdVar`'s singleton and methods, the first code to touch file data. `.rodata`, the pair map and the language (C++ on both sides) do not separate them | 10 |
+| 0x801B738C-0x801B7A48 | **String helpers and the string hash table**: in-place lowercase `Str_ToLower` and the seeded djb2 hash `Str_Hash` (both called game-wide), then a table that only `stdVar` uses. No `.rodata`. The edge with `stdVar` is a guess from the code: before it, free functions over a table parameter; from it, `stdVar`'s singleton and methods, the first code to touch file data. `.rodata`, the pair map and the language (C++ on both sides) do not separate them | 10 |
 | 0x801B7A48-0x801B8E78 | **`stdVar`**, a singleton of named int, float and string variables read from INI-style text (`[section]`, `key = value`, `//` comments, `"` quoting; keys become `PREFIX/SECTION/KEY`, uppercased). Init `fn_801B8530` loads a file under the tag `"Game:stdVar"`. `.rodata` 0x8049E97C-0x8049E9A8; the floats before it, to 0x8049E8FC, are row 15's (read from 0x801B7018-0x801B7308) | 10 |
 | 0x801B8E78-0x801BA090 | **View frustum**, called from the renderer (0x8039xxxx-0x803Bxxxx). `.rodata` 0x8049E9A8-0x8049E9B8, its last two zero words unread | 11 |
 | 0x801BA090-0x801BC9DC | **Geometry tests** on `Vector`, called from game code (0x8004xxxx, 0x8014xxxx); `_GLOBAL_.I` 0x801BC9A0. Starts a file: `fn_801BA090` opens a pair-carrying run right after `fn_801B9D78`, a pair-less function with no branches (so no `case` or label cleared the flag). `.rodata` 0x8049E9B8-0x8049EA68: its pool holds a double, so it starts 8-aligned, one word before the first literal. The unread words 0x8049EA68-0x8049EA8F are this file's or the trajectory file's, whose pool starts at 0x8049EA94 | 11 |
 | 0x801BC9DC-0x801BEE2C | **Math**, C++ files whose `.rodata` stays with dtk (`extern_pool`). Edges from the pools: each file's pools are closed by words no code reads (its linkonce copies) or by the font-name header block: trajectory solves 0x801BC9DC (pool 0x8049EA94), quaternions 0x801BCE6C (0x8049EAC0), Euler and rotate 0x801BD38C (0x8049EAE8), vector packing 0x801BD7B4 (0x8049EB14), degree trig 0x801BD9C4-0x801BEA34 (0x8049EB30; runs of pool words with no code also sit between its functions). The last file starts at 0x801BEA34, where the function-end pairs start, and ends with `_GLOBAL_.I` 0x801BEDE8 and the font block before 0x8049ED7C. The pow helper, the angle stepper `fn_801BE840` and the vector helpers `fn_801BE948`/`fn_801BE9C8` read no pool, so their file is a guess (the trig one) | 17 |
-| 0x80426A2C-0x80431788 | **Linkonce tail, start.** Mixed: generic class inlines (`Color` 0x80426EC4, the localization singleton's getter `fn_80427400` (`Loc:Instance`), five list-wrapper classes 0x80428314-0x80428F74 (section 4.4), `Vector` 0x80428F74, the vector and matrix operations), and inlines only the HUD or render code calls (section 5) | 1, 9, 19 |
+| 0x80426A2C-0x80431788 | **Linkonce tail, start.** Mixed: generic class inlines (`Color` 0x80426EC4, the localization singleton's getter `Loc_Instance` (`Loc:Instance`), five list-wrapper classes 0x80428314-0x80428F74 (section 4.4), `Vector` 0x80428F74, the vector and matrix operations), and inlines only the HUD or render code calls (section 5) | 1, 9, 19 |
 | 0x80465F68-0x80468888 | **Std inline functions** in the linkonce tail, one run per first-emitting file in the rows above, from `fn_8046655C` (the file layer) to `fn_804687D8` (geometry). Before 0x8046655C every caller is the model, graphics or render code (0x8019F02C-0x801A7BF8, 0x8022xxxx, 0x803Bxxxx-0x803Dxxxx), so those are out of scope. 0x80466A44-0x80466BA0 and `fn_80467380` are the RealCore file system base's default virtuals (vtable 0x804F6888), and they keep the function-end pair | 18 |
 
 Out of scope: the model code 0x8019F02C-0x801A6390 and the graphics files above; the render inlines 0x8046DCD4 on and 0x8047EED8-0x804825A0; the memory-card manager and APT glue 0x8011EDE0-0x8012D9F0 (including the getter `fn_80122228`); the gameplay inlines 0x80460334-0x80465C9C; middleware other than RealCore (rows 22-24).
@@ -75,16 +75,16 @@ Out of scope: the model code 0x8019F02C-0x801A6390 and the graphics files above;
 | Offset | What |
 |---|---|
 | +0x00 | `int *` to the open flag +0x118; the slot is free when `*f0 == 0` |
-| +0x04, +0x08 | `int *`, both to the device handle +0x14 that the RealCore calls take (`fn_80244538`, `fn_802444A8`); the formatted write `fn_801A8E54` writes only when `*f8 != 0` |
-| +0x0C | `char *` to the path +0x18, with the root prefix (`fn_801A7C30`) stripped |
+| +0x04, +0x08 | `int *`, both to the device handle +0x14 that the RealCore calls take (`fn_80244538`, `fn_802444A8`); the formatted write `stdFile_Printf` writes only when `*f8 != 0` |
+| +0x0C | `char *` to the path +0x18, with the root prefix (`stdFile_GetRoot`) stripped |
 | +0x10 | `unsigned *` to the file size +0x128 |
 | +0x12C | read position; the end test compares it with +0x128 |
 
-The calls callers need: open `stdFile_Open(path, mode)`, open through the search folders `fn_801A8368(name, mode, type)` (23 calling functions), close `stdFile_Close(handle)`, read `stdFile_Read(ptr, size, count, handle)`, line read `fn_801A8C08(buf, n, handle)`, formatted write `fn_801A8E54(handle, fmt, ...)`, exists `fn_801A8088(path)`. The mode string sets 0x11 for `r` and 0x6 for `w` (`fn_801A7CD8`).
+The calls callers need: open `stdFile_Open(path, mode)`, open through the search folders `stdFile_OpenByType(name, mode, type)` (23 calling functions), close `stdFile_Close(handle)`, read `stdFile_Read(ptr, size, count, handle)`, line read `stdFile_Gets(buf, n, handle)`, formatted write `stdFile_Printf(handle, fmt, ...)`, exists `stdFile_Exists(path)`. The mode string sets 0x11 for `r` and 0x6 for `w` (`fn_801A7CD8`).
 
 ### 4.2 Search folders (`lbl_805864B0`)
 
-35 entries of `{ int count; char *paths[64]; }` (0x104 bytes), indexed by file type; `fn_801A8FC4` lists the folders of each type.
+35 entries of `{ int count; char *paths[64]; }` (0x104 bytes), indexed by file type; `stdFile_InitFolders` lists the folders of each type.
 
 ### 4.3 Memory manager
 
@@ -92,11 +92,11 @@ The calls callers need: open `stdFile_Open(path, mode)`, open through the search
 
 | Entry | Arguments |
 |---|---|
-| `fn_801AC9EC` (26 calling functions) | `(size, tag, line, kind, align, ?)`; `line` is the caller's source line; `kind` 1 adds heap flag 0x100 |
-| `fn_801AC988` (48) | `(size, tag, line, kind)`, the above with `align` 0; `operator new` passes `(size, "new", 0, 2)` |
-| `fn_801AD37C`, `fn_801AD324` | ARAM: `(size, tag, line, align)` and `(size, tag, line)` |
-| `fn_801ACC7C` | realloc: `(p, size, tag, kind)` |
-| `fn_801ACC0C` (68), `fn_801ACC44` | free: `(p)` |
+| `Mem_AllocEx` (26 calling functions) | `(size, tag, line, kind, align, ?)`; `line` is the caller's source line; `kind` 1 adds heap flag 0x100 |
+| `Mem_Alloc` (48) | `(size, tag, line, kind)`, the above with `align` 0; `operator new` passes `(size, "new", 0, 2)` |
+| `Mem_AllocVMAligned`, `Mem_AllocVM` | `(size, tag, line, align)` and `(size, tag, line)`: the VM heap (heap flag 0x400), ARAM the VM library pages in, so the CPU uses it directly (the DOL calls its classes `ARAM_CLASS`); falls back to `Mem_AllocEx` |
+| `Mem_Realloc` | realloc: `(p, size, tag, kind)` |
+| `Mem_Free` (67), `Mem_FreeVM` | free: `(p)`. Same body; `Mem_FreeVM` is named from its callers, which free VM blocks (a guess) |
 
 ### 4.4 Vtables
 
@@ -106,7 +106,7 @@ The calls callers need: open `stdFile_Open(path, mode)`, open through the search
 | 0x804F6808 (`_vt.15stdBigHashedVFS`, the class name a guess) | the VFS, a RealCore file system: base constructor `fn_802407A8(this, prefix)`, base vtable 0x804F6888, base destructor the tail inline `fn_80467100`; vptr at `+0x10`. Slots: `+0x20` open(path, mode, `int *dev`), `+0x28` close(h), `+0x30` read(h, buf, size, dev, devh), `+0x40` seek(h, `s64` off, whence, dev, devh), `+0x48` size(h), `+0x50` disc position(h); the rest are the base's tail inlines. `dev` is the file system that holds the archive | `fn_801B24A0` |
 | 0x804F6978 | `KVList`, a `Game:List` of `{char *key, void *value}` nodes (vptr `+0x20`, object 0x24). Slots: `+0x10`-`+0x20` the List's, stubbed to return -1; `+0x28` set(key, value); `+0x30` remove(key) | `fn_801B50BC(this, n, grow)` |
 | 0x804F6908 | `KSList` : `KVList`, string values. Adds `+0x38` set(key, string), then setters that format and call it: `+0x40` float, `+0x48` unsigned, `+0x50` int, `+0x58` vector (`"%f %f %f"`), `+0x60` bool (`"1"`/`"0"`). Its destructor is the tail inline `_._5Sub24` (0x80467428) | `fn_801B54E8(this, n, grow)` |
-| 0x804F69B8 | `Game:List`, 0x24 bytes: items `+0x0`, growth factor `+0x4`, capacity `+0x8`, count `+0xC`, flags `+0x10` (bit 0 sorted), item callback `+0x14` (`(op, item)`, op 0 added, 1 removed), match `+0x18` (`(item, key)`), compare `+0x1C`, vptr `+0x20`. Slots: `+0x10` add(item), `+0x18` insert(i, item), `+0x20` remove(item) | `fn_801B5BA8(this, capacity, grow)` |
+| 0x804F69B8 | `Game:List`, 0x24 bytes: items `+0x0`, growth factor `+0x4`, capacity `+0x8`, count `+0xC`, flags `+0x10` (bit 0 sorted), item callback `+0x14` (`(op, item)`, op 0 added, 1 removed), match `+0x18` (`(item, key)`), compare `+0x1C`, vptr `+0x20`. Slots: `+0x10` add(item), `+0x18` insert(i, item), `+0x20` remove(item) | `List_Init(this, capacity, grow)` |
 | 0x804F2DE0-0x804F2E40 | Five callback handles `{Impl *impl; vptr}`, one virtual slot each (the destructor). Placeholder names, shared with the other units that build them: 0x804F2DE0 `HandleD`, 0x804F2DF8 `HandleG`, 0x804F2E10 `Cue`, 0x804F2E28 `HandleA`, 0x804F2E40 `HandleC`; destructors `_._7HandleD` etc. The 0x18-byte impl is built from (owner, a pointer to member `{0, 0xFFFF, fn}`); `+0x0` is a reference count (1 at construction; at 0 the impl deletes itself through the vtable's destructor), `+0x14` the key `(owner % 0x10000) << 16 | word0 % 0x10000`. Impl vtables 0x804F2E58-0x804F2F20: `+0x8` destructor, `+0x10` get (the list key), `+0x18` invoke, which calls the entry `{short delta; short index; fn}` at `+0xC` on `owner + delta` (`+0x8`) with no index check | 0x80428314, then every 0x108 bytes to 0x80428734; `fn_8042883C` is a second `HandleA` constructor |
 
 
@@ -147,7 +147,7 @@ The monitor uses the base's text measure and draw in place of its own font code 
 
 ### 4.8 Frame clock (`lbl_80593BE8`)
 
-0x70 bytes, ticked once a frame by `fn_801AF790` from the ms counter `fn_8023EA4C` (the timer `fn_8023D994(1000)` starts). It has two counter blocks of 0x20, *real* at +0x20 and *game* at +0x40, each holding frames, `int` ms, `float` s, `unsigned` delta ms (clamped to 1-1000), `float` delta s, 1 / delta s, a `float` scale and an `int` pause count. The game block accumulates seconds rather than ms, and its scale ramps toward the target. Readers in the tail: `fn_8042E96C` +0x24, `fn_8042E998` +0x30, `fn_8042EFF8` +0x44, `fn_8042F024` +0x4C, `fn_8043B3B0` +0x54, `fn_804669A4` +0x38, `fn_80435650` +0x58; `fn_80466828`/`fn_80466850` write +0x3C and `fn_804325CC` writes +0x5C.
+0x70 bytes, ticked once a frame by `fn_801AF790` from the ms counter `fn_8023EA4C` (the timer `fn_8023D994(1000)` starts). It has two counter blocks of 0x20, *real* at +0x20 and *game* at +0x40, each holding frames, `int` ms, `float` s, `unsigned` delta ms (clamped to 1-1000), `float` delta s, 1 / delta s, a `float` scale and an `int` pause count. The game block accumulates seconds rather than ms, and its scale ramps toward the target. Readers in the tail: `Clock_GetRealMs` +0x24, `Clock_GetRealDelta` +0x30, `Clock_GetGameMs` +0x44, `Clock_GetGameDeltaMs` +0x4C, `fn_8043B3B0` +0x54, `fn_804669A4` +0x38, `fn_80435650` +0x58; `fn_80466828`/`fn_80466850` write +0x3C and `fn_804325CC` writes +0x5C.
 
 | Offset | What |
 |---|---|
@@ -158,7 +158,7 @@ The monitor uses the base's text measure and draw in place of its own font code 
 | +0x10 | fixed step in ms, used instead of the measured delta when nonzero |
 | +0x14 | `float` scale on the measured delta |
 | +0x18 | `s64` last tick |
-| +0x60, +0x64 | `float` target game scale and its ramp rate per second (`fn_801AFC50(scale, seconds)`) |
+| +0x60, +0x64 | `float` target game scale and its ramp rate per second (`Clock_SetGameScale(scale, seconds)`) |
 | +0x68, +0x6C | flag, `float` fixed delta in seconds that replaces the measured delta in both blocks |
 
 ---
@@ -176,7 +176,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 
 | # | Target | Range | Next action |
 |---|---|---|---|
-| 1 | Generic tail inlines, first run | `fn_80426A2C`, `fn_80426A54`, `__5ColorUcUcUcUc`, `__6Vector`, `fn_80428FA8` | Done |
+| 1 | Generic tail inlines, first run | `Vec2_Init`, `Vec2_Set`, `__5ColorUcUcUcUc`, `__6Vector`, `Vector_Set` | Done |
 | 2 | Memory manager | 0x801ABA18-0x801AD588 | Done |
 | 3 | File layer | 0x801A7BF8-0x801A9974 | Done |
 | 4 | Memory-card device | 0x801A9974-0x801AA1E8 | Done |
@@ -195,8 +195,8 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 17 | Math gaps | 0x801BC9DC-0x801BEE2C, the unclaimed functions | Done |
 | 18 | Std inline functions | 0x8046655C-0x80468888 | Done; 0x80465F68-0x8046655C is the model's and graphics' (section 2) |
 | 19 | Rest of the generic tail inlines | the unclaimed functions in 0x8042A7D8-0x80431788 | Done. What is left has callers in one game file (or only in tail functions or vtables), is HUD- or render-only, or is the loading-screen and APT-glue set in 0x8042A858-0x8042EA08. |
-| 21 | Generic tail inlines before row 19's range | `fn_80426A84`, `fn_80426AB0`, `fn_80426B04`, `fn_80426B54`, `fn_80426D90`, `fn_80426DF0`, `fn_80426E50`, `fn_80426E88` (0x80426A84-0x80426EC4) | Done; the rest of 0x80426A2C-0x8042A7D8 is HUD-, render- or one-file-only |
-| 20 | Rename pass | the functions sections 1 and 4 describe, then the shared tail inlines | Open; rules below. `config/GVLE69/renames.txt` is the record of what is renamed |
+| 21 | Generic tail inlines before row 19's range | `Clock_GetGameDelta`, `fn_80426AB0`, `Image_GetWidth`, `Image_GetHeight`, `fn_80426D90`, `fn_80426DF0`, `fn_80426E50`, `Text_SetFont` (0x80426A84-0x80426EC4) | Done; the rest of 0x80426A2C-0x8042A7D8 is HUD-, render- or one-file-only |
+| 20 | Rename pass | the functions sections 1 and 4 describe, then the shared tail inlines | Done for every described function with 5 or more calling functions, and the file layer's and pad's entry points; rules below. `config/GVLE69/renames.txt` is the record. The rest keeps `fn_` until a match or a caller gives a reason |
 | 22 | RealCore: identify | 0x8023D994 to the `-G0` block (section 7) | Identify the range's end and its file edges; the DOL names `file/cmn/filesys.cpp`, `hlafile.cpp` and `hlsfile.cpp` under `realcore/6.27.00/source/`. Write them into section 2 |
 | 23 | RealCore under Std | the files row 22 finds, in `.text` order | `-O2` ([`prodg.md`](prodg.md), "Middleware"): units in `RealCore/` in the `Middleware` library, growing from `RealCore/fn_8023DAA0.c` and `RealCore/fn_8023DAE0.c`, named after the DOL's paths once row 22 places them |
 | 24 | RealCore wrappers | the RealCore part of 0x804114EC-0x80426A2C | Identify: separate it from the Havok shapes and GX display lists in the same range, then match as row 23 |
@@ -204,7 +204,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 **Row 20 rules:**
 
 - **Form:** `<module>_<Verb>` with C linkage (`stdFile_Open`, `Vector_Copy`). That is the shape of the DOL's own names (`clashControl_GetLanguage` is in `control.cpp`), without their C++ mangling, which waits for real class names. A module the DOL names keeps that name (`stdFile`, `stdVar`, `stdBitmap`, `stdBigHashedVFS`); other prefixes are guesses (the memory manager's only tags are `MC:VM` and `MC:SMALL`).
-- **Scope:** most calling functions first. Small accessors and the HUD- and render-only tail keep `fn_`, names dtk gives stay, and units keep their names.
+- **Scope:** most calling functions first. Small accessors and the HUD- and render-only tail keep `fn_`, except getters of a documented field whose every call site passes the same object (the `Clock_Get*` readers of the frame clock). Names dtk gives stay, and units keep their names.
 - **How:** add `old new` lines to `config/GVLE69/renames.txt`, run `python3 tools/rename.py`, then require `main.dol: OK` and the strict objdiff comparison ([`workflow.md`](workflow.md) section 3, "Reading the diff"). A branch merged after a rename reruns the tool; `--check` lists leftover old names.
 
 ---

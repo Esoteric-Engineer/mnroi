@@ -8,7 +8,7 @@ void fn_8009E09C(void *p);
 int fn_804329E0(void *p);
 void fn_8002CD84(void *self, int v);
 void fn_8002C924(void *self);
-void fn_801B60F4(void *p);
+void List_Clear(void *p);
 void fn_80016570();
 int fn_80431E08(void *p);
 void fn_8002E4B4(void *self, int v);
@@ -38,8 +38,8 @@ extern "C" int fn_8002CA58(register FrameCtx *self)
     }
     self->f04 = 0;
     fn_8002C924(self);
-    fn_801B60F4(self->s14);
-    fn_801B60F4(self->s38);
+    List_Clear(self->s14);
+    List_Clear(self->s38);
     fn_80016570();
     fn_80113EE8();
     fn_80016570();

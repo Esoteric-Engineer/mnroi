@@ -45,16 +45,16 @@ void fn_8043539C(Placement *p);
 void *fn_800B24AC(void *e);
 int fn_8004A758(Vector *a, Vector *b, float r, int c, Placement *p, void *d, int e, int f, int g);
 Vector *fn_80437168(Placement *p);
-float fn_8042EBF4(Vector *a, Vector *b);
+float Vector_Dot(Vector *a, Vector *b);
 Ent *fn_80134870(void *ai);
 int fn_800489BC(Placement *p);
 int fn_800B13D8(Ent *e);
-float fn_804290F8(Vector *a, Vector *b);
+float Vector_Distance(Vector *a, Vector *b);
 float *fn_8042FB28(Vector *v);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
-void fn_8042F76C(Vector *v);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
+void Vector_Normalize(Vector *v);
 Vector *fn_800B1750(Ent &e);
-float fn_80426A84(void *p);
+float Clock_GetGameDelta(void *p);
 extern char lbl_80593BE8[];
 float fn_80464448(float lo, float hi);
 unsigned int fn_80435904(void);
@@ -87,24 +87,24 @@ int fn_800A4538(void *p);
 int fn_800B11F8(void *e);
 int fn_800B1D48(void *e);
 float fn_800A4054(void *p);
-float fn_8042EC54(Vector *v);
+float Vector_NormalizeLen(Vector *v);
 int fn_800A4130(void *p);
 void *fn_80085954(void *e);
 int fn_800F5CC8(void *self, void *c, int a);
 int fn_8008572C(void *a, void *b);
-float fn_8042FE6C(Vector *v);
-float fn_801BDB9C(float a);
+float Vector_Heading(Vector *v);
+float Math_WrapAngle180(float a);
 float fn_80085A04(void *e);
-void fn_8042F838(Vector *out, Vector *v, float angle);
+void Vector_RotateZ(Vector *out, Vector *v, float angle);
 void *AI_GetEvents(void *ai);
 int BitSet_Test(void *set, int bit);
 int fn_800862DC(void *e);
 int fn_8046441C(void *ai);
 int AI_TestCondition(void *ai, int bit);
 Vector *fn_800B17A8(Ent &e);
-void fn_8042D80C(Vector *dst, Vector *src);
+void Vector_Negate(Vector *dst, Vector *src);
 void fn_80447C38(Vector *v);
-void fn_80429090(Vector *out, Vector *a, Vector *b, float t);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float t);
 void *fn_8013726C(void *ai);
 int AI_GetDamageRegionCount(void *list);
 void *AI_GetDamageRegion(void *list, int i);
@@ -125,7 +125,7 @@ int fn_8015E2FC(void *ai, Vector *to, float r, int *hit, float height)
     fn_8043539C(&p);
     int found = fn_8004A758(&from, to, r, 0x1F, &p, fn_800B24AC(actor), 0, 0, 6);
     if (found) {
-        float d = fn_8042EBF4(fn_80437168(&p), &lbl_80593DE0);
+        float d = Vector_Dot(fn_80437168(&p), &lbl_80593DE0);
         if (d > 0.8f)
             found = 0;
         if (fn_80134870(ai) && fn_800489BC(&p) == fn_800B13D8(fn_80134870(ai))) {
@@ -142,7 +142,7 @@ float fn_8015E4E8(void *ai)
 {
     if (!fn_80134870(ai))
         return 0.0f;
-    return fn_804290F8(fn_800B1724(*fn_80442080P(ai)), fn_800B1724(*fn_80134870(ai)));
+    return Vector_Distance(fn_800B1724(*fn_80442080P(ai)), fn_800B1724(*fn_80134870(ai)));
 }
 
 float fn_8015E580(Vector *a, Vector *b)
@@ -155,7 +155,7 @@ float fn_8015E580(Vector *a, Vector *b)
     Vector_Copy(&vb, b);
     va.z = 0.0f;
     vb.z = 0.0f;
-    return fn_804290F8(&va, &vb);
+    return Vector_Distance(&va, &vb);
 }
 
 float fn_8015E64C(void *ai)
@@ -168,16 +168,16 @@ float fn_8015E64C(void *ai)
     Vector_Copy(&b, fn_800B1724(*fn_80134870(ai)));
     fn_8042FB28(&a)[2] = 0.0f;
     fn_8042FB28(&b)[2] = 0.0f;
-    return fn_804290F8(&a, &b);
+    return Vector_Distance(&a, &b);
 }
 
 // Whether the point is less than 60 degrees off the actor's facing.
 int fn_8015E764(void *ai, Vector *p)
 {
     Vector dir;
-    fn_80429038(&dir, p, fn_800B1724(*fn_80442080P(ai)));
-    fn_8042F76C(&dir);
-    float d = fn_8042EBF4(&dir, fn_800B1750(*fn_80442080P(ai)));
+    Vector_Sub(&dir, p, fn_800B1724(*fn_80442080P(ai)));
+    Vector_Normalize(&dir);
+    float d = Vector_Dot(&dir, fn_800B1750(*fn_80442080P(ai)));
     if (d > 0.5f)
         return 1;
     return 0;
@@ -201,7 +201,7 @@ float fn_8015E8A8(void *ai, Vector *p)
 // True on average once every `seconds`, called once a frame.
 int fn_8015E97C(float seconds)
 {
-    float dt = fn_80426A84(lbl_80593BE8);
+    float dt = Clock_GetGameDelta(lbl_80593BE8);
     float chance = 1.0f / seconds / dt;
     float roll = fn_80464448(0.0f, chance);
     return roll <= 1.0f;
@@ -241,7 +241,7 @@ int fn_8015EC1C(float percent)
 // fn_8015E97C with the period scaled by percent / 100.
 int fn_8015EC80(float percent, float seconds)
 {
-    float dt = fn_80426A84(lbl_80593BE8);
+    float dt = Clock_GetGameDelta(lbl_80593BE8);
     if (dt == 0.0f)
         return 0;
     seconds *= percent / 100.0f;
@@ -330,13 +330,13 @@ int fn_8015F0F0(void *ai, Ent *target)
     Vector_Copy(&level, &them);
     level.z = me.z;
     Vector flat;
-    fn_80429038(&flat, &me, &level);
-    fn_8042F76C(&flat);
+    Vector_Sub(&flat, &me, &level);
+    Vector_Normalize(&flat);
     Vector to;
-    fn_80429038(&to, &me, &them);
+    Vector_Sub(&to, &me, &them);
     Vector dir;
     fn_8043CEE4(&dir, &to);
-    float d = fn_8042EBF4(&dir, &flat);
+    float d = Vector_Dot(&dir, &flat);
     if (d > 0.25f)
         return 1;
     return 0;
@@ -385,7 +385,7 @@ float fn_8015F538(void *ai, Vector *p, void *o)
     if (AI_GetEntity(ai) == 0)
         return 0.0f;
     Vector d;
-    fn_80429038(&d, p, fn_800B1724(*fn_80442080P(ai)));
+    Vector_Sub(&d, p, fn_800B1724(*fn_80442080P(ai)));
     d.z = 0.0f;
     return fn_804340B8(o, &d);
 }
@@ -397,7 +397,7 @@ float fn_8015F608(void *ai, Vector *p, void *o)
     if (AI_GetEntity(ai) == 0)
         return 0.0f;
     Vector d;
-    fn_80429038(&d, p, fn_800B1724(*fn_80442080P(ai)));
+    Vector_Sub(&d, p, fn_800B1724(*fn_80442080P(ai)));
     return fn_804340B8(o, &d);
 }
 
@@ -409,7 +409,7 @@ int fn_8015F6CC(void *ai, Vector *out)
     if (!fn_80134870(ai))
         return 0;
     Vector d;
-    fn_80429038(&d, fn_800B1724(*fn_80134870(ai)), fn_800B1724(*fn_80442080P(ai)));
+    Vector_Sub(&d, fn_800B1724(*fn_80134870(ai)), fn_800B1724(*fn_80442080P(ai)));
     d.z = 0.0f;
     fn_8043CEE4(out, &d);
     return 1;
@@ -452,9 +452,9 @@ void *fn_8015F7A4(Ent *actor, float range, int mode, Vector *dir, float cosmin)
         case 0:
             if (fn_800B0CC0(e) && fn_800A4054(fn_800B1478(e)) > 0.0f) {
                 Vector d;
-                fn_80429038(&d, fn_800B1724(*e), fn_800B1724(*actor));
-                float dist = fn_8042EC54(&d);
-                if (dir && fn_8042EBF4(&d, dir) < cosmin)
+                Vector_Sub(&d, fn_800B1724(*e), fn_800B1724(*actor));
+                float dist = Vector_NormalizeLen(&d);
+                if (dir && Vector_Dot(&d, dir) < cosmin)
                     dist += range;
                 if (dist < bestDist) {
                     best = fn_800B1478(e);
@@ -466,9 +466,9 @@ void *fn_8015F7A4(Ent *actor, float range, int mode, Vector *dir, float cosmin)
             if (fn_800B0CC0(e) && fn_800A4130(fn_800B1478(e)) && fn_800F5CC8(fn_80085954(actor), fn_800B1478(e), 1)
                 && fn_8008572C(actor, fn_800B1478(e))) {
                 Vector d;
-                fn_80429038(&d, fn_800B1724(*e), fn_800B1724(*actor));
-                float dist = fn_8042EC54(&d);
-                if (dir && fn_8042EBF4(&d, dir) < cosmin)
+                Vector_Sub(&d, fn_800B1724(*e), fn_800B1724(*actor));
+                float dist = Vector_NormalizeLen(&d);
+                if (dir && Vector_Dot(&d, dir) < cosmin)
                     dist += range;
                 if (dist < bestDist) {
                     best = fn_800B1478(e);
@@ -480,9 +480,9 @@ void *fn_8015F7A4(Ent *actor, float range, int mode, Vector *dir, float cosmin)
             if (fn_800B0CC0(e) && !fn_800A4130(fn_800B1478(e)) && fn_800F5CC8(fn_80085954(actor), fn_800B1478(e), 1)
                 && fn_8008572C(actor, fn_800B1478(e))) {
                 Vector d;
-                fn_80429038(&d, fn_800B1724(*e), fn_800B1724(*actor));
-                float dist = fn_8042EC54(&d);
-                if (dir && fn_8042EBF4(&d, dir) < cosmin)
+                Vector_Sub(&d, fn_800B1724(*e), fn_800B1724(*actor));
+                float dist = Vector_NormalizeLen(&d);
+                if (dir && Vector_Dot(&d, dir) < cosmin)
                     dist += range;
                 if (dist < bestDist) {
                     best = fn_800B1478(e);
@@ -506,17 +506,17 @@ void fn_8015FD2C(void *ai, Vector *dir, float rate, Vector *out)
     Vector want;
     Vector_Copy(&want, dir);
     want.z = 0.0f;
-    fn_8042F76C(&want);
-    cur = fn_8042FE6C(fn_800B1750(*fn_80442080P(ai)));
-    tgt = fn_8042FE6C(&want);
+    Vector_Normalize(&want);
+    cur = Vector_Heading(fn_800B1750(*fn_80442080P(ai)));
+    tgt = Vector_Heading(&want);
     diff = tgt - cur;
-    diff = fn_801BDB9C(diff);
+    diff = Math_WrapAngle180(diff);
     step = (diff < 0.0f ? -diff : diff) * 0.011111111f;
     step = step >= 0.4f ? (step <= 1.0f ? step : 1.0f) : 0.4f;
-    step *= fn_80085A04(AI_GetEntity(ai)) * rate * fn_80426A84(lbl_80593BE8);
+    step *= fn_80085A04(AI_GetEntity(ai)) * rate * Clock_GetGameDelta(lbl_80593BE8);
     if ((diff < 0.0f ? -diff : diff) > step) {
         diff = diff >= -step ? (diff <= step ? diff : step) : -step;
-        fn_8042F838(&res, fn_800B1750(*fn_80442080P(ai)), diff);
+        Vector_RotateZ(&res, fn_800B1750(*fn_80442080P(ai)), diff);
     } else {
         Vector_Copy(&res, &want);
     }
@@ -543,7 +543,7 @@ int fn_801600DC(void *ai, int side, float dist)
     case 0:
         if (AI_TestCondition(ai, 0x12))
             return 0;
-        fn_8042D80C(&dir, fn_800B17A8(*fn_80442080P(ai)));
+        Vector_Negate(&dir, fn_800B17A8(*fn_80442080P(ai)));
         break;
     case 1:
         if (AI_TestCondition(ai, 0x14))
@@ -558,14 +558,14 @@ int fn_801600DC(void *ai, int side, float dist)
     case 3:
         if (AI_TestCondition(ai, 0x15))
             return 0;
-        fn_8042D80C(&dir, fn_800B1750(*fn_80442080P(ai)));
+        Vector_Negate(&dir, fn_800B1750(*fn_80442080P(ai)));
         break;
     }
     Vector from;
     Vector to;
     Vector_Copy(&from, fn_800B1724(*fn_80442080P(ai)));
     fn_80447C38(&to);
-    fn_80429090(&to, &from, &dir, 2.5f);
+    Vector_AddScaled(&to, &from, &dir, 2.5f);
     from.z = 0.0f;
     to.z = 0.0f;
     for (int i = 0; i < AI_GetDamageRegionCount(fn_8013726C(ai)); i++) {

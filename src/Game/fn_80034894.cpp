@@ -37,10 +37,10 @@ struct Obj {
 extern "C" {
 float fn_8043489C(int a, int b);
 Vector *fn_800B1750(Actor &actor);
-float fn_8042EBF4(Vector *a, Vector *b);
+float Vector_Dot(Vector *a, Vector *b);
 void Vector_Copy(Vector *dst, Vector *src);
-unsigned int fn_8042E96C(char *g);
-unsigned int fn_8042EFF8(char *g);
+unsigned int Clock_GetRealMs(char *g);
+unsigned int Clock_GetGameMs(char *g);
 Actor *fn_800ACFA8(int handle);
 int fn_800B1138(Actor *actor);
 Vector *fn_800B1724(Actor &actor);
@@ -70,11 +70,11 @@ extern "C" unsigned int fn_80034894(register Obj *self, unsigned int a, unsigned
     }
     if (a & 0x20)
         flags |= 0x200;
-    if (fn_8042EBF4(&self->v100, fn_800B1750(*self->p1F4)) < 0.9f)
+    if (Vector_Dot(&self->v100, fn_800B1750(*self->p1F4)) < 0.9f)
         flags |= 0x100;
-    if (fn_8042E96C(lbl_80593BE8) > self->u1B0) {
+    if (Clock_GetRealMs(lbl_80593BE8) > self->u1B0) {
         Vector_Copy(&self->v100, fn_800B1750(*self->p1F4));
-        self->u1B0 = fn_8042E96C(lbl_80593BE8) + 50;
+        self->u1B0 = Clock_GetRealMs(lbl_80593BE8) + 50;
     }
     if (*b & 0x2000) {
         flags |= 0x2000;
@@ -101,8 +101,8 @@ extern "C" unsigned int fn_80034894(register Obj *self, unsigned int a, unsigned
         void *t = fn_80132F00(fn_800B14A0(self->p1F4));
         if (t && fn_80148024(t)) {
             flags |= 0x1000000;
-            self->u1C8 = fn_8042EFF8(lbl_80593BE8) + fn_80433D70(lbl_8066C6C8, 0x50, 0);
-        } else if ((*b & 0x1000000) && fn_8042EFF8(lbl_80593BE8) < self->u1C8) {
+            self->u1C8 = Clock_GetGameMs(lbl_80593BE8) + fn_80433D70(lbl_8066C6C8, 0x50, 0);
+        } else if ((*b & 0x1000000) && Clock_GetGameMs(lbl_80593BE8) < self->u1C8) {
             flags |= 0x1000000;
         }
     }

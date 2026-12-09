@@ -52,10 +52,10 @@ int fn_801B90A8(char *frustum, char *bounds, Matrix *world);
 int fn_80466118(Model *m);
 int fn_80466428(Camera *c);
 void fn_801A5CC0(Instance *self, float f);
-void fn_8042DA10(Vector *out, Vector *a, char *b);
+void Vector_TransformPoint(Vector *out, Vector *a, char *b);
 float *fn_8042FB28(Vector *v);
 void fn_801A46DC(Instance *self, float f);
-void fn_8042E438(Matrix *dst, Matrix *src);
+void Matrix_Copy(Matrix *dst, Matrix *src);
 void fn_80218CD4(Instance *self);
 void fn_80220980(Instance *self);
 int fn_804662F8(Instance *self);
@@ -82,7 +82,7 @@ int fn_801A4290(register Instance *self, Matrix *world, unsigned int flags, Inst
             fn_801A5CC0(self, 1.0f);
         } else {
             Vector v;
-            fn_8042DA10(&v, &world->r[3], lbl_8066C560->position);
+            Vector_TransformPoint(&v, &world->r[3], lbl_8066C560->position);
             z = fn_8042FB28(&v)[2];
             if (ABS(z - self->depth) > 0.2f) {
                 fn_801A46DC(self, z);
@@ -90,7 +90,7 @@ int fn_801A4290(register Instance *self, Matrix *world, unsigned int flags, Inst
             }
         }
     }
-    fn_8042E438(&self->world, world);
+    Matrix_Copy(&self->world, world);
     fn_80218CD4(self);
     fn_80220980(root);
     int shade = fn_804662F8(self) ? self->shade : -1;

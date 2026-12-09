@@ -51,8 +51,8 @@ int fn_800B13D8(Ent *actor);
 Vector *fn_80444688(void *a);
 void Vector_Copy(Vector *dst, Vector *src);
 void *fn_800B1724(Ent &node);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
-float fn_8042EC54(Vector *v);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
+float Vector_NormalizeLen(Vector *v);
 Ent *fn_80134870(void *a);
 PEnt *AI_GetEntity(void *a);
 int fn_800B24AC(Ent &e);
@@ -135,8 +135,8 @@ extern "C" int fn_801502CC(void *a, void *b, short c, void *user)
     from.z += 1.5f;
     to.z += 1.5f;
     Vector dir;
-    fn_80429038(&dir, &to, &from);
-    float len = fn_8042EC54(&dir);
+    Vector_Sub(&dir, &to, &from);
+    float len = Vector_NormalizeLen(&dir);
     len -= 2.0f;
     Placement hit;
     int clear = !fn_8004A9CC(&from, &dir, len, 0x8000, 0, fn_800B24AC(*AI_GetEntity(target)), fn_80461714(a, 0), 0, 5);
@@ -591,13 +591,13 @@ extern "C" int fn_8015123C(register BrainSelf *self, int id)
 }
 
 extern char lbl_80593BE8[];
-extern "C" int fn_8042EFF8(void *p);
+extern "C" int Clock_GetGameMs(void *p);
 extern "C" int AI_GetTaskId(AITask *t);
 
 extern "C" void fn_801513D8(register BrainSelf *self, int len)
 {
     self->f18 = len;
-    self->f14 = fn_8042EFF8(lbl_80593BE8) + len;
+    self->f14 = Clock_GetGameMs(lbl_80593BE8) + len;
 }
 
 extern "C" int fn_80151430(register BrainSelf *self)
@@ -610,7 +610,7 @@ extern "C" int fn_80151430(register BrainSelf *self)
 
 extern "C" int fn_80151470(register BrainSelf *self)
 {
-    return fn_8042EFF8(lbl_80593BE8) - self->f18;
+    return Clock_GetGameMs(lbl_80593BE8) - self->f18;
 }
 
 extern "C" int fn_801514C0(register BrainSelf *self, int id)
@@ -620,7 +620,7 @@ extern "C" int fn_801514C0(register BrainSelf *self, int id)
         i = self->f68 - 1;
     for (int n = 0; n < self->f68; n++) {
         if (self->slots[i].a == id)
-            return fn_8042EFF8(lbl_80593BE8) - self->slots[i].b;
+            return Clock_GetGameMs(lbl_80593BE8) - self->slots[i].b;
         if (--i < 0)
             i = self->f68 - 1;
     }
@@ -631,7 +631,7 @@ extern "C" void fn_801515C4(register BrainSelf *self, AITask *t)
 {
     Slot *s = &self->slots[self->f6C];
     s->a = AI_GetTaskId(t);
-    s->b = fn_8042EFF8(lbl_80593BE8);
+    s->b = Clock_GetGameMs(lbl_80593BE8);
     if (++self->f6C >= sizeof(self->slots) / sizeof(Slot))
         self->f6C = 0;
     if (self->f68 < sizeof(self->slots) / sizeof(Slot))
@@ -644,8 +644,8 @@ extern "C" {
 void *AI_GetActionQueue(void *ai);
 void fn_801B6A98(void *list, void *compare);
 void fn_801B67D8(void *list, int a);
-int fn_801B6A44(void *list);
-struct Goal *fn_801B5D3C(void *list, int i);
+int List_Count(void *list);
+struct Goal *List_Get(void *list, int i);
 int AI_IsActionActive(void *e);
 float AI_GetActionSpeed(void *e);
 Vector *AI_GetActionMove(void *e);
@@ -653,7 +653,7 @@ unsigned int AI_GetActionControlCount(void *e);
 int AI_GetActionControl(void *e, unsigned int i);
 void AI_SetControllerAction(void *ai, int x);
 int AI_GetActionMoveKind(void *e);
-void fn_8042FE08(Vector *dst, Vector *src, float w);
+void Vector_AddScaledTo(Vector *dst, Vector *src, float w);
 void fn_80447C38(Vector *v);
 void fn_80435530(Vector *v, float f);
 void *AI_GetMover(void *ai);
@@ -669,8 +669,8 @@ extern "C" int fn_80151674(register BrainSelf *self)
     Vector v;
     fn_80447C38(&v);
     float best = -99999.0f;
-    for (int i = 0; i < fn_801B6A44(list); i++) {
-        void *e = fn_801B5D3C(list, i);
+    for (int i = 0; i < List_Count(list); i++) {
+        void *e = List_Get(list, i);
         if (!e)
             continue;
         if (!AI_IsActionActive(e)) {
@@ -691,7 +691,7 @@ extern "C" int fn_80151674(register BrainSelf *self)
         }
         if (!AI_GetActionMoveKind(e) || AI_GetActionMoveKind(e) == 7) {
             float w = AI_GetActionWeight(e) + AI_GetActionSpeed(e);
-            fn_8042FE08(&v, AI_GetActionMove(e), w);
+            Vector_AddScaledTo(&v, AI_GetActionMove(e), w);
         }
         if (AI_GetActionPriority(e) == 5) {
             Vector_Copy(&v, AI_GetActionMove(e));
@@ -709,7 +709,7 @@ extern "C" void fn_80151934(register BrainSelf *self)
         self->cur->update();
     for (int i = self->count - 2; i >= 0; i--)
         ((AITask *)self->tasks[i])->update();
-    if (self->f14 && fn_8042EFF8(lbl_80593BE8) >= self->f14)
+    if (self->f14 && Clock_GetGameMs(lbl_80593BE8) >= self->f14)
         self->f14 = 0;
     if (self->cur) {
         while (AI_GetTaskDone(self->cur))
@@ -795,19 +795,19 @@ int fn_8014FCAC(void *a);
 Ent *fn_8014FCD8(void *a, int i);
 int fn_80085D3C(void *actor);
 void *fn_80085980(Ent *e);
-float fn_80426A84(void *p);
+float Clock_GetGameDelta(void *p);
 void fn_80067050(Ent &actor, Vector *out);
 Vector *AI_GetMoverLookAhead(void *a);
 void fn_80463F3C(void *a, int b);
-void fn_8042D8A8(Vector *v, Vector *b);
-void fn_8042F76C(Vector *v);
-float fn_8042EBF4(Vector *a, Vector *b);
-void fn_8042D854(Vector *v, Vector *b);
-float fn_804290F8(Vector *a, Vector *b);
+void Vector_SubFrom(Vector *v, Vector *b);
+void Vector_Normalize(Vector *v);
+float Vector_Dot(Vector *a, Vector *b);
+void Vector_AddTo(Vector *v, Vector *b);
+float Vector_Distance(Vector *a, Vector *b);
 float *fn_8042FB28(Vector *v);
 void fn_801BEC2C(Vector *v, Vector *rot);
-float fn_8042CE28(int n);
-void fn_8042FDBC(Vector *out, Vector *v, float f);
+float Math_IntToFloat(int n);
+void Vector_Scale(Vector *out, Vector *v, float f);
 void fn_80463EF0(void *a, Vector *v);
 }
 
@@ -825,7 +825,7 @@ extern "C" int fn_80151D64(void *ai, Vector *out, float *weight)
     PEnt *self = AI_GetEntity(ai);
     if (!self)
         return 0;
-    float dt = fn_80426A84(lbl_80593BE8);
+    float dt = Clock_GetGameDelta(lbl_80593BE8);
     Vector pos;
     Vector fwd;
     Vector vel;
@@ -851,41 +851,41 @@ extern "C" int fn_80151D64(void *ai, Vector *out, float *weight)
         fn_80067050(*other, &ofwd);
         Vector_Copy(&ovel, AI_GetMoverLookAhead(AI_GetMover(fn_80085980(other))));
         Vector d;
-        fn_80429038(&d, &opos, &pos);
-        float dist = fn_8042EC54(&d);
+        Vector_Sub(&d, &opos, &pos);
+        float dist = Vector_NormalizeLen(&d);
         dist = dist > 0.1f ? dist : 0.1f;
         if (dist < 2.0f * radius) {
             float s = 1.0f - dist / (2.0f * radius);
             fn_80463F3C(AI_GetMover(ai), 1);
             Vector push;
             Vector_Copy(&push, &pos);
-            fn_8042D8A8(&push, &opos);
-            fn_8042F76C(&push);
+            Vector_SubFrom(&push, &opos);
+            Vector_Normalize(&push);
             float w = s;
-            float dot = fn_8042EBF4(&push, &d);
+            float dot = Vector_Dot(&push, &d);
             if (dot < -0.5f)
                 w = 1.0f;
             Vector_Copy(&from, &opos);
             Vector_Copy(&to, &pos);
             from.z += 0.06f;
             to.z += 0.06f;
-            fn_8042D854(out, &push);
+            Vector_AddTo(out, &push);
             *weight += w;
             hits++;
         }
-        float vdist = fn_804290F8(&vel, &opos);
+        float vdist = Vector_Distance(&vel, &opos);
         if (vdist < 2.0f * radius) {
             fn_80463F3C(AI_GetMover(ai), 1);
             Vector push;
             Vector_Copy(&push, &d);
-            fn_8042F76C(&push);
+            Vector_Normalize(&push);
             float w = 1.0f - vdist / (2.0f * radius);
             Vector rot;
             fn_8042FB28(&rot)[2] = w * 90.0f;
             fn_8042FB28(&rot)[0] = 0.0f;
             fn_8042FB28(&rot)[1] = 0.0f;
             fn_801BEC2C(&push, &rot);
-            fn_8042D854(out, &push);
+            Vector_AddTo(out, &push);
             *weight += w;
             hits++;
             Vector_Copy(&from, &opos);
@@ -895,11 +895,11 @@ extern "C" int fn_80151D64(void *ai, Vector *out, float *weight)
         }
     }
     if (hits > 0) {
-        fn_80435530(out, 1.0f / fn_8042CE28(hits));
-        *weight /= fn_8042CE28(hits);
+        fn_80435530(out, 1.0f / Math_IntToFloat(hits));
+        *weight /= Math_IntToFloat(hits);
         Vector target;
-        fn_8042FDBC(&target, out, *weight);
-        fn_8042D854(&target, (Vector *)fn_800B1724(*self));
+        Vector_Scale(&target, out, *weight);
+        Vector_AddTo(&target, (Vector *)fn_800B1724(*self));
         fn_80463EF0(AI_GetMover(ai), &target);
         return 1;
     }
@@ -928,13 +928,13 @@ extern "C" {
 Vector *fn_800B1750(Ent &actor);
 float fn_800B2670(Ent &actor);
 int fn_801BA328(Vector *pos, Vector *dir, float range, void *a, Rec20 *box, float *t);
-void fn_80429090(Vector *out, Vector *a, Vector *b, float t);
-void fn_8042F838(Vector *out, Vector *v, float angle);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float t);
+void Vector_RotateZ(Vector *out, Vector *v, float angle);
 }
 
 extern "C" int fn_8015243C(Ent *a, Obstacle *b, Vector *out)
 {
-    float dt = fn_80426A84(lbl_80593BE8);
+    float dt = Clock_GetGameDelta(lbl_80593BE8);
     Vector pos;
     Vector v28;
     Vector fwd;
@@ -958,8 +958,8 @@ extern "C" int fn_8015243C(Ent *a, Obstacle *b, Vector *out)
             break;
         found = 1;
         Vector hit;
-        fn_80429090(&hit, &pos, out, t);
-        fn_8042F838(out, &fwd, angle);
+        Vector_AddScaled(&hit, &pos, out, t);
+        Vector_RotateZ(out, &fwd, angle);
     }
     return found;
 }

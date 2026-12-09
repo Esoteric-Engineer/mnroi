@@ -43,7 +43,7 @@ typedef struct GameState
 extern int fn_80020E60(void *actor);
 extern float fn_800B2620(void *actor);
 extern void *fn_8042FF2C(Slot *slot);
-extern Color4 *fn_8042D768(Color4 *c, float r, float g, float b, float a);
+extern Color4 *Float4_Init(Color4 *c, float r, float g, float b, float a);
 extern EffectManager *fn_80022EC8(void);
 extern EffectManager *fn_80022F00(void);
 extern void fn_8002298C(EffectManager *mgr, int key, int arg, Color4 *color, int n, void *actor, float x, float y);
@@ -232,7 +232,7 @@ void fn_80023010(void)
                 if (lbl_805200A0[aura] != -1) {
                     Color4 color;
 
-                    fn_8042D768(&color, 0.0f, 0.0f, fn_800B2620(actor) * 0.5f, 1.0f);
+                    Float4_Init(&color, 0.0f, 0.0f, fn_800B2620(actor) * 0.5f, 1.0f);
                     fn_8002298C(fn_80022EC8(), lbl_805200A0[aura], lbl_805200EC[aura], &color, 1, actor, 0.0f, 0.0f);
                 }
             }

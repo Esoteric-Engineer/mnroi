@@ -7,7 +7,7 @@ int fn_804329E0(void *p);
 void fn_8002CD84(void *self, int v);
 void fn_8011C008(void *obj, int a);
 void fn_80113D58();
-int fn_8042D324(void *g);
+int Clock_GetSystemMs(void *g);
 unsigned int fn_8042D3B0(void *g, unsigned int start);
 void fn_800164A0();
 void fn_8023E98C();
@@ -17,7 +17,7 @@ void fn_80113DD4();
 int fn_8002CE78(void *self, int a, int b, int c);
 void fn_80432D50(void *p, float a);
 void fn_80432A38(void *self, int v);
-void fn_801B60F4(void *p);
+void List_Clear(void *p);
 int fn_80430050(void *p);
 void fn_8002D110(void *self, int a, int b, int c);
 void fn_801A9564(int a);
@@ -59,7 +59,7 @@ extern "C" int fn_8002CB7C(register FrameCtx *self, int a, int b, int c, int d)
     }
     fn_8011C008(lbl_8066BE10, 5);
     fn_80113D58();
-    start = fn_8042D324(lbl_80593BE8);
+    start = Clock_GetSystemMs(lbl_80593BE8);
     while (fn_8042D3B0(lbl_80593BE8, start) <= 499) {
         fn_800164A0();
         fn_8023E98C();
@@ -77,7 +77,7 @@ extern "C" int fn_8002CB7C(register FrameCtx *self, int a, int b, int c, int d)
     }
     fn_80432A38(self, r);
     if (d & 8) {
-        fn_801B60F4(self->s38);
+        List_Clear(self->s38);
     }
     lbl_80552920.SetLoadProgress(0.5f, 1);
     fn_8002D110(self, fn_80430050(self), c, d);

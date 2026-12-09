@@ -12,7 +12,7 @@ extern "C" {
 void Vector_Copy(void *dst, void *src);
 int BitSet_Set(void *set, int bit);
 int BitSet_Clear(void *set, int bit);
-unsigned int fn_8042EFF8(void *clock);
+unsigned int Clock_GetGameMs(void *clock);
 extern char lbl_80593BE8[];
 }
 
@@ -105,7 +105,7 @@ extern "C" void fn_80464208(register AIObject *self, register unsigned int t)
 
 extern "C" int fn_80464230(register AIObject *self)
 {
-    if (fn_8042EFF8(lbl_80593BE8) >= self->t558) {
+    if (Clock_GetGameMs(lbl_80593BE8) >= self->t558) {
         return 1;
     } else {
         return 0;
@@ -119,7 +119,7 @@ extern "C" void fn_80464290(register AIObject *self, register unsigned int t)
 
 extern "C" int fn_804642B8(register AIObject *self)
 {
-    if (fn_8042EFF8(lbl_80593BE8) >= self->t55C) {
+    if (Clock_GetGameMs(lbl_80593BE8) >= self->t55C) {
         return 1;
     } else {
         return 0;

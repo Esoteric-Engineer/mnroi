@@ -87,11 +87,11 @@ int fn_800F92DC(void *self, Ent *c, Vector *a, Vector *b);
 void *fn_800B24AC(Ent *c);
 void *fn_80318E84(void *p);
 void fn_80434BA4(Vector *out, void *v);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
-float fn_8042EC54(Vector *v);
-int fn_801BCB08(Vector *a, Vector *b, float f, float g, float *f30, float *f34);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
+float Vector_NormalizeLen(Vector *v);
+int Math_LaunchAngles(Vector *a, Vector *b, float f, float g, float *f30, float *f34);
 float *fn_8042FB28(void *p);
-float fn_8042FE6C(Vector *v);
+float Vector_Heading(Vector *v);
 void fn_801BEBBC(Vector *out, void *m, Vector *in);
 void fn_80435530(Vector *v, float s);
 int fn_800B0C58(void *node);
@@ -100,10 +100,10 @@ void *fn_80085928(void *p);
 void fn_800B9CE8(void *a, int b, void *c, void *d);
 Vector *fn_800B1750(Ent &actor);
 void Vector_Copy(Vector *dst, void *src);
-void fn_8042F76C(Vector *v);
+void Vector_Normalize(Vector *v);
 void fn_8043CEE4(Vector *out, Vector *v);
-float fn_8042EBF4(Vector *a, Vector *b);
-void fn_80428FA8(Vector *v, float x, float y, float z);
+float Vector_Dot(Vector *a, Vector *b);
+void Vector_Set(Vector *v, float x, float y, float z);
 void fn_80065CB0(Ent *c, Vector *v);
 void fn_800CDD84(void *self, int a, int b);
 int fn_8010CDCC(Ent &self, int event, Ent *target, int a3, int a4, int a5, int a6);
@@ -155,9 +155,9 @@ extern "C" int fn_800F97F4(register void *self, int a4, int kind, int a6, int a7
             float f90;
             float f94;
             p->s5(&v60, 0);
-            fn_80429038(&v78, &v60, &v20);
-            f94 = fn_8042EC54(&v78);
-            if (!fn_801BCB08(&v20, &v60, f48, 20.0f, &f8c, &f90))
+            Vector_Sub(&v78, &v60, &v20);
+            f94 = Vector_NormalizeLen(&v78);
+            if (!Math_LaunchAngles(&v20, &v60, f48, 20.0f, &f8c, &f90))
                 goto steer;
             f88 = f8c;
             if (f88 < -50.0f)
@@ -165,7 +165,7 @@ extern "C" int fn_800F97F4(register void *self, int a4, int kind, int a6, int a7
             {
                 Vector v98;
                 *fn_8042FB28(&v98) = f88;
-                fn_8042FB28(&v98)[2] = fn_8042FE6C(&v78);
+                fn_8042FB28(&v98)[2] = Vector_Heading(&v78);
                 fn_8042FB28(&v98)[1] = 0.0f;
                 fn_801BEBBC(&v30, lbl_80593DD0, &v98);
                 fn_80435530(&v30, f48);
@@ -176,14 +176,14 @@ extern "C" int fn_800F97F4(register void *self, int a4, int kind, int a6, int a7
         steer:
             Vector_Copy(&v30, fn_800B1750(*Entity_GetActor(self)));
             v30.z += 0.2f;
-            fn_8042F76C(&v30);
+            Vector_Normalize(&v30);
             fn_80435530(&v30, f48);
         }
         if (f4c) {
             Vector v98;
             fn_8043CEE4(&v98, &v30);
-            if (fn_8042EBF4(&v98, &v50) < -0.2f)
-                fn_80428FA8(&v30, 0.0f, 0.0f, 5.0f);
+            if (Vector_Dot(&v98, &v50) < -0.2f)
+                Vector_Set(&v30, 0.0f, 0.0f, 5.0f);
         }
         fn_80065CB0(&c, &v30);
         fn_800CDD84(self, fn_800B13D8(c), 1000);

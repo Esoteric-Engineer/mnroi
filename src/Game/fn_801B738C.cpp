@@ -29,7 +29,7 @@ extern "C" int fn_801B7670(int n, int *count);
 extern "C" Node *fn_801B7900(Table *t, const char *key, int *hp);
 extern "C" Node *fn_801B79E0(Table *t);
 
-extern "C" void fn_801B738C(char *s)
+extern "C" void Str_ToLower(char *s)
 {
     while (*s != 0) {
         *s = ({ int x = *s; ((_ctype_ + 1)[x] & 1) ? x - 'A' + 'a' : x; });
@@ -37,7 +37,7 @@ extern "C" void fn_801B738C(char *s)
     }
 }
 
-extern "C" int fn_801B741C(const char *s, int seed)
+extern "C" int Str_Hash(const char *s, int seed)
 {
     int h = seed;
     int c;
@@ -124,12 +124,12 @@ extern "C" int fn_801B7708(Table *t, const char *key, void *value)
     }
 }
 
-extern "C" void *fn_801B782C(Table *t, const char *key)
+extern "C" void *StrTable_Find(Table *t, const char *key)
 {
     Node *e;
     int h;
 
-    h = fn_801B741C(key, t->seed);
+    h = Str_Hash(key, t->seed);
     e = t->buckets[h & t->mask];
     while (e != 0 && h != e->hash) {
         e = e->next;
@@ -148,7 +148,7 @@ extern "C" Node *fn_801B7900(Table *t, const char *key, int *hp)
     if (hp == 0) {
         hp = &h;
     }
-    *hp = fn_801B741C(key, t->seed);
+    *hp = Str_Hash(key, t->seed);
     e = t->buckets[*hp & t->mask];
     while (e != 0 && *hp != e->hash) {
         e = e->next;

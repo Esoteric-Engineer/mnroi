@@ -45,19 +45,19 @@ public:
 extern "C" {
 extern char lbl_804F6978[]; // KVList
 extern char lbl_804F6908[]; // KSList
-void fn_801B5BA8(KV *list, int cap, float grow);
-void fn_801B5C74(KV *list, int inChrg);
-void fn_801B5E38(KV *list, int n);
-int fn_801B6040(KV *list, void *item);
-void fn_801B60F4(KV *list);
-void fn_801B6130(KV *list, int i);
-int fn_801B686C(KV *list, char *key, int start);
+void List_Init(KV *list, int cap, float grow);
+void List_Destroy(KV *list, int inChrg);
+void List_SetCapacity(KV *list, int n);
+int List_Add(KV *list, void *item);
+void List_Clear(KV *list);
+void List_RemoveAt(KV *list, int i);
+int List_Find(KV *list, char *key, int start);
 void fn_801B6950(KV *list, int on);
 void fn_801B69E4(KV *list, void (*fn)(int, void *));
 void fn_801B6A0C(KV *list, float grow);
 void fn_801B6A70(KV *list, int (*fn)(void *, char *));
 void fn_801B6A98(KV *list, int (*fn)(void *, void *));
-void *fn_801AC988(unsigned int size, const char *tag, int line, int kind);
+void *Mem_Alloc(unsigned int size, const char *tag, int line, int kind);
 char *fn_80467468(void *node);
 float *fn_8042FB28(void *v);
 void fn_free(void *p) __asm__("realloc"); // SN's free stub (docs/prodg.md)
@@ -76,9 +76,9 @@ void fn_801B5AA8(register KSNode *self, int inChrg);
 
 KV *fn_801B50BC(register KV *self, int n, float grow)
 {
-    fn_801B5BA8(self, 4, 1.0f);
+    List_Init(self, 4, 1.0f);
     self->vptr = lbl_804F6978;
-    fn_801B5E38(self, n);
+    List_SetCapacity(self, n);
     fn_801B6A0C(self, grow);
     fn_801B69E4(self, fn_801B52DC);
     fn_801B6A98(self, fn_801B5338);
@@ -90,22 +90,22 @@ KV *fn_801B50BC(register KV *self, int n, float grow)
 void fn_801B5170(register KV *self, int inChrg)
 {
     self->vptr = lbl_804F6978;
-    fn_801B60F4(self);
-    fn_801B5C74(self, inChrg);
+    List_Clear(self);
+    List_Destroy(self, inChrg);
 }
 
 int fn_801B51C4(register KV *self, char *key, void *value)
 {
     ((VList *)self)->remove(key);
     void *node = new NewKV(key, value);
-    return fn_801B6040(self, node);
+    return List_Add(self, node);
 }
 
 int fn_801B5268(register KV *self, char *key)
 {
-    int i = fn_801B686C(self, key, 0);
+    int i = List_Find(self, key, 0);
     if (i != -1)
-        fn_801B6130(self, i);
+        List_RemoveAt(self, i);
     return i;
 }
 
@@ -130,7 +130,7 @@ int fn_801B539C(void *node, char *key)
 
 KVNode *fn_801B5400(register KVNode *self, char *key, void *value)
 {
-    self->key = (char *)fn_801AC988(strlen(key) + 1, "Game:KVList", 209, 1);
+    self->key = (char *)Mem_Alloc(strlen(key) + 1, "Game:KVList", 209, 1);
     strcpy(self->key, key);
     self->value = value;
     return self;
@@ -161,7 +161,7 @@ int fn_801B5554(register KV *self, char *key, char *value)
         return -1;
     ((VList *)self)->remove(key);
     void *node = new NewKS(key, value);
-    return fn_801B6040(self, node);
+    return List_Add(self, node);
 }
 
 int fn_801B561C(register KV *self, char *key, float value)
@@ -215,9 +215,9 @@ inline const char *sn_empty() { return ""; }
 
 KSNode *fn_801B59F0(register KSNode *self, char *key, char *value)
 {
-    self->key = (char *)fn_801AC988(strlen(key) + 1, "Game:KSList", 428, 1);
+    self->key = (char *)Mem_Alloc(strlen(key) + 1, "Game:KSList", 428, 1);
     strcpy(self->key, key);
-    self->value = (char *)fn_801AC988(strlen(value) + 1, "Game:KSList", 431, 1);
+    self->value = (char *)Mem_Alloc(strlen(value) + 1, "Game:KSList", 431, 1);
     strcpy(self->value, value);
     return self;
 }

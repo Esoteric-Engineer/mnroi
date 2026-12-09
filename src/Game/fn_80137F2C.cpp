@@ -58,7 +58,7 @@ public:
     float z;
     float w;
     Vector();
-    Vector(float x, float y, float z, float w) __asm__("fn_8042D768");
+    Vector(float x, float y, float z, float w) __asm__("Float4_Init");
 } __attribute__((aligned(8)));
 
 struct Ent {
@@ -245,7 +245,7 @@ struct LvObj { // fn_800B3A74's result as EVADE reads it
 };
 
 AIAction lbl_8056A7F0[256];
-char lbl_805717F0[0x24]; // pool of free Actions, a list (fn_801B5BA8 builds it)
+char lbl_805717F0[0x24]; // pool of free Actions, a list (List_Init builds it)
 AIBehavior lbl_80571814[42];
 extern char lbl_80593BE8[];
 extern Vector lbl_80593E00;
@@ -310,16 +310,16 @@ void fn_80135D64(void *ai, void *action);
 void *AI_GetBehaviorSet(void *ai);
 int BitSet_Test(void *set, int bit);
 void AI_ResetAction(AIAction *a);
-void fn_801B60F4(void *pool);
-void fn_801B6040(void *pool, AIAction *a);
-int fn_801B6A44(void *pool);
-void *fn_801B6130(void *pool, int idx);
+void List_Clear(void *pool);
+void List_Add(void *pool, AIAction *a);
+int List_Count(void *pool);
+void *List_RemoveAt(void *pool, int idx);
 void AI_SetActionDuration(AIAction *a, int v);
 void AI_SetActionCooldown(AIAction *a, int v);
 void AI_SetActionStart(AIAction *a, int v);
 void AI_SetActionActive(AIAction *a, int v);
 void AI_SetActionBehavior(AIAction *a, int v);
-int fn_8042EFF8(void *p);
+int Clock_GetGameMs(void *p);
 void *AI_GetActionMove(void *a);
 float fn_80434040(void *a);
 void AI_SetNextAction(void *a, void *b);
@@ -337,9 +337,9 @@ Vector *fn_800B1724(Ent &e);
 Vector &fn_800B1724R(Ent &e) __asm__("fn_800B1724");
 Vector *fn_800B1750(Ent &e);
 void Vector_Copy(Vector *dst, Vector *src);
-void fn_8042D8A8(Vector *dst, Vector *src);
-void fn_8042F76C(Vector *v);
-float fn_8042EBF4(Vector *a, Vector *b);
+void Vector_SubFrom(Vector *dst, Vector *src);
+void Vector_Normalize(Vector *v);
+float Vector_Dot(Vector *a, Vector *b);
 int fn_80138A24(AIAction *a, int bit);
 int fn_80138AE0(AIAction *a, int kind, Vector *pos, float f);
 void AI_SetActionPriority(AIAction *a, int v);
@@ -384,11 +384,11 @@ int fn_800A4130(void *e);
 int fn_8015ED50(void *ai, void *pos);
 void fn_801363A4(void *ai, int a);
 float fn_8015F608(void *ai, Vector *p, Vector *out);
-float fn_804290F8(Vector *a, Vector *b);
+float Vector_Distance(Vector *a, Vector *b);
 int fn_80085D3C(void *e);
 void fn_80138B7C(AIAction *a, int k, int b, int c);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
-float fn_8042EC54(Vector *v);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
+float Vector_NormalizeLen(Vector *v);
 void fn_80067050(Ent &e, Vector *out);
 float fn_8015F538(void *ai, Vector *p, Vector *out);
 int fn_801369B0(void *ai);
@@ -439,7 +439,7 @@ SCtl *fn_800B14A0S(Ent *e) __asm__("fn_800B14A0");
 int fn_8009B04C(Base &b);
 int fn_801603CC(void *ai, int axis);
 Vector *fn_800B17A8(Ent &e);
-void fn_8042D80C(Vector *dst, Vector *src);
+void Vector_Negate(Vector *dst, Vector *src);
 unsigned int fn_8015EA6C(int a, float *d);
 int fn_8008618C(void *e);
 float fn_80086730(void *e);
@@ -502,8 +502,8 @@ float fn_8014B824(void *mover);
 int fn_8015F0F0(void *ai, Ent *t);
 int fn_80086B6C(void *e);
 Target *fn_800CD9B0T(Base &c) __asm__("fn_800CD9B0");
-void fn_8042F984(Vector *out, Vector *a, Vector *b);
-void fn_80429090(Vector *out, Vector *a, Vector *b, float s);
+void Vector_Cross(Vector *out, Vector *a, Vector *b);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
 void *fn_8013726C(void *ai);
 int AI_GetRingOutCount(void *list);
 void *AI_GetRingOut(void *list, int i);
@@ -514,8 +514,8 @@ Ent *AI_GetCrystal(void *list, int i);
 int fn_801464E4(void *rec, Vector *pos);
 void fn_80146604(void *rec, Vector *pos, Vector *out);
 int fn_80146A88(void *rec, Vector *a, Vector *b, Vector *hit);
-float fn_8042CE28(unsigned int n);
-void fn_8042D854(Vector *dst, Vector *src);
+float Math_IntToFloat(unsigned int n);
+void Vector_AddTo(Vector *dst, Vector *src);
 int fn_8008606C(void *e);
 int AI_GetDefendRegionCount(void *list);
 Region *AI_GetDefendRegion(void *list, int i);
@@ -536,14 +536,14 @@ void *AI_GetBrain(void *ai);
 int fn_80151AF8(void *brain, int id);
 int fn_800CCB88(Base &c);
 int fn_800CCB38(Base &c);
-void fn_8042FE08(Vector *v, Vector *d, float s); // v += d * s
+void Vector_AddScaledTo(Vector *v, Vector *d, float s); // v += d * s
 int fn_80085300(void *actor, Vector *p, float a, float b, float *out);
 int AI_GetRooftopRegionCount(void *list);
 Region *AI_GetRooftopRegion(void *list, int i);
 float fn_801467AC(void *rec, Vector *pos);
 int fn_8008612C(void *e);
 Vector *fn_80462854(void *ai);
-void fn_80428FA8(Vector *v, float x, float y, float z);
+void Vector_Set(Vector *v, float x, float y, float z);
 int AI_IsMoverAboveTarget(void *mover);
 void *fn_80151C8C(void *brain);
 int fn_80462828(void *ai);
@@ -645,25 +645,25 @@ extern "C" void fn_8013866C(void)
             AI_ResetAction(a);
         }
     }
-    fn_801B60F4(lbl_805717F0);
+    List_Clear(lbl_805717F0);
     {
         int j;
         for (j = 0; j <= 0xFF; j++) {
-            fn_801B6040(lbl_805717F0, &lbl_8056A7F0[j]);
+            List_Add(lbl_805717F0, &lbl_8056A7F0[j]);
         }
     }
 }
 
 extern "C" AIAction *fn_80138738(int a, int b, int c)
 {
-    int n = fn_801B6A44(lbl_805717F0);
+    int n = List_Count(lbl_805717F0);
     if (n <= 0) {
         return 0;
     }
-    AIAction *item = (AIAction *)fn_801B6130(lbl_805717F0, n - 1);
+    AIAction *item = (AIAction *)List_RemoveAt(lbl_805717F0, n - 1);
     AI_SetActionDuration(item, b);
     AI_SetActionCooldown(item, c);
-    AI_SetActionStart(item, fn_8042EFF8(lbl_80593BE8));
+    AI_SetActionStart(item, Clock_GetGameMs(lbl_80593BE8));
     AI_SetActionActive(item, 1);
     AI_SetActionBehavior(item, a);
     return item;
@@ -675,7 +675,7 @@ extern "C" void fn_8013880C(AIAction *a)
         return;
     }
     AI_ResetAction(a);
-    fn_801B6040(lbl_805717F0, a);
+    List_Add(lbl_805717F0, a);
     return;
 }
 
@@ -746,7 +746,7 @@ void AIAction::init(int a, int b, int c)
 {
     AI_SetActionDuration(this, b);
     AI_SetActionCooldown(this, c);
-    AI_SetActionStart(this, fn_8042EFF8(lbl_80593BE8));
+    AI_SetActionStart(this, Clock_GetGameMs(lbl_80593BE8));
     AI_SetActionActive(this, 1);
     AI_SetActionBehavior(this, a);
 }
@@ -823,8 +823,8 @@ extern "C" AIAction *fn_80138E10(void *ai, AIBehavior *rec)
                 float f = 0.08f;
                 Vector_Copy(&v, fn_800B1724(*t));
                 v.z = fn_800B1724R(*AI_GetEntity(ai)).z;
-                fn_8042D8A8(&v, fn_800B1724(*AI_GetEntity(ai)));
-                fn_8042F76C(&v);
+                Vector_SubFrom(&v, fn_800B1724(*AI_GetEntity(ai)));
+                Vector_Normalize(&v);
                 fn_80138AE0(h, 0, &v, f);
                 fn_80138A24(h, 0x13);
                 AI_SetActionPriority(h, 5);
@@ -850,9 +850,9 @@ extern "C" AIAction *fn_80138E10(void *ai, AIBehavior *rec)
                 float f = 0.08f;
                 Vector_Copy(&v, fn_800B1724(*t));
                 v.z = fn_800B1724R(*AI_GetEntity(ai)).z;
-                fn_8042D8A8(&v, fn_800B1724(*AI_GetEntity(ai)));
-                fn_8042F76C(&v);
-                float facing = fn_8042EBF4(fn_800B1750(*AI_GetEntity(ai)), &v);
+                Vector_SubFrom(&v, fn_800B1724(*AI_GetEntity(ai)));
+                Vector_Normalize(&v);
+                float facing = Vector_Dot(fn_800B1750(*AI_GetEntity(ai)), &v);
                 if (facing < 0.66f)
                     fn_80138AE0(h, 0, &v, f);
             }
@@ -917,9 +917,9 @@ extern "C" AIAction *fn_80139284(void *ai, AIBehavior *rec)
             if (h) {
                 Vector v;
                 Vector_Copy(&v, fn_800B1724(*t));
-                fn_8042D8A8(&v, fn_800B1724(*AI_GetEntity(ai)));
+                Vector_SubFrom(&v, fn_800B1724(*AI_GetEntity(ai)));
                 v.z = 0.0f;
-                fn_8042F76C(&v);
+                Vector_Normalize(&v);
                 float f = 1.0f;
                 fn_80138AE0(h, 0, &v, f);
                 return h;
@@ -935,9 +935,9 @@ extern "C" AIAction *fn_80139284(void *ai, AIBehavior *rec)
             if (h) {
                 Vector v;
                 Vector_Copy(&v, fn_800B1724(*t));
-                fn_8042D8A8(&v, fn_800B1724(*AI_GetEntity(ai)));
+                Vector_SubFrom(&v, fn_800B1724(*AI_GetEntity(ai)));
                 v.z = 0.0f;
-                fn_8042F76C(&v);
+                Vector_Normalize(&v);
                 fn_80433FFC(&v);
                 float f = 1.0f;
                 fn_80138AE0(h, 0, &v, f);
@@ -1000,7 +1000,7 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
                 Vector v;
                 fn_8015F6CC(ai, &v);
                 v.z = 0.0f;
-                fn_8042F76C(&v);
+                Vector_Normalize(&v);
                 fn_80138AE0(h, 0, &v, 1.0f);
                 if (fn_800CD9B0(*AI_GetActor(ai)) && !fn_800A4130(fn_800B1478(fn_800CD9B0(*AI_GetActor(ai))))) {
                     fn_80138A24(h, 10);
@@ -1018,9 +1018,9 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
                     Vector v;
                     fn_8015F608(ai, fn_80444688(fn_80444984(wp, 0)), &v);
                     float dz = fn_80444688(fn_80444984(wp, 0))->z - fn_800B1724(*AI_GetEntity(ai))->z;
-                    float len = fn_804290F8(fn_80444688(fn_80444904(wp, 0)), fn_80444688(fn_80444984(wp, 0)));
+                    float len = Vector_Distance(fn_80444688(fn_80444904(wp, 0)), fn_80444688(fn_80444984(wp, 0)));
                     v.z = 0.0f;
-                    fn_8042F76C(&v);
+                    Vector_Normalize(&v);
                     fn_80138AE0(h, 0, &v, 1.0f);
                     if (dz > 0.25f || AI_TestCondition(ai, 0x14)) {
                         fn_80138A24(h, 5);
@@ -1038,9 +1038,9 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
                 }
             } else if (dist < 4.0f && fn_8015ED50(ai, fn_80444688(fn_80444904(wp, 0)))) {
                 Vector v;
-                fn_80429038(&v, fn_80444688(fn_80444904(wp, 0)), fn_800B1724(*AI_GetEntity(ai)));
+                Vector_Sub(&v, fn_80444688(fn_80444904(wp, 0)), fn_800B1724(*AI_GetEntity(ai)));
                 v.z = 0.0f;
-                float len = fn_8042EC54(&v);
+                float len = Vector_NormalizeLen(&v);
                 AIAction *h = fn_80138738(1, 0x1f4, 0);
                 if (h) {
                     fn_80138AE0(h, 0, &v, 1.0f);
@@ -1067,7 +1067,7 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
                 if (!have) {
                     fn_80067050(*AI_GetEntity(ai), &v);
                     v.z = 0.0f;
-                    float len = fn_8042EC54(&v);
+                    float len = Vector_NormalizeLen(&v);
                     if (len < 0.1f) {
                         Vector_Copy(&v, fn_800B1750(*AI_GetEntity(ai)));
                     }
@@ -1082,9 +1082,9 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
             }
         } else {
             Vector v;
-            fn_80429038(&v, fn_80444688(fn_80444904(wp, 0)), fn_800B1724(*AI_GetEntity(ai)));
+            Vector_Sub(&v, fn_80444688(fn_80444904(wp, 0)), fn_800B1724(*AI_GetEntity(ai)));
             v.z = 0.0f;
-            float len = fn_8042EC54(&v);
+            float len = Vector_NormalizeLen(&v);
             AIAction *h = fn_80138738(1, 0x1f4, 0);
             if (h) {
                 fn_80138AE0(h, 0, &v, 1.0f);
@@ -1127,7 +1127,7 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
     }
     float scale = 1.0f;
     if (fn_80134870(ai)) {
-        float d = fn_804290F8(fn_800B1724(*AI_GetEntity(ai)), fn_800B1724(*fn_80134870(ai)));
+        float d = Vector_Distance(fn_800B1724(*AI_GetEntity(ai)), fn_800B1724(*fn_80134870(ai)));
         float far = fn_800B1884(*AI_GetEntity(ai), 0xd4);
         if (fn_80134870(ai) && d <= far) {
             scale = d / far;
@@ -1145,9 +1145,9 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
         int done = 0;
         Vector v;
         Vector_Copy(&v, &goal);
-        fn_8042D8A8(&v, fn_800B1724(*AI_GetEntity(ai)));
+        Vector_SubFrom(&v, fn_800B1724(*AI_GetEntity(ai)));
         v.z = 0.0f;
-        float len = fn_8042EC54(&v);
+        float len = Vector_NormalizeLen(&v);
         float range;
         if (AI_TestCondition(ai, 0x35) && fn_80134870(ai) && fn_8015EE34(ai, fn_80134870(ai)) &&
             fn_8015E64C(ai) < fn_800B1884(*AI_GetEntity(ai), 0xd1)) {
@@ -1155,9 +1155,9 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
         }
         if (fn_800CC96C(*AI_GetActor(ai)) && fn_800CC6DC(*AI_GetActor(ai)) == 0x1a && fn_8008603C(AI_GetEntity(ai))) {
             Vector w;
-            fn_80429038(&w, fn_800B1724(*fn_80134870(ai)), fn_800B1724(*AI_GetEntity(ai)));
+            Vector_Sub(&w, fn_800B1724(*fn_80134870(ai)), fn_800B1724(*AI_GetEntity(ai)));
             w.z = 0.0f;
-            range = fn_8042EC54(&w);
+            range = Vector_NormalizeLen(&w);
             AIAction *h = fn_80138738(0x24, 0x1f4, 0);
             if (h) {
                 fn_80138AE0(h, 0, &w, 1.0f);
@@ -1239,7 +1239,7 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
 extern "C" AIAction *fn_8013B0F4(void *ai, AIBehavior *rec)
 {
     if (fn_800CCC28(*AI_GetActor(ai))) {
-        unsigned int dt = fn_8042EFF8(lbl_80593BE8) - fn_80462880(ai);
+        unsigned int dt = Clock_GetGameMs(lbl_80593BE8) - fn_80462880(ai);
         if ((float)dt <= fn_80462954(ai)) {
             fn_8014B900(AI_GetMover(ai));
             AIAction *h = fn_80138738(4, 250, 100);
@@ -1321,17 +1321,17 @@ extern "C" AIAction *fn_8013B0F4(void *ai, AIBehavior *rec)
                     axes[2] = 0.0f;
                 }
                 Vector dir;
-                fn_8042D80C(&dir, fn_800B1750(*AI_GetEntity(ai)));
+                Vector_Negate(&dir, fn_800B1750(*AI_GetEntity(ai)));
                 unsigned int side = fn_8015EA6C(3, axes);
                 switch (side) {
                 case 0:
-                    fn_8042D80C(&dir, fn_800B17A8(*AI_GetEntity(ai)));
+                    Vector_Negate(&dir, fn_800B17A8(*AI_GetEntity(ai)));
                     break;
                 case 1:
                     Vector_Copy(&dir, fn_800B17A8(*AI_GetEntity(ai)));
                     break;
                 case 2:
-                    fn_8042D80C(&dir, fn_800B1750(*AI_GetEntity(ai)));
+                    Vector_Negate(&dir, fn_800B1750(*AI_GetEntity(ai)));
                     break;
                 }
                 AIAction *h = fn_80138738(4, 200, 0);
@@ -1414,8 +1414,8 @@ extern "C" AIAction *fn_8013BCE8(void *ai, AIBehavior *rec)
             Vector v;
             fn_80067050(*AI_GetEntity(ai), &v);
             v.z = 0.0f;
-            fn_8042F76C(&v);
-            fn_8042D8A8(&v, fn_800CE230(*AI_GetActor(ai)));
+            Vector_Normalize(&v);
+            Vector_SubFrom(&v, fn_800CE230(*AI_GetActor(ai)));
             fn_80435530(&v, 0.5f);
             fn_80138AE0(h, 0, &v, 1.0f);
             fn_80138A24(h, 8);
@@ -1444,8 +1444,8 @@ extern "C" AIAction *fn_8013BCE8(void *ai, AIBehavior *rec)
     } else if (found) {
         Vector v;
         Vector_Copy(&v, &goal);
-        fn_8042D8A8(&v, fn_800B1724(*AI_GetEntity(ai)));
-        float len = fn_8042EC54(&v);
+        Vector_SubFrom(&v, fn_800B1724(*AI_GetEntity(ai)));
+        float len = Vector_NormalizeLen(&v);
         AIAction *h = fn_80138738(-1, 0, 0);
         if (h) {
             fn_80138AE0(h, 0, &v, 1.0f);
@@ -1488,11 +1488,11 @@ extern "C" AIAction *fn_8013C1C8(void *ai, AIBehavior *rec)
         if (a && !b) {
             Vector_Copy(&v, fn_800B17A8(*AI_GetEntity(ai)));
         } else if (!a && b) {
-            fn_8042D80C(&v, fn_800B17A8(*AI_GetEntity(ai)));
+            Vector_Negate(&v, fn_800B17A8(*AI_GetEntity(ai)));
         } else if (a) {
-            fn_8042D80C(&v, fn_800B1750(*AI_GetEntity(ai)));
+            Vector_Negate(&v, fn_800B1750(*AI_GetEntity(ai)));
         } else {
-            fn_8042D80C(&v, fn_800B17A8(*AI_GetEntity(ai)));
+            Vector_Negate(&v, fn_800B17A8(*AI_GetEntity(ai)));
         }
         AIAction *h = fn_80138738(-1, 0, 0);
         if (h) {
@@ -1512,7 +1512,7 @@ extern "C" AIAction *fn_8013C3A4(void *ai, AIBehavior *rec)
     fn_8014F7B0(AI_GetTargetList(ai), 0);
     if (AI_TestCondition(ai, 0x2c) || BitSet_Test(AI_GetEvents(ai), 2)) {
         Ent *t = AI_GetEvent2Actor(ai);
-        float dist = t ? fn_804290F8(fn_800B1724(*t), fn_800B1724(*AI_GetEntity(ai))) : 0.0f;
+        float dist = t ? Vector_Distance(fn_800B1724(*t), fn_800B1724(*AI_GetEntity(ai))) : 0.0f;
         int far = t && dist > 12.0f;
         if (far) {
             return 0;
@@ -1657,7 +1657,7 @@ extern "C" AIAction *fn_8013CD40(void *ai, AIBehavior *rec)
     Vector v;
     AIAction *none = 0;
     if (fn_800CCBD8(*AI_GetActor(ai)) || fn_800CC6DC(*AI_GetActor(ai)) == 5 || fn_8044203CB(ai)->v42()) {
-        unsigned int dt = fn_800CC2B4(*AI_GetActor(ai)) - fn_8042EFF8(lbl_80593BE8);
+        unsigned int dt = fn_800CC2B4(*AI_GetActor(ai)) - Clock_GetGameMs(lbl_80593BE8);
         if (!fn_8015E97C(5.0f) && !fn_8015EE34(ai, fn_80134870(ai))) {
             return 0;
         }
@@ -1754,7 +1754,7 @@ extern "C" AIAction *fn_8013D464(void *ai, AIBehavior *rec)
     Vector v;
     AIAction *none = 0;
     if (fn_800CCBD8(*AI_GetActor(ai)) || fn_800CC6DC(*AI_GetActor(ai)) == 5 || fn_8044203CB(ai)->v42()) {
-        unsigned int dt = fn_800CC2B4(*AI_GetActor(ai)) - fn_8042EFF8(lbl_80593BE8);
+        unsigned int dt = fn_800CC2B4(*AI_GetActor(ai)) - Clock_GetGameMs(lbl_80593BE8);
         if (!fn_8015E97C(5.0f)) {
             return 0;
         }
@@ -1840,7 +1840,7 @@ extern "C" AIAction *fn_8013DA7C(void *ai, AIBehavior *rec)
     Vector v;
     AIAction *none = 0;
     if (fn_800CCBD8(*AI_GetActor(ai)) || fn_800CC6DC(*AI_GetActor(ai)) == 5 || fn_8044203CB(ai)->v42()) {
-        unsigned int dt = fn_800CC2B4(*AI_GetActor(ai)) - fn_8042EFF8(lbl_80593BE8);
+        unsigned int dt = fn_800CC2B4(*AI_GetActor(ai)) - Clock_GetGameMs(lbl_80593BE8);
         if (!fn_8015E97C(2.0f)) {
             return 0;
         }
@@ -1993,10 +1993,10 @@ extern "C" AIAction *fn_8013E0C4(void *ai, AIBehavior *rec)
                 Vector *d = fn_800CE230(*AI_GetActor(ai));
                 if (d) {
                     Vector v;
-                    fn_80429038(&v, fn_800B1724(*fn_80134870(ai)), fn_800B1724(*AI_GetEntity(ai)));
+                    Vector_Sub(&v, fn_800B1724(*fn_80134870(ai)), fn_800B1724(*AI_GetEntity(ai)));
                     v.z = 0.0f;
-                    fn_8042F76C(&v);
-                    if (fn_8042EBF4(d, &v) > 0.2f) {
+                    Vector_Normalize(&v);
+                    if (Vector_Dot(d, &v) > 0.2f) {
                         AIAction *h = fn_80138738(8, 50, 20);
                         fn_80138A24(h, 2);
                         if (ok) {
@@ -2038,9 +2038,9 @@ extern "C" AIAction *fn_8013E99C(void *self, AIBehavior *rec)
         return 0;
     Vector dir;
     t->s5(&dir, 0);
-    fn_8042D8A8(&dir, fn_800B1724(*AI_GetEntity(self)));
-    float len = fn_8042EC54(&dir);
-    float facing = fn_8042EBF4(&dir, fn_800B1750(*AI_GetEntity(self)));
+    Vector_SubFrom(&dir, fn_800B1724(*AI_GetEntity(self)));
+    float len = Vector_NormalizeLen(&dir);
+    float facing = Vector_Dot(&dir, fn_800B1750(*AI_GetEntity(self)));
     float size = MAX(ABS(fn_80134870T(self)->maxX - fn_80134870T(self)->minX),
                      ABS(fn_80134870T(self)->maxY - fn_80134870T(self)->minY));
     len -= size;
@@ -2071,7 +2071,7 @@ extern "C" AIAction *fn_8013E99C(void *self, AIBehavior *rec)
                         fn_80138A24(h, 0xd);
                 }
                 dir.z = 0.0f;
-                fn_8042F76C(&dir);
+                Vector_Normalize(&dir);
                 fn_80138AE0(h, 0, &dir, 0.08f);
             }
             return h;
@@ -2124,7 +2124,7 @@ extern "C" AIAction *fn_8013F08C(void *ai, AIBehavior *rec)
         unsigned int r = fn_8015EA6C(4, w);
         switch (r) {
         case 0:
-            fn_8042D80C(&v, fn_800B17A8(*AI_GetEntity(ai)));
+            Vector_Negate(&v, fn_800B17A8(*AI_GetEntity(ai)));
             break;
         case 1:
             Vector_Copy(&v, fn_800B1750(*AI_GetEntity(ai)));
@@ -2133,7 +2133,7 @@ extern "C" AIAction *fn_8013F08C(void *ai, AIBehavior *rec)
             Vector_Copy(&v, fn_800B17A8(*AI_GetEntity(ai)));
             break;
         case 3:
-            fn_8042D80C(&v, fn_800B1750(*AI_GetEntity(ai)));
+            Vector_Negate(&v, fn_800B1750(*AI_GetEntity(ai)));
             break;
         }
         Vector p;
@@ -2238,7 +2238,7 @@ extern "C" AIAction *fn_8013F9F0(void *ai, AIBehavior *rec)
                     fn_80138AE0(h, 0, &v, 1.0f);
                 }
             }
-            float facing = fn_8042EBF4(&v, fn_800B1750(*AI_GetEntity(ai)));
+            float facing = Vector_Dot(&v, fn_800B1750(*AI_GetEntity(ai)));
             if (facing < 0.0f) {
                 return h;
             }
@@ -2254,9 +2254,9 @@ extern "C" AIAction *fn_8013F9F0(void *ai, AIBehavior *rec)
                 Vector from, to, dir;
                 fn_80442080T(ai)->s5(&from, 0);
                 fn_80134870T(ai)->s5(&to, 0);
-                fn_80429038(&dir, &to, &from);
-                fn_8042F76C(&dir);
-                float len = fn_804290F8(&from, &to);
+                Vector_Sub(&dir, &to, &from);
+                Vector_Normalize(&dir);
+                float len = Vector_Distance(&from, &to);
                 float size = MAX(ABS(fn_80134870T(ai)->maxX - fn_80134870T(ai)->minX),
                                  ABS(fn_80134870T(ai)->maxY - fn_80134870T(ai)->minY));
                 len -= size;
@@ -2264,13 +2264,13 @@ extern "C" AIAction *fn_8013F9F0(void *ai, AIBehavior *rec)
                     len = 10.0f;
                 }
                 Vector side;
-                fn_8042F984(&side, &dir, &lbl_80593DE0);
+                Vector_Cross(&side, &dir, &lbl_80593DE0);
                 Vector left, right;
                 Target *b = fn_800CD9B0T(*AI_GetActor(ai));
                 float half = MAX(ABS(b->maxX - b->minX), ABS(b->maxY - b->minY));
                 half /= 2.0f;
-                fn_80429090(&left, &from, &side, half);
-                fn_80429090(&right, &from, &side, -half);
+                Vector_AddScaled(&left, &from, &side, half);
+                Vector_AddScaled(&right, &from, &side, -half);
                 Placement hit;
                 clear = !fn_8004A9CC(&from, &dir, len, 0x8000, &hit, fn_800B24AC(*AI_GetEntity(ai)),
                                      fn_800B1CC8(*AI_GetEntity(ai)), 0, 3);
@@ -2279,9 +2279,9 @@ extern "C" AIAction *fn_8013F9F0(void *ai, AIBehavior *rec)
                     color = 0xff00ff00;
                 }
                 if (clear) {
-                    fn_80429038(&dir, &to, &left);
-                    fn_8042F76C(&dir);
-                    len = fn_804290F8(&left, &to);
+                    Vector_Sub(&dir, &to, &left);
+                    Vector_Normalize(&dir);
+                    len = Vector_Distance(&left, &to);
                     float size = MAX(ABS(fn_80134870T(ai)->maxX - fn_80134870T(ai)->minX),
                                      ABS(fn_80134870T(ai)->maxY - fn_80134870T(ai)->minY));
                     len -= size;
@@ -2295,9 +2295,9 @@ extern "C" AIAction *fn_8013F9F0(void *ai, AIBehavior *rec)
                         color = 0xff00ff00;
                     }
                     if (clear) {
-                        fn_80429038(&dir, &to, &right);
-                        fn_8042F76C(&dir);
-                        len = fn_804290F8(&right, &to);
+                        Vector_Sub(&dir, &to, &right);
+                        Vector_Normalize(&dir);
+                        len = Vector_Distance(&right, &to);
                         float size = MAX(ABS(fn_80134870T(ai)->maxX - fn_80134870T(ai)->minX),
                                          ABS(fn_80134870T(ai)->maxY - fn_80134870T(ai)->minY));
                         len -= size;
@@ -2398,15 +2398,15 @@ extern "C" AIAction *fn_80140E64(void *ai, AIBehavior *rec)
     if (!t) {
         return 0;
     }
-    float dist = fn_804290F8(fn_800B1724(*AI_GetEntity(ai)), fn_800B1724(*t));
+    float dist = Vector_Distance(fn_800B1724(*AI_GetEntity(ai)), fn_800B1724(*t));
     if ((fn_800860FC(AI_GetEntity(ai)) && !AI_TestCondition(ai, 0x3c) && dist < 10.0f) || dist < 3.0f) {
         AIAction *h = fn_80138738(0x13, 50, 500);
         if (h) {
             Vector d;
             Vector_Copy(&d, fn_800B1724(*t));
-            fn_8042D8A8(&d, fn_800B1724(*AI_GetEntity(ai)));
+            Vector_SubFrom(&d, fn_800B1724(*AI_GetEntity(ai)));
             d.z = 0.0f;
-            float len = fn_8042EC54(&d);
+            float len = Vector_NormalizeLen(&d);
             if (len > 1.0f) {
                 fn_80138AE0(h, 0, &d, 0.25f);
             }
@@ -2416,7 +2416,7 @@ extern "C" AIAction *fn_80140E64(void *ai, AIBehavior *rec)
                 Vector a, b;
                 float da = fn_8015F538(ai, fn_800B1724(*o), &a);
                 float db = fn_8015F538(ai, fn_800B1724(*t), &b);
-                int ahead = fn_8042EBF4(&a, &b) > 0.25f;
+                int ahead = Vector_Dot(&a, &b) > 0.25f;
                 int near = da > 2.0f && db > 0.1f && db < 2.0f;
                 if (ahead && near) {
                     both = 1;
@@ -2427,7 +2427,7 @@ extern "C" AIAction *fn_80140E64(void *ai, AIBehavior *rec)
                 float db, da;
                 db = fn_8015F538(ai, fn_800B1724(*t), &b);
                 da = fn_8015F538(ai, fn_800B1724(*o), &a);
-                if (db < da && db < fn_800B1884(*AI_GetEntity(ai), 0xd3) && fn_8042EBF4(&b, &a) > 0.0f) {
+                if (db < da && db < fn_800B1884(*AI_GetEntity(ai), 0xd3) && Vector_Dot(&b, &a) > 0.0f) {
                     fn_80138A24(h, 2);
                     fn_80138B7C(h, 0x13, 100, 100);
                     return h;
@@ -2480,17 +2480,17 @@ extern "C" AIAction *fn_801414C8(void *ai, AIBehavior *rec)
     Vector_Copy(&pos, fn_800B1724(*AI_GetEntity(ai)));
     fn_80067050(*AI_GetEntity(ai), &fwd);
     fwd.z = 0.0f;
-    float len = fn_8042EC54(&fwd);
+    float len = Vector_NormalizeLen(&fwd);
     if (len < 0.1f) {
         Vector_Copy(&fwd, fn_800B1750(*AI_GetEntity(ai)));
     }
-    float reach = 2.5f; // dead: the fn_80429090 call below takes the literal
+    float reach = 2.5f; // dead: the Vector_AddScaled call below takes the literal
     if (fn_800CCAE8(*AI_GetActor(ai))) {
         reach = 6.0f;
     } else if (fn_800CCA58(*AI_GetActor(ai))) {
         reach = 4.0f;
     }
-    fn_80429090(&dir, &pos, &fwd, 2.5f);
+    Vector_AddScaled(&dir, &pos, &fwd, 2.5f);
     if (fn_800CE4D0(AI_GetActor(ai))) {
         for (int i = 0; i < AI_GetRingOutCount(fn_8013726C(ai)); i++) {
             void *v = AI_GetRingOut(fn_8013726C(ai), i);
@@ -2518,9 +2518,9 @@ extern "C" AIAction *fn_801414C8(void *ai, AIBehavior *rec)
             if (fn_80146A88(v, &pos, &dir, &hit)) {
                 hit.z = pos.z;
                 Vector away;
-                fn_80429038(&away, &hit, &pos);
+                Vector_Sub(&away, &hit, &pos);
                 away.z = 0.0f;
-                fn_8042F76C(&away);
+                Vector_Normalize(&away);
                 fn_80433FFC(&away);
                 AIAction *h = fn_80138738(0x15, 1000, 0);
                 if (h) {
@@ -2555,9 +2555,9 @@ extern "C" AIAction *fn_801414C8(void *ai, AIBehavior *rec)
         if (fn_80146A88(v, &pos, &dir, &hit)) {
             hit.z = pos.z;
             Vector away;
-            fn_80429038(&away, &hit, &pos);
+            Vector_Sub(&away, &hit, &pos);
             away.z = 0.0f;
-            fn_8042F76C(&away);
+            Vector_Normalize(&away);
             fn_80433FFC(&away);
             AIAction *h = fn_80138738(0x15, 1000, 10);
             if (h) {
@@ -2578,12 +2578,12 @@ extern "C" AIAction *fn_801414C8(void *ai, AIBehavior *rec)
         if (e) {
             Vector at, d;
             Vector_Copy(&at, fn_800B1724(*e));
-            if (fn_804290F8(&at, &pos) < 6.0f) {
+            if (Vector_Distance(&at, &pos) < 6.0f) {
                 Vector_Copy(&d, &pos);
-                fn_8042D8A8(&d, &at);
+                Vector_SubFrom(&d, &at);
                 d.z = 0.0f;
-                fn_8042F76C(&d);
-                fn_8042D854(&sum, &d);
+                Vector_Normalize(&d);
+                Vector_AddTo(&sum, &d);
                 n++;
             }
         }
@@ -2591,7 +2591,7 @@ extern "C" AIAction *fn_801414C8(void *ai, AIBehavior *rec)
     if (n) {
         AIAction *h = fn_80138738(0x15, 1000, 10);
         if (h) {
-            fn_80435530(&sum, 1.0f / fn_8042CE28(n));
+            fn_80435530(&sum, 1.0f / Math_IntToFloat(n));
             if (fn_80085F7C(AI_GetEntity(ai))) {
                 fn_80138A24(h, 9);
             } else if (fn_8008606C(AI_GetEntity(ai))) {
@@ -2618,11 +2618,11 @@ extern "C" AIAction *fn_80141D78(void *ai, AIBehavior *rec)
     Vector_Copy(&pos, fn_800B1724(*AI_GetEntity(ai)));
     fn_80067050(*AI_GetEntity(ai), &fwd);
     fwd.z = 0.0f;
-    float len = fn_8042EC54(&fwd);
+    float len = Vector_NormalizeLen(&fwd);
     if (len < 0.1f) {
         Vector_Copy(&fwd, fn_800B1750(*AI_GetEntity(ai)));
     }
-    fn_80429090(&dir, &pos, &fwd, 2.5f);
+    Vector_AddScaled(&dir, &pos, &fwd, 2.5f);
     for (int i = 0; i < AI_GetDefendRegionCount(fn_8013726C(ai)); i++) {
         Region *r = AI_GetDefendRegion(fn_8013726C(ai), i);
         if (!r) {
@@ -2637,8 +2637,8 @@ extern "C" AIAction *fn_80141D78(void *ai, AIBehavior *rec)
                 Vector out;
                 fn_80146604(r, &pos, &out);
                 Vector in;
-                fn_80429038(&in, &r->centre, &pos);
-                fn_8042F76C(&in);
+                Vector_Sub(&in, &r->centre, &pos);
+                Vector_Normalize(&in);
                 fn_80433FFC(&out);
                 fn_80138AE0(h, 0, &out, 1.0f);
                 AI_SetActionPriority(h, 5);
@@ -2709,7 +2709,7 @@ extern "C" AIAction *fn_801420B4(void *ai, AIBehavior *rec)
     Vector d;
     switch (side) {
     case 0:
-        fn_8042D80C(&d, fn_800B17A8(*AI_GetEntity(ai)));
+        Vector_Negate(&d, fn_800B17A8(*AI_GetEntity(ai)));
         break;
     case 1:
         Vector_Copy(&d, fn_800B1750(*AI_GetEntity(ai)));
@@ -2718,7 +2718,7 @@ extern "C" AIAction *fn_801420B4(void *ai, AIBehavior *rec)
         Vector_Copy(&d, fn_800B17A8(*AI_GetEntity(ai)));
         break;
     case 3:
-        fn_8042D80C(&d, fn_800B1750(*AI_GetEntity(ai)));
+        Vector_Negate(&d, fn_800B1750(*AI_GetEntity(ai)));
         break;
     }
     fn_80138AE0(h, 0, &d, 1.0f);
@@ -2737,7 +2737,7 @@ extern "C" AIAction *fn_801420B4(void *ai, AIBehavior *rec)
 extern "C" AIAction *fn_80142558(void *ai, AIBehavior *rec)
 {
     if (fn_80134870(ai)) {
-        if (fn_804290F8(fn_800B1724(*AI_GetEntity(ai)), fn_800B1724(*fn_80134870(ai))) <= fn_800B1884(*AI_GetEntity(ai), 210))
+        if (Vector_Distance(fn_800B1724(*AI_GetEntity(ai)), fn_800B1724(*fn_80134870(ai))) <= fn_800B1884(*AI_GetEntity(ai), 210))
             return 0;
     }
     Vector v;
@@ -2756,7 +2756,7 @@ extern "C" AIAction *fn_80142558(void *ai, AIBehavior *rec)
 extern "C" AIAction *fn_801426A0(void *ai, AIBehavior *rec)
 {
     if (fn_80134870(ai) &&
-        fn_804290F8(fn_800B1724(*AI_GetEntity(ai)), fn_800B1724(*fn_80134870(ai))) <= fn_800B1884(*AI_GetEntity(ai), 0xd2) &&
+        Vector_Distance(fn_800B1724(*AI_GetEntity(ai)), fn_800B1724(*fn_80134870(ai))) <= fn_800B1884(*AI_GetEntity(ai), 0xd2) &&
         !AI_TestCondition(ai, 0x18)) {
         return 0;
     }
@@ -2843,7 +2843,7 @@ extern "C" AIAction *fn_80142B04(void *ai, AIBehavior *rec)
     float dz = pos.z - goal.z;
     Vector fwd;
     fn_80067050(*p, &fwd);
-    float speed = fn_8042EC54(&fwd);
+    float speed = Vector_NormalizeLen(&fwd);
     if (speed > 1.0f && AI_TestCondition(ai, 0x3d)) {
         return 0;
     }
@@ -2854,8 +2854,8 @@ extern "C" AIAction *fn_80142B04(void *ai, AIBehavior *rec)
             return 0;
         }
         Vector d;
-        fn_80429038(&d, &goal, &pos);
-        fn_8042F76C(&d);
+        Vector_Sub(&d, &goal, &pos);
+        Vector_Normalize(&d);
         fn_80138AE0(h, 0, &d, 1.0f);
         fn_80138A24(h, 5);
         if (!fn_80085D3C(AI_GetEntity(ai))) {
@@ -2891,7 +2891,7 @@ extern "C" AIAction *fn_80142F80(void *ai, AIBehavior *rec)
         Vector dir, at;
         Vector_Copy(&at, fn_800B1724(*AI_GetEntity(ai)));
         LvObj *c = fn_800B3A74(fn_80430050(lbl_8052F060), 0, 0, 0);
-        if (c && fn_804290F8(&c->sub.pos, fn_800B1724(*o)) > 3.0f) {
+        if (c && Vector_Distance(&c->sub.pos, fn_800B1724(*o)) > 3.0f) {
             LvSub *q = &c->sub;
             Vector_Copy(&at, &q->pos);
         } else {
@@ -2903,10 +2903,10 @@ extern "C" AIAction *fn_80142F80(void *ai, AIBehavior *rec)
                 Vector_Copy(&at, &c->sub.pos);
             }
         }
-        fn_80429038(&dir, &at, fn_800B1724(*AI_GetEntity(ai)));
+        Vector_Sub(&dir, &at, fn_800B1724(*AI_GetEntity(ai)));
         dir.z = 0.0f;
-        fn_8042F76C(&dir);
-        if (fn_804290F8(fn_800B1724(*AI_GetEntity(ai)), fn_800B1724(*o)) > 5.0f) {
+        Vector_Normalize(&dir);
+        if (Vector_Distance(fn_800B1724(*AI_GetEntity(ai)), fn_800B1724(*o)) > 5.0f) {
             return 0;
         }
         AIAction *h = fn_80138738(0x1d, 1500, 0);
@@ -2970,12 +2970,12 @@ extern "C" AIAction *fn_801435F0(void *ai, AIBehavior *rec)
     }
     Vector d;
     float turn = 0.08f;
-    fn_80429038(&d, fn_800B1724(*t), fn_800B1724(*p));
+    Vector_Sub(&d, fn_800B1724(*t), fn_800B1724(*p));
     d.z = 0.0f;
-    fn_8042F76C(&d);
+    Vector_Normalize(&d);
     Vector look;
     Vector_Copy(&look, &d);
-    float dot = fn_8042EBF4(fn_800B1750(*AI_GetEntity(ai)), &d);
+    float dot = Vector_Dot(fn_800B1750(*AI_GetEntity(ai)), &d);
     if (dot < 1.0f) {
         fn_8015FD2C(ai, &d, 1000.0f, &look);
     }
@@ -3060,7 +3060,7 @@ extern "C" AIAction *fn_8014379C(void *ai, AIBehavior *rec)
                 Vector p;
                 float out;
                 Vector_Copy(&p, fn_800B1724(*AI_GetEntity(ai)));
-                fn_8042FE08(&p, fn_800B1750(*AI_GetEntity(ai)), 12.0f);
+                Vector_AddScaledTo(&p, fn_800B1750(*AI_GetEntity(ai)), 12.0f);
                 p.z += 3.0f;
                 if (fn_80085300(AI_GetEntity(ai), &p, 0.7f, 8.0f, &out)) {
                     AIAction *h = fn_80138738(0x20, 200, 100);
@@ -3107,12 +3107,12 @@ extern "C" AIAction *fn_80144038(void *ai, AIBehavior *rec)
     fn_80138A24(h, 7);
     Vector d, n, flat;
     Vector_Copy(&d, fn_800B1724(*t));
-    fn_8042D8A8(&d, fn_800B1724(*AI_GetEntity(ai)));
+    Vector_SubFrom(&d, fn_800B1724(*AI_GetEntity(ai)));
     Vector_Copy(&flat, &d);
     flat.z = 0.0f;
     Vector_Copy(&n, &flat);
-    fn_8042F76C(&n);
-    float lenSq = fn_8042EBF4(&flat, &flat);
+    Vector_Normalize(&n);
+    float lenSq = Vector_Dot(&flat, &flat);
     float zSq = d.z * d.z;
     float w[4];
     w[0] = 0.0f;
@@ -3132,13 +3132,13 @@ extern "C" AIAction *fn_80144038(void *ai, AIBehavior *rec)
     }
     Vector *fwd = fn_800B1750(*AI_GetEntity(ai));
     Vector back;
-    fn_8042D80C(&back, fwd);
-    fn_8042F76C(&back);
-    if (fn_8042EBF4(&back, &n) < 0.5f) {
+    Vector_Negate(&back, fwd);
+    Vector_Normalize(&back);
+    if (Vector_Dot(&back, &n) < 0.5f) {
         Vector up(0.0f, 0.0f, 1.0f, 1.0f);
         Vector side;
-        fn_8042F984(&side, &up, &back);
-        if (fn_8042EBF4(&side, &n) > 0.0f) {
+        Vector_Cross(&side, &up, &back);
+        if (Vector_Dot(&side, &n) > 0.0f) {
             w[3] = 1.0f;
             any = 1;
         } else {
@@ -3148,7 +3148,7 @@ extern "C" AIAction *fn_80144038(void *ai, AIBehavior *rec)
         w[0] *= 0.5f;
         w[1] *= 0.5f;
     }
-    if (fn_8042EBF4(&n, fn_800B1750(*AI_GetEntity(ai))) > 0.0f || fn_8015EEA0(ai)) {
+    if (Vector_Dot(&n, fn_800B1750(*AI_GetEntity(ai))) > 0.0f || fn_8015EEA0(ai)) {
         any = 1;
         w[0] = 1.0f;
         w[1] = 0.0f;
@@ -3271,7 +3271,7 @@ extern "C" AIAction *fn_80144970(void *ai, AIBehavior *rec)
         AIAction *h = fn_80138738(0x21, 1000, 0);
         if (h) {
             Vector up;
-            fn_80428FA8(&up, 0.0f, 0.0f, 1.0f);
+            Vector_Set(&up, 0.0f, 0.0f, 1.0f);
             fn_80138AE0(h, 7, &up, 1.0f);
             fn_80138A24(h, 0x18);
             return h;
@@ -3289,7 +3289,7 @@ extern "C" AIAction *fn_80144970(void *ai, AIBehavior *rec)
         Vector d;
         fn_8015F538(ai, &goal, &d);
         d.z = 0.0f;
-        float len = fn_8042EC54(&d);
+        float len = Vector_NormalizeLen(&d);
         if (len < 0.1) {
             Vector_Copy(&d, fn_800B1750(*AI_GetEntity(ai)));
         }
@@ -3450,9 +3450,9 @@ extern "C" AIAction *fn_80145200(void *ai, AIBehavior *rec)
         if (fn_80146A88(v, &pos, &to, &hit)) {
             hit.z = pos.z;
             Vector away;
-            fn_80429038(&away, &hit, &pos);
+            Vector_Sub(&away, &hit, &pos);
             away.z = 0.0f;
-            fn_8042F76C(&away);
+            Vector_Normalize(&away);
             fn_80433FFC(&away);
             AIAction *h = fn_80138738(0x15, 1000, 10);
             if (h) {
@@ -3489,7 +3489,7 @@ extern "C" AIAction *fn_80145200(void *ai, AIBehavior *rec)
                 int moved = 0;
                 int r = fn_8015EA18(2);
                 if (r == 0 && fn_801603CC(ai, 0)) {
-                    fn_8042D80C(&d, fn_800B17A8(*AI_GetEntity(ai)));
+                    Vector_Negate(&d, fn_800B17A8(*AI_GetEntity(ai)));
                     moved = 1;
                 } else if (fn_801603CC(ai, 2)) {
                     Vector_Copy(&d, fn_800B17A8(*AI_GetEntity(ai)));
@@ -3521,8 +3521,8 @@ extern "C" AIAction *fn_80145AA8(void *ai, AIBehavior *rec)
 
 extern "C" {
 void *fn_80462474(void *self); // AIAction constructor
-void fn_801B5BA8(void *list, int capacity, float grow);
-void fn_801B5C74(void *list, int inChrg);
+void List_Init(void *list, int capacity, float grow);
+void List_Destroy(void *list, int inChrg);
 }
 
 // The file's static init, hand-written (matching_notes 82) so that the .rodata tail below follows its 1.0f.
@@ -3547,9 +3547,9 @@ extern "C" void fn_80145B74(int initialize, int priority)
                     }
                 }
             }
-            fn_801B5BA8(lbl_805717F0, 256, 1.0f);
+            List_Init(lbl_805717F0, 256, 1.0f);
         } else {
-            fn_801B5C74(lbl_805717F0, 2);
+            List_Destroy(lbl_805717F0, 2);
         }
     }
 }

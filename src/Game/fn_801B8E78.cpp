@@ -40,15 +40,15 @@ public:
 };
 
 extern "C" {
-float fn_8042EBF4(Vector *a, Vector *b);
+float Vector_Dot(Vector *a, Vector *b);
 void Vector_Copy(Vector *dst, Vector *src);
-void fn_8042D80C(Vector *dst, Vector *src);
-void fn_8042D854(Vector *dst, Vector *src);
-void fn_80429090(Vector *out, Vector *a, Vector *b, float s);
-void fn_8042FDBC(Vector *out, Vector *v, float s);
-void fn_8042FE08(Vector *a, Vector *b, float s);
-void fn_8042F984(Vector *out, Vector *a, Vector *b);
-void fn_8042F76C(Vector *v);
+void Vector_Negate(Vector *dst, Vector *src);
+void Vector_AddTo(Vector *dst, Vector *src);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
+void Vector_Scale(Vector *out, Vector *v, float s);
+void Vector_AddScaledTo(Vector *a, Vector *b, float s);
+void Vector_Cross(Vector *out, Vector *a, Vector *b);
+void Vector_Normalize(Vector *v);
 void fn_80435530(Vector *v, float s);
 void fn_80434368(Vector *out, Vector *v, Mat4 *m);
 void fn_80434420(Mat4 *dst, Mat4 *src);
@@ -77,10 +77,10 @@ extern "C" unsigned char fn_801B8E78(register Frustum *self, Box *box)
         s = pl->z > 0.0f;
         p.z = b->v[s].z;
         n.z = b->v[s ? 0 : 1].z;
-        if (fn_8042EBF4(pl, &p) < pl->w) {
+        if (Vector_Dot(pl, &p) < pl->w) {
             return 0;
         }
-        if (fn_8042EBF4(pl, &n) < pl->w) {
+        if (Vector_Dot(pl, &n) < pl->w) {
             result = 0x3F;
         }
     }
@@ -111,11 +111,11 @@ extern "C" unsigned char fn_801B90A8(register Frustum *self, Box *box, Mat4 *m)
         p.z = b->v[s].z;
         n.z = b->v[s ? 0 : 1].z;
         fn_80436100(&p, m);
-        if (fn_8042EBF4(pl, &p) < pl->w) {
+        if (Vector_Dot(pl, &p) < pl->w) {
             return 0;
         }
         fn_80436100(&n, m);
-        if (fn_8042EBF4(pl, &n) < pl->w) {
+        if (Vector_Dot(pl, &n) < pl->w) {
             result = 0x3F;
         }
     }
@@ -128,7 +128,7 @@ extern "C" int fn_801B9324(register Frustum *self, Vector *c, float r)
     unsigned int i;
 
     for (i = 0; i < 6; i++, pl++) {
-        if (fn_8042EBF4(pl, c) + r < pl->w) {
+        if (Vector_Dot(pl, c) + r < pl->w) {
             return 0;
         }
     }
@@ -140,51 +140,51 @@ extern "C" void fn_801B93D0(register Frustum *self, Mat4 *cam, float dist, float
     Vector eye;
     Vector_Copy(&eye, &cam->row[3]);
     Vector_Copy(&self->planes[0], &cam->row[1]);
-    self->planes[0].w = fn_8042EBF4(&self->planes[0], &eye) + near;
-    fn_8042D80C(&self->planes[1], &self->planes[0]);
-    self->planes[1].w = fn_8042EBF4(&self->planes[1], &eye) - far;
+    self->planes[0].w = Vector_Dot(&self->planes[0], &eye) + near;
+    Vector_Negate(&self->planes[1], &self->planes[0]);
+    self->planes[1].w = Vector_Dot(&self->planes[1], &eye) - far;
 
     Vector c;
     Vector a;
     Vector b;
     Vector d;
     Vector e;
-    fn_8042FDBC(&c, &cam->row[1], dist);
-    fn_80429090(&a, &c, &cam->row[2], hw);
-    fn_80429090(&b, &c, &cam->row[2], -hw);
-    fn_80429090(&d, &c, &cam->row[0], -hh);
-    fn_80429090(&e, &c, &cam->row[0], hh);
+    Vector_Scale(&c, &cam->row[1], dist);
+    Vector_AddScaled(&a, &c, &cam->row[2], hw);
+    Vector_AddScaled(&b, &c, &cam->row[2], -hw);
+    Vector_AddScaled(&d, &c, &cam->row[0], -hh);
+    Vector_AddScaled(&e, &c, &cam->row[0], hh);
 
-    fn_8042F984(&self->planes[2], &d, &cam->row[2]);
-    fn_8042F76C(&self->planes[2]);
-    self->planes[2].w = fn_8042EBF4(&self->planes[2], &eye);
-    fn_8042F984(&self->planes[3], &cam->row[2], &e);
-    fn_8042F76C(&self->planes[3]);
-    self->planes[3].w = fn_8042EBF4(&self->planes[3], &eye);
-    fn_8042F984(&self->planes[4], &a, &cam->row[0]);
-    fn_8042F76C(&self->planes[4]);
-    self->planes[4].w = fn_8042EBF4(&self->planes[4], &eye);
-    fn_8042F984(&self->planes[5], &cam->row[0], &b);
-    fn_8042F76C(&self->planes[5]);
-    self->planes[5].w = fn_8042EBF4(&self->planes[5], &eye);
+    Vector_Cross(&self->planes[2], &d, &cam->row[2]);
+    Vector_Normalize(&self->planes[2]);
+    self->planes[2].w = Vector_Dot(&self->planes[2], &eye);
+    Vector_Cross(&self->planes[3], &cam->row[2], &e);
+    Vector_Normalize(&self->planes[3]);
+    self->planes[3].w = Vector_Dot(&self->planes[3], &eye);
+    Vector_Cross(&self->planes[4], &a, &cam->row[0]);
+    Vector_Normalize(&self->planes[4]);
+    self->planes[4].w = Vector_Dot(&self->planes[4], &eye);
+    Vector_Cross(&self->planes[5], &cam->row[0], &b);
+    Vector_Normalize(&self->planes[5]);
+    self->planes[5].w = Vector_Dot(&self->planes[5], &eye);
 
     Vector_Copy(&self->pts[0], &eye);
-    fn_80429090(&self->pts[1], &a, &cam->row[0], hh);
-    fn_8042F76C(&self->pts[1]);
-    fn_80435530(&self->pts[1], far / fn_8042EBF4(&self->pts[1], &cam->row[1]));
-    fn_8042D854(&self->pts[1], &eye);
-    fn_80429090(&self->pts[2], &a, &cam->row[0], -hh);
-    fn_8042F76C(&self->pts[2]);
-    fn_80435530(&self->pts[2], far / fn_8042EBF4(&self->pts[2], &cam->row[1]));
-    fn_8042D854(&self->pts[2], &eye);
-    fn_80429090(&self->pts[3], &b, &cam->row[0], hh);
-    fn_8042F76C(&self->pts[3]);
-    fn_80435530(&self->pts[3], far / fn_8042EBF4(&self->pts[3], &cam->row[1]));
-    fn_8042D854(&self->pts[3], &eye);
-    fn_80429090(&self->pts[4], &b, &cam->row[0], -hh);
-    fn_8042F76C(&self->pts[4]);
-    fn_80435530(&self->pts[4], far / fn_8042EBF4(&self->pts[4], &cam->row[1]));
-    fn_8042D854(&self->pts[4], &eye);
+    Vector_AddScaled(&self->pts[1], &a, &cam->row[0], hh);
+    Vector_Normalize(&self->pts[1]);
+    fn_80435530(&self->pts[1], far / Vector_Dot(&self->pts[1], &cam->row[1]));
+    Vector_AddTo(&self->pts[1], &eye);
+    Vector_AddScaled(&self->pts[2], &a, &cam->row[0], -hh);
+    Vector_Normalize(&self->pts[2]);
+    fn_80435530(&self->pts[2], far / Vector_Dot(&self->pts[2], &cam->row[1]));
+    Vector_AddTo(&self->pts[2], &eye);
+    Vector_AddScaled(&self->pts[3], &b, &cam->row[0], hh);
+    Vector_Normalize(&self->pts[3]);
+    fn_80435530(&self->pts[3], far / Vector_Dot(&self->pts[3], &cam->row[1]));
+    Vector_AddTo(&self->pts[3], &eye);
+    Vector_AddScaled(&self->pts[4], &b, &cam->row[0], -hh);
+    Vector_Normalize(&self->pts[4]);
+    fn_80435530(&self->pts[4], far / Vector_Dot(&self->pts[4], &cam->row[1]));
+    Vector_AddTo(&self->pts[4], &eye);
 }
 
 extern "C" void fn_801B9888(register Frustum *self, Mat4 *cam, float dist, float hw, float hh, const Rect *rect, float near, float far)
@@ -192,51 +192,51 @@ extern "C" void fn_801B9888(register Frustum *self, Mat4 *cam, float dist, float
     Vector eye;
     Vector_Copy(&eye, &cam->row[3]);
     Vector_Copy(&self->planes[0], &cam->row[1]);
-    self->planes[0].w = fn_8042EBF4(&self->planes[0], &eye) + near;
-    fn_8042D80C(&self->planes[1], &self->planes[0]);
-    self->planes[1].w = fn_8042EBF4(&self->planes[1], &eye) - far;
+    self->planes[0].w = Vector_Dot(&self->planes[0], &eye) + near;
+    Vector_Negate(&self->planes[1], &self->planes[0]);
+    self->planes[1].w = Vector_Dot(&self->planes[1], &eye) - far;
 
     Vector c;
     Vector a;
     Vector b;
     Vector d;
     Vector e;
-    fn_8042FDBC(&c, &cam->row[1], dist);
-    fn_80429090(&a, &c, &cam->row[2], hw - rect->y0);
-    fn_80429090(&b, &c, &cam->row[2], hw - rect->y1);
-    fn_80429090(&d, &c, &cam->row[0], -(hh - rect->x0));
-    fn_80429090(&e, &c, &cam->row[0], rect->x1 - hh);
+    Vector_Scale(&c, &cam->row[1], dist);
+    Vector_AddScaled(&a, &c, &cam->row[2], hw - rect->y0);
+    Vector_AddScaled(&b, &c, &cam->row[2], hw - rect->y1);
+    Vector_AddScaled(&d, &c, &cam->row[0], -(hh - rect->x0));
+    Vector_AddScaled(&e, &c, &cam->row[0], rect->x1 - hh);
 
-    fn_8042F984(&self->planes[2], &d, &cam->row[2]);
-    fn_8042F76C(&self->planes[2]);
-    self->planes[2].w = fn_8042EBF4(&self->planes[2], &eye);
-    fn_8042F984(&self->planes[3], &cam->row[2], &e);
-    fn_8042F76C(&self->planes[3]);
-    self->planes[3].w = fn_8042EBF4(&self->planes[3], &eye);
-    fn_8042F984(&self->planes[4], &a, &cam->row[0]);
-    fn_8042F76C(&self->planes[4]);
-    self->planes[4].w = fn_8042EBF4(&self->planes[4], &eye);
-    fn_8042F984(&self->planes[5], &cam->row[0], &b);
-    fn_8042F76C(&self->planes[5]);
-    self->planes[5].w = fn_8042EBF4(&self->planes[5], &eye);
+    Vector_Cross(&self->planes[2], &d, &cam->row[2]);
+    Vector_Normalize(&self->planes[2]);
+    self->planes[2].w = Vector_Dot(&self->planes[2], &eye);
+    Vector_Cross(&self->planes[3], &cam->row[2], &e);
+    Vector_Normalize(&self->planes[3]);
+    self->planes[3].w = Vector_Dot(&self->planes[3], &eye);
+    Vector_Cross(&self->planes[4], &a, &cam->row[0]);
+    Vector_Normalize(&self->planes[4]);
+    self->planes[4].w = Vector_Dot(&self->planes[4], &eye);
+    Vector_Cross(&self->planes[5], &cam->row[0], &b);
+    Vector_Normalize(&self->planes[5]);
+    self->planes[5].w = Vector_Dot(&self->planes[5], &eye);
 
     Vector_Copy(&self->pts[0], &eye);
-    fn_80429090(&self->pts[1], &a, &cam->row[0], hh);
-    fn_8042F76C(&self->pts[1]);
-    fn_80435530(&self->pts[1], far / fn_8042EBF4(&self->pts[1], &cam->row[1]));
-    fn_8042D854(&self->pts[1], &eye);
-    fn_80429090(&self->pts[2], &a, &cam->row[0], -hh);
-    fn_8042F76C(&self->pts[2]);
-    fn_80435530(&self->pts[2], far / fn_8042EBF4(&self->pts[2], &cam->row[1]));
-    fn_8042D854(&self->pts[2], &eye);
-    fn_80429090(&self->pts[3], &b, &cam->row[0], hh);
-    fn_8042F76C(&self->pts[3]);
-    fn_80435530(&self->pts[3], far / fn_8042EBF4(&self->pts[3], &cam->row[1]));
-    fn_8042D854(&self->pts[3], &eye);
-    fn_80429090(&self->pts[4], &b, &cam->row[0], -hh);
-    fn_8042F76C(&self->pts[4]);
-    fn_80435530(&self->pts[4], far / fn_8042EBF4(&self->pts[4], &cam->row[1]));
-    fn_8042D854(&self->pts[4], &eye);
+    Vector_AddScaled(&self->pts[1], &a, &cam->row[0], hh);
+    Vector_Normalize(&self->pts[1]);
+    fn_80435530(&self->pts[1], far / Vector_Dot(&self->pts[1], &cam->row[1]));
+    Vector_AddTo(&self->pts[1], &eye);
+    Vector_AddScaled(&self->pts[2], &a, &cam->row[0], -hh);
+    Vector_Normalize(&self->pts[2]);
+    fn_80435530(&self->pts[2], far / Vector_Dot(&self->pts[2], &cam->row[1]));
+    Vector_AddTo(&self->pts[2], &eye);
+    Vector_AddScaled(&self->pts[3], &b, &cam->row[0], hh);
+    Vector_Normalize(&self->pts[3]);
+    fn_80435530(&self->pts[3], far / Vector_Dot(&self->pts[3], &cam->row[1]));
+    Vector_AddTo(&self->pts[3], &eye);
+    Vector_AddScaled(&self->pts[4], &b, &cam->row[0], -hh);
+    Vector_Normalize(&self->pts[4]);
+    fn_80435530(&self->pts[4], far / Vector_Dot(&self->pts[4], &cam->row[1]));
+    Vector_AddTo(&self->pts[4], &eye);
 }
 
 extern "C" void fn_801B9D78(register Frustum *self, Mat4 *cam, float far, float hw, float hh)
@@ -244,30 +244,30 @@ extern "C" void fn_801B9D78(register Frustum *self, Mat4 *cam, float far, float 
     Vector eye;
     Vector_Copy(&eye, &cam->row[3]);
     Vector_Copy(&self->planes[0], &cam->row[1]);
-    self->planes[0].w = fn_8042EBF4(&self->planes[0], &eye);
-    fn_8042D80C(&self->planes[1], &self->planes[0]);
-    self->planes[1].w = fn_8042EBF4(&self->planes[1], &eye) - far;
+    self->planes[0].w = Vector_Dot(&self->planes[0], &eye);
+    Vector_Negate(&self->planes[1], &self->planes[0]);
+    self->planes[1].w = Vector_Dot(&self->planes[1], &eye) - far;
     Vector_Copy(&self->planes[2], &cam->row[0]);
-    self->planes[2].w = fn_8042EBF4(&self->planes[2], &eye) - hw;
-    fn_8042D80C(&self->planes[3], &cam->row[0]);
-    self->planes[3].w = fn_8042EBF4(&self->planes[3], &eye) - hw;
-    fn_8042D80C(&self->planes[4], &cam->row[2]);
-    self->planes[4].w = fn_8042EBF4(&self->planes[4], &eye) - hh;
+    self->planes[2].w = Vector_Dot(&self->planes[2], &eye) - hw;
+    Vector_Negate(&self->planes[3], &cam->row[0]);
+    self->planes[3].w = Vector_Dot(&self->planes[3], &eye) - hw;
+    Vector_Negate(&self->planes[4], &cam->row[2]);
+    self->planes[4].w = Vector_Dot(&self->planes[4], &eye) - hh;
     Vector_Copy(&self->planes[5], &cam->row[2]);
-    self->planes[5].w = fn_8042EBF4(&self->planes[5], &eye) - hh;
+    self->planes[5].w = Vector_Dot(&self->planes[5], &eye) - hh;
 
-    fn_80429090(&self->pts[0], &eye, &cam->row[2], hh);
-    fn_8042FE08(&self->pts[0], &cam->row[0], hw);
-    fn_80429090(&self->pts[1], &eye, &cam->row[2], hh);
-    fn_8042FE08(&self->pts[1], &cam->row[0], -hw);
-    fn_80429090(&self->pts[2], &eye, &cam->row[2], -hh);
-    fn_8042FE08(&self->pts[2], &cam->row[0], -hw);
-    fn_80429090(&self->pts[3], &eye, &cam->row[2], -hh);
-    fn_8042FE08(&self->pts[3], &cam->row[0], hw);
-    fn_8042FE08(&self->pts[3], &cam->row[1], far);
-    fn_80429090(&self->pts[4], &eye, &cam->row[2], hh);
-    fn_8042FE08(&self->pts[4], &cam->row[0], hw);
-    fn_8042FE08(&self->pts[4], &cam->row[1], far);
+    Vector_AddScaled(&self->pts[0], &eye, &cam->row[2], hh);
+    Vector_AddScaledTo(&self->pts[0], &cam->row[0], hw);
+    Vector_AddScaled(&self->pts[1], &eye, &cam->row[2], hh);
+    Vector_AddScaledTo(&self->pts[1], &cam->row[0], -hw);
+    Vector_AddScaled(&self->pts[2], &eye, &cam->row[2], -hh);
+    Vector_AddScaledTo(&self->pts[2], &cam->row[0], -hw);
+    Vector_AddScaled(&self->pts[3], &eye, &cam->row[2], -hh);
+    Vector_AddScaledTo(&self->pts[3], &cam->row[0], hw);
+    Vector_AddScaledTo(&self->pts[3], &cam->row[1], far);
+    Vector_AddScaled(&self->pts[4], &eye, &cam->row[2], hh);
+    Vector_AddScaledTo(&self->pts[4], &cam->row[0], hw);
+    Vector_AddScaledTo(&self->pts[4], &cam->row[1], far);
 }
 
 __asm__(".section .rodata\n\t.float 0.0\n\t.float 0.0\n\t.text");

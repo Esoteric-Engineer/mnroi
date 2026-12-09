@@ -10,12 +10,12 @@ struct Clock
     float realDt;         // +0x30
 };
 
-extern "C" unsigned int fn_8042E96C(register Clock *self)
+extern "C" unsigned int Clock_GetRealMs(register Clock *self)
 {
     return self->realMs;
 }
 
-extern "C" float fn_8042E998(register Clock *self)
+extern "C" float Clock_GetRealDelta(register Clock *self)
 {
     return self->realDt;
 }

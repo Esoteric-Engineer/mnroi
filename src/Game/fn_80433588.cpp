@@ -47,7 +47,7 @@ extern "C" char lbl_804F31D0[];
 extern "C" char lbl_804F31A8[];
 extern "C" char lbl_804F3180[];
 extern "C" char lbl_804F3160[];
-extern "C" void *fn_8042A400(void *self, void *owner, int key);
+extern "C" void *Handle_MakeKey(void *self, void *owner, int key);
 
 struct Name
 {
@@ -83,7 +83,7 @@ public:
 
 LinkImpl::LinkImpl(register void *owner, register const void *name)
     : vptr(lbl_804F31D0), owner(owner), name(*(const Pmf *)name),
-      result((Name *)fn_8042A400(this, owner, ((const Name *)name)->a))
+      result((Name *)Handle_MakeKey(this, owner, ((const Name *)name)->a))
 {
 }
 
@@ -101,7 +101,7 @@ public:
 
 LinkImplB::LinkImplB(register void *owner, register const int *name)
     : vptr(lbl_804F31A8), owner(owner), name(*(const Pmf *)name),
-      result((Name *)fn_8042A400(this, owner, ((const Name *)name)->a))
+      result((Name *)Handle_MakeKey(this, owner, ((const Name *)name)->a))
 {
 }
 
@@ -124,7 +124,7 @@ public:
 };
 
 CueImpl::CueImpl(register const int *name)
-    : vptr(lbl_804F3180), name(*name), result((int *)fn_8042A400(this, 0, *name))
+    : vptr(lbl_804F3180), name(*name), result((int *)Handle_MakeKey(this, 0, *name))
 {
 }
 
@@ -248,20 +248,20 @@ LoadList::LoadList()
     fn_8023E2FC(this, (char *)this + 0x1C, 0, 0);
 }
 
-extern "C" void fn_8042A780(void *self, int inChrg);
+extern "C" void RefBase_Destroy(void *self, int inChrg);
 
 extern "C" void fn_80433C30(register void *self, register int inChrg)
 {
-    fn_8042A780(self, inChrg);
+    RefBase_Destroy(self, inChrg);
 }
 
 extern "C" char lbl_804F3218[];
 extern "C" char lbl_804F31F8[];
-extern "C" void fn_8042A744(void *self);
+extern "C" void RefBase_Init(void *self);
 
 LinkBase::LinkBase()
 {
-    fn_8042A744(this);
+    RefBase_Init(this);
     *(const void **)((char *)this + 0x4) = lbl_804F3218;
 }
 

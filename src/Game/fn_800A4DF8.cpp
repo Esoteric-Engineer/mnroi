@@ -165,24 +165,24 @@ extern int lbl_8066B9C8;
 extern int lbl_8066B9CC;
 char *strncpy(char *dst, const char *src, unsigned n);
 void *memset(void *dst, int c, unsigned n);
-void fn_801B4094(char *path, const char *ext);
-void *fn_801A8368(const char *path, const char *mode, int flags);
+void Path_SetExt(char *path, const char *ext);
+void *stdFile_OpenByType(const char *path, const char *mode, int flags);
 void fn_801A953C(void *file);
 int stdFile_Read(void *buf, int size, int n, void *file);
-void *fn_801AC988(int size, const char *tag, int line, int x);
-void *fn_801AC9EC(unsigned size, const char *tag, int line, int align, int a, int b);
-void fn_801ACC0C(void *p);
+void *Mem_Alloc(int size, const char *tag, int line, int x);
+void *Mem_AllocEx(unsigned size, const char *tag, int line, int align, int a, int b);
+void Mem_Free(void *p);
 int fn_800FCF50(const char *name);
 int fn_800A7208(Scene *scene, void *file);
 int fn_800A7A0C(Scene *scene, void *file);
 int fn_800A82B8(Scene *scene);
-void fn_804306D8(Vec4 *out, void *in);
-void fn_8042FC74(void *v);
-void fn_8042DCC0(void *m);
+void Vector_ToPoint4(Vec4 *out, void *in);
+void ByteSwap32x4(void *v);
+void Matrix_Identity(void *m);
 void Vector_Copy(void *dst, void *src);
 int fn_8004DD38(Level *lv, void *pos);
 void fn_8044517C(unsigned int *p);
-void fn_801B4038(char *s);
+void Path_StripExt(char *s);
 Model *fn_801A1A84(char *name);
 void fn_801A5E3C(Model *m, int a);
 int fn_8019DB94(Model *m, int v);
@@ -202,7 +202,7 @@ void fn_801A646C(void *p, int flag);
 void fn_8019A51C(void *anim);
 void fn_800B3E68(Level *lv, void *rec);
 void fn_800B3FD4(Level *lv, void *rec);
-void fn_8042FE08(void *a, void *b, float t);
+void Vector_AddScaledTo(void *a, void *b, float t);
 void fn_8021B1A0(void *p, int a, float x, float y, void *q);
 extern char lbl_80594E00[];
 unsigned int fn_801A8CE0(void *file);
@@ -248,8 +248,8 @@ extern "C" Scene *fn_800A4DF8(const char *name, Level *lv, int a)
     lbl_8066B9C8 = !a ? lbl_8066B9CC : -1;
     strncpy(path, name, 0x20);
     path[0x1F] = 0;
-    fn_801B4094(path, "NSD");
-    file = fn_801A8368(path, "rb", 8);
+    Path_SetExt(path, "NSD");
+    file = stdFile_OpenByType(path, "rb", 8);
     if (!file) {
         return 0;
     }
@@ -267,7 +267,7 @@ extern "C" Scene *fn_800A4DF8(const char *name, Level *lv, int a)
         goto fail;
     }
 
-    scene = (Scene *)fn_801AC988(0x1A0, "Game:Scene:tScene", 0xCD, 1);
+    scene = (Scene *)Mem_Alloc(0x1A0, "Game:Scene:tScene", 0xCD, 1);
     if (!scene) {
         goto nomem;
     }
@@ -317,10 +317,10 @@ extern "C" Scene *fn_800A4DF8(const char *name, Level *lv, int a)
             if (lv->f10) {
                 lv->f4 -= (lv->f10 * 0x50 + 0x1F) & ~0x1F;
             }
-            fn_801ACC0C(lv->f13C);
+            Mem_Free(lv->f13C);
         }
         lv->f10 = n1;
-        lv->f13C = (PlayerStart *)fn_801AC9EC(lv->f10 * 0x50, "Game:Scene:tPlayerStart", 0x11D, 2, 0x10, 0);
+        lv->f13C = (PlayerStart *)Mem_AllocEx(lv->f10 * 0x50, "Game:Scene:tPlayerStart", 0x11D, 2, 0x10, 0);
         if (!lv->f13C) {
             goto nomem;
         }
@@ -345,18 +345,18 @@ extern "C" Scene *fn_800A4DF8(const char *name, Level *lv, int a)
             if (stdFile_Read(&rec, 0x3C, 1, file) != 1) {
                 goto readerr;
             }
-            fn_804306D8(&v0, rec.f4);
-            fn_804306D8(&v1, rec.f10);
-            fn_804306D8(&v2, rec.f1C);
-            fn_804306D8(&v3, rec.f28);
-            fn_8042FC74(&v0);
-            fn_8042FC74(&v1);
-            fn_8042FC74(&v2);
-            fn_8042FC74(&v3);
+            Vector_ToPoint4(&v0, rec.f4);
+            Vector_ToPoint4(&v1, rec.f10);
+            Vector_ToPoint4(&v2, rec.f1C);
+            Vector_ToPoint4(&v3, rec.f28);
+            ByteSwap32x4(&v0);
+            ByteSwap32x4(&v1);
+            ByteSwap32x4(&v2);
+            ByteSwap32x4(&v3);
             rec.f34 = SWAP32(rec.f34);
             rec.f38 = SWAP32(rec.f38);
             rec.f0 = SWAP32(rec.f0);
-            fn_8042DCC0(e->f10);
+            Matrix_Identity(e->f10);
             Vector_Copy(e->f10, &v0);
             Vector_Copy(e->f20, &v1);
             Vector_Copy(e->f30, &v2);
@@ -377,10 +377,10 @@ extern "C" Scene *fn_800A4DF8(const char *name, Level *lv, int a)
                 if (lv->f14) {
                     lv->f4 -= (lv->f14 * 0x54 + 0x1F) & ~0x1F;
                 }
-                fn_801ACC0C(lv->f140);
+                Mem_Free(lv->f140);
             }
             lv->f14 = n2;
-            lv->f140 = (InterestSpot *)fn_801AC988(lv->f14 * 0x54, "Game:Scene:tInterestSpot", 0x15D, 1);
+            lv->f140 = (InterestSpot *)Mem_Alloc(lv->f14 * 0x54, "Game:Scene:tInterestSpot", 0x15D, 1);
             if (!lv->f140) {
                 goto nomem;
             }
@@ -409,10 +409,10 @@ extern "C" Scene *fn_800A4DF8(const char *name, Level *lv, int a)
                 if (lv->f18) {
                     lv->f4 -= (lv->f18 * 0x50 + 0x1F) & ~0x1F;
                 }
-                fn_801ACC0C(lv->f144);
+                Mem_Free(lv->f144);
             }
             lv->f18 = n3;
-            lv->f144 = (Spot3 *)fn_801AC988(lv->f18 * 0x50, "Game:Scene:tPlayerStart", 0x18C, 2);
+            lv->f144 = (Spot3 *)Mem_Alloc(lv->f18 * 0x50, "Game:Scene:tPlayerStart", 0x18C, 2);
             if (!lv->f144) {
                 goto nomem;
             }
@@ -426,9 +426,9 @@ extern "C" Scene *fn_800A4DF8(const char *name, Level *lv, int a)
         }
 
         stdFile_Read(scene->f118, 1, 0x20, file);
-        fn_801B4038(scene->f118);
+        Path_StripExt(scene->f118);
         stdFile_Read(scene->f13C, 1, 0x20, file);
-        fn_801B4038(scene->f13C);
+        Path_StripExt(scene->f13C);
         stdFile_Read(&scene->f114, 4, 1, file);
         stdFile_Read(&scene->f138, 4, 1, file);
         stdFile_Read(&scene->f15C, 4, 1, file);
@@ -444,7 +444,7 @@ extern "C" Scene *fn_800A4DF8(const char *name, Level *lv, int a)
         stdFile_Read(&scene->fC0, 4, 1, file);
         stdFile_Read(&scene->fC4, 4, 1, file);
         scene->f70 = SWAP32(scene->f70);
-        fn_8042FC74(scene->f80);
+        ByteSwap32x4(scene->f80);
         SWAPF(scene->f90);
         SWAPF(scene->f94);
         SWAPF(scene->fC0);
@@ -479,8 +479,8 @@ extern "C" Scene *fn_800A4DF8(const char *name, Level *lv, int a)
 
                 stdFile_Read(fn_8042FB28(&pos), 0x10, 1, file);
                 stdFile_Read(fn_8042FB28(&rot), 0x10, 1, file);
-                fn_8042FC74(&pos);
-                fn_8042FC74(&rot);
+                ByteSwap32x4(&pos);
+                ByteSwap32x4(&rot);
                 fn_8044513C(scene->fD4, &rot);
                 Vector_Copy(scene->f104, &pos);
             }
@@ -501,13 +501,13 @@ extern "C" Scene *fn_800A4DF8(const char *name, Level *lv, int a)
         float fb;
 
         stdFile_Read(fn_8042FB28(&vb), 0x10, 1, file);
-        fn_8042FC74(&vb);
+        ByteSwap32x4(&vb);
         stdFile_Read(fn_8042FB28(&va), 0x10, 1, file);
-        fn_8042FC74(&va);
+        ByteSwap32x4(&va);
         stdFile_Read(fn_8042FB28(&vd), 0x10, 1, file);
-        fn_8042FC74(&vd);
+        ByteSwap32x4(&vd);
         stdFile_Read(fn_8042FB28(&vc), 0x10, 1, file);
-        fn_8042FC74(&vc);
+        ByteSwap32x4(&vc);
         stdFile_Read(&unused, 4, 1, file);
         SWAPF(unused);
         stdFile_Read(&scene->fC0, 4, 1, file);
@@ -515,7 +515,7 @@ extern "C" Scene *fn_800A4DF8(const char *name, Level *lv, int a)
         stdFile_Read(&scene->f70, 4, 1, file);
         scene->f70 = SWAP32(scene->f70);
         stdFile_Read(scene->f80, 0x10, 1, file);
-        fn_8042FC74(scene->f80);
+        ByteSwap32x4(scene->f80);
         stdFile_Read(&scene->f90, 4, 1, file);
         SWAPF(scene->f90);
         stdFile_Read(&scene->f94, 4, 1, file);
@@ -546,9 +546,9 @@ extern "C" Scene *fn_800A4DF8(const char *name, Level *lv, int a)
             }
         }
         stdFile_Read(fn_8042FB28(&pos), 0x10, 1, file);
-        fn_8042FC74(&pos);
+        ByteSwap32x4(&pos);
         stdFile_Read(fn_8042FB28(&rot), 0x10, 1, file);
-        fn_8042FC74(&rot);
+        ByteSwap32x4(&rot);
         if (fn_80430D90(scene)) {
             fn_8044513C(scene->fD4, &rot);
             Vector_Copy(scene->f104, &pos);
@@ -598,7 +598,7 @@ extern "C" void fn_800A6B28(register Scene *self)
         }
     }
     if (self->f194) {
-        fn_801ACC0C(self->f194);
+        Mem_Free(self->f194);
     }
     if (self->fCC) {
         fn_8019E364(self->fCC);
@@ -613,7 +613,7 @@ extern "C" void fn_800A6B28(register Scene *self)
         }
     }
     if (self->f16C) {
-        fn_801ACC0C(self->f16C);
+        Mem_Free(self->f16C);
     }
     for (i = 0; i < self->f160; i++) {
         if (self->f198) {
@@ -621,7 +621,7 @@ extern "C" void fn_800A6B28(register Scene *self)
         }
     }
     if (self->f164) {
-        fn_801ACC0C(self->f164);
+        Mem_Free(self->f164);
     }
     if (self->f198) {
         self->f198->f4 -= 0x1A0;
@@ -629,7 +629,7 @@ extern "C" void fn_800A6B28(register Scene *self)
         self->f198->f4 -= (self->f160 * 0x30 + 0x1F) & ~0x1F;
         self->f198->f4 -= (self->f168 * 0x50 + 0x1F) & ~0x1F;
     }
-    fn_801ACC0C(self);
+    Mem_Free(self);
 }
 
 __asm__(".section .rodata\n\t.float 0.0\n\t.float 1.0\n\t.text"); // 0x8048B590: orphan words no code loads
@@ -649,7 +649,7 @@ extern "C" void fn_800A6E58(register Scene *self, float dt)
     if (d != 0.0f) {
         self->f90 += d * self->fB0;
         self->f94 += d * self->fB4;
-        fn_8042FE08(self->f80, self->fA0, d);
+        Vector_AddScaledTo(self->f80, self->fA0, d);
         fn_8021B1A0(lbl_80594E00, self->f70, self->f90, self->f94, self->f80);
     }
 }
@@ -760,7 +760,7 @@ extern "C" int fn_800A7208(register Scene *self, void *file)
         return 1;
     }
     self->f6C = fn_800AFEC0();
-    self->f194 = (EntV **)fn_801AC988(count * 4, "Game:Scene:Objects", 0x3AD, 2);
+    self->f194 = (EntV **)Mem_Alloc(count * 4, "Game:Scene:Objects", 0x3AD, 2);
     memset(self->f194, 0, count * 4);
     self->f198->f4 += (count * 4 + 0x1F) & ~0x1F;
     for (i = 0; i < count; i++) {
@@ -883,7 +883,7 @@ extern "C" int fn_800A7A0C(register Scene *self, void *file)
     }
     self->f160 = SWAP32(self->f160);
     if (self->f160) {
-        self->f164 = (Sector *)fn_801AC988(self->f160 * 0x30, "Game:Scene:Sector", 0x475, 1);
+        self->f164 = (Sector *)Mem_Alloc(self->f160 * 0x30, "Game:Scene:Sector", 0x475, 1);
         memset(self->f164, 0, self->f160 * 0x30);
         self->f198->f4 += (self->f160 * 0x30 + 0x1F) & ~0x1F;
         nsec = 0;
@@ -904,7 +904,7 @@ extern "C" int fn_800A7A0C(register Scene *self, void *file)
                     things[j] = SWAP32(things[j]);
                 }
             }
-            fn_801B4038(rec.name);
+            Path_StripExt(rec.name);
             for (k = 0; k < nsec; k++) {
                 if (!strcmp(self->f164[k].name, rec.name)) {
                     for (m = 0; m < n; m++) {
@@ -939,7 +939,7 @@ extern "C" int fn_800A7A0C(register Scene *self, void *file)
     }
     self->f168 = SWAP32(self->f168);
     if (self->f168) {
-        self->f16C = (char (*)[0x50])fn_801AC988(self->f168 * 0x50, "Game:Scene:tPointSound", 0x4D3, 1);
+        self->f16C = (char (*)[0x50])Mem_Alloc(self->f168 * 0x50, "Game:Scene:tPointSound", 0x4D3, 1);
         self->f198->f4 += (self->f168 * 0x50 + 0x1F) & ~0x1F;
         m = 0;
         for (i = 0; i < self->f168; i++) {
@@ -958,7 +958,7 @@ extern "C" int fn_800A7A0C(register Scene *self, void *file)
                     things[j] = SWAP32(things[j]);
                 }
             }
-            fn_801B4038(snd.name);
+            Path_StripExt(snd.name);
         }
         self->f168 = m;
     }
@@ -1059,7 +1059,7 @@ extern "C" int fn_800A85F8(register EntV *e, register void *file)
     }
     e->f144 = SWAP32(e->f144);
     if (e->f144) {
-        e->f148 = (ThingFrame *)fn_801AC988(e->f144 * 0x30, "Game:Scene:tThingFrame", 0x5B8, 1);
+        e->f148 = (ThingFrame *)Mem_Alloc(e->f144 * 0x30, "Game:Scene:tThingFrame", 0x5B8, 1);
         if (!e->f148) {
             return 0;
         }
@@ -1068,8 +1068,8 @@ extern "C" int fn_800A85F8(register EntV *e, register void *file)
         }
         for (i = 0; i < e->f144; i++) {
             f = e->f148 + i;
-            fn_8042FC74(f->f0);
-            fn_8042FC74(f->f10);
+            ByteSwap32x4(f->f0);
+            ByteSwap32x4(f->f10);
             f->f20 = SWAP16(f->f20);
         }
     }
@@ -1165,7 +1165,7 @@ extern "C" int fn_800A8A30(register EntV *e, register void *file)
     } else {
         return 1;
     }
-    *slot = (CamRegion *)fn_801AC988(0x1C, "Game:Scene:tCameraRegionData", 0x63A, 1);
+    *slot = (CamRegion *)Mem_Alloc(0x1C, "Game:Scene:tCameraRegionData", 0x63A, 1);
     if (!*slot) {
         return 0;
     }
@@ -1185,15 +1185,15 @@ extern "C" int fn_800A8A30(register EntV *e, register void *file)
     stdFile_Read(&r->fC, 4, 1, file);
     r->fC = SWAP32(r->fC);
     if (r->fC) {
-        r->f8 = (CamFrame *)fn_801AC988(r->fC * 0x60, "Game:Scene:tCameraFrameData", 0x65A, 1);
+        r->f8 = (CamFrame *)Mem_Alloc(r->fC * 0x60, "Game:Scene:tCameraFrameData", 0x65A, 1);
         stdFile_Read(r->f8, 0x60, r->fC, file);
         for (i = 0; i < r->fC; i++) {
             f = r->f8 + i;
             SWAPF(f->f8);
             SWAPF(f->f30);
             f->f4 = SWAP32(f->f4);
-            fn_8042FC74(f->f20);
-            fn_8042FC74(f->f10);
+            ByteSwap32x4(f->f20);
+            ByteSwap32x4(f->f10);
         }
     } else {
         r->f8 = 0;

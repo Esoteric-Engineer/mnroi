@@ -15,10 +15,10 @@ inline int sn_return_decl(int a) { return a; }
 extern "C" {
 double __ieee754_sqrt(double x);
 float fn_80441B0C(Vector *a, Vector *b);
-void fn_8042A7D8(float deg, float *s, float *c);
+void Math_SinCosDeg(float deg, float *s, float *c);
 float *fn_8042FB28(Vector *v);
 float fn_801BE5A8(float y, float x, int deg);
-float fn_801BDB9C(float v);
+float Math_WrapAngle180(float v);
 
 int fn_801BC9DC(Vector *from, Vector *to, float angle, float g, float *speed)
 {
@@ -28,7 +28,7 @@ int fn_801BC9DC(Vector *from, Vector *to, float angle, float g, float *speed)
     float c;
     float t;
 
-    fn_8042A7D8(angle, &s, &c);
+    Math_SinCosDeg(angle, &s, &c);
     t = g * 0.5f * d / (c * s) * (1.0f / (1.0f - h * c / (d * s)));
     if (t < 0.0f) {
         return 0;
@@ -40,7 +40,7 @@ int fn_801BC9DC(Vector *from, Vector *to, float angle, float g, float *speed)
     return 1;
 }
 
-int fn_801BCB08(Vector *from, Vector *to, float v, float g, float *lo, float *hi)
+int Math_LaunchAngles(Vector *from, Vector *to, float v, float g, float *lo, float *hi)
 {
     float d = fn_80441B0C(to, from);
     float h = to->z - from->z;
@@ -59,9 +59,9 @@ int fn_801BCB08(Vector *from, Vector *to, float v, float g, float *lo, float *hi
     r = __ieee754_sqrt(disc);
     a = v2 * (-d + r);
     den = ng * d2;
-    *lo = fn_801BDB9C(fn_801BE5A8(a, den, 1));
+    *lo = Math_WrapAngle180(fn_801BE5A8(a, den, 1));
     b = v2 * (-d - r);
-    *hi = fn_801BDB9C(fn_801BE5A8(b, den, 1));
+    *hi = Math_WrapAngle180(fn_801BE5A8(b, den, 1));
     return 1;
 }
 

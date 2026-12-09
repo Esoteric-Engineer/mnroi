@@ -6,11 +6,11 @@ extern void *lbl_8066C6C0;           // the "stdBitmap" registry
 extern int lbl_8066C6C4;
 extern unsigned int lbl_8066C6CC;    // entries in lbl_80593C70
 extern void *lbl_80593C70[32];
-void *fn_801B4284(int hint, char *name);
+void *Hashtable_Create(int hint, char *name);
 
 void fn_801B2620(void)
 {
-    lbl_8066C6C0 = fn_801B4284(0x22D, "stdBitmap");
+    lbl_8066C6C0 = Hashtable_Create(0x22D, "stdBitmap");
     lbl_8066C6C4 = 0;
 }
 

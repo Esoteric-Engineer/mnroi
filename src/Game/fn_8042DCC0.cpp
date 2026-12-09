@@ -14,10 +14,10 @@ struct Vector
 
 extern "C" {
 void *memset(void *dst, int value, unsigned int n);
-void fn_8042A7D8(float deg, float *s, float *c);
-void fn_8042E438(Matrix *dst, const Matrix *src);
+void Math_SinCosDeg(float deg, float *s, float *c);
+void Matrix_Copy(Matrix *dst, const Matrix *src);
 
-void fn_8042DCC0(register Matrix *self)
+void Matrix_Identity(register Matrix *self)
 {
     memset(self, 0, 0x40);
     self->m[0][0] = 1.0f;
@@ -29,9 +29,9 @@ void fn_8042DCC0(register Matrix *self)
 void fn_8042DD30(register Matrix *m, register const Vector *e)
 {
     float cx, sx, cz, sz, cy, sy;
-    fn_8042A7D8(e->x, &sx, &cx);
-    fn_8042A7D8(e->z, &sz, &cz);
-    fn_8042A7D8(e->y, &sy, &cy);
+    Math_SinCosDeg(e->x, &sx, &cx);
+    Math_SinCosDeg(e->z, &sz, &cz);
+    Math_SinCosDeg(e->y, &sy, &cy);
     float sxsz = sx * sz;
     float sxcz = sx * cz;
     float cxsz = cx * sz;
@@ -58,7 +58,7 @@ void fn_8042DEE8(register Matrix *self, register const Matrix *b)
 {
     Matrix tmp;
     Matrix *t = &tmp;
-    fn_8042E438(t, self);
+    Matrix_Copy(t, self);
     self->m[0][0] = b->m[0][0] * t->m[0][0] + b->m[1][0] * t->m[0][1] + b->m[2][0] * t->m[0][2] + b->m[3][0] * t->m[0][3];
     self->m[0][1] = b->m[0][1] * t->m[0][0] + b->m[1][1] * t->m[0][1] + b->m[2][1] * t->m[0][2] + b->m[3][1] * t->m[0][3];
     self->m[0][2] = b->m[0][2] * t->m[0][0] + b->m[1][2] * t->m[0][1] + b->m[2][2] * t->m[0][2] + b->m[3][2] * t->m[0][3];

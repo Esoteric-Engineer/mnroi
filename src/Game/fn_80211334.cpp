@@ -8,7 +8,7 @@ struct cScript {
 };
 
 struct cRingOut : cScript { // 0x2C
-    int player; // +0x28, passed to fn_80443D44 and fn_80428EEC
+    int player; // +0x28, passed to fn_80443D44 and HandleList_Invoke
     cRingOut() __asm__("fn_80469BD4");
 };
 
@@ -24,7 +24,7 @@ extern "C" {
 
 Sub *fn_80443D44(void *g, int player);
 void fn_80093D48(void *g, Sub *p, int a, int b);
-void fn_80428EEC(void *p, int player);
+void HandleList_Invoke(void *p, int player);
 
 cScript *fn_80211334(register cRingOut *self)
 {
@@ -33,7 +33,7 @@ cScript *fn_80211334(register cRingOut *self)
 
 void fn_80211388(register cRingOut *self, float a, int b, int c) // slot 54
 {
-    fn_80428EEC(lbl_80571F7C, self->player);
+    HandleList_Invoke(lbl_80571F7C, self->player);
 }
 
 void fn_802113D4(register cRingOut *self, int a, int kind, int c, float x, float y, float z) // slot 51

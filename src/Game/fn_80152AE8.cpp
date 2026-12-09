@@ -94,7 +94,7 @@ int fn_8015E97C(float chance);
 void *AI_GetBrain(void *ai);
 int fn_80151AF8(void *brain, int id);
 extern char lbl_80593BE8[];
-unsigned int fn_8042EFF8(void *clock);
+unsigned int Clock_GetGameMs(void *clock);
 void fn_80464208(void *ai, unsigned int t);
 void fn_80464290(void *ai, unsigned int t);
 int fn_80464230(void *ai);
@@ -140,7 +140,7 @@ float fn_8014B824(char *mover);
 int fn_8015F07C(void *ai);
 int fn_80085300(void *actor, Vec *node, float a, float b, float *out);
 int fn_800CE4D0(void *ctl);
-float fn_8042CE28(unsigned int n);
+float Math_IntToFloat(unsigned int n);
 float fn_80464094(void *ai);
 void fn_801513D8(void *brain, int len);
 void AI_SetTaskDone(Self *task, int done);
@@ -175,9 +175,9 @@ int fn_8015F4A4(void *ai, float f);
 int fn_800865E4(void *actor);
 int fn_8015F6CC(void *ai, Vector *out);
 void Vector_Copy(Vector *dst, Vec *src);
-void fn_8042D8A8(Vector *dst, Vector *src);
-float fn_8042EBF4(Vector *a, Vector *b);
-float fn_8042EC54(Vector *v);
+void Vector_SubFrom(Vector *dst, Vector *src);
+float Vector_Dot(Vector *a, Vector *b);
+float Vector_NormalizeLen(Vector *v);
 int fn_800866C0(void *actor);
 unsigned int fn_8015EA6C(int n, float *w);
 int fn_800B24AC(Ent &e);
@@ -270,8 +270,8 @@ extern "C" int Task_Search_Update(register Self *self)
             int n = fn_801500C4(AI_GetTargetList(self->ai));
             if (n > 2 && fn_8015EC1C((fn_80461F94(self->ai) + fn_8046439C(self->ai)) / 2.0f)) {
                 if (fn_80151AF8(AI_GetBrain(self->ai), 4)) {
-                    fn_80464290(self->ai, fn_8042EFF8(lbl_80593BE8) - 1);
-                    fn_80464208(self->ai, fn_8042EFF8(lbl_80593BE8) - 1);
+                    fn_80464290(self->ai, Clock_GetGameMs(lbl_80593BE8) - 1);
+                    fn_80464208(self->ai, Clock_GetGameMs(lbl_80593BE8) - 1);
                     fn_8015105C(AI_GetBrain(self->ai), 4);
                     return 1;
                 }
@@ -318,7 +318,7 @@ extern "C" int Task_Search_Update(register Self *self)
                 if (AI_TestCondition(self->ai, 0xb) && fn_80464230(self->ai) && !busy) {
                     fn_8015105C(self->brain, 4);
                     int wait = fn_8015EA18(4) * 100 * (int)(100.0f - fn_80461F94(self->ai)) + 7500;
-                    fn_80464208(self->ai, fn_8042EFF8(lbl_80593BE8) + wait);
+                    fn_80464208(self->ai, Clock_GetGameMs(lbl_80593BE8) + wait);
                     return 1;
                 }
             }
@@ -331,7 +331,7 @@ extern "C" int Task_Search_Update(register Self *self)
                     && fn_8015EE34(self->ai, fn_80134870(self->ai)) && fn_801500C4(AI_GetTargetList(self->ai)) > 0.0f) {
                     fn_8015105C(self->brain, 5);
                     int wait = fn_8015EA18(4) * 100 * (int)(100.0f - fn_8046439C(self->ai)) + 10000;
-                    fn_80464290(self->ai, fn_8042EFF8(lbl_80593BE8) + wait);
+                    fn_80464290(self->ai, Clock_GetGameMs(lbl_80593BE8) + wait);
                     return 1;
                 }
             }
@@ -465,7 +465,7 @@ extern "C" int Task_Search_Update(register Self *self)
                 AI_EnableBehavior(self->ai, 0xe);
             } else if (fn_80134870(self->ai)) {
                 if (!AI_HasMoverPath(AI_GetMover(self->ai)) || fn_8015E97C(1.0f))
-                    fn_80464208(self->ai, fn_8042EFF8(lbl_80593BE8));
+                    fn_80464208(self->ai, Clock_GetGameMs(lbl_80593BE8));
             }
         } else if (fn_80134870(self->ai) && fn_8015F07C(self->ai)) {
             float out;
@@ -512,7 +512,7 @@ extern "C" int Task_Melee_Enter(register Self *self)
     AI_EnableBehavior(self->ai, 8);
     unsigned int n = 1500;
     n += fn_8015EA18(1500);
-    float len = fn_8042CE28(n);
+    float len = Math_IntToFloat(n);
     len = 1.0f - fn_80461EE4(self->ai) / 100.0f >= 0.25f
         ? (1.0f - fn_80461EE4(self->ai) / 100.0f <= 1.0f ? (1.0f - fn_80461EE4(self->ai) / 100.0f) * len : len)
         : len * 0.25f;
@@ -731,7 +731,7 @@ extern "C" int Task_Melee_Update(register Self *self)
                 float dist = fn_8015E64C(self->ai);
                 int inRange = dist > fn_800B1884(*AI_GetEntity(self->ai), 0xd3)
                     && dist < fn_800B1884(*AI_GetEntity(self->ai), 0xd4);
-                float dot = fn_8042EBF4(&face, &dir);
+                float dot = Vector_Dot(&face, &dir);
                 if (AI_TestCondition(self->ai, 0x3d) || dot < 0.66f || !inRange)
                     w[6] = 0.0f;
                 if (AI_TestCondition(self->ai, 0x40)) {
@@ -795,8 +795,8 @@ extern "C" int Task_Melee_Update(register Self *self)
                     to.z += 1.0f;
                     Vector ray;
                     Vector_Copy(&ray, (Vec *)&to);
-                    fn_8042D8A8(&ray, &from);
-                    float len = fn_8042EC54(&ray);
+                    Vector_SubFrom(&ray, &from);
+                    float len = Vector_NormalizeLen(&ray);
                     len -= 1.0f;
                     if (len < 0.0f)
                         len = 0.0f;
@@ -850,7 +850,7 @@ extern "C" int Task_Melee_Update(register Self *self)
                     break;
                 }
                 n += fn_8015EA18(1500);
-                float t = fn_8042CE28(n);
+                float t = Math_IntToFloat(n);
                 t = 1.0f - fn_80461EE4(self->ai) / 100.0f >= 0.25f
                     ? (1.0f - fn_80461EE4(self->ai) / 100.0f <= 1.0f ? (1.0f - fn_80461EE4(self->ai) / 100.0f) * t : t)
                     : t * 0.25f;
@@ -988,8 +988,8 @@ struct BodyD : Body { // matching_notes 44
 extern "C" {
 Body *fn_80134870B(void *ai) __asm__("fn_80134870");
 BodyD *fn_80442080B(void *ai) __asm__("AI_GetEntity");
-void fn_8042D8A8V(Vector *dst, Vec *src) __asm__("fn_8042D8A8");
-float fn_8042EBF4V(Vector *a, Vec *b) __asm__("fn_8042EBF4");
+void fn_8042D8A8V(Vector *dst, Vec *src) __asm__("Vector_SubFrom");
+float fn_8042EBF4V(Vector *a, Vec *b) __asm__("Vector_Dot");
 int fn_8004A9CCV(Vector *from, Vector *dir, float len, int a, int b, int c, int d, int e, int f) __asm__("fn_8004A9CC");
 int fn_8008618C(void *actor);
 }
@@ -1061,7 +1061,7 @@ extern "C" int Task_Ranged_Update(register RangedTask *self)
             Vector dir;
             fn_80134870B(self->ai)->s5(&dir, 0);
             fn_8042D8A8V(&dir, fn_800B1724(*AI_GetEntity(self->ai)));
-            float len = fn_8042EC54(&dir);
+            float len = Vector_NormalizeLen(&dir);
             float dot = fn_8042EBF4V(&dir, fn_800B1750(*AI_GetEntity(self->ai)));
             float ext = MAX(ABS(fn_80134870B(self->ai)->f60 - fn_80134870B(self->ai)->f50),
                             ABS(fn_80134870B(self->ai)->f64 - fn_80134870B(self->ai)->f54));
@@ -1107,7 +1107,7 @@ extern "C" int Task_Ranged_Update(register RangedTask *self)
                 return 1;
             }
             n += fn_8015EA18(1500);
-            float t = fn_8042CE28(n);
+            float t = Math_IntToFloat(n);
             t = 1.0f - fn_80461EE4(self->ai) / 100.0f >= 0.25f
                 ? (1.0f - fn_80461EE4(self->ai) / 100.0f <= 1.0f ? (1.0f - fn_80461EE4(self->ai) / 100.0f) * t : t)
                 : t * 0.25f;
@@ -1133,7 +1133,7 @@ extern "C" int Task_Ranged_Update(register RangedTask *self)
             Vector dir;
             fn_80134870B(self->ai)->s5(&dir, 0);
             fn_8042D8A8V(&dir, fn_800B1724(*AI_GetEntity(self->ai)));
-            float len = fn_8042EC54(&dir);
+            float len = Vector_NormalizeLen(&dir);
             float dot = fn_8042EBF4V(&dir, fn_800B1750(*AI_GetEntity(self->ai)));
             float ext = MAX(ABS(fn_80134870B(self->ai)->f60 - fn_80134870B(self->ai)->f50),
                             ABS(fn_80134870B(self->ai)->f64 - fn_80134870B(self->ai)->f54));
@@ -1484,9 +1484,9 @@ extern "C" int Task_CarryThrowable_Exit(register Self *self)
 {
     AI_DisableBehavior(self->ai, 0x10);
     int wait = fn_8015EA18(4) * 100 * (int)(100.0f - fn_8046439C(self->ai)) + 10000;
-    fn_80464290(self->ai, fn_8042EFF8(lbl_80593BE8) + wait);
+    fn_80464290(self->ai, Clock_GetGameMs(lbl_80593BE8) + wait);
     wait = fn_8015EA18(4) * 100 * (int)(100.0f - fn_80461F94(self->ai)) + 7500;
-    fn_80464208(self->ai, fn_8042EFF8(lbl_80593BE8) + wait);
+    fn_80464208(self->ai, Clock_GetGameMs(lbl_80593BE8) + wait);
     fn_80464040(AI_GetMover(self->ai), 0);
     if (fn_800CDA20(*AI_GetActor(self->ai)))
         fn_800F8B90(AI_GetActor(self->ai));
@@ -1614,9 +1614,9 @@ extern "C" int Task_Wielding_Exit(register Self *self)
     AI_DisableBehavior(self->ai, 0x10);
     AI_DisableBehavior(self->ai, 8);
     int wait = fn_8015EA18(4) * 100 * (int)(100.0f - fn_8046439C(self->ai)) + 10000;
-    fn_80464290(self->ai, fn_8042EFF8(lbl_80593BE8) + wait);
+    fn_80464290(self->ai, Clock_GetGameMs(lbl_80593BE8) + wait);
     wait = fn_8015EA18(4) * 100 * (int)(100.0f - fn_80461F94(self->ai)) + 7500;
-    fn_80464208(self->ai, fn_8042EFF8(lbl_80593BE8) + wait);
+    fn_80464208(self->ai, Clock_GetGameMs(lbl_80593BE8) + wait);
     return 1;
 }
 
@@ -1798,7 +1798,7 @@ struct MoveTo : Self {
 
 extern "C" {
 float fn_8015E580V(Vec *a, Vector *b) __asm__("fn_8015E580");
-float fn_804290F8(Vec *a, Vector *b);
+float Vector_Distance(Vec *a, Vector *b);
 void fn_80135668(void *ai, int on);
 int AI_GetMoverWaypointIndex(char *mover);
 void fn_80149A6C(int kind, const char *fmt, ...);
@@ -1880,7 +1880,7 @@ extern "C" int Task_MoveTo_Update(register MoveTo *self)
                 AI_DisableBehavior(self->ai, 0x20);
         }
         if (!fn_800861EC(AI_GetEntity(self->ai)))
-            d = fn_804290F8(fn_800B1724(*AI_GetEntity(self->ai)), &self->dest);
+            d = Vector_Distance(fn_800B1724(*AI_GetEntity(self->ai)), &self->dest);
         if (d < 2.0f) {
             AI_SetTaskDone(self, 1);
             int at = AI_GetMoverWaypointIndex(AI_GetMover(self->ai));
@@ -2127,7 +2127,7 @@ extern "C" int Task_GoGetAndThrowAt_Exit(register Self *self)
 
 extern "C" {
 Body *fn_800ACFA8B(int handle) __asm__("fn_800ACFA8");
-float fn_804290F8E(Vec *a, Vec *b) __asm__("fn_804290F8");
+float fn_804290F8E(Vec *a, Vec *b) __asm__("Vector_Distance");
 }
 
 // Walks to the thing (steps 0-1) and picks it up within half its extent (2),
@@ -2303,7 +2303,7 @@ void BitSet_Set(void *set, int v);
 void BitSet_Clear(void *set, int v);
 void fn_800CD6C4(Ctl &c, int on);
 void fn_800BD3A8(void *ctl, int v);
-void fn_80429038V(Vector *out, Vec *a, Vector *b) __asm__("fn_80429038");
+void fn_80429038V(Vector *out, Vec *a, Vector *b) __asm__("Vector_Sub");
 float fn_800B2670(Ent &e);
 }
 
@@ -2367,7 +2367,7 @@ extern "C" int Task_RangedOnly_Update(register RangedOnly *self)
                 Vector_Copy(&from, fn_800B1724(*AI_GetEntity(self->ai)));
                 from.z += 1.0f;
                 fn_80429038V(&dir, fn_800B1724(*t), &from);
-                float len = fn_8042EC54(&dir);
+                float len = Vector_NormalizeLen(&dir);
                 len -= fn_800B2670(*t);
                 if (!fn_8004A9CCV(&from, &dir, len, 0x8000, 0, fn_800B24AC(*AI_GetEntity(self->ai)),
                                   fn_800B1CC8(*AI_GetEntity(self->ai)), 0, 3))
@@ -2387,7 +2387,7 @@ extern "C" {
 void *fn_80444904(void *link, int i);
 void *fn_80444984(void *link, int i);
 Vector *fn_80444688(void *spot);
-void fn_80428FE0(Vector *dst, Vector *a, Vector *b);
+void Vector_Add(Vector *dst, Vector *a, Vector *b);
 void fn_80435530(Vector *v, float s);
 void fn_804640E8(void *ai, Vector *v);
 void fn_80135F94(void *ai);
@@ -2410,7 +2410,7 @@ extern "C" int Task_ClimbAttack_Enter(register Self *self)
     void *link = fn_8014630C(fn_8013726C(self->ai), fn_800B1724(*AI_GetEntity(self->ai)));
     if (link) {
         Vector mid;
-        fn_80428FE0(&mid, fn_80444688(fn_80444904(link, 0)), fn_80444688(fn_80444984(link, 0)));
+        Vector_Add(&mid, fn_80444688(fn_80444904(link, 0)), fn_80444688(fn_80444984(link, 0)));
         fn_80435530(&mid, 0.5f);
         fn_804640E8(self->ai, &mid);
         fn_80442414((TaskBase *)self, 1);

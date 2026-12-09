@@ -12,11 +12,11 @@ inline int sn_return_decl(int a) { return a; }
 extern "C" {
 double __ieee754_sqrt(double x);
 double fn_8016CBDC(double x);
-float fn_8042CE28(int x);
+float Math_IntToFloat(int x);
 float *fn_8042FB28(Vector *v);
 float *fn_804304CC(Vector *v);
-float fn_8042EBF4(Vector *a, Vector *b);
-void fn_80429090(Vector *out, Vector *a, Vector *b, float s);
+float Vector_Dot(Vector *a, Vector *b);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
 extern float lbl_804D3A24[];
 
 float fn_801BD9C4(float x, int n)
@@ -29,7 +29,7 @@ float fn_801BD9C4(float x, int n)
     return r;
 }
 
-float fn_801BDA3C(float a)
+float Math_WrapAngle360(float a)
 {
     float n;
     float k;
@@ -56,9 +56,9 @@ float fn_801BDA3C(float a)
     return r;
 }
 
-float fn_801BDB9C(float a)
+float Math_WrapAngle180(float a)
 {
-    float r = fn_801BDA3C(a);
+    float r = Math_WrapAngle360(a);
     if (r > 180.0f) {
         r = -(360.0f - r);
     }
@@ -81,9 +81,9 @@ void fn_801BDC14(Vector *v)
         fn_8042FB28(v)[2] += 360.0f;
 }
 
-float fn_801BDE20(float a, float b)
+float Math_AngleDiff(float a, float b)
 {
-    float d = fn_801BDA3C(b) - fn_801BDA3C(a);
+    float d = Math_WrapAngle360(b) - Math_WrapAngle360(a);
 
     if (d < 0.0f) {
         if (d >= -180.0f) {
@@ -102,9 +102,9 @@ float fn_801BDE20(float a, float b)
 
 void fn_801BDF18(Vector *out, Vector *a, Vector *b)
 {
-    fn_8042FB28(out)[0] = fn_801BDE20(fn_804304CC(a)[0], fn_804304CC(b)[0]);
-    fn_8042FB28(out)[2] = fn_801BDE20(fn_804304CC(a)[2], fn_804304CC(b)[2]);
-    fn_8042FB28(out)[1] = fn_801BDE20(fn_804304CC(a)[1], fn_804304CC(b)[1]);
+    fn_8042FB28(out)[0] = Math_AngleDiff(fn_804304CC(a)[0], fn_804304CC(b)[0]);
+    fn_8042FB28(out)[2] = Math_AngleDiff(fn_804304CC(a)[2], fn_804304CC(b)[2]);
+    fn_8042FB28(out)[1] = Math_AngleDiff(fn_804304CC(a)[1], fn_804304CC(b)[1]);
 }
 
 float fn_801BE004(float a)
@@ -118,7 +118,7 @@ float fn_801BE004(float a)
     float s0;
     float s1;
 
-    a = fn_801BDA3C(a);
+    a = Math_WrapAngle360(a);
     if (a < 90.0f) {
         q = 0;
     } else if (a < 180.0f) {
@@ -130,7 +130,7 @@ float fn_801BE004(float a)
     }
     f = a * 45.511112f;
     i = f;
-    t = f - fn_8042CE28(i);
+    t = f - Math_IntToFloat(i);
     j = i + 1;
     switch (q) {
     case 0:
@@ -249,12 +249,12 @@ extern "C" float fn_801BE5A8(float y, float x, int signedResult)
 
 extern "C" float fn_801BE840(float a, float target, float step)
 {
-    float cur = fn_801BDA3C(a);
-    float d = fn_801BDE20(cur, target);
+    float cur = Math_WrapAngle360(a);
+    float d = Math_AngleDiff(cur, target);
 
     cur = cur < cur + d ? (cur + step > cur + d ? cur + d : cur + step)
                         : (cur - step < cur + d ? cur + d : cur - step);
-    return fn_801BDA3C(cur);
+    return Math_WrapAngle360(cur);
 }
 
 __asm__(".section .rodata\n"
@@ -272,6 +272,6 @@ extern "C" void fn_801BE948(Vector *v, Vector *out)
 
 extern "C" void fn_801BE9C8(Vector *out, Vector *v, Vector *n)
 {
-    float s = fn_8042EBF4(n, v) * -2.0f;
-    fn_80429090(out, n, v, s);
+    float s = Vector_Dot(n, v) * -2.0f;
+    Vector_AddScaled(out, n, v, s);
 }

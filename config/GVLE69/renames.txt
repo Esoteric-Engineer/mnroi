@@ -8,3 +8,135 @@ fn_801A8B60 stdFile_Read
 
 # Tail inlines
 fn_8042DC84 Vector_Copy
+
+# Memory manager (docs/core.md 4.3)
+fn_801ACC0C Mem_Free
+fn_801AC988 Mem_Alloc
+fn_801AC9EC Mem_AllocEx
+fn_801AD324 Mem_AllocVM
+fn_801ACC44 Mem_FreeVM
+fn_801ACE74 Mem_SetTag
+fn_801ABA48 Mem_Init
+fn_801AD37C Mem_AllocVMAligned
+fn_801ACC7C Mem_Realloc
+
+# File layer, continued
+fn_801A8368 stdFile_OpenByType
+fn_801A8C08 stdFile_Gets
+fn_801A8C84 stdFile_Eof
+fn_801A89C0 stdFile_Load
+fn_801A7C30 stdFile_GetRoot
+fn_801A8E54 stdFile_Printf
+fn_801A8088 stdFile_Exists
+fn_801A7DF0 stdFile_Init
+fn_801A8FC4 stdFile_InitFolders
+fn_801A935C stdFile_MountBig
+
+# Vector: the DOL names the class (__6Vector); the C units take float *
+fn_80429038 Vector_Sub
+fn_8042EBF4 Vector_Dot
+fn_8042F76C Vector_Normalize
+fn_80429090 Vector_AddScaled
+fn_8042EC54 Vector_NormalizeLen
+fn_80428FA8 Vector_Set
+fn_804290F8 Vector_Distance
+fn_8042D854 Vector_AddTo
+fn_804304FC Vector_Lerp
+fn_8042FE08 Vector_AddScaledTo
+fn_8042D8A8 Vector_SubFrom
+fn_8042FDBC Vector_Scale
+fn_8042D80C Vector_Negate
+fn_804310C0 Vector_DistanceFast
+fn_8042F984 Vector_Cross
+fn_80428FE0 Vector_Add
+fn_8042FE6C Vector_Heading
+fn_8042DA10 Vector_TransformPoint
+fn_804306D8 Vector_ToPoint4
+fn_8042F838 Vector_RotateZ
+fn_80430750 Vector_TransformPoint4
+
+# Two- and four-float values, matrices
+fn_8042E438 Matrix_Copy
+fn_8042D768 Float4_Init
+fn_80426A2C Vec2_Init
+fn_8042DCC0 Matrix_Identity
+fn_80426A54 Vec2_Set
+fn_801BC080 Matrix_FromForward
+fn_8042D7D8 Vec2_Copy
+fn_8042DAE0 Matrix_Multiply
+
+# Degree trigonometry, trajectory, geometry
+fn_8042A7D8 Math_SinCosDeg
+fn_8042CE28 Math_IntToFloat
+fn_801BDB9C Math_WrapAngle180
+fn_801BDA3C Math_WrapAngle360
+fn_801BDE20 Math_AngleDiff
+fn_801BCB08 Math_LaunchAngles
+fn_8042A2B8 Math_InvSqrtFast
+fn_801BABC8 Geom_ClosestOnSegment
+
+# Frame clock (docs/core.md 4.8); every call site passes lbl_80593BE8
+fn_8042EFF8 Clock_GetGameMs
+fn_80426A84 Clock_GetGameDelta
+fn_8042E998 Clock_GetRealDelta
+fn_8042E96C Clock_GetRealMs
+fn_8042F024 Clock_GetGameDeltaMs
+fn_801AF754 Clock_PauseGame
+fn_801AFC50 Clock_SetGameScale
+fn_8042D324 Clock_GetSystemMs
+
+# Game:List (docs/core.md 4.4)
+fn_801B5D3C List_Get
+fn_801B6A44 List_Count
+fn_801B6040 List_Add
+fn_801B5BA8 List_Init
+fn_801B5C74 List_Destroy
+fn_801B60F4 List_Clear
+fn_801B6768 List_Remove
+fn_801B6130 List_RemoveAt
+fn_801B686C List_Find
+fn_801B5E38 List_SetCapacity
+fn_801B5CDC List_Notify
+fn_801B6380 List_IndexOf
+fn_801B5D80 List_Grow
+fn_801B5F94 List_SetCount
+
+# Game:Hashtables registry
+fn_801B4628 Hashtable_Add
+fn_801B48AC Hashtable_Find
+fn_801B4284 Hashtable_Create
+fn_801B4938 Hashtable_FindInt
+fn_801B4AA8 Hashtable_Remove
+fn_801B4524 Hashtable_Destroy
+fn_801B4764 Hashtable_AddInt
+fn_801B4B28 Hashtable_RemoveNode
+
+# Paths, strings, pad
+fn_801B4094 Path_SetExt
+fn_801B4038 Path_StripExt
+fn_801B3FBC Path_DefaultExt
+fn_801AA414 Pad_Rumble
+fn_801AA570 Pad_SetCurrent
+fn_801B782C StrTable_Find
+fn_801AA368 Pad_Reset
+fn_801B738C Str_ToLower
+fn_801B741C Str_Hash
+fn_801AA1E8 Pad_Init
+
+# Singletons; Loc from the DOL tag "Loc:Instance"
+fn_80427400 Loc_Instance
+fn_8042D4CC LoadScreen_Instance
+
+# Placeholder class names (the units' headers say so)
+fn_8042F42C TexBinder_Bind
+fn_80428EEC HandleList_Invoke
+fn_8042A400 Handle_MakeKey
+fn_80426E88 Text_SetFont
+fn_8042FC74 ByteSwap32x4
+fn_8042D1E8 HandleList_Invoke2
+fn_80426B04 Image_GetWidth
+fn_80426B54 Image_GetHeight
+fn_8042A744 RefBase_Init
+fn_8042A780 RefBase_Destroy
+fn_8042A350 RefBase_AddRef
+fn_8042A37C RefBase_Release

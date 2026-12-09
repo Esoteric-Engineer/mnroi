@@ -2,7 +2,7 @@
 
 inline int sn_return_decl(int a) { return a; }
 
-extern "C" float fn_8042CE28(register int x)
+extern "C" float Math_IntToFloat(register int x)
 {
     return (float)x;
 }

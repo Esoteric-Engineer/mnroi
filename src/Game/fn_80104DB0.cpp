@@ -10,14 +10,14 @@ public:
 };
 
 extern "C" const char *fn_8012F32C(void *locale, const char *key);
-extern "C" void *fn_80427400();
+extern "C" void *Loc_Instance();
 
 inline int sn_return_decl(int a) { return a; }
 
 String Locale_GetString(String key)
 {
     String text;
-    void *locale = fn_80427400();
+    void *locale = Loc_Instance();
 
     text = fn_8012F32C(locale, key.c_str());
     if (!key.c_str()) {

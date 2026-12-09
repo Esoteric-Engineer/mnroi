@@ -67,7 +67,7 @@ void fn_804677A4(SOA *soa, int inChrg);
 void fn_804677F8(SOA *soa, void *p);
 int fn_80467894(SOA *soa, int a, int b);
 void fn_8023E98C(void);
-void fn_801ACC0C(void *p);
+void Mem_Free(void *p);
 void __builtin_delete(void *p);
 
 SOAWrap *fn_801B6AF0(register SOAWrap *self, const SOABin *table, int n, int arg, int unused)
@@ -103,7 +103,7 @@ SOAWrap *fn_801B6AF0(register SOAWrap *self, const SOABin *table, int n, int arg
 void fn_801B6C68(register SOAWrap *self, int inChrg)
 {
     fn_804677A4(self->soa, 2);
-    fn_801ACC0C(self->soa);
+    Mem_Free(self->soa);
     self->soa = 0;
     if (inChrg & 1)
         __builtin_delete(self);

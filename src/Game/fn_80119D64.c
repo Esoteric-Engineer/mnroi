@@ -30,7 +30,7 @@ extern Record lbl_80497D24[];
 int fn_80432844(State *g);
 int fn_80432870(State *g);
 void fn_8045E8B0(void *self, int a, int b);
-unsigned int fn_8042EFF8(void *obj);
+unsigned int Clock_GetGameMs(void *obj);
 void fn_8011C008(void *obj, int a);
 void fn_8011C410(void *obj, float a);
 void *fn_804326B4(void *table);
@@ -50,7 +50,7 @@ void fn_80119D64(int a)
     lbl_8066BE04 = a;
     fn_8045E8B0(lbl_80568E30, lbl_8066BDF4->cues[a].a, lbl_8066BDF4->cues[a].b);
     if (lbl_8066BDF8 == 0x18 && a == 1) {
-        lbl_8066BE08 = fn_8042EFF8(lbl_80593BE8);
+        lbl_8066BE08 = Clock_GetGameMs(lbl_80593BE8);
     }
 }
 

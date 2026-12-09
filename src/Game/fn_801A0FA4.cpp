@@ -44,10 +44,10 @@ struct NodHeader {
 
 extern "C" {
 int sprintf(char *dst, const char *fmt, ...);
-void *fn_801AC988(unsigned size, const char *tag, int line, int align);
+void *Mem_Alloc(unsigned size, const char *tag, int line, int align);
 void fn_80466054(NodHeader *hdr);
 int stdFile_Read(void *dst, int size, int count, void *file);
-void fn_8042FC74(void *v);
+void ByteSwap32x4(void *v);
 Model *fn_801A05CC(NodHeader *hdr);
 int fn_80220D54(Model *model, void *file, NodHeader *hdr, unsigned int flags);
 int fn_802360C4(void *part);
@@ -74,8 +74,8 @@ extern "C" Instance *fn_801A0FA4(void *file, unsigned int flags)
     hdr.version = SWAP32(hdr.version);
     hdr.nIndices = SWAP32(hdr.nIndices);
     hdr.flags = SWAP32(hdr.flags);
-    fn_8042FC74(&hdr.bounds[0]);
-    fn_8042FC74(&hdr.bounds[4]);
+    ByteSwap32x4(&hdr.bounds[0]);
+    ByteSwap32x4(&hdr.bounds[4]);
     for (i = 0; i <= 3; i++) {
         hdr.pairs[i].b = SWAP32(hdr.pairs[i].b);
         hdr.pairs[i].a = SWAP32(hdr.pairs[i].a);
@@ -100,10 +100,10 @@ extern "C" Instance *fn_801A0FA4(void *file, unsigned int flags)
     n = SWAP32(n);
     model->nPlanes = n;
     if (model->nPlanes) {
-        model->planes = (Plane *)fn_801AC988(model->nPlanes * sizeof(Plane), lbl_8049D458, 0x292, 2);
+        model->planes = (Plane *)Mem_Alloc(model->nPlanes * sizeof(Plane), lbl_8049D458, 0x292, 2);
         stdFile_Read(model->planes, sizeof(Plane), model->nPlanes, file);
         for (i = 0; i < model->nPlanes; i++)
-            fn_8042FC74(&model->planes[i]);
+            ByteSwap32x4(&model->planes[i]);
         model->memSize += (model->nPlanes * sizeof(Plane) + 0x1F) & ~0x1F;
     }
     lbl_8066C5BC += model->memSize;

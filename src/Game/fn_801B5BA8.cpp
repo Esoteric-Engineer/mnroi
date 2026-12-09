@@ -29,20 +29,20 @@ struct List {
 
 extern "C" {
 extern char lbl_804F69B8[];
-void fn_801ACC0C(void *p);
-void *fn_801ACC7C(void *p, unsigned int size, const char *name, int flags);
+void Mem_Free(void *p);
+void *Mem_Realloc(void *p, unsigned int size, const char *name, int flags);
 void __builtin_delete(void *p);
 double ceil(double x);
 void *memset(void *d, int c, unsigned int n);
 void *memcpy(void *d, const void *s, unsigned int n);
 void *memmove(void *d, const void *s, unsigned int n);
 
-void fn_801B5E38(register List *self, int n);
+void List_SetCapacity(register List *self, int n);
 void fn_801B6240(register List *self, int start, int len);
 void fn_801B67D8(register List *self, CmpFn cmp);
 int fn_801B6AC0(register List *self);
 
-List *fn_801B5BA8(register List *self, int n, float grow)
+List *List_Init(register List *self, int n, float grow)
 {
     self->vptr = lbl_804F69B8;
     self->grow = grow > 0.0f ? grow : 4.0f;
@@ -53,14 +53,14 @@ List *fn_801B5BA8(register List *self, int n, float grow)
     self->match = 0;
     self->cmp = 0;
     self->items = 0;
-    fn_801B5E38(self, n > 0 ? n : 0x40);
+    List_SetCapacity(self, n > 0 ? n : 0x40);
     return self;
 }
 
-void fn_801B5C74(register List *self, int inChrg)
+void List_Destroy(register List *self, int inChrg)
 {
     self->vptr = lbl_804F69B8;
-    fn_801B5E38(self, 0);
+    List_SetCapacity(self, 0);
     if (inChrg & 1)
         __builtin_delete(self);
     else
@@ -68,27 +68,27 @@ void fn_801B5C74(register List *self, int inChrg)
     }
 }
 
-void fn_801B5CDC(register List *self, int op, void *item)
+void List_Notify(register List *self, int op, void *item)
 {
     if (self->onItem)
         self->onItem(op, item);
 }
 
-void *fn_801B5D3C(register List *self, int i)
+void *List_Get(register List *self, int i)
 {
     return self->items[i];
 }
 
-void fn_801B5D80(register List *self)
+void List_Grow(register List *self)
 {
     int n = self->cap + (int)(float)ceil((float)self->cap * self->grow);
     if (n <= 3)
-        fn_801B5E38(self, 4);
+        List_SetCapacity(self, 4);
     else
-        fn_801B5E38(self, n);
+        List_SetCapacity(self, n);
 }
 
-void fn_801B5E38(register List *self, int n)
+void List_SetCapacity(register List *self, int n)
 {
     int i;
 
@@ -97,13 +97,13 @@ void fn_801B5E38(register List *self, int n)
     if (self->onItem)
     {
         for (i = n; i < self->count; i++)
-            fn_801B5CDC(self, 1, self->items[i]);
+            List_Notify(self, 1, self->items[i]);
     }
     if (n)
-        self->items = (void **)fn_801ACC7C(self->items, n * sizeof(void *), "Game:List", 2);
+        self->items = (void **)Mem_Realloc(self->items, n * sizeof(void *), "Game:List", 2);
     else
     {
-        fn_801ACC0C(self->items);
+        Mem_Free(self->items);
         self->items = 0;
     }
     if (n > self->cap)
@@ -113,35 +113,35 @@ void fn_801B5E38(register List *self, int n)
         self->count = n;
 }
 
-void fn_801B5F94(register List *self, int n)
+void List_SetCount(register List *self, int n)
 {
     if (n == self->count)
         return;
     if (n > self->cap)
-        fn_801B5E38(self, n);
+        List_SetCapacity(self, n);
     if (n > 0 && n < self->count)
         fn_801B6240(self, n - 1, self->count - n);
     self->count = n;
 }
 
-int fn_801B6040(register List *self, void *item)
+int List_Add(register List *self, void *item)
 {
     if (self->count == self->cap)
-        fn_801B5D80(self);
+        List_Grow(self);
     self->items[self->count] = item;
     self->count++;
     if (fn_801B6AC0(self))
         fn_801B67D8(self, 0);
-    fn_801B5CDC(self, 0, item);
+    List_Notify(self, 0, item);
     return self->count - 1;
 }
 
-void fn_801B60F4(register List *self)
+void List_Clear(register List *self)
 {
-    fn_801B5F94(self, 0);
+    List_SetCount(self, 0);
 }
 
-void *fn_801B6130(register List *self, int i)
+void *List_RemoveAt(register List *self, int i)
 {
     void *item;
 
@@ -152,7 +152,7 @@ void *fn_801B6130(register List *self, int i)
         memcpy(&self->items[i], &self->items[i + 1], (self->count - i) * sizeof(void *));
     self->count--;
     self->items[self->count] = 0;
-    fn_801B5CDC(self, 1, item);
+    List_Notify(self, 1, item);
     return item;
 }
 
@@ -167,7 +167,7 @@ void fn_801B6240(register List *self, int start, int len)
     if (self->onItem)
     {
         for (i = start; i < end && i < self->count; i++)
-            fn_801B5CDC(self, 1, self->items[i]);
+            List_Notify(self, 1, self->items[i]);
     }
     if (end < self->count)
         memcpy(&self->items[start], &self->items[end], (self->count - end) * sizeof(void *));
@@ -176,7 +176,7 @@ void fn_801B6240(register List *self, int start, int len)
     self->count = end + 1;
 }
 
-int fn_801B6380(register List *self, void *item)
+int List_IndexOf(register List *self, void *item)
 {
     int i;
 
@@ -195,11 +195,11 @@ int fn_801B6408(register List *self, int i, void *item)
     if (i < 0)
         i = 0;
     if (self->count == self->cap)
-        fn_801B5D80(self);
+        List_Grow(self);
     memmove(&self->items[i + 1], &self->items[i], (self->count - i) * sizeof(void *));
     self->items[i] = item;
     self->count++;
-    fn_801B5CDC(self, 0, item);
+    List_Notify(self, 0, item);
     return i;
 }
 
@@ -236,11 +236,11 @@ void fn_801B6564(register List *self, int lo, int hi, CmpFn cmp)
     } while (i < hi);
 }
 
-int fn_801B6768(register List *self, void *item)
+int List_Remove(register List *self, void *item)
 {
-    int i = fn_801B6380(self, item);
+    int i = List_IndexOf(self, item);
     if (i > -1)
-        fn_801B6130(self, i);
+        List_RemoveAt(self, i);
     return i;
 }
 
@@ -255,7 +255,7 @@ void fn_801B67D8(register List *self, CmpFn cmp)
     }
 }
 
-int fn_801B686C(register List *self, void *key, CmpFn match)
+int List_Find(register List *self, void *key, CmpFn match)
 {
     CmpFn fn = match;
     int i;
@@ -298,7 +298,7 @@ void fn_801B6A0C(register List *self, register float grow)
         self->grow = grow;
 }
 
-int fn_801B6A44(register List *self)
+int List_Count(register List *self)
 {
     return self->count;
 }

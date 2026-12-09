@@ -40,9 +40,9 @@ extern void fn_80232B78(int handle);
 extern void fn_804325CC(char *globals);
 
 extern Vec2 *fn_8042ACC0(Vec2 *v, float x, float y);
-extern void fn_80426A54(Vec2 *v, float x, float y);
+extern void Vec2_Set(Vec2 *v, float x, float y);
 extern int fn_800FE284(int index);
-extern int fn_80426E88(void *text, int font);
+extern int Text_SetFont(void *text, int font);
 extern void fn_8042E894(void *text, int a);
 extern void fn_800186C8(int a, Image *image, int b, int c, Vec2 *pos, float w, float h,
                         float alpha, int color);
@@ -97,13 +97,13 @@ void fn_800B47C0(register GameFlow *this)
     color2 = -1;
     width = this->image170->width;
     height = this->image170->height + this->image174->height;
-    fn_80426E88(lbl_8066D6DC, fn_800FE284(3));
+    Text_SetFont(lbl_8066D6DC, fn_800FE284(3));
     fn_8042ACC0(&pos, 0.0f, 0.0f);
     fn_800186C8(0, 0, 0x31, 0, &pos, 640.0f, 480.0f, 255.0f, 0);
-    fn_80426A54(&pos, offset.x + 192.0f, offset.y + 184.0f);
+    Vec2_Set(&pos, offset.x + 192.0f, offset.y + 184.0f);
     fn_800186C8(0, this->image170, 0xC, 0, &pos, this->image170->width, this->image170->height,
                 255.0f, 0xFFFFFF);
-    fn_80426A54(&pos, offset.x + 192.0f, offset.y + 312.0f);
+    Vec2_Set(&pos, offset.x + 192.0f, offset.y + 312.0f);
     fn_800186C8(0, this->image174, 0xC, 0, &pos, this->image174->width, this->image174->height,
                 255.0f, 0xFFFFFF);
     fn_8042E894(lbl_8066D6DC, 0);

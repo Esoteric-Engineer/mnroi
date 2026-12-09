@@ -40,27 +40,27 @@ struct NodHeader {
 
 extern "C" {
 void *memset(void *dst, int c, unsigned n);
-void *fn_801AC9EC(unsigned size, const char *tag, int line, int align, int a, int b);
+void *Mem_AllocEx(unsigned size, const char *tag, int line, int align, int a, int b);
 char *strncpy(char *dst, const char *src, unsigned n);
 void OSReport(const char *fmt, ...);
 int fn_801B3F00(char *path);
-int fn_801B3FBC(char *path, const char *ext);
-void *fn_801B48AC(void *registry, char *name);
+int Path_DefaultExt(char *path, const char *ext);
+void *Hashtable_Find(void *registry, char *name);
 int fn_80465FF4(Model *model);
 void fn_801A33E0(Model *model);
-void fn_801A8E54(void *file, const char *fmt, ...);
+void stdFile_Printf(void *file, const char *fmt, ...);
 void fn_801A9334(void *file);
-void *fn_801A8368(const char *path, const char *mode, int flags);
+void *stdFile_OpenByType(const char *path, const char *mode, int flags);
 Model *fn_801A09F0(void *file, char *path, unsigned int flags);
 void stdFile_Close(void *file);
 void fn_80466054(NodHeader *hdr);
 void fn_801A953C(void *file);
 int stdFile_Read(void *dst, int size, int count, void *file);
-void fn_8042FC74(void *v);
+void ByteSwap32x4(void *v);
 Model *fn_801A05CC(NodHeader *hdr);
 int fn_80220D54(Model *model, void *file, NodHeader *hdr, unsigned int flags);
 int fn_802360C4(void *part);
-void fn_801B4628(void *registry, const char *name, void *item);
+void Hashtable_Add(void *registry, const char *name, void *item);
 void fn_801A15C0(Model *model);
 extern const char lbl_8049D410[];
 extern const char lbl_8049D420[];
@@ -88,7 +88,7 @@ extern "C" Model *fn_801A05CC(NodHeader *hdr)
     size += hdr->nMeshes * 0x5C;
     size += hdr->count * sizeof(void *);
     size += 0x10;
-    p = (char *)fn_801AC9EC(size, lbl_8049D410, 0x12F, 2, 0x10, 0);
+    p = (char *)Mem_AllocEx(size, lbl_8049D410, 0x12F, 2, 0x10, 0);
     if (!p)
         return 0;
     memset(p, 0, size);
@@ -128,8 +128,8 @@ extern "C" Model *fn_801A0814(const char *name, unsigned int flags)
     path[0x7F] = 0;
     hasExt = fn_801B3F00(path);
     if (!hasExt)
-        fn_801B3FBC(path, lbl_8049D420);
-    model = (Model *)fn_801B48AC(lbl_8066C5CC, path);
+        Path_DefaultExt(path, lbl_8049D420);
+    model = (Model *)Hashtable_Find(lbl_8066C5CC, path);
     if (model) {
         model->refs++;
         if (fn_80465FF4(model))
@@ -139,12 +139,12 @@ extern "C" Model *fn_801A0814(const char *name, unsigned int flags)
     OSReport(lbl_8049D424, name);
     if (lbl_8066C5D8) {
         if (flags & 0x10)
-            fn_801A8E54(lbl_8066C5D8, lbl_8049D440, path);
+            stdFile_Printf(lbl_8066C5D8, lbl_8049D440, path);
         else
-            fn_801A8E54(lbl_8066C5D8, lbl_8049D448, path);
+            stdFile_Printf(lbl_8066C5D8, lbl_8049D448, path);
         fn_801A9334(lbl_8066C5D8);
     }
-    file = fn_801A8368(path, lbl_8049D44C, 2);
+    file = stdFile_OpenByType(path, lbl_8049D44C, 2);
     if (!file)
         return 0;
     model = fn_801A09F0(file, path, flags);
@@ -168,8 +168,8 @@ extern "C" Model *fn_801A09F0(void *file, char *path, unsigned int flags)
     hdr.version = SWAP32(hdr.version);
     hdr.nIndices = SWAP32(hdr.nIndices);
     hdr.flags = SWAP32(hdr.flags);
-    fn_8042FC74(&hdr.bounds[0]);
-    fn_8042FC74(&hdr.bounds[4]);
+    ByteSwap32x4(&hdr.bounds[0]);
+    ByteSwap32x4(&hdr.bounds[4]);
     for (i = 0; i <= 3; i++) {
         hdr.pairs[i].b = SWAP32(hdr.pairs[i].b);
         hdr.pairs[i].a = SWAP32(hdr.pairs[i].a);
@@ -203,7 +203,7 @@ extern "C" Model *fn_801A09F0(void *file, char *path, unsigned int flags)
     if (flags & 0x800)
         model->flags |= 0x8000;
     else
-        fn_801B4628(lbl_8066C5CC, model->name, model);
+        Hashtable_Add(lbl_8066C5CC, model->name, model);
     if (flags & 2)
         model->refs = 1;
     return model;

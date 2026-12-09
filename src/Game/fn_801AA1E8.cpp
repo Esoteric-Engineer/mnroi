@@ -43,7 +43,7 @@ void SISetSamplingRate(unsigned int msec);
 int PADInit(void);
 unsigned int SIProbe(int chan);
 int PADReset(unsigned int mask);
-unsigned int fn_8042D324(void *g);
+unsigned int Clock_GetSystemMs(void *g);
 int fn_80433314(void *p);
 void fn_801AA30C(void);
 void fn_801AA5E4(void);
@@ -54,7 +54,7 @@ unsigned int fn_80443970(void *g);
 void PADRead(PADStatus *status);
 void fn_801AB440(PADStatus *status);
 void fn_801AB838(register int key, register unsigned short value, register int t, register int analog);
-unsigned int fn_8042F024(void *g);
+unsigned int Clock_GetGameDeltaMs(void *g);
 void PADControlMotor(int chan, unsigned int command);
 float __ieee754_sqrtf(float x);
 void fn_801AB554(signed char *x, signed char *y, float r, float r2, int dz);
@@ -79,7 +79,7 @@ inline int sn_return_decl(int a) { return a; }
 
 extern "C" void fn_801AADF8(Pad *p, unsigned short a, unsigned short b, int t, int x);
 
-extern "C" int fn_801AA1E8(void)
+extern "C" int Pad_Init(void)
 {
     unsigned int i;
     unsigned int t;
@@ -94,8 +94,8 @@ extern "C" int fn_801AA1E8(void)
         lbl_80593920[i] = 0;
         lbl_80593930[i] = 0;
     }
-    t = fn_8042D324(lbl_80593BE8) + 0x32;
-    while (fn_8042D324(lbl_80593BE8) < t) {
+    t = Clock_GetSystemMs(lbl_80593BE8) + 0x32;
+    while (Clock_GetSystemMs(lbl_80593BE8) < t) {
         fn_801AA5E4();
     }
     return 1;
@@ -112,7 +112,7 @@ extern "C" void fn_801AA328(void)
     fn_801AAF24();
 }
 
-extern "C" void fn_801AA368(void)
+extern "C" void Pad_Reset(void)
 {
     unsigned int i;
 
@@ -124,7 +124,7 @@ extern "C" void fn_801AA368(void)
     }
 }
 
-extern "C" void fn_801AA414(unsigned short ch, float a, float b, int t, int x)
+extern "C" void Pad_Rumble(unsigned short ch, float a, float b, int t, int x)
 {
     Pad *p;
 
@@ -150,7 +150,7 @@ extern "C" void fn_801AA548(void)
     lbl_8066C638++;
 }
 
-extern "C" void fn_801AA570(unsigned short ch)
+extern "C" void Pad_SetCurrent(unsigned short ch)
 {
     if (ch == 99 || ch > 3) {
         lbl_8066C63C = 0;
@@ -278,7 +278,7 @@ extern "C" void fn_801AAF24(void)
             continue;
         }
         if (lbl_80593920[i] != 0) {
-            lbl_80593920[i] = lbl_80593920[i] - fn_8042F024(lbl_80593BE8);
+            lbl_80593920[i] = lbl_80593920[i] - Clock_GetGameDeltaMs(lbl_80593BE8);
             if (lbl_80593920[i] < 0) {
                 lbl_80593920[i] = 0;
                 lbl_80593910[i] = 0;
@@ -286,20 +286,20 @@ extern "C" void fn_801AAF24(void)
         }
         if (lbl_805932A0[i].rumble == 0) {
             if (lbl_80593930[i] <= 3) {
-                lbl_80593910[i] = lbl_80593910[i] + fn_8042F024(lbl_80593BE8);
+                lbl_80593910[i] = lbl_80593910[i] + Clock_GetGameDeltaMs(lbl_80593BE8);
                 lbl_80593930[i]++;
             } else {
                 lbl_80593910[i] = 0;
             }
             continue;
         } else {
-            lbl_80593910[i] = lbl_80593910[i] + fn_8042F024(lbl_80593BE8);
+            lbl_80593910[i] = lbl_80593910[i] + Clock_GetGameDeltaMs(lbl_80593BE8);
         }
-        if (lbl_805932A0[i].rumble <= fn_8042F024(lbl_80593BE8)) {
+        if (lbl_805932A0[i].rumble <= Clock_GetGameDeltaMs(lbl_80593BE8)) {
             lbl_805932A0[i].rumble = 0;
             PADControlMotor(i, 0);
         } else {
-            lbl_805932A0[i].rumble = lbl_805932A0[i].rumble - fn_8042F024(lbl_80593BE8);
+            lbl_805932A0[i].rumble = lbl_805932A0[i].rumble - Clock_GetGameDeltaMs(lbl_80593BE8);
         }
         if (lbl_805932A0[i].rumble != 0) {
             lbl_80593930[i] = 0;

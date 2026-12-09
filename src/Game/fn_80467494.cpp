@@ -44,8 +44,8 @@ public:
 
 extern "C" {
 void *memset(void *dst, int c, unsigned int n);
-void fn_801ACC0C(void *p);
-void *fn_801AC988(unsigned int size, int tag, int line, int kind);
+void Mem_Free(void *p);
+void *Mem_Alloc(unsigned int size, int tag, int line, int kind);
 void __builtin_delete(void *p);
 void fn_80467E58(register SOA *self, register SOABins *src, register int tag);
 void fn_80467CC0(register SOA *self);
@@ -177,7 +177,7 @@ int fn_80467AD8(register void *self)
 
 void fn_80467B00(register void *self, register void *p)
 {
-    fn_801ACC0C(p);
+    Mem_Free(p);
 }
 
 void *fn_80467B3C(register void *self, register unsigned int size, register int tag)
@@ -320,7 +320,7 @@ void *fn_804680C4(register SOA *self, register int *pi, register unsigned int si
 
 void *fn_80468294(register void *self, register unsigned int size, register int tag)
 {
-    return fn_801AC988(size, tag, 0, 2);
+    return Mem_Alloc(size, tag, 0, 2);
 }
 
 unsigned int fn_804682EC(register SOA *self)

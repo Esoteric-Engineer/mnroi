@@ -65,27 +65,27 @@ extern int fn_80123298(int a);
 extern int fn_800B4FC0(GameFlow *flow);
 extern int fn_800531AC(void);
 extern int fn_80430024(int a);
-extern int fn_8042D4CC(void);
+extern int LoadScreen_Instance(void);
 extern int fn_8042D52C(int a);
 extern int fn_80121E38(int a);
 extern int fn_80432BC4(void);
 extern int fn_804460BC(int a);
 extern int fn_804439A4(char *globals);
-extern void fn_801AF754(char *globals);
+extern void Clock_PauseGame(char *globals);
 extern void fn_80432D00(char *flow, int a);
 extern int sprintf(char *dst, const char *fmt, ...);
 extern int fn_8012D4AC(int a);
-extern int fn_80427400(void);
+extern int Loc_Instance(void);
 extern int fn_8012F32C(int a, char *name);
 extern void fn_800189E0(float x, float y, float w, float h, int image, float alpha);
 extern void fn_804325CC(char *globals);
 extern int fn_80432764(int a, unsigned short *port);
-extern float fn_8042E998(char *globals);
+extern float Clock_GetRealDelta(char *globals);
 extern int fn_8005287C(void);
 extern void fn_801A7C14(void);
 extern void *fn_804317BC(void *g, int i); // &G.slots[i]
 extern int fn_80434900(void *g);          // G+0x590, the active slot count
-extern void fn_801AA570(int a);
+extern void Pad_SetCurrent(int a);
 extern int fn_80445F70(int a);
 extern int fn_80432DCC(GameFlow *flow);
 extern int fn_8044272C(char *slot);
@@ -99,7 +99,7 @@ extern void Stub6D48__8GameFlow(GameFlow *p);
 extern void RunCommand__8GameFlow(GameFlow *p);
 extern void fn_80112B2C(int a);
 extern void fn_8011C284(void *obj, int a);
-extern int fn_801AA368(void);
+extern int Pad_Reset(void);
 extern char lbl_80593BE8[]; // the globals object of Game/fn_80443908.cpp
 extern char lbl_80552920[]; // the GameFlow instance
 extern const char lbl_8048BD9C[]; // "kT_INSERT_CONTROLLER%d_NGC", defined in Game/fn_800B46B0.c
@@ -173,7 +173,7 @@ int fn_800B4FC0(register GameFlow *this)
     if (fn_800531AC()) {
         found = fn_80430024(fn_800531AC());
     }
-    if (fn_8042D52C(fn_8042D4CC()) != 0 || fn_80121E38(fn_80122228()) != 0 || fn_80123298(fn_80122228()) != 0
+    if (fn_8042D52C(LoadScreen_Instance()) != 0 || fn_80121E38(fn_80122228()) != 0 || fn_80123298(fn_80122228()) != 0
         || (found != 0 && (this->unk1C & 3) == 0)) {
         result = 0;
     } else if (fn_804329E0(lbl_8052F060) == 0) {
@@ -209,11 +209,11 @@ int fn_800B5124(register GameFlow *this)
     if (paused) {
         if (fn_804439A4(lbl_80593BE8) == 0) {
             this->unk8 = 1;
-            fn_801AF754(lbl_80593BE8);
+            Clock_PauseGame(lbl_80593BE8);
             fn_80432D00(lbl_80552920, 1);
         }
         sprintf(name, lbl_8048BD9C, fn_8012D4AC(this->unplugged[0]));
-        image = fn_8012F32C(fn_80427400(), name);
+        image = fn_8012F32C(Loc_Instance(), name);
         fn_800189E0(320.0f - lbl_8066BA24 * 0.5f, lbl_8066D6B4, lbl_8066BA24, lbl_8066BA28, image, 255.0f);
     } else {
         if (fn_804439A4(lbl_80593BE8)) {
@@ -273,7 +273,7 @@ int fn_800B5124(register GameFlow *this)
         }
     }
     if (paused) {
-        fn_801AA368();
+        Pad_Reset();
     }
     return paused;
 }
@@ -329,7 +329,7 @@ int fn_800B56DC(register GameFlow *this)
     int level;
 
     for (i = 0; i < fn_80434900(lbl_80552110); i++) {
-        fn_801AA570(fn_80442624(fn_804317BC(lbl_80552110, i)));
+        Pad_SetCurrent(fn_80442624(fn_804317BC(lbl_80552110, i)));
         if (fn_80445F70(3) && fn_80445F70(4) && fn_80445F70(10)) {
             return 0;
         }
@@ -340,7 +340,7 @@ int fn_800B56DC(register GameFlow *this)
             if (fn_8044272C(slot) != 0 || fn_80442774(slot) != 0) {
                 continue;
             }
-            fn_801AA570(fn_80442624(slot));
+            Pad_SetCurrent(fn_80442624(slot));
             level = 0;
             if (fn_800531AC()) {
                 level = fn_80430024(fn_800531AC());
@@ -389,7 +389,7 @@ int fn_800B5A08(register GameFlow *this)
     if (fn_80432764(1, 0) || fn_80432764(10, 0)) {
         this->timer = 0.0f;
     }
-    this->timer -= fn_8042E998(lbl_80593BE8);
+    this->timer -= Clock_GetRealDelta(lbl_80593BE8);
     if (this->timer <= 0.0f && fn_8005287C()) {
         this->unk13C = 0;
         BeginLoad__8GameFlow(this);

@@ -58,9 +58,9 @@ void *fn_800B24AC(void *c);
 void *fn_80318E84(void *p);
 void fn_80434BA4(Vector *out, void *v);
 void Vector_Copy(Vector *dst, void *src);
-void fn_80429038(Vector *out, Vector *a, void *b);
-void fn_8042F76C(Vector *v);
-float fn_8042EBF4(Vector *a, Vector *b);
+void Vector_Sub(Vector *out, Vector *a, void *b);
+void Vector_Normalize(Vector *v);
+float Vector_Dot(Vector *a, Vector *b);
 }
 
 extern "C" void *fn_800C94C8(register void *self)
@@ -100,10 +100,10 @@ extern "C" void *fn_800C94C8(register void *self)
         else
             Vector_Copy(&v2, fn_800B1724(*cand));
         Vector v3;
-        fn_80429038(&v3, &v2, fn_800B1724(*Entity_GetActor(self)));
+        Vector_Sub(&v3, &v2, fn_800B1724(*Entity_GetActor(self)));
         v3.z = 0.0f;
-        fn_8042F76C(&v3);
-        f = fn_8042EBF4(&v3, fn_800B1750(*Entity_GetActor(self)));
+        Vector_Normalize(&v3);
+        f = Vector_Dot(&v3, fn_800B1750(*Entity_GetActor(self)));
         if (f < fn_800B1884(*Entity_GetActor(self), 0xF4))
             continue;
         score = score - f * 100.0f;

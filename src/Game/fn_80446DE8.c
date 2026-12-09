@@ -49,17 +49,17 @@ typedef struct Impl
 } Impl;
 
 extern void fn_80447040(Impl **h, int a, float s);
-extern void *fn_801B5D3C(void *list, int i);
-extern int fn_801B6A44(void *list);
+extern void *List_Get(void *list, int i);
+extern int List_Count(void *list);
 
 void fn_80446F10(register void *list, register int a, register float s)
 {
     int *item;
     int i;
 
-    for (i = 0; i < fn_801B6A44(list); i++)
+    for (i = 0; i < List_Count(list); i++)
     {
-        item = fn_801B5D3C(list, i);
+        item = List_Get(list, i);
         fn_80447040((Impl **)*item, a, s);
     }
 }

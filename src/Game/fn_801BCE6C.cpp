@@ -4,7 +4,7 @@ class Vector
 {
 public:
     float x, y, z, w;
-    Vector(float x, float y, float z, float w) __asm__("fn_8042D768");
+    Vector(float x, float y, float z, float w) __asm__("Float4_Init");
 };
 
 class Vec4
@@ -20,7 +20,7 @@ extern "C" {
 float __ieee754_sqrtf(float x);
 float __ieee754_acosf(float x);
 Vector fn_801BD530(const Vector &v, const Vec4 *q);
-float fn_8042EBF4(const Vector *a, const Vector *b);
+float Vector_Dot(const Vector *a, const Vector *b);
 float fn_804688D0(Vec4 *self);
 }
 
@@ -40,7 +40,7 @@ extern "C" float fn_801BCF14(register Vec4 *q)
 {
     Vector axis(1.0f, 0.0f, 0.0f, 0.0f);
     Vector r = fn_801BD530(axis, q);
-    register float a = __ieee754_acosf(fn_8042EBF4(&axis, &r));
+    register float a = __ieee754_acosf(Vector_Dot(&axis, &r));
     return r.y < 0.0f ? a * -1.0f : a;
 }
 

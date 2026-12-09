@@ -143,16 +143,16 @@ int fn_80447AD8(int port, int flag);
 int fn_80447B60(int port, int flag);
 float fn_80447BE8(int port);
 float fn_8043489C(int i, int axis);
-void fn_80428FA8(Vector *v, float x, float y, float z);
+void Vector_Set(Vector *v, float x, float y, float z);
 void fn_8042D7B0(Mat4 *m);
 void fn_80435754(Vector *v, Mat4 *m);
 void fn_80434420(Mat4 *dst, void *src);
-float fn_804290F8(Vector *a, Vector *b);
+float Vector_Distance(Vector *a, Vector *b);
 ViewOwner *fn_80094630(void *g);
 PEnt *Entity_GetActor(void *self);
-float fn_80426A84(void *timer);
-float fn_8042EC54(Vector *v);
-void fn_8042F76C(Vector *v);
+float Clock_GetGameDelta(void *timer);
+float Vector_NormalizeLen(Vector *v);
+void Vector_Normalize(Vector *v);
 float *fn_8042FB28(Vector *v);
 void fn_800FAE5C(register PadInput *self);
 void fn_800FAF4C(register PadInput *self);
@@ -392,9 +392,9 @@ extern "C" int fn_800FAF94(register PadInput *self, int idx)
     StickZone *z = &lbl_804CC7F8[idx];
     InputAxis *a = self->axes + z->axis;
     Vector v;
-    fn_80428FA8(&v, a->f10, a->f14, 0.0f);
+    Vector_Set(&v, a->f10, a->f14, 0.0f);
     Vector c;
-    fn_80428FA8(&c, z->x, z->y, 0.0f);
+    Vector_Set(&c, z->x, z->y, 0.0f);
     if (z->mode == 1) {
         Mat4 m;
         fn_8042D7B0(&m);
@@ -402,7 +402,7 @@ extern "C" int fn_800FAF94(register PadInput *self, int idx)
         fn_80434420(&m, fn_800B1668(*Entity_GetActor(self->owner)));
         fn_80435754(&v, &m);
     }
-    if (fn_804290F8(&v, &c) <= z->radius) {
+    if (Vector_Distance(&v, &c) <= z->radius) {
         return 1;
     }
     return 0;
@@ -424,7 +424,7 @@ extern "C" void fn_800FB124(register PadInput *self, int i)
     t = self->f4B0[i];
     step = self->f530[i];
     if (step != 0) {
-        t += fn_80426A84(lbl_80593BE8);
+        t += Clock_GetGameDelta(lbl_80593BE8);
     }
     lim = c->steps[step].tMax;
     if (t > c->timeout || t > lim) {
@@ -504,8 +504,8 @@ extern "C" void fn_800FB550(register PadInput *self)
             a->f10 = s->x;
             a->f14 = s->y;
             Vector v;
-            fn_80428FA8(&v, a->f10, -a->f14, 0.0f);
-            float m = fn_8042EC54(&v);
+            Vector_Set(&v, a->f10, -a->f14, 0.0f);
+            float m = Vector_NormalizeLen(&v);
             switch (a->f4) {
             case 2:
                 break;
@@ -519,7 +519,7 @@ extern "C" void fn_800FB550(register PadInput *self)
                 }
                 fn_80435754(&v, &fn_80094630(lbl_80552110)->m360);
                 v.z = 0.0f;
-                fn_8042F76C(&v);
+                Vector_Normalize(&v);
                 break;
             case 1:
                 break;
@@ -527,7 +527,7 @@ extern "C" void fn_800FB550(register PadInput *self)
                 fn_8042FB28(&v)[0] = -a->f10;
                 fn_8042FB28(&v)[1] = 0.0f;
                 fn_8042FB28(&v)[2] = -a->f14;
-                m = fn_8042EC54(&v);
+                m = Vector_NormalizeLen(&v);
                 if (m < 0.1f) {
                     m = 0.0f;
                 }
@@ -539,7 +539,7 @@ extern "C" void fn_800FB550(register PadInput *self)
                 fn_8042FB28(&v)[0] = a->f10;
                 fn_8042FB28(&v)[1] = 0.0f;
                 fn_8042FB28(&v)[2] = -a->f14;
-                m = fn_8042EC54(&v);
+                m = Vector_NormalizeLen(&v);
                 if (m < 0.1f) {
                     m = 0.0f;
                 }

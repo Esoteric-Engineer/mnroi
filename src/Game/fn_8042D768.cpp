@@ -17,7 +17,7 @@ struct Vector
     float x, y, z;
 };
 
-extern "C" Float4 *fn_8042D768(register Float4 *self, register float x, register float y, register float z,
+extern "C" Float4 *Float4_Init(register Float4 *self, register float x, register float y, register float z,
                                register float w)
 {
     self->x = x;
@@ -32,13 +32,13 @@ extern "C" void *fn_8042D7B0(register void *self)
     return self;
 }
 
-extern "C" void fn_8042D7D8(register Float2 *dst, register const Float2 *src)
+extern "C" void Vec2_Copy(register Float2 *dst, register const Float2 *src)
 {
     dst->x = src->x;
     dst->y = src->y;
 }
 
-extern "C" void fn_8042D80C(register Vector *dst, register const Vector *src)
+extern "C" void Vector_Negate(register Vector *dst, register const Vector *src)
 {
     dst->x = -src->x;
     dst->y = -src->y;

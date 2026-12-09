@@ -55,7 +55,7 @@ extern char lbl_804F5080[];
 void *Actor_ctor(void *self) __asm__("__5Actor");
 extern char lbl_8064AA80[];
 void fn_8042D7B0(void *self);
-void fn_801ACC0C(void *p);
+void Mem_Free(void *p);
 void fn_80097614(void *self);
 void *fn_800531AC();
 int fn_80430024(void *mgr);
@@ -81,8 +81,8 @@ void *fn_800CD834(void *p);
 void fn_800CE1DC(void *p, int a);
 Model *fn_8009AD80(void *self);
 void *fn_800B1724(void *e);
-void fn_8042DA10(Vector *out, void *a, void *b);
-void fn_8042FDBC(Vector *out, Plane *p, float f);
+void Vector_TransformPoint(Vector *out, void *a, void *b);
+void Vector_Scale(Vector *out, Plane *p, float f);
 void Vector_Copy(Vector *dst, Plane *src);
 void *fn_800B1668(void *self);
 void fn_80435754(Vector *v, void *m);
@@ -104,9 +104,9 @@ extern "C" void fn_800A47B4(register Kind3 *self)
 {
     if (self->f288) {
         if (self->f288->f8) {
-            fn_801ACC0C(self->f288->f8);
+            Mem_Free(self->f288->f8);
         }
-        fn_801ACC0C(self->f288);
+        Mem_Free(self->f288);
     }
     fn_80097614(self);
 }
@@ -154,13 +154,13 @@ extern "C" int fn_800A4B1C(register Kind3 *self, void *e, Vector *out)
     }
     Planes *m = fn_8009AD80(self)->f0;
     Vector v;
-    fn_8042DA10(&v, fn_800B1724(e), self->r248);
+    Vector_TransformPoint(&v, fn_800B1724(e), self->r248);
     Plane *p = m->planes;
     Plane *best = 0;
     float bestDist = 1000000.0f;
     for (unsigned int i = 0; i < m->count; i++, p++) {
         Vector w;
-        fn_8042FDBC(&w, p, p->d);
+        Vector_Scale(&w, p, p->d);
         float dist = p->x * (v.x - w.x) + p->y * (v.y - w.y) + p->z * (v.z - w.z);
         dist = dist < 0.0f ? -dist : dist;
         if (dist < bestDist) {

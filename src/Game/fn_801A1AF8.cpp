@@ -59,9 +59,9 @@ struct Instance {
 
 extern "C" {
 void *memset(void *dst, int c, unsigned n);
-void *fn_801AC9EC(unsigned size, const char *tag, int line, int align, int a, int b);
-void fn_80428FA8(void *v, float x, float y, float z);
-float fn_804290F8(void *a, void *b);
+void *Mem_AllocEx(unsigned size, const char *tag, int line, int align, int a, int b);
+void Vector_Set(void *v, float x, float y, float z);
+float Vector_Distance(void *a, void *b);
 void fn_80445048(Instance *inst);
 int fn_80466024(Model *model);
 extern const char lbl_8049D468[];
@@ -81,7 +81,7 @@ extern "C" Instance *fn_801A1AF8(register Model *model)
     base = 0x1C0;
     base = (base + 0xF) & ~0xF;
     size = model->nNodes * 0x40 + base + model->nNodes * 0x10 + model->nMeshes * 4 + 0x10;
-    mem = (char *)fn_801AC9EC(size, lbl_8049D468, 0x40E, 2, 0x10, 0);
+    mem = (char *)Mem_AllocEx(size, lbl_8049D468, 0x40E, 2, 0x10, 0);
     if (!mem)
         goto fail;
     lbl_8066C5BC += size;
@@ -97,7 +97,7 @@ extern "C" Instance *fn_801A1AF8(register Model *model)
     inst->f58 = 1.0f;
     inst->f5C = 1.0f;
     inst->f8 = 1.0f;
-    fn_80428FA8(inst->scale, 1.0f, 1.0f, 1.0f);
+    Vector_Set(inst->scale, 1.0f, 1.0f, 1.0f);
     memset(inst->bD0, 0, 0x10);
     inst->f34 = 0.0f;
     inst->bC = 0;
@@ -107,7 +107,7 @@ extern "C" Instance *fn_801A1AF8(register Model *model)
     inst->u38 = inst->u3C = 0;
     fn_80445048(inst);
     inst->sE6 = -1;
-    inst->radius = fn_804290F8(&model->bounds[4], &model->bounds[0]) * 0.2f + 0.5f;
+    inst->radius = Vector_Distance(&model->bounds[4], &model->bounds[0]) * 0.2f + 0.5f;
     inst->matrices = mem;
     mem += model->nNodes * 0x40;
     inst->nodeVecs = mem;

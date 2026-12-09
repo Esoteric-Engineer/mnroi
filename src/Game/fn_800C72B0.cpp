@@ -13,7 +13,7 @@ int fn_800CC73C(void *self);
 int fn_800CC7CC(void *self);
 int fn_800CDA20(void *self);
 float fn_80433D20(void *record, int id, int slot);
-float fn_8042E998(char *globals);
+float Clock_GetRealDelta(char *globals);
 void fn_80446C30(void *p, float v);
 void fn_80446D88(void *p, float v);
 void fn_80446D28(void *p, float v);
@@ -31,8 +31,8 @@ extern "C" void fn_800C72B0(register void *self)
     fn_80446C30(fn_800CE5F4(self), 0.0f);
     a = fn_800BB078(self);
     b = fn_800BB158(self);
-    fn_80446D88(fn_800CE5F4(self), fn_80433D20(lbl_8066C6C8, 0x16, 0) * a * fn_8042E998(lbl_80593BE8));
-    fn_80446D28(fn_800CE5F4(self), fn_80433D20(lbl_8066C6C8, 0x17, 0) * b * fn_8042E998(lbl_80593BE8));
+    fn_80446D88(fn_800CE5F4(self), fn_80433D20(lbl_8066C6C8, 0x16, 0) * a * Clock_GetRealDelta(lbl_80593BE8));
+    fn_80446D28(fn_800CE5F4(self), fn_80433D20(lbl_8066C6C8, 0x17, 0) * b * Clock_GetRealDelta(lbl_80593BE8));
     flags = 0;
     if ((fn_800CC4E8(self) & 1) || (fn_800CC514(self) & 0x40))
         flags |= 0x9004;

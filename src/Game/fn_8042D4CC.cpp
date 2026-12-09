@@ -11,7 +11,7 @@ public:
 
 extern "C" LoadScreen *lbl_8066B54C;
 
-extern "C" LoadScreen *fn_8042D4CC()
+extern "C" LoadScreen *LoadScreen_Instance()
 {
     if (lbl_8066B54C == 0) {
         lbl_8066B54C = new LoadScreen;

@@ -59,7 +59,7 @@ struct EObj {
     char pad9[0x18 - 0x9];
     unsigned int f18;
     char pad1C[0xE0 - 0x1C];
-    unsigned int fE0; // a time on the fn_8042EFF8 clock
+    unsigned int fE0; // a time on the Clock_GetGameMs clock
     char padE4[0x3A0 - 0xE4];
     Handle *h; // +0x3A0
     char pad3A4[0x3AC - 0x3A4];
@@ -153,10 +153,10 @@ Ent *fn_8008529C(void *actor);
 int fn_800B0CC0(void *c);
 int fn_8005ABF0(void *actor);
 void fn_800C02FC(void *self, void *target);
-void fn_8042D8A8(Vector *dst, Vector *src);
+void Vector_SubFrom(Vector *dst, Vector *src);
 float fn_80434040(Vector *v);
 double __ieee754_sqrt(double x);
-float fn_8042EBF4(Vector *a, Vector *b);
+float Vector_Dot(Vector *a, Vector *b);
 int fn_800CC6AC(void *self);
 char *fn_8009AF80(Ent &actor);
 float fn_80085A30(void *actor);
@@ -166,26 +166,26 @@ void fn_80097EC4(Ent &actor, int anim, float f);
 int fn_800A43A0(void *c);
 int fn_80085FDC(void *actor);
 int fn_8009AFC8(Ent &actor);
-float fn_80426A84(void *g);
+float Clock_GetGameDelta(void *g);
 int fn_80084A60(void *actor, float f);
 int fn_800ACD20(Ent &actor, int id);
 Handle *fn_80393D0C(Ent &actor, int id, int a, int b);
 void fn_80098008(Ent &actor, float f);
 Handle *fn_80393B28(Ent &actor, Handle *h);
 Vector *fn_800B17A8(Ent &actor);
-void fn_8042D80C(Vector *dst, Vector *src);
-unsigned int fn_8042F024(void *g);
+void Vector_Negate(Vector *dst, Vector *src);
+unsigned int Clock_GetGameDeltaMs(void *g);
 float fn_80086D9C(void *actor);
 int fn_8008612C(void *actor);
 int fn_800D14F0(void *self);
 float fn_80086D54(void *actor);
 int fn_800A4408(void *c);
-void fn_8042FDBC(Vector *out, Vector *v, float f);
-void fn_8042D854(Vector *dst, Vector *src);
-unsigned int fn_8042EFF8(void *g);
+void Vector_Scale(Vector *out, Vector *v, float f);
+void Vector_AddTo(Vector *dst, Vector *src);
+unsigned int Clock_GetGameMs(void *g);
 void *fn_800B1724(Ent &actor);
 float fn_800B2670(Ent &actor);
-void fn_80429090(Vector *out, void *a, Vector *b, float s);
+void Vector_AddScaled(Vector *out, void *a, Vector *b, float s);
 int fn_80171F8C(void);
 int fn_80048EBC(void *a, Vector *v, int b, int c, int d, float f, int e);
 }
@@ -409,15 +409,15 @@ extern "C" void fn_800C0F48(register Obj *self)
     if (&f88 && fn_800B0CC0(&f88) && fn_8005ABF0(&f88)) {
         fn_800C02FC(self, &f88);
         fn_80067050(f88, &v78);
-        fn_8042D8A8(&v10, &v78);
-        fn_8042D8A8(&v10, &self->v540);
+        Vector_SubFrom(&v10, &v78);
+        Vector_SubFrom(&v10, &self->v540);
         f3C = 1;
     }
     if (v10.z > 0.0f)
         f20 = fn_80434040(&v10);
     else
         f20 = __ieee754_sqrt(v10.x * v10.x + v10.y * v10.y);
-    f24 = fn_8042EBF4(&v50, fn_800B1750(*Entity_GetActor(self)));
+    f24 = Vector_Dot(&v50, fn_800B1750(*Entity_GetActor(self)));
     switch ((unsigned int)fn_800CC6AC(self)) {
     case 3:
         if (f20 < 0.08f) {
@@ -472,7 +472,7 @@ extern "C" void fn_800C0F48(register Obj *self)
                     && (fn_80084B68(Entity_GetActor(self), fn_800B1884(*Entity_GetActor(self), 0x1E))
                         || fn_8009AFC8(*Entity_GetActor(self)) == 3)) {
                     f40 = 1;
-                    if (!fn_80084A60(Entity_GetActor(self), fn_80426A84(lbl_80593BE8) * fn_800B1884(*Entity_GetActor(self), 0x1E))) {
+                    if (!fn_80084A60(Entity_GetActor(self), Clock_GetGameDelta(lbl_80593BE8) * fn_800B1884(*Entity_GetActor(self), 0x1E))) {
                         f40 = 0;
                         goto walk;
                     }
@@ -511,19 +511,19 @@ extern "C" void fn_800C0F48(register Obj *self)
     case 2:
         if (f60 >= 0.7f && !fn_800CDA20(self)) {
             int f98 = 0x22;
-            float f9C = fn_8042EBF4(&v50, fn_800B17A8(*Entity_GetActor(self)));
+            float f9C = Vector_Dot(&v50, fn_800B17A8(*Entity_GetActor(self)));
             if ((f9C < 0.0f ? -f9C : f9C) > (f24 < 0.0f ? -f24 : f24)) {
                 if (f9C > 0.0f) {
                     Vector_Copy(&self->v470, fn_800B17A8(*Entity_GetActor(self)));
                     f98 = 0x24;
                     self->f18 |= 0x1000000;
                 } else {
-                    fn_8042D80C(&self->v470, fn_800B17A8(*Entity_GetActor(self)));
+                    Vector_Negate(&self->v470, fn_800B17A8(*Entity_GetActor(self)));
                     f98 = 0x23;
                     self->f18 |= 0x1000000;
                 }
             } else if (f24 < 0.0f) {
-                fn_8042D80C(&self->v470, fn_800B1750(*Entity_GetActor(self)));
+                Vector_Negate(&self->v470, fn_800B1750(*Entity_GetActor(self)));
                 f98 = 0x25;
                 self->f18 |= 0x1000000;
             }
@@ -534,7 +534,7 @@ extern "C" void fn_800C0F48(register Obj *self)
                 return;
             }
         } else if (f60 != 0.0f && !fn_800CDA20(self)) {
-            self->f55C += fn_8042F024(lbl_80593BE8);
+            self->f55C += Clock_GetGameDeltaMs(lbl_80593BE8);
             if (self->f55C <= 0xF9)
                 f60 = 0.0f;
         }
@@ -616,7 +616,7 @@ extern "C" void fn_800C0F48(register Obj *self)
     }
     if (f9C > f20) {
         float fB0 = fn_800B1884(*Entity_GetActor(self), 0x3D);
-        float fB4 = f20 + f8 * f8 * fn_80426A84(lbl_80593BE8) * 0.2f * fB0;
+        float fB4 = f20 + f8 * f8 * Clock_GetGameDelta(lbl_80593BE8) * 0.2f * fB0;
         f9C = f9C < fB4 ? f9C : fB4;
     } else if (f9C < f20) {
     }
@@ -624,25 +624,25 @@ extern "C" void fn_800C0F48(register Obj *self)
         fn_8006668C(*Entity_GetActor(self), 0.0f);
     else
         fn_8006668C(*Entity_GetActor(self), 4.0f);
-    fn_8042FDBC(&vA0, &v68, f9C);
+    Vector_Scale(&vA0, &v68, f9C);
     vA0.z += v10.z;
     vA0.z = vA0.z < 1.8f ? vA0.z : 1.8f;
     if (f3C) {
-        fn_8042D854(&vA0, &v78);
-        fn_8042D854(&vA0, &self->v540);
+        Vector_AddTo(&vA0, &v78);
+        Vector_AddTo(&vA0, &self->v540);
     }
     fn_80065CB0(*Entity_GetActor(self), &vA0);
     if (fn_800CC6AC(self) == 2 && f20 < 0.1f && f60 == 0.0f && !f38 && !fn_800CDA20(self) && !(self->f18 & 0x40000000)
-        && self->fE0 < fn_8042EFF8(lbl_80593BE8)) {
+        && self->fE0 < Clock_GetGameMs(lbl_80593BE8)) {
         Vector vB8;
-        fn_80429090(&vB8, fn_800B1724(*Entity_GetActor(self)), fn_800B1750(*Entity_GetActor(self)),
+        Vector_AddScaled(&vB8, fn_800B1724(*Entity_GetActor(self)), fn_800B1750(*Entity_GetActor(self)),
                     2.0f * fn_800B2670(*Entity_GetActor(self)));
         if ((float)fn_80171F8C() * 4.656612873077393e-10f < 0.2f
             && !fn_80048EBC(self->s22(), &vB8, 0, 0, Entity_GetActor(self)->s21(), -0.11f, 0)) {
             int f98 = fn_80097CE8(*Entity_GetActor(self), 5, 0, 30.0f, 0, 7.5f, -1.0f);
-            self->fE0 = fn_8042EFF8(lbl_80593BE8) + 24000;
+            self->fE0 = Clock_GetGameMs(lbl_80593BE8) + 24000;
         } else {
-            self->fE0 = fn_8042EFF8(lbl_80593BE8) + 12000;
+            self->fE0 = Clock_GetGameMs(lbl_80593BE8) + 12000;
         }
     }
 }

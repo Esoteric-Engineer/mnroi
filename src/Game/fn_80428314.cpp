@@ -1,10 +1,10 @@
 // The list-wrapper handles' constructors, add, remove and for-each (docs/core.md row 9, section 4.4).
 // Class names are guesses; the shapes are the Link family's (Game/fn_80432EE8.cpp).
 
-extern "C" void *fn_801B5D3C(void *list, int index);
-extern "C" void *fn_801B6040(void *list, void *entry);
-extern "C" void fn_801B6768(void *list, void *entry);
-extern "C" int fn_801B6A44(void *list);
+extern "C" void *List_Get(void *list, int index);
+extern "C" void *List_Add(void *list, void *entry);
+extern "C" void List_Remove(void *list, void *entry);
+extern "C" int List_Count(void *list);
 extern "C" void fn_80429CA4(void *handle, int arg);
 
 extern "C" char lbl_804F2DE0[];
@@ -121,7 +121,7 @@ extern "C" void fn_80428384(register void *list, HandleC arg)
     register Entry<HandleC> *q = e;
     q->link = new HandleC(arg);
     e->value = arg.get();
-    fn_801B6040(list, e);
+    List_Add(list, e);
 }
 
 extern "C" Raw *fn_8042841C(register Raw *self, register void *owner, register const void *name)
@@ -137,7 +137,7 @@ extern "C" void fn_8042848C(register void *list, HandleA arg)
     register Entry<HandleA> *q = e;
     q->link = new HandleA(arg);
     e->value = arg.get();
-    fn_801B6040(list, e);
+    List_Add(list, e);
 }
 
 extern "C" Raw *fn_80428524(register Raw *self, register void *owner, register const void *name)
@@ -153,7 +153,7 @@ extern "C" void fn_80428594(register void *list, Cue arg)
     register Entry<Cue> *q = e;
     q->link = new Cue(arg);
     e->value = arg.get();
-    fn_801B6040(list, e);
+    List_Add(list, e);
 }
 
 extern "C" Raw *fn_8042862C(register Raw *self, register void *owner, register const void *name)
@@ -169,7 +169,7 @@ extern "C" void fn_8042869C(register void *list, HandleG arg)
     register Entry<HandleG> *q = e;
     q->link = new HandleG(arg);
     e->value = arg.get();
-    fn_801B6040(list, e);
+    List_Add(list, e);
 }
 
 extern "C" Raw *fn_80428734(register Raw *self, register void *owner, register const void *name)
@@ -185,7 +185,7 @@ extern "C" void fn_804287A4(register void *list, HandleD arg)
     register Entry<HandleD> *q = e;
     q->link = new HandleD(arg);
     e->value = arg.get();
-    fn_801B6040(list, e);
+    List_Add(list, e);
 }
 
 extern "C" Raw *fn_8042883C(register Raw *self, register void *owner, register const int *name)
@@ -198,10 +198,10 @@ extern "C" Raw *fn_8042883C(register Raw *self, register void *owner, register c
 extern "C" void fn_804288AC(register void *list, HandleA arg)
 {
     int key = arg.get();
-    Entry<HandleA> *e = (Entry<HandleA> *)fn_801B5D3C(list, 0);
+    Entry<HandleA> *e = (Entry<HandleA> *)List_Get(list, 0);
     int i = 0;
-    while (i < fn_801B6A44(list)) {
-        e = (Entry<HandleA> *)fn_801B5D3C(list, i);
+    while (i < List_Count(list)) {
+        e = (Entry<HandleA> *)List_Get(list, i);
         if (e->value == key) {
             break;
         }
@@ -211,7 +211,7 @@ extern "C" void fn_804288AC(register void *list, HandleA arg)
         return;
     }
     HandleA *link = e->link;
-    fn_801B6768(list, e);
+    List_Remove(list, e);
     delete e;
     HandleA *dead = link;
     delete dead;
@@ -220,10 +220,10 @@ extern "C" void fn_804288AC(register void *list, HandleA arg)
 extern "C" void fn_804289EC(register void *list, HandleD arg)
 {
     int key = arg.get();
-    Entry<HandleD> *e = (Entry<HandleD> *)fn_801B5D3C(list, 0);
+    Entry<HandleD> *e = (Entry<HandleD> *)List_Get(list, 0);
     int i = 0;
-    while (i < fn_801B6A44(list)) {
-        e = (Entry<HandleD> *)fn_801B5D3C(list, i);
+    while (i < List_Count(list)) {
+        e = (Entry<HandleD> *)List_Get(list, i);
         if (e->value == key) {
             break;
         }
@@ -233,7 +233,7 @@ extern "C" void fn_804289EC(register void *list, HandleD arg)
         return;
     }
     HandleD *link = e->link;
-    fn_801B6768(list, e);
+    List_Remove(list, e);
     delete e;
     HandleD *dead = link;
     delete dead;
@@ -242,10 +242,10 @@ extern "C" void fn_804289EC(register void *list, HandleD arg)
 extern "C" void fn_80428B2C(register void *list, HandleG arg)
 {
     int key = arg.get();
-    Entry<HandleG> *e = (Entry<HandleG> *)fn_801B5D3C(list, 0);
+    Entry<HandleG> *e = (Entry<HandleG> *)List_Get(list, 0);
     int i = 0;
-    while (i < fn_801B6A44(list)) {
-        e = (Entry<HandleG> *)fn_801B5D3C(list, i);
+    while (i < List_Count(list)) {
+        e = (Entry<HandleG> *)List_Get(list, i);
         if (e->value == key) {
             break;
         }
@@ -255,7 +255,7 @@ extern "C" void fn_80428B2C(register void *list, HandleG arg)
         return;
     }
     HandleG *link = e->link;
-    fn_801B6768(list, e);
+    List_Remove(list, e);
     delete e;
     HandleG *dead = link;
     delete dead;
@@ -264,10 +264,10 @@ extern "C" void fn_80428B2C(register void *list, HandleG arg)
 extern "C" void fn_80428C6C(register void *list, Cue arg)
 {
     int key = arg.get();
-    Entry<Cue> *e = (Entry<Cue> *)fn_801B5D3C(list, 0);
+    Entry<Cue> *e = (Entry<Cue> *)List_Get(list, 0);
     int i = 0;
-    while (i < fn_801B6A44(list)) {
-        e = (Entry<Cue> *)fn_801B5D3C(list, i);
+    while (i < List_Count(list)) {
+        e = (Entry<Cue> *)List_Get(list, i);
         if (e->value == key) {
             break;
         }
@@ -277,7 +277,7 @@ extern "C" void fn_80428C6C(register void *list, Cue arg)
         return;
     }
     Cue *link = e->link;
-    fn_801B6768(list, e);
+    List_Remove(list, e);
     delete e;
     Cue *dead = link;
     delete dead;
@@ -286,10 +286,10 @@ extern "C" void fn_80428C6C(register void *list, Cue arg)
 extern "C" void fn_80428DAC(register void *list, HandleC arg)
 {
     int key = arg.get();
-    Entry<HandleC> *e = (Entry<HandleC> *)fn_801B5D3C(list, 0);
+    Entry<HandleC> *e = (Entry<HandleC> *)List_Get(list, 0);
     int i = 0;
-    while (i < fn_801B6A44(list)) {
-        e = (Entry<HandleC> *)fn_801B5D3C(list, i);
+    while (i < List_Count(list)) {
+        e = (Entry<HandleC> *)List_Get(list, i);
         if (e->value == key) {
             break;
         }
@@ -299,18 +299,18 @@ extern "C" void fn_80428DAC(register void *list, HandleC arg)
         return;
     }
     HandleC *link = e->link;
-    fn_801B6768(list, e);
+    List_Remove(list, e);
     delete e;
     HandleC *dead = link;
     delete dead;
 }
 
-extern "C" void fn_80428EEC(register void *list, register int arg)
+extern "C" void HandleList_Invoke(register void *list, register int arg)
 {
     Entry<void> *e;
     int i = 0;
-    while (i < fn_801B6A44(list)) {
-        e = (Entry<void> *)fn_801B5D3C(list, i);
+    while (i < List_Count(list)) {
+        e = (Entry<void> *)List_Get(list, i);
         fn_80429CA4(e->link, arg);
         i++;
     }

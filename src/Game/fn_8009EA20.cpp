@@ -50,7 +50,7 @@ void *fn_800B14A0(void *a);
 void *fn_80085954(void *p);
 int fn_800CCA08(void *p);
 void Vector_Copy(void *dst, void *src);
-void fn_80429038(void *out, void *a, void *b);
+void Vector_Sub(void *out, void *a, void *b);
 int fn_800B13D8(void *a);
 void fn_8009AD04(void *self, int v);
 }
@@ -100,7 +100,7 @@ extern "C" int fn_8009EA20(register Obj *self, Obj *a, int b, int c)
                 Vector_Copy(&v40, fn_800B1724(fn_8009ACC0(self)));
                 Vector_Copy(&v50, fn_800B1724(a));
                 v40.z += 0.2f;
-                fn_80429038(self->v2F0, &v40, &v50);
+                Vector_Sub(self->v2F0, &v40, &v50);
             } else {
                 Vector_Copy(self->v2F0, self->v2D0);
             }

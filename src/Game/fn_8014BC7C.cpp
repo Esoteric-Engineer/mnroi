@@ -55,7 +55,7 @@ void *fn_80430050(void *level);
 void *fn_8004DD38(void *level, Vector *pos);
 int fn_800B13D8(Ent *actor);
 void Vector_Copy(Vector *dst, Vector *src);
-unsigned int fn_8042EFF8(void *clock);
+unsigned int Clock_GetGameMs(void *clock);
 extern char lbl_8052F060[];
 extern char lbl_80593BE8[];
 void fn_8014C660(Nav *nav);
@@ -75,7 +75,7 @@ extern "C" {
 void *fn_8009C55C(Vector *pos, void *world, unsigned int mask, float r, void *test, void *b, int c);
 void fn_804623F0(Query *q);
 Vector *fn_80444688(void *spot);
-float fn_804290F8(Vector *a, Vector *b);
+float Vector_Distance(Vector *a, Vector *b);
 int fn_8009C004(Query *q, Vector *from, Vector *to, void *fromSpot, void *toSpot, unsigned int mask, float range);
 void fn_8014DD30(Nav *nav);
 Way *AI_GetPathEntry(Nav *nav);
@@ -90,23 +90,23 @@ void AI_SetMoverSpotKind(void *p, int a);
 Sub *AI_GetActor(void *ai);
 Vector *fn_8044460C(void *wp);
 Vector *fn_800B1750(Ent &actor);
-void fn_8042D80C(Vector *dst, Vector *src);
+void Vector_Negate(Vector *dst, Vector *src);
 int fn_80444570(void *wp);
 int fn_804445D8(void *wp);
 int fn_804445A4(void *wp);
 int fn_80444D04(void *wp);
 unsigned int fn_800CC6DC(Ent &c);
 void *fn_80444984(void *wp, int i);
-float fn_801BABC8(Vector *p, Vector *a, Vector *b, Vector *out);
+float Geom_ClosestOnSegment(Vector *p, Vector *a, Vector *b, Vector *out);
 int fn_80444E14(void *spot);
 int fn_800CCA58(Ent &c);
 int fn_800861EC(void *actor);
 float fn_800B1884(Ent &actor, int id);
 int fn_8015ED50(void *ai, Vector *v);
-void fn_80429090(Vector *out, Vector *a, Vector *b, float t);
-void fn_8042F984(Vector *out, Vector *a, Vector *b);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float t);
+void Vector_Cross(Vector *out, Vector *a, Vector *b);
 extern Vector lbl_80593DE0;
-void fn_8042FE08(Vector *v, Vector *dir, float s);
+void Vector_AddScaledTo(Vector *v, Vector *dir, float s);
 float fn_8015E580(Vector *a, Vector *b);
 int fn_801BA090(Vector *a, Vector *b, float r, Vector *c, Vector *d, float *t);
 Vector *AI_GetMoverWaypoint(void *p);
@@ -117,12 +117,12 @@ void *fn_804635B8(Nav *nav);
 int fn_8014D8C0(Nav *nav);
 int fn_804636E0(Nav *nav);
 void fn_8014D890(Nav *nav);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
-float fn_8042EC54(Vector *v);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
+float Vector_NormalizeLen(Vector *v);
 void *fn_800B24AC(Ent &actor);
 int fn_8004A9CC(Vector *from, Vector *dir, float len, unsigned int mask, void *hit, void *body, void *world, int c, int d);
-void fn_8042F76C(Vector *v);
-float fn_8042EBF4(Vector *a, Vector *b);
+void Vector_Normalize(Vector *v);
+float Vector_Dot(Vector *a, Vector *b);
 void AI_SetMoverWaypoint(void *p, Vector *v);
 void fn_8014D928(Nav *nav, void *spot);
 int fn_8014D744(Nav *nav);
@@ -197,7 +197,7 @@ extern "C" void fn_8014BF9C(register Nav *self, void *ai, Ent *dest, void *world
     self->f74 = world;
     self->f56 = 0;
     self->f58 = 0;
-    self->f94 = fn_8042EFF8(lbl_80593BE8) + 5000;
+    self->f94 = Clock_GetGameMs(lbl_80593BE8) + 5000;
     self->f54 = 3;
     if (!d) {
     }
@@ -225,14 +225,14 @@ extern "C" float fn_8014C0B8(register Nav *self, void *ai, Vector *from, Vector 
     if (!fromSpot || !toSpot)
         return 0.0f;
     fn_804623F0(&q);
-    d = fn_804290F8(from, fn_80444688(fromSpot)) + fn_804290F8(to, fn_80444688(toSpot));
+    d = Vector_Distance(from, fn_80444688(fromSpot)) + Vector_Distance(to, fn_80444688(toSpot));
     r = fn_8009C004(&q, from, to, fromSpot, toSpot, fn_801370B0(ai) | 0x2000000, 5000.0f);
     switch (r) {
     case 0:
         return 0.0f;
         break;
     case 1:
-        return fn_804290F8(from, to);
+        return Vector_Distance(from, to);
         break;
     case 2:
         return d + q.f48;
@@ -296,7 +296,7 @@ extern "C" int fn_8014C6D8(register Nav *self)
         Vector a;
         Vector_Copy(&a, fn_8044460C(wp));
         Vector b;
-        fn_8042D80C(&b, &a);
+        Vector_Negate(&b, &a);
         Vector c;
         void *spot = 0;
         Vector d;
@@ -327,9 +327,9 @@ extern "C" int fn_8014C6D8(register Nav *self)
                 }
             }
             Vector_Copy(&a, fn_800B1750(*AI_GetEntity(self->f5C)));
-            fn_8042D80C(&b, &a);
+            Vector_Negate(&b, &a);
             spot = fn_80444904(wp, 0);
-            fn_801BABC8(fn_800B1724(*AI_GetEntity(self->f5C)), fn_80444688(fn_80444904(wp, 0)),
+            Geom_ClosestOnSegment(fn_800B1724(*AI_GetEntity(self->f5C)), fn_80444688(fn_80444904(wp, 0)),
                         fn_80444688(fn_80444984(wp, 0)), &d);
         }
         Vector_Copy(&c, fn_80444688(spot));
@@ -345,14 +345,14 @@ extern "C" int fn_8014C6D8(register Nav *self)
             flag = 1;
         }
         Vector e;
-        fn_80429090(&e, &c, &b, 1.0f);
+        Vector_AddScaled(&e, &c, &b, 1.0f);
         {
             Vector f;
-            fn_8042F984(&f, &b, &lbl_80593DE0);
+            Vector_Cross(&f, &b, &lbl_80593DE0);
             Vector g;
             Vector h;
-            fn_80429090(&g, &e, &f, 2.0f);
-            fn_80429090(&h, &e, &f, -2.0f);
+            Vector_AddScaled(&g, &e, &f, 2.0f);
+            Vector_AddScaled(&h, &e, &f, -2.0f);
             g.z += 0.05f;
             h.z += 0.05f;
         }
@@ -360,7 +360,7 @@ extern "C" int fn_8014C6D8(register Nav *self)
         Vector_Copy(&p, fn_800B1724(*AI_GetEntity(self->f5C)));
         Vector q;
         Vector_Copy(&q, &a);
-        fn_8042FE08(&p, &b, 0.5f);
+        Vector_AddScaledTo(&p, &b, 0.5f);
         float d1 = fn_8015E580(fn_800B1724(*AI_GetEntity(self->f5C)), &c);
         float d2 = fn_8015E580(&p, &c);
         float d3 = 2.0f;
@@ -377,7 +377,7 @@ extern "C" int fn_8014C6D8(register Nav *self)
             if (hit && flag) {
                 ret = 1;
                 Vector v;
-                fn_80429090(&v, &p, &q, t);
+                Vector_AddScaled(&v, &p, &q, t);
                 v.z += 0.05f;
             }
         }
@@ -411,14 +411,14 @@ extern "C" int fn_8014D034(register Nav *self)
         return 0;
     fn_8014DD30(self);
     if (!fn_804636AC(self) && !fn_80463644(self) && !fn_804635B8(self) && fn_8014D8C0(self)
-        && self->f94 < fn_8042EFF8(lbl_80593BE8)) {
+        && self->f94 < Clock_GetGameMs(lbl_80593BE8)) {
         if (!fn_804636E0(self))
             fn_8014D890(self);
         if (!fn_8014C31C(self)) {
             fn_8014C660(self);
             return 0;
         }
-        self->f94 = fn_8042EFF8(lbl_80593BE8) + 5000;
+        self->f94 = Clock_GetGameMs(lbl_80593BE8) + 5000;
     }
     way = AI_GetPathEntry(self);
     if (fn_80463644(self)) {
@@ -430,19 +430,19 @@ extern "C" int fn_8014D034(register Nav *self)
             Vector c;
             Vector_Copy(&a, fn_800B1724(*AI_GetEntity(self->f5C)));
             Vector_Copy(&b, fn_80444688(self->f50));
-            fn_80429038(&c, &b, &a);
-            float len = fn_8042EC54(&c);
+            Vector_Sub(&c, &b, &a);
+            float len = Vector_NormalizeLen(&c);
             hit = fn_8004A9CC(&a, &c, len, 0x8000, 0, fn_800B24AC(*AI_GetEntity(self->f5C)),
                               fn_800B1CC8(*AI_GetEntity(self->f5C)), 0, 3);
         }
         if (x && !hit) {
             Vector a;
             Vector b;
-            fn_80429038(&a, &self->f60, fn_800B1724(*AI_GetEntity(self->f5C)));
-            fn_8042F76C(&a);
-            fn_80429038(&b, fn_80444688(self->f50), fn_800B1724(*AI_GetEntity(self->f5C)));
-            fn_8042F76C(&b);
-            if (fn_8042EBF4(&a, &b) < 0.4f) {
+            Vector_Sub(&a, &self->f60, fn_800B1724(*AI_GetEntity(self->f5C)));
+            Vector_Normalize(&a);
+            Vector_Sub(&b, fn_80444688(self->f50), fn_800B1724(*AI_GetEntity(self->f5C)));
+            Vector_Normalize(&b);
+            if (Vector_Dot(&a, &b) < 0.4f) {
                 self->f54 |= 0x8000;
                 AI_SetMoverWaypoint(AI_GetMover(self->f5C), 0);
             } else {
@@ -563,13 +563,13 @@ extern "C" void fn_8014D928(register Nav *self, void *spot)
     }
     if (!fn_80444D04(spot)) {
         Vector a;
-        if (fn_801BABC8(fn_800B1724(*AI_GetEntity(self->f5C)), fn_80444A04(spot, 0), fn_804635EC(spot, 0), &a) > 0.0f) {
+        if (Geom_ClosestOnSegment(fn_800B1724(*AI_GetEntity(self->f5C)), fn_80444A04(spot, 0), fn_804635EC(spot, 0), &a) > 0.0f) {
             Vector b;
             Vector c;
             Vector_Copy(&b, fn_800B1724(*AI_GetEntity(self->f5C)));
             b.z = a.z;
-            fn_80429038(&c, &a, &b);
-            float len = fn_8042EC54(&c);
+            Vector_Sub(&c, &a, &b);
+            float len = Vector_NormalizeLen(&c);
             if (!fn_8004A9CC(&b, &c, len, 0x8000, 0, fn_800B24AC(*AI_GetEntity(self->f5C)),
                              fn_800B1CC8(*AI_GetEntity(self->f5C)), 0, 3)) {
                 if (AI_GetMoverWaypoint(AI_GetMover(self->f5C))->x == fn_80444688(fn_80444984(spot, 0))->x

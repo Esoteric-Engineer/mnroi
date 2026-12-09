@@ -10,7 +10,7 @@ struct LowMem
     unsigned int busClock; // +0xF8
 };
 
-extern "C" int fn_8042D324(register void *self)
+extern "C" int Clock_GetSystemMs(register void *self)
 {
     return OSGetTime() / (((LowMem *)0x80000000)->busClock / 4 / 1000);
 }

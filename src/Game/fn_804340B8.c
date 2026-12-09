@@ -24,17 +24,17 @@ float fn_804341BC(register float *a, register float *b)
 }
 
 extern void Vector_Copy(void *dst, void *src);
-extern void fn_8042FE08(void *self, void *dst, float s);
+extern void Vector_AddScaledTo(void *self, void *dst, float s);
 
 void fn_80434244(register void *self, register void *a, register void *b, register void *c, register void *d, register float s)
 {
     float t = s;
     Vector_Copy(self, d);
-    fn_8042FE08(self, c, t);
+    Vector_AddScaledTo(self, c, t);
     t = t * t;
-    fn_8042FE08(self, b, t);
+    Vector_AddScaledTo(self, b, t);
     t = t * s;
-    fn_8042FE08(self, a, t);
+    Vector_AddScaledTo(self, a, t);
 }
 
 extern void fn_8042DD30(void *dst, void *src);

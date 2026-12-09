@@ -28,25 +28,25 @@ extern char lbl_8049E518[]; // "%s_%s.nvb"
 extern char lbl_8049E52C[]; // allocation tag
 extern char lbl_8049E4F8[]; // "rb"
 extern NvbSource *fn_801B2F6C(char *a);
-extern void *fn_801AC988(int size, char *tag, int line, int flags);
+extern void *Mem_Alloc(int size, char *tag, int line, int flags);
 extern void fn_801B34D8(Nvb *nvb, NvbSource *src);
-extern void *fn_801A8368(char *name, char *mode, int flags);
+extern void *stdFile_OpenByType(char *name, char *mode, int flags);
 extern void fn_801A953C(void *file);
 extern int stdFile_Read(void *dst, int size, int count, void *file);
 extern void stdFile_Close(void *file);
 extern NvbEntry *fn_801B35CC(Nvb *nvb, int idx);
 extern unsigned int *fn_801B31E4(void *pool, int size);
-extern void fn_8042FC74(unsigned int *elem);
+extern void ByteSwap32x4(unsigned int *elem);
 extern char lbl_8049E540[]; // "nvblist.txt"
 extern char lbl_8049E54C[]; // "ra"
 extern char lbl_8049E550[]; // " \t\r\n/;"
 extern char lbl_8049E558[]; // "|"
 extern char *strtok(char *s, const char *delim);
 extern char *strcat(char *dst, const char *src);
-extern int fn_801A8C84(void *file);
-extern char *fn_801A8C08(char *dst, int size, void *file);
+extern int stdFile_Eof(void *file);
+extern char *stdFile_Gets(char *dst, int size, void *file);
 extern void *fn_804673B8(Nvb *nvb);
-extern void fn_801B4628(void *registry, void *key, Nvb *nvb);
+extern void Hashtable_Add(void *registry, void *key, Nvb *nvb);
 extern void *lbl_8066C6D0;
 
 Nvb *fn_801B3638(char *a, char *b)
@@ -76,12 +76,12 @@ Nvb *fn_801B3638(char *a, char *b)
     if (src == 0) {
         return 0;
     }
-    nvb = fn_801AC988(0x3C, lbl_8049E52C, 0x27C, 2);
+    nvb = Mem_Alloc(0x3C, lbl_8049E52C, 0x27C, 2);
     fn_801B34D8(nvb, src);
     sprintf(name, lbl_8049E518, a, b);
     strncpy(nvb->name, name, 0x20);
     nvb->name[0x1F] = 0;
-    file = fn_801A8368(name, lbl_8049E4F8, 9);
+    file = stdFile_OpenByType(name, lbl_8049E4F8, 9);
     if (file) {
         fn_801A953C(file);
         stdFile_Read(&h0, 1, 4, file);
@@ -126,7 +126,7 @@ Nvb *fn_801B3638(char *a, char *b)
                 stdFile_Read(elem, 1, size, file);
                 switch (type) {
                 case -0x2779:
-                    fn_8042FC74(elem);
+                    ByteSwap32x4(elem);
                     break;
                 case -0x2776:
                     *elem = SWAP32(*elem);
@@ -160,10 +160,10 @@ void fn_801B3C4C(void)
     void *file;
     char line[0x200];
 
-    file = fn_801A8368(lbl_8049E540, lbl_8049E54C, 9);
+    file = stdFile_OpenByType(lbl_8049E540, lbl_8049E54C, 9);
     if (file) {
-        while (!fn_801A8C84(file)) {
-            if (fn_801A8C08(line, 0x200, file)) {
+        while (!stdFile_Eof(file)) {
+            if (stdFile_Gets(line, 0x200, file)) {
                 if (line[0] == ' ' || line[0] == '/') {
                     continue;
                 }
@@ -188,7 +188,7 @@ void fn_801B3C4C(void)
         b = strtok(0, lbl_8049E558);
         nvb = fn_801B3638(a, b);
         if (nvb) {
-            fn_801B4628(lbl_8066C6D0, fn_804673B8(nvb), nvb);
+            Hashtable_Add(lbl_8066C6D0, fn_804673B8(nvb), nvb);
         }
         a = strtok(0, lbl_8049E558);
     }

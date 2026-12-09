@@ -46,7 +46,7 @@ void fn_800CD55C(void *self, int v);
 int fn_8008582C(void *actor);
 void *fn_800CE5B0(void *self);
 int fn_8043B31C(void *p);
-void fn_80428EEC(void *p, int v);
+void HandleList_Invoke(void *p, int v);
 float fn_800CC1D4(void *self, int id, Vector *v);
 int fn_800CC60C(void *self);
 void Vector_Copy(Vector *dst, Vector *src);
@@ -60,15 +60,15 @@ int fn_80086374(void *actor);
 Ent *fn_800E9AF8(void *self, float a, float b, float c, int d, Vector *dir);
 Ent *fn_800E906C(void *self, int a, int b);
 void fn_800B16D8(Ent *e, Vector *out);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
-float fn_8042EC54(Vector *v);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
+float Vector_NormalizeLen(Vector *v);
 void fn_8005A828(Ent &actor, Vector *p);
 void *fn_800B14A0(void *c);
 Ent *fn_80085928(void *p);
 void fn_800B9CE8(void *a, int b, int c, void *d);
 void *fn_8009AE00(Ent &actor);
 float fn_8008FD58(void *set, int motion);
-void fn_80429090(Vector *out, Vector *a, Vector *b, float s);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
 void fn_800C7FF4(Obj &c, Vector *v, float f);
 void fn_800C98BC(void *self, void *e, int b);
 void fn_80065AF8(Ent &actor, int a, int b);
@@ -141,7 +141,7 @@ extern "C" int fn_800E2970(register Obj *self, int a)
         if (f1C) {
             self->f414 = 0.0f;
             if (!fn_8008582C(Entity_GetActor(self)))
-                fn_80428EEC(lbl_8057217C, fn_8043B31C(fn_800CE5B0(self)));
+                HandleList_Invoke(lbl_8057217C, fn_8043B31C(fn_800CE5B0(self)));
         }
     }
     Vector v20;
@@ -172,16 +172,16 @@ extern "C" int fn_800E2970(register Obj *self, int a)
         Vector v50;
         Vector v60;
         fn_800B16D8(target, &v50);
-        fn_80429038(&v60, &v50, fn_800B1724(*Entity_GetActor(self)));
+        Vector_Sub(&v60, &v50, fn_800B1724(*Entity_GetActor(self)));
         v60.z = 0.0f;
-        dist = fn_8042EC54(&v60);
+        dist = Vector_NormalizeLen(&v60);
         fn_8005A828(*Entity_GetActor(self), &v50);
         if (fn_800B0C58(target) && fn_80085928(fn_800B14A0(target)))
             fn_800B9CE8(fn_80085928(fn_800B14A0(target)), 4, 0, Entity_GetActor(self));
         float reach = fn_8008FD58(fn_8009AE00(*Entity_GetActor(self)), motion);
         if ((reach - dist < 0.0f ? -(reach - dist) : reach - dist) < 0.5f) {
             Vector v78;
-            fn_80429090(&v78, fn_800B1724(*Entity_GetActor(self)), &v60, dist - reach);
+            Vector_AddScaled(&v78, fn_800B1724(*Entity_GetActor(self)), &v60, dist - reach);
             v78.z = fn_800B1724(*Entity_GetActor(self))->z;
             fn_800C7FF4(*self, &v78, 0.1f);
         }

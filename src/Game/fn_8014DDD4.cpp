@@ -99,7 +99,7 @@ struct Sub : Ent { // matching_notes 50
 extern char lbl_80593BE8[];
 
 extern "C" {
-unsigned int fn_8042EFF8(void *g);
+unsigned int Clock_GetGameMs(void *g);
 int fn_8015EA18(unsigned int n);
 void BitSet_Resize(void *p, unsigned int count);
 void BitSet_ClearAll(void *p);
@@ -123,9 +123,9 @@ float fn_8015E8A8(void *a, void *b);
 int fn_8015F6CC(void *a, Vector *out);
 PEnt *fn_8015F7A4(PEnt *a, float f1, int kind, Vector *v, float f2);
 void Vector_Copy(Vector *dst, void *src);
-void fn_80429038(Vector *out, void *a, void *b);
-void fn_8042F76C(Vector *v);
-float fn_8042EBF4(Vector *a, Vector *b);
+void Vector_Sub(Vector *out, void *a, void *b);
+void Vector_Normalize(Vector *v);
+float Vector_Dot(Vector *a, Vector *b);
 void fn_8014E044(Self *self);
 void fn_8014E0B8(Self *self);
 void fn_8014E154(Self *self);
@@ -136,7 +136,7 @@ void fn_8014E4FC(Self *self);
 void *fn_8013726C(void *ai);
 void *fn_80147ACC(void *reg, PEnt *e);
 int fn_801464E4(void *rec, void *pos);
-float fn_804290F8(void *a, void *b);
+float Vector_Distance(void *a, void *b);
 int fn_80463994(void *ai, int bit);
 int fn_800B0C58(Ent &e);
 void *fn_800B14A0(Ent &e);
@@ -162,7 +162,7 @@ void fn_804639E4(void *ai, int v);
 int fn_800861EC(void *e);
 int fn_801368B8(void *ai);
 Vector *fn_800B17A8(Ent &e);
-void fn_8042D80C(Vector *dst, Vector *src);
+void Vector_Negate(Vector *dst, Vector *src);
 int fn_8015E2FC(void *ai, Vector *to, float r, int *hit, float height);
 void BitSet_Set(void *set, int bit);
 int BitSet_Test(void *set, int bit);
@@ -243,13 +243,13 @@ extern "C" void fn_8014DE58(register Self *self)
 
 extern "C" void fn_8014DEB8(register Self *self)
 {
-    self->f114 = fn_8042EFF8(lbl_80593BE8) + 3000 + fn_8015EA18(250);
-    self->f118 = fn_8042EFF8(lbl_80593BE8) + 3000 + fn_8015EA18(250);
-    self->f11C = fn_8042EFF8(lbl_80593BE8) + 1000 + fn_8015EA18(250);
-    self->f124 = fn_8042EFF8(lbl_80593BE8) + 1000 + fn_8015EA18(250);
-    self->f128 = fn_8042EFF8(lbl_80593BE8) + 1000 + fn_8015EA18(250);
-    self->f12C = fn_8042EFF8(lbl_80593BE8) + 1000 + fn_8015EA18(250);
-    self->f130 = fn_8042EFF8(lbl_80593BE8) + 500 + fn_8015EA18(250);
+    self->f114 = Clock_GetGameMs(lbl_80593BE8) + 3000 + fn_8015EA18(250);
+    self->f118 = Clock_GetGameMs(lbl_80593BE8) + 3000 + fn_8015EA18(250);
+    self->f11C = Clock_GetGameMs(lbl_80593BE8) + 1000 + fn_8015EA18(250);
+    self->f124 = Clock_GetGameMs(lbl_80593BE8) + 1000 + fn_8015EA18(250);
+    self->f128 = Clock_GetGameMs(lbl_80593BE8) + 1000 + fn_8015EA18(250);
+    self->f12C = Clock_GetGameMs(lbl_80593BE8) + 1000 + fn_8015EA18(250);
+    self->f130 = Clock_GetGameMs(lbl_80593BE8) + 500 + fn_8015EA18(250);
     self->f120 = 0;
     self->fD0 = 0;
     self->fD4 = 0;
@@ -262,48 +262,48 @@ extern "C" void fn_8014DEB8(register Self *self)
 
 extern "C" void fn_8014E044(register Self *self)
 {
-    if (fn_8042EFF8(lbl_80593BE8) > self->f11C) {
+    if (Clock_GetGameMs(lbl_80593BE8) > self->f11C) {
         fn_8014FAF4(self);
         fn_8014FD94(self);
-        self->f11C = fn_8042EFF8(lbl_80593BE8) + 1000;
+        self->f11C = Clock_GetGameMs(lbl_80593BE8) + 1000;
     }
 }
 
 extern "C" void fn_8014E0B8(register Self *self)
 {
-    if (fn_8042EFF8(lbl_80593BE8) > self->f120) {
+    if (Clock_GetGameMs(lbl_80593BE8) > self->f120) {
         Ent *p = fn_8014F8BC(self);
         if (p)
             self->fCC = fn_800B13D8(*p);
         else
             self->fCC = 0;
-        self->f120 = fn_8042EFF8(lbl_80593BE8) + 1000;
+        self->f120 = Clock_GetGameMs(lbl_80593BE8) + 1000;
     }
 }
 
 extern "C" void fn_8014E154(register Self *self)
 {
-    if (fn_8042EFF8(lbl_80593BE8) > self->f124) {
+    if (Clock_GetGameMs(lbl_80593BE8) > self->f124) {
         self->fD8 = self->fCC;
-        self->f124 = fn_8042EFF8(lbl_80593BE8) + 1000;
+        self->f124 = Clock_GetGameMs(lbl_80593BE8) + 1000;
     }
 }
 
 extern "C" void fn_8014E1C0(register Self *self)
 {
-    if (fn_8042EFF8(lbl_80593BE8) > self->f128)
-        self->f128 = fn_8042EFF8(lbl_80593BE8) + 1000;
+    if (Clock_GetGameMs(lbl_80593BE8) > self->f128)
+        self->f128 = Clock_GetGameMs(lbl_80593BE8) + 1000;
 }
 
 extern "C" void fn_8014E224(register Self *self)
 {
-    if (fn_8042EFF8(lbl_80593BE8) > self->f12C)
-        self->f12C = fn_8042EFF8(lbl_80593BE8) + 1000;
+    if (Clock_GetGameMs(lbl_80593BE8) > self->f12C)
+        self->f12C = Clock_GetGameMs(lbl_80593BE8) + 1000;
 }
 
 extern "C" void fn_8014E288(register Self *self)
 {
-    if (fn_8042EFF8(lbl_80593BE8) > self->f114) {
+    if (Clock_GetGameMs(lbl_80593BE8) > self->f114) {
         AI_ClearCondition(self->f0, 11);
         float lo = 0.5f;
         float hi = 4.0f;
@@ -317,7 +317,7 @@ extern "C" void fn_8014E288(register Self *self)
         PEnt *p = fn_8015F7A4(AI_GetEntity(self->f0), hi, 2, &v, lo);
         if (p)
             self->fE8 = fn_800B13D8(*p);
-        self->f114 = fn_8042EFF8(lbl_80593BE8) + 3000;
+        self->f114 = Clock_GetGameMs(lbl_80593BE8) + 3000;
     }
     PEnt *a = AI_GetEntity(self->f0);
     void *b = AI_GetActor(self->f0);
@@ -325,9 +325,9 @@ extern "C" void fn_8014E288(register Self *self)
         Ent *c = fn_800B1590(*fn_800ACFA8(self->fE8));
         if (c) {
             Vector v;
-            fn_80429038(&v, fn_800B1724(*c), fn_800B1724(*a));
-            fn_8042F76C(&v);
-            float f = fn_8042EBF4(&v, fn_800B1750(*a));
+            Vector_Sub(&v, fn_800B1724(*c), fn_800B1724(*a));
+            Vector_Normalize(&v);
+            float f = Vector_Dot(&v, fn_800B1750(*a));
             if (f > 0.5f)
                 AI_SetCondition(self->f0, 11);
         }
@@ -336,7 +336,7 @@ extern "C" void fn_8014E288(register Self *self)
 
 extern "C" void fn_8014E4FC(register Self *self)
 {
-    if (fn_8042EFF8(lbl_80593BE8) > self->f118) {
+    if (Clock_GetGameMs(lbl_80593BE8) > self->f118) {
         AI_ClearCondition(self->f0, 13);
         Vector v;
         if (!fn_8015F6CC(self->f0, &v))
@@ -346,7 +346,7 @@ extern "C" void fn_8014E4FC(register Self *self)
         PEnt *p = fn_8015F7A4(AI_GetEntity(self->f0), hi, 1, &v, lo);
         if (p)
             self->fEC = fn_800B13D8(*p);
-        self->f118 = fn_8042EFF8(lbl_80593BE8) + 3000;
+        self->f118 = Clock_GetGameMs(lbl_80593BE8) + 3000;
     }
     PEnt *a = AI_GetEntity(self->f0);
     void *b = AI_GetActor(self->f0);
@@ -373,7 +373,7 @@ extern "C" void fn_8014E648(register Self *self)
     if (target) {
         AI_SetCondition(self->f0, 2);
         if (fn_80463994(self->f0, 0)) {
-            d = fn_804290F8(fn_800B1724(*target), fn_800B1724(*AI_GetEntity(self->f0)));
+            d = Vector_Distance(fn_800B1724(*target), fn_800B1724(*AI_GetEntity(self->f0)));
             if (d > fn_800B1884(*AI_GetEntity(self->f0), 213))
                 AI_SetCondition(self->f0, 10);
             else if (d > fn_800B1884(*AI_GetEntity(self->f0), 212))
@@ -459,7 +459,7 @@ extern "C" void fn_8014E648(register Self *self)
             if (fn_80146A88(o, &a, &b, &c)) {
                 c.z = a.z;
                 Vector e;
-                d = fn_804290F8(&c, &a);
+                d = Vector_Distance(&c, &a);
                 if (d < 10.0f)
                     AI_SetCondition(self->f0, 0x40);
                 break;
@@ -478,7 +478,7 @@ extern "C" void fn_8014E648(register Self *self)
         if (fn_800CCC28(*fn_8044203C_S(self->f0))) {
             AI_SetCondition(self->f0, 15);
             if (!fn_80462880(self->f0))
-                fn_804639E4(self->f0, fn_8042EFF8(lbl_80593BE8));
+                fn_804639E4(self->f0, Clock_GetGameMs(lbl_80593BE8));
         } else if (fn_80462880(self->f0)) {
             fn_804639E4(self->f0, 0);
         }
@@ -487,15 +487,15 @@ extern "C" void fn_8014E648(register Self *self)
         AI_SetCondition(self->f0, 0x1B);
     if (fn_800861EC(AI_GetEntity(self->f0)) || fn_801368B8(self->f0))
         AI_SetCondition(self->f0, 0x1A);
-    if (fn_8042EFF8(lbl_80593BE8) > self->f130) {
-        self->f130 = fn_8042EFF8(lbl_80593BE8) + fn_8015EA18(500);
+    if (Clock_GetGameMs(lbl_80593BE8) > self->f130) {
+        self->f130 = Clock_GetGameMs(lbl_80593BE8) + fn_8015EA18(500);
         self->fF0 = 0;
         self->fF4 = 0;
         self->fF8 = 0;
         Vector v;
         Vector *pos = fn_800B1750(*AI_GetEntity(self->f0));
         Vector *top = fn_800B17A8(*AI_GetEntity(self->f0));
-        fn_8042D80C(&v, top);
+        Vector_Negate(&v, top);
         d = 2.0f;
         BitSet_ClearAll(self->fFC);
         int hit;
@@ -636,7 +636,7 @@ extern "C" Ent *fn_8014F8BC(register Self *self)
             continue;
         if (fn_8015F278(AI_GetEntity(self->f0), e))
             continue;
-        float dist = fn_804290F8(fn_800B1724(*AI_GetEntity(self->f0)), fn_800B1724(*e));
+        float dist = Vector_Distance(fn_800B1724(*AI_GetEntity(self->f0)), fn_800B1724(*e));
         if (dist < bestDist) {
             bestDist = dist;
             best = e;

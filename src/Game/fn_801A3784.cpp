@@ -29,7 +29,7 @@ struct Model {
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 extern "C" {
-void *fn_801AC988(unsigned size, const char *tag, int line, int align);
+void *Mem_Alloc(unsigned size, const char *tag, int line, int align);
 float fn_80434040(Node *v);
 extern const char lbl_8049D540[];
 extern const char lbl_8049D550[];
@@ -56,9 +56,9 @@ extern "C" void fn_801A3784(register Model *model)
     model->disSum = 0.0f;
     model->disSum2 = 0.0f;
     if (model->nDis != 0) {
-        model->dis = (float *)fn_801AC988(model->nDis * sizeof(float), lbl_8049D540, 0x7AF, 2);
-        model->boneIndices = (unsigned char *)fn_801AC988(model->nDis, lbl_8049D550, 0x7B0, 2);
-        model->parBoneIndices = (unsigned char *)fn_801AC988(model->nDis, lbl_8049D568, 0x7B1, 2);
+        model->dis = (float *)Mem_Alloc(model->nDis * sizeof(float), lbl_8049D540, 0x7AF, 2);
+        model->boneIndices = (unsigned char *)Mem_Alloc(model->nDis, lbl_8049D550, 0x7B0, 2);
+        model->parBoneIndices = (unsigned char *)Mem_Alloc(model->nDis, lbl_8049D568, 0x7B1, 2);
         j = 0;
         for (i = first; i < end && j < model->nDis; i++) {
             parent = model->nodes[i].parent;
@@ -84,9 +84,9 @@ extern "C" void fn_801A3784(register Model *model)
             }
             model->disSum2 = 0.0f;
             if (model->nDis2 != 0) {
-                model->dis2 = (float *)fn_801AC988(model->nDis2 * sizeof(float), lbl_8049D540, 0x7EB, 2);
-                model->boneIndices2 = (unsigned char *)fn_801AC988(model->nDis2, lbl_8049D550, 0x7EC, 2);
-                model->parBoneIndices2 = (unsigned char *)fn_801AC988(model->nDis2, lbl_8049D568, 0x7ED, 2);
+                model->dis2 = (float *)Mem_Alloc(model->nDis2 * sizeof(float), lbl_8049D540, 0x7EB, 2);
+                model->boneIndices2 = (unsigned char *)Mem_Alloc(model->nDis2, lbl_8049D550, 0x7EC, 2);
+                model->parBoneIndices2 = (unsigned char *)Mem_Alloc(model->nDis2, lbl_8049D568, 0x7ED, 2);
                 j = 0;
                 for (i = model->u15A; i < model->u15A + end && j < model->nDis2; i++) {
                     parent = model->nodes[i].parent;

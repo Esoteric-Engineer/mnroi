@@ -4,8 +4,8 @@ inline int sn_return_decl(int a) { return a; }
 
 extern "C" {
 char *strncpy(char *dst, const char *src, unsigned n);
-void fn_801B4094(char *path, const char *ext);
-void *fn_801A8368(const char *path, const char *mode, int flags);
+void Path_SetExt(char *path, const char *ext);
+void *stdFile_OpenByType(const char *path, const char *mode, int flags);
 void stdFile_Close(void *file);
 extern const char lbl_8048584C[]; // "ngl"
 extern const char lbl_80485884[]; // "rb"
@@ -30,8 +30,8 @@ extern "C" void fn_8002D7A8(register FrameCtx *self, const char *name, unsigned 
     void *file;
     char path[0x20];
     strncpy(path, name, 0x20);
-    fn_801B4094(path, lbl_8048584C);
-    file = fn_801A8368(path, lbl_80485884, 3);
+    Path_SetExt(path, lbl_8048584C);
+    file = stdFile_OpenByType(path, lbl_80485884, 3);
     if (!file) {
         return;
     }

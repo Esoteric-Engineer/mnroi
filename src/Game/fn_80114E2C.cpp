@@ -22,7 +22,7 @@ extern Banks lbl_80568DB0;
 extern Record lbl_80567760[48];
 
 extern "C" {
-void *fn_801B4938(void *registry, int key);
+void *Hashtable_FindInt(void *registry, int key);
 }
 
 extern "C" void fn_80114E2C(int i)
@@ -30,9 +30,9 @@ extern "C" void fn_80114E2C(int i)
     void (*callback)();
 
     lbl_80568DB0.record = i;
-    callback = (void (*)())fn_801B4938(lbl_80568DB0.events, (lbl_80567760[i].bank << 9) | 1);
+    callback = (void (*)())Hashtable_FindInt(lbl_80568DB0.events, (lbl_80567760[i].bank << 9) | 1);
     if (callback == 0) {
-        callback = (void (*)())fn_801B4938(lbl_80568DB0.events, (2000 << 9) | 1);
+        callback = (void (*)())Hashtable_FindInt(lbl_80568DB0.events, (2000 << 9) | 1);
     }
     if (callback != 0) {
         callback();

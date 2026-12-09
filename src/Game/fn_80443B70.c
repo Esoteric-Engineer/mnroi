@@ -170,12 +170,12 @@ typedef struct Random
     int seed;
 } Random;
 
-extern float fn_8042CE28(unsigned int value); // unsigned int -> float
+extern float Math_IntToFloat(unsigned int value); // unsigned int -> float
 extern const float lbl_8048A514[]; // 1/2^31, in the 0x8009xxxx file's literal pool
 
 float fn_80443E20(register Random *r)
 {
-    float value = fn_8042CE28(r->seed & 0x7FFFFFFF) * lbl_8048A514[0];
+    float value = Math_IntToFloat(r->seed & 0x7FFFFFFF) * lbl_8048A514[0];
     r->seed = r->seed * 0x19660D + 0x3C6EF35F;
     return value;
 }

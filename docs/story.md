@@ -167,7 +167,7 @@ Script command file     helpers the classes call, the AI script API (ai.md)
 ### 4.2 Class table and prototypes
 
 - **Registration.** `fn_801BEE2C` fills `lbl_8054D154[lbl_8066B890]` (`.bss`, 256 slots) with one 0x28-byte entry `{char name[0x20]; void *prototype; int count}` per class and adds it to the table. Its source lists each class's size and prototype constructor.
-- **The table.** `lbl_8066D614` is a hash with 0x3F buckets, named `"ScriptClasses"`. `fn_8007891C` creates it (`fn_801B4284`; flag `lbl_8066B898`). `ScriptClass_Find` finds a class (`fn_801B48AC`).
+- **The table.** `lbl_8066D614` is a hash with 0x3F buckets, named `"ScriptClasses"`. `fn_8007891C` creates it (`Hashtable_Create`; flag `lbl_8066B898`). `ScriptClass_Find` finds a class (`Hashtable_Find`).
 - **Creating an instance.** `Script_Create` calls the prototype's slot 2, then `fn_8007A2F0(copy, entry)` and, when its flag is set, `fn_80078FDC(copy, 0)`. `cAISetTeleportDistance`'s slot 2 builds a `cTemporaryAIPossession` (0x30), so that class's own slots never run.
 - **Live instances.** `Script_AddLive` adds an instance to `lbl_8054D554` (512 slots, count `lbl_8066D618`) and increments its entry's `+0x24`; `Script_RemoveLive` undoes both. Destroying an instance is `Script_Destroy`.
 

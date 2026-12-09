@@ -41,7 +41,7 @@ extern char lbl_8049A57C[]; // "plr_alt"
 
 extern char *strstr(const char *haystack, const char *needle);
 extern char *fn_80461288(char *name, int alt); // entity name -> the roster's localisation key
-extern void *fn_80427400(void);
+extern void *Loc_Instance(void);
 extern char *fn_8012F32C(void *table, const char *key);
 
 const char *fn_801311C0(int player)
@@ -59,7 +59,7 @@ const char *fn_801311C0(int player)
 
     key = fn_80461288(name, alt);
     if (key != 0 && *key == '~') {
-        localised = fn_8012F32C(fn_80427400(), key + 1);
+        localised = fn_8012F32C(Loc_Instance(), key + 1);
         return localised;
     }
     return key;

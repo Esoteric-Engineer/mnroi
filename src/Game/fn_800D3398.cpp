@@ -47,7 +47,7 @@ int fn_800CC148(void *self, int id);
 int fn_80085300(void *actor, void *node, float a, float b, float *out);
 void fn_80067050(Ent &actor, Vector *v);
 void fn_80084A60(void *actor, float f);
-float fn_80426A84(void *p);
+float Clock_GetGameDelta(void *p);
 int fn_800861EC(void *actor);
 int fn_800CDA20(void *self);
 PEnt *fn_800CD9B0(void *self);
@@ -86,7 +86,7 @@ extern "C" int fn_800D3398(register Obj *self)
     fn_80067050(*Entity_GetActor(self), &v20);
     self->fDC = v20.z;
     if (f4C) {
-        fn_80084A60(Entity_GetActor(self), fn_800B1884(*Entity_GetActor(self), 0x9E) * fn_80426A84(lbl_80593BE8));
+        fn_80084A60(Entity_GetActor(self), fn_800B1884(*Entity_GetActor(self), 0x9E) * Clock_GetGameDelta(lbl_80593BE8));
         f18 = 1.0f;
     } else if (!fn_800861EC(Entity_GetActor(self))) {
         if (f50 && self->fDC < 1.0f) {
@@ -129,7 +129,7 @@ extern "C" int fn_800D3398(register Obj *self)
         f30 = f38;
     if (fn_800664C0(*Entity_GetActor(self)))
         f30 = 0.0f;
-    self->fDC = fn_800D9308(self->fDC, f30, fn_80426A84(lbl_80593BE8) * 10.0f);
+    self->fDC = fn_800D9308(self->fDC, f30, Clock_GetGameDelta(lbl_80593BE8) * 10.0f);
     v20.z = self->fDC;
     if (!fn_800664C0(*Entity_GetActor(self)))
         fn_80065CB0(*Entity_GetActor(self), &v20);

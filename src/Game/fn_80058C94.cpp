@@ -126,10 +126,10 @@ void fn_800CD364(EObj &c, int v);
 void fn_8007F7A0(void *e, int v, float f);
 void fn_8007F8C8(void *p, void *e, float f, unsigned int value, int extra);
 Vector *fn_800B1724(Ent &e);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
-void fn_8042F76C(Vector *v);
-void fn_80429090(Vector *out, Vector *a, Vector *b, float s);
-float fn_804290F8(Vector *a, Vector *b);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
+void Vector_Normalize(Vector *v);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
+float Vector_Distance(Vector *a, Vector *b);
 int fn_800B24AC(Ent &e);
 int fn_80048EBC(void *a, Vector *v, int b, int c, int d, float f, int e);
 void fn_800C7FF4(EObj &c, Vector *v, float f);
@@ -141,7 +141,7 @@ void fn_80030930(void *a, int b, int c, int d, float f1, int e, int f, int g, in
 void *fn_80085AF0(void *e);
 int fn_8043B2C8(void *p);
 int fn_8043B31C(void *p);
-void fn_801AA414(unsigned short id, float a, float b, int extra, int z);
+void Pad_Rumble(unsigned short id, float a, float b, int extra, int z);
 void *fn_8043289C(State *g);
 void fn_8003DBF0(void *p, int extra, float f, int z);
 void fn_80086410(void *e);
@@ -356,15 +356,15 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
             break;
         if (!fn_800B0C58(f34))
             break;
-        fn_80429038(&v38, fn_800B1724(*f34), fn_800B1724(*f20));
+        Vector_Sub(&v38, fn_800B1724(*f34), fn_800B1724(*f20));
         v38.z = 0.0f;
-        fn_8042F76C(&v38);
-        fn_80429090(&v48, fn_800B1724(*f34), &v38, -((float)value * 0.01f));
+        Vector_Normalize(&v38);
+        Vector_AddScaled(&v48, fn_800B1724(*f34), &v38, -((float)value * 0.01f));
         v48.z += (float)extra * 0.01f;
-        if (fn_804290F8(&v48, fn_800B1724(*f20)) > 3.0f)
+        if (Vector_Distance(&v48, fn_800B1724(*f20)) > 3.0f)
             break;
         Vector v58;
-        fn_80429090(&v58, fn_800B1724(*f34), &v38, -((float)value * 0.005f));
+        Vector_AddScaled(&v58, fn_800B1724(*f34), &v38, -((float)value * 0.005f));
         v58.z += (float)extra * 0.005f;
         if (fn_80048EBC(fn_80085954(fn_800B14C8(f20))->s22(), &v58, 0, fn_800B24AC(*f34), fn_800B14C8(f20)->s21(), -0.11f, 0))
             break;
@@ -393,7 +393,7 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
             break;
         Vector_Copy(&v38, fn_800B1724(*f20));
         v38.z = fn_800B1724(*f34)->z + (float)value * 0.001f;
-        if (fn_804290F8(&v38, fn_800B1724(*f20)) > 1.0f)
+        if (Vector_Distance(&v38, fn_800B1724(*f20)) > 1.0f)
             break;
         if (fn_80048EBC(fn_80085954(fn_800B14C8(f20))->s22(), &v38, 0, fn_800B24AC(*f34), fn_800B14C8(f20)->s21(), -0.11f, 0))
             break;
@@ -409,12 +409,12 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
         break;
     case 0x69:
         if (f20 && fn_800B0C1C(f20) && fn_80085AF0(fn_800B14C8(f20)) && fn_8043B2C8(fn_80085AF0(fn_800B14C8(f20))))
-            fn_801AA414((unsigned short)fn_8043B31C(fn_80085AF0(fn_800B14C8(f20))),
+            Pad_Rumble((unsigned short)fn_8043B31C(fn_80085AF0(fn_800B14C8(f20))),
                         (float)value / 100.0f < 1.0f ? (float)value / 100.0f : 1.0f, 0.0f, extra, 0);
         break;
     case 0x6A:
         if (f20 && fn_800B0C1C(f20) && fn_80085AF0(fn_800B14C8(f20)) && fn_8043B2C8(fn_80085AF0(fn_800B14C8(f20))))
-            fn_801AA414((unsigned short)fn_8043B31C(fn_80085AF0(fn_800B14C8(f20))), 0.0f,
+            Pad_Rumble((unsigned short)fn_8043B31C(fn_80085AF0(fn_800B14C8(f20))), 0.0f,
                         (float)value / 100.0f < 1.0f ? (float)value / 100.0f : 1.0f, extra, 0);
         break;
     case 0x6B:

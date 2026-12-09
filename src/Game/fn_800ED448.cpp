@@ -130,10 +130,10 @@ void *fn_80434C2CT(Slot *s) __asm__("fn_80434C2C");
 int fn_800B0CC0(void *c);
 PEnt *fn_800B1478(void *c);
 int fn_800B1258(Ent &c);
-void fn_80429038(Vector *out, void *a, void *b);
-void fn_8042F76C(Vector *v);
+void Vector_Sub(Vector *out, void *a, void *b);
+void Vector_Normalize(Vector *v);
 Vector *fn_800B1750(Ent &actor);
-float fn_8042EBF4(Vector *a, Vector *b);
+float Vector_Dot(Vector *a, Vector *b);
 void fn_80433FFC(Vector *v);
 void fn_8005AB90(Ent &actor, Vector *v);
 void fn_80065AF8(Ent &actor, int a, int b);
@@ -170,9 +170,9 @@ extern "C" int fn_800ED448(register Obj *self, int unused)
                 continue;
             if (fn_800B0CC0(cand) && !fn_800B1258(*fn_800B1478(cand)))
                 continue;
-            fn_80429038(&v, fn_800B1724(*Entity_GetActor(self)), fn_800B1724(*(Ent *)cand));
-            fn_8042F76C(&v);
-            if (fn_8042EBF4(&v, fn_800B1750(*Entity_GetActor(self))) < fn_80433D20(lbl_8066C6C8, 0x3C, 0))
+            Vector_Sub(&v, fn_800B1724(*Entity_GetActor(self)), fn_800B1724(*(Ent *)cand));
+            Vector_Normalize(&v);
+            if (Vector_Dot(&v, fn_800B1750(*Entity_GetActor(self))) < fn_80433D20(lbl_8066C6C8, 0x3C, 0))
                 continue;
             fn_80433FFC(&v);
             fn_8005AB90(*Entity_GetActor(self), &v);

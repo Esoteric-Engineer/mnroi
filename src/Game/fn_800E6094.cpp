@@ -76,11 +76,11 @@ Target *fn_800E9630(void *self, float f, Vector *v, void *a, void *b);
 void *fn_800B24AC(void *self);
 void *fn_80318E84(void *p);
 void fn_80434BA4(Vector *out, void *v);
-void fn_80429038(Vector *out, Vector *a, void *b);
-void fn_8042F76C(Vector *v);
-int fn_801BCB08(Vector *a, Vector *b, float f, float g, float *f30, float *f34);
+void Vector_Sub(Vector *out, Vector *a, void *b);
+void Vector_Normalize(Vector *v);
+int Math_LaunchAngles(Vector *a, Vector *b, float f, float g, float *f30, float *f34);
 float *fn_8042FB28(void *p);
-float fn_8042FE6C(Vector *v);
+float Vector_Heading(Vector *v);
 void fn_801BEBBC(Vector *out, void *m, Vector *in);
 void fn_80435530(Vector *v, float s);
 void fn_80065CB0(void *self, Vector *v);
@@ -95,7 +95,7 @@ int fn_800B13D8(void *self);
 void fn_800CDD84(void *self, int a, int b);
 void *fn_800B14A0E(Ent &actor) __asm__("fn_800B14A0");
 int fn_8009ABC0(Ent &actor);
-void fn_8042D80C(Vector *v, void *e);
+void Vector_Negate(Vector *v, void *e);
 int fn_80086B6C(void *actor);
 int fn_800ACD20(Ent &actor, int id);
 void fn_8039F4D8(char *tbl, int a, void *n, int d, void *e, int one, float f1, float f2, int z1, int z2, float f3);
@@ -141,9 +141,9 @@ extern "C" int fn_800E6094(register void *self, Other *other)
         float f68;
         fn_80434BA4(&v20, fn_80318E84(fn_800B24AC(other)));
         p->s5(&v38, 0);
-        fn_80429038(&v58, &v38, &v20);
-        fn_8042F76C(&v58);
-        if (!fn_801BCB08(&v20, &v38, f14, 20.0f, &f30, &f34))
+        Vector_Sub(&v58, &v38, &v20);
+        Vector_Normalize(&v58);
+        if (!Math_LaunchAngles(&v20, &v38, f14, 20.0f, &f30, &f34))
             goto steer;
         f68 = f34;
         if (f34 > 70.0f)
@@ -151,7 +151,7 @@ extern "C" int fn_800E6094(register void *self, Other *other)
         if (f68 < -50.0f)
             goto steer;
         *fn_8042FB28(&v48) = f68;
-        fn_8042FB28(&v48)[2] = fn_8042FE6C(&v58);
+        fn_8042FB28(&v48)[2] = Vector_Heading(&v58);
         fn_8042FB28(&v48)[1] = 0.0f;
         {
             Vector v70;
@@ -168,7 +168,7 @@ extern "C" int fn_800E6094(register void *self, Other *other)
         Vector_Copy(&v70, fn_800B1750(*Entity_GetActor(self)));
         v70.z += 0.7f;
         v70.x += (float)fn_80171F8C() * 4.656612873077393e-10f * 0.4f - 0.2f;
-        fn_8042F76C(&v70);
+        Vector_Normalize(&v70);
         fn_80435530(&v70, f14);
         fn_80065CB0(other, &v70);
         ret = 1;
@@ -192,7 +192,7 @@ extern "C" void fn_800E673C(register Obj *self, int a, int b, void *c, int d, vo
     Vector v;
     Vector *pv = 0;
     if (e) {
-        fn_8042D80C(&v, e);
+        Vector_Negate(&v, e);
         pv = &v;
     }
     if (c && fn_800B0C58(c)) {

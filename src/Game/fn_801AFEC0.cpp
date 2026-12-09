@@ -54,7 +54,7 @@ extern "C" {
 unsigned int strlen(const char *s);
 char *strcpy(char *dst, const char *src);
 void *memchr(const void *s, int c, unsigned int n);
-const char *fn_801A7C30(void);
+const char *stdFile_GetRoot(void);
 int fn_80244404(const char *path, int a, int b);
 void fn_80242244(int handle, long long *time, long long *size);
 unsigned int fn_802444E8(int handle, int n);
@@ -95,7 +95,7 @@ int fn_801AFFDC(register FileRec *self, const char *path, int a, int b)
     self->handle = fn_80244404(path, a, b);
     if (self->handle != 0) {
         long long size;
-        strcpy(self->name, path + strlen(fn_801A7C30()));
+        strcpy(self->name, path + strlen(stdFile_GetRoot()));
         fn_80242244(self->handle, &self->disc, &size);
         self->fsize = size;
         self->pos = 0;

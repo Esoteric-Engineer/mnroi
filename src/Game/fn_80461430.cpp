@@ -5,8 +5,8 @@
 inline int sn_return_decl(int a) { return a; }
 
 extern "C" {
-void fn_801B5BA8(void *list, int capacity, float grow);
-void fn_801B5C74(void *list, int flags);
+void List_Init(void *list, int capacity, float grow);
+void List_Destroy(void *list, int flags);
 void __builtin_delete(void *p);
 void fn_801ACFD4(void *p) __asm__("__builtin_vec_delete");
 void *memset(void *p, int c, unsigned int n);
@@ -21,24 +21,24 @@ extern int lbl_8066C710;
 // lbl_80569890, the volume registry (docs/ai.md section 4.5): six lists of 0x24 bytes from +0x4
 extern "C" void *fn_80461430(register char *self)
 {
-    fn_801B5BA8(self + 0x4, 4, 1.0f);
-    fn_801B5BA8(self + 0x28, 4, 1.0f);
-    fn_801B5BA8(self + 0x4C, 4, 1.0f);
-    fn_801B5BA8(self + 0x70, 4, 1.0f);
-    fn_801B5BA8(self + 0x94, 4, 1.0f);
-    fn_801B5BA8(self + 0xB8, 4, 1.0f);
+    List_Init(self + 0x4, 4, 1.0f);
+    List_Init(self + 0x28, 4, 1.0f);
+    List_Init(self + 0x4C, 4, 1.0f);
+    List_Init(self + 0x70, 4, 1.0f);
+    List_Init(self + 0x94, 4, 1.0f);
+    List_Init(self + 0xB8, 4, 1.0f);
     return self;
 }
 
 __asm__(".text\n\t.globl _._7Volumes\n\t.type _._7Volumes,@function\n_._7Volumes:"); // ~Volumes, called by fn_80132480.cpp's static init
 extern "C" void fn_804614F8(register char *self, register int inChrg)
 {
-    fn_801B5C74(self + 0xB8, 2);
-    fn_801B5C74(self + 0x94, 2);
-    fn_801B5C74(self + 0x70, 2);
-    fn_801B5C74(self + 0x4C, 2);
-    fn_801B5C74(self + 0x28, 2);
-    fn_801B5C74(self + 0x4, 2);
+    List_Destroy(self + 0xB8, 2);
+    List_Destroy(self + 0x94, 2);
+    List_Destroy(self + 0x70, 2);
+    List_Destroy(self + 0x4C, 2);
+    List_Destroy(self + 0x28, 2);
+    List_Destroy(self + 0x4, 2);
     if (inChrg & 1) {
         __builtin_delete(self);
     } else {
@@ -239,8 +239,8 @@ void BitSet_Set(BitSet *b, unsigned int bit);
 void BitSet_Clear(BitSet *b, unsigned int bit);
 int BitSet_Test(BitSet *b, unsigned int bit);
 void BitSet_Destroy(void *p, int flags);
-int fn_801B6A44(void *list);
-int fn_801B5D3C(void *list, int index);
+int List_Count(void *list);
+int List_Get(void *list, int index);
 void *fn_8046234C(register char *self);
 int AI_IsPathBuilt(register char *self);
 }
@@ -553,12 +553,12 @@ extern "C" int fn_80462288(register Named *self)
 
 extern "C" int AI_GetDamageRegionCount(register char *self)
 {
-    return fn_801B6A44(self + 0x4);
+    return List_Count(self + 0x4);
 }
 
 extern "C" int AI_GetDamageRegion(register char *self, register int index)
 {
-    return fn_801B5D3C(self + 0x4, index);
+    return List_Get(self + 0x4, index);
 }
 
 // Sub210+0x20; its base (fn_804623F0) is at +0x0

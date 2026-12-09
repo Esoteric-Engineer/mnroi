@@ -62,11 +62,11 @@ extern const char _ctype_[];
 unsigned int strlen(const char *s);
 char *strcpy(char *dst, const char *src);
 void *memset(void *dst, int c, unsigned int n);
-void *fn_801AC988(unsigned int size, const char *tag, int line, int kind);
-void fn_801A8FC4(void);
+void *Mem_Alloc(unsigned int size, const char *tag, int line, int kind);
+void stdFile_InitFolders(void);
 void fn_801A7F5C(const char *folder, int type, int unused);
 void fn_801A92D4(Root *dst, const char *name, int n);
-void fn_801A935C(void);
+void stdFile_MountBig(void);
 void fn_801AFEC0(void *p);
 void fn_8024337C(SysParams *p);
 void fn_802433D0(SysParams *p);
@@ -88,10 +88,10 @@ void fn_801B00AC(FileRec *rec, int n);
 int fn_80243FFC(int a, void *b, int c);
 int fn_80243F94(int a);
 int fn_80244120(int a);
-void fn_801ACC0C(void *p);
+void Mem_Free(void *p);
 void fn_801B4220(char *path);
 void fn_802421AC(const char *path, int a, long long *b, long long *size);
-void *fn_801AC9EC(unsigned int size, const char *tag, int line, int kind, int align, int f);
+void *Mem_AllocEx(unsigned int size, const char *tag, int line, int kind, int align, int f);
 int fn_80243E30(const char *path, void *buf, unsigned int size);
 int fn_8046655C(void);
 int fn_80122228(void);
@@ -151,7 +151,7 @@ void fn_801A7C14(void)
 {
 }
 
-const char *fn_801A7C30(void)
+const char *stdFile_GetRoot(void)
 {
     if (lbl_8066C608 != 0) {
         return "bf:";
@@ -222,12 +222,12 @@ inline const char *sn_event_name(int e) // emits no code; its strings are 0x8049
 }
 
 extern "C" {
-void fn_801A7DF0(int noMount)
+void stdFile_Init(int noMount)
 {
     SysParams params;
     int size;
 
-    fn_801A8FC4();
+    stdFile_InitFolders();
     memset(lbl_8058883C, 0, 0x18C);
     fn_801A92D4(lbl_805888C0, ".", 1);
     lbl_8066F4EC = new FileRec[12];
@@ -240,10 +240,10 @@ void fn_801A7DF0(int noMount)
     params.f28 = -1;
     fn_802433D0(&params);
     size = fn_80241888();
-    lbl_8066C620 = fn_801AC988(size, "File", 475, 2);
+    lbl_8066C620 = Mem_Alloc(size, "File", 475, 2);
     fn_80241548(lbl_8066C620, size);
     if (noMount == 0) {
-        fn_801A935C();
+        stdFile_MountBig();
     }
     fn_80243BD4(0xC, 0x400);
     lbl_8066C618 = 1;
@@ -251,14 +251,14 @@ void fn_801A7DF0(int noMount)
 
 void fn_801A7F5C(const char *folder, int type, int unused)
 {
-    char *p = (char *)fn_801AC988(strlen(folder) + 1, "File", 579, 1);
+    char *p = (char *)Mem_Alloc(strlen(folder) + 1, "File", 579, 1);
 
     strcpy(p, folder);
     lbl_805864B0[type].paths[lbl_805864B0[type].count] = p;
     lbl_805864B0[type].count++;
 }
 
-int fn_801A8088(const char *path)
+int stdFile_Exists(const char *path)
 {
     int h = stdFile_Open(path, "rb");
 
@@ -317,7 +317,7 @@ unsigned int fn_801A8204(const char *dir, const char *ext)
     return lbl_8066C604;
 }
 
-int fn_801A8368(const char *name, const char *mode, int type)
+int stdFile_OpenByType(const char *name, const char *mode, int type)
 {
     Folders *f = &lbl_805864B0[type];
     char path[0x80];
@@ -378,7 +378,7 @@ int stdFile_Open(const char *path, const char *mode)
                 snprintf(lbl_805889C8, 0x80, "%s\\%s", root, path);
             }
             char full[0x80];
-            sprintf(full, "%s%s", fn_801A7C30(), lbl_805889C8);
+            sprintf(full, "%s%s", stdFile_GetRoot(), lbl_805889C8);
             int r = 0;
             int unused = 0;
             int n = 100;
@@ -418,7 +418,7 @@ int fn_801A8848(int a)
 
     fn_80243FFC(a, &p, 0);
     if (p != 0) {
-        fn_801ACC0C(p);
+        Mem_Free(p);
     }
     return fn_80244120(a);
 }
@@ -431,17 +431,17 @@ int fn_801A88BC(const char *name, int kind, const char *tag)
     char path[0x80];
     void *p;
 
-    sprintf(path, "%s%s", fn_801A7C30(), name);
+    sprintf(path, "%s%s", stdFile_GetRoot(), name);
     fn_801B4220(path);
     fn_802421AC(path, 1, &b, &size);
     if (size != 0) {
-        p = fn_801AC9EC((unsigned int)size + 0x10, tag, 1232, kind, 0x20, 0);
+        p = Mem_AllocEx((unsigned int)size + 0x10, tag, 1232, kind, 0x20, 0);
         res = fn_80243E30(path, p, (unsigned int)size + 0x10);
     }
     return res;
 }
 
-int fn_801A89C0(const char *name, int b, const char *tag, int kind, int e)
+int stdFile_Load(const char *name, int b, const char *tag, int kind, int e)
 {
     int result = 0;
     int h = fn_801A88BC(name, kind, tag);
@@ -467,7 +467,7 @@ int fn_801A89C0(const char *name, int b, const char *tag, int kind, int e)
 
 int fn_801A8AC4(const char *name, int type, char *out)
 {
-    int h = fn_801A8368(name, "rb", type);
+    int h = stdFile_OpenByType(name, "rb", type);
 
     if (h == 0) {
         return 0;
@@ -495,7 +495,7 @@ unsigned int stdFile_Read(void *ptr, unsigned int size, unsigned int count, int 
     return n;
 }
 
-char *fn_801A8C08(char *buf, int n, int handle)
+char *stdFile_Gets(char *buf, int n, int handle)
 {
     FileRec *rec;
     int unused;
@@ -506,7 +506,7 @@ char *fn_801A8C08(char *buf, int n, int handle)
     return fn_801B0380(rec, buf, n);
 }
 
-int fn_801A8C84(int handle)
+int stdFile_Eof(int handle)
 {
     FileRec *rec = &lbl_8066F4EC[handle - 1];
 
@@ -545,7 +545,7 @@ int fn_801A8DC0(int handle)
     return size;
 }
 
-int fn_801A8E54(int handle, const char *fmt, ...)
+int stdFile_Printf(int handle, const char *fmt, ...)
 {
     FileRec *rec = &lbl_8066F4EC[handle - 1];
     int n;
@@ -563,7 +563,7 @@ int fn_801A8E54(int handle, const char *fmt, ...)
     return n;
 }
 
-void fn_801A8FC4(void)
+void stdFile_InitFolders(void)
 {
     memset(lbl_805864B0, 0, 0x238C);
     fn_801A7F5C("Misc", 10, 0);
@@ -616,14 +616,14 @@ int fn_801A9334(int a)
     return 0;
 }
 
-void fn_801A935C(void)
+void stdFile_MountBig(void)
 {
-    lbl_8066C628 = fn_801AC988(fn_801B10CC(4, 0x20), "File:Big", 2227, 2);
+    lbl_8066C628 = Mem_Alloc(fn_801B10CC(4, 0x20), "File:Big", 2227, 2);
     lbl_8066C624 = fn_801B1110(4, 0x20, lbl_8066C628);
     lbl_8066C608 = 1;
     if (fn_801A9424("CLASH.BIG") == 0) {
         lbl_8066C608 = 0;
-        fn_801ACC0C(lbl_8066C628);
+        Mem_Free(lbl_8066C628);
     } else {
         lbl_8066C630 = fn_80242628(lbl_8066C624, 0);
         fn_802424F8("bf:", 1);
@@ -662,7 +662,7 @@ void fn_801A9564(int size)
 
 int fn_801A9584(const char *dir, int type, const char *ext)
 {
-    DirFind *d = (DirFind *)fn_801AC988(0xC0, "stdFile:Find", 87, 1);
+    DirFind *d = (DirFind *)Mem_Alloc(0xC0, "stdFile:Find", 87, 1);
 
     if (d == 0) {
         return 0;
@@ -699,7 +699,7 @@ void fn_801A96D4(int handle)
         if (d->open != 0) {
             DVDCloseDir(&d->dvd);
         }
-        fn_801ACC0C(d);
+        Mem_Free(d);
     }
 }
 

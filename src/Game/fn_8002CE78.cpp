@@ -7,7 +7,7 @@ char *strncpy(char *dst, const char *src, unsigned n);
 void fn_80018198();
 void fn_8011406C();
 void fn_801A9564(int a);
-void fn_801B4094(char *path, const char *ext);
+void Path_SetExt(char *path, const char *ext);
 void fn_800617A8();
 int fn_8042F268(void *p);
 void fn_80432D50(void *p, float a);
@@ -71,8 +71,8 @@ extern "C" Level *fn_8002CE78(register FrameCtx *self, const char *name, const c
         strncpy(path2, name, 0x20);
         path2[0x1F] = 0;
     }
-    fn_801B4094(path, lbl_8048584C);
-    fn_801B4094(path2, lbl_8048584C);
+    Path_SetExt(path, lbl_8048584C);
+    Path_SetExt(path2, lbl_8048584C);
     fn_800617A8();
     if (fn_8042F268(lbl_8066D568) == 0 && lbl_8066B664 != 0) {
         fn_80432D50(&lbl_80552920, 0.1f);

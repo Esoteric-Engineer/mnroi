@@ -111,10 +111,10 @@ Vec4 fn_80465960(Key *k);
 Vec4 fn_801BD1C0(const Vec4 &a, const Vec4 &b);
 Vec4 fn_80465728(const Vec4 &a, const Vec4 &b, float t);
 void Vector_Copy(Vector *dst, Vector *src);
-void fn_8042D854(Vector *a, Vector *b);
-void fn_80429038(Vector *dst, Vector *a, Vector *b);
+void Vector_AddTo(Vector *a, Vector *b);
+void Vector_Sub(Vector *dst, Vector *a, Vector *b);
 void fn_80435530(Vector *v, float s);
-void fn_80428FE0(Vector *dst, Vector *a, Vector *b);
+void Vector_Add(Vector *dst, Vector *a, Vector *b);
 void *fn_8042FA34();
 void fn_804379BC(void *a, int b);
 void fn_804379E0(void *a, int b, int c);
@@ -159,7 +159,7 @@ void fn_8019C75C(register Target *self, Vec4 *rot, Vector *pos)
                 if (self->flags & 1)
                     Vector_Copy(&pos[bone], &v);
                 else
-                    fn_8042D854(&pos[bone], &v);
+                    Vector_AddTo(&pos[bone], &v);
             } else {
                 if (self->flags & 1)
                     rot[bone] = fn_80465960(&t->keys[j - 1]);
@@ -171,13 +171,13 @@ void fn_8019C75C(register Target *self, Vec4 *rot, Vector *pos)
                 Vector a = t->keys[j - 1].value();
                 Vector b = t->keys[j % t->count].value();
                 Vector d;
-                fn_80429038(&d, &b, &a);
+                Vector_Sub(&d, &b, &a);
                 fn_80435530(&d, f);
                 if (self->flags & 1) {
-                    fn_80428FE0(&pos[bone], &a, &d);
+                    Vector_Add(&pos[bone], &a, &d);
                 } else {
-                    fn_8042D854(&pos[bone], &a);
-                    fn_8042D854(&pos[bone], &d);
+                    Vector_AddTo(&pos[bone], &a);
+                    Vector_AddTo(&pos[bone], &d);
                 }
             } else {
                 if (self->flags & 1)
@@ -204,7 +204,7 @@ void fn_8019CEA0(register Channel *self, Vec4 *rot, Vector *pos)
         float dt = self->time - fn_804473BC(k);
         if (t->channel == 1) {
             Vector v = k->value();
-            fn_8042D854(&pos[t->bone], &v);
+            Vector_AddTo(&pos[t->bone], &v);
         } else {
             rot[t->bone] = fn_801BD1C0(rot[t->bone], fn_80465960(k));
         }
@@ -255,9 +255,9 @@ void fn_8019D128(register Channel *self, Vec4 *rot, Vector *pos)
                 Vector a = k0->value();
                 Vector b = k1->value();
                 Vector d;
-                fn_80429038(&d, &b, &a);
+                Vector_Sub(&d, &b, &a);
                 fn_80435530(&d, f);
-                fn_80428FE0(&pos[bone], &a, &d);
+                Vector_Add(&pos[bone], &a, &d);
             }
         }
     }
@@ -282,7 +282,7 @@ void fn_8019D5E0(register Instance *self, Matrix *parent, int force)
         Matrix local;
         int p = self->model->nodeList[i].parent;
         fn_80440FFC(&self->animator->rot[i], &local);
-        fn_80428FE0(&local.r[3], &self->model->nodeList[i].offset, &self->animator->pos[i]);
+        Vector_Add(&local.r[3], &self->model->nodeList[i].offset, &self->animator->pos[i]);
         if (p < 0)
             fn_8043570C(m, parent, &local);
         else

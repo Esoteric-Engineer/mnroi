@@ -48,9 +48,9 @@ void fn_804392C0(register char *self)
 extern int sprintf(char *s, const char *format, ...);
 extern char lbl_80486C94[0xD], lbl_80486CA4[], lbl_80486CA8[];
 extern char lbl_805431EC[];
-extern void fn_801B4094(char *s, const char *ext);
+extern void Path_SetExt(char *s, const char *ext);
 extern unsigned fn_8023FD34(int arg);
-extern char *fn_801A7C30(void);
+extern char *stdFile_GetRoot(void);
 extern void fn_8023E3D4(void *queue, void *self);
 extern void fn_80439E94(void *self, char *path);
 
@@ -61,11 +61,11 @@ void fn_80439390(register char *self)
     char path[0x80];
 
     sprintf(name, lbl_80486C94, self + 0xC);
-    fn_801B4094(name, lbl_80486CA4);
+    Path_SetExt(name, lbl_80486CA4);
     size = fn_8023FD34(0);
     if (size <= 0x72A7)
         return;
-    sprintf(path, lbl_80486CA8, fn_801A7C30(), name);
+    sprintf(path, lbl_80486CA8, stdFile_GetRoot(), name);
     if (*(int *)(self + 0x28) != 0)
         return;
     fn_8023E3D4(lbl_805431EC, self);

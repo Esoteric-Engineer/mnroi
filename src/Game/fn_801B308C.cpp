@@ -6,7 +6,7 @@ extern "C" {
 int fn_801B301C(char *a, char *b);
 extern char lbl_8049E524[]; // "PLAYER"
 extern char lbl_8049E52C[];
-void *fn_801AC988(int size, char *tag, int line, int flags);
+void *Mem_Alloc(int size, char *tag, int line, int flags);
 }
 
 struct Pool
@@ -43,7 +43,7 @@ extern "C" void fn_801B3168(register Pool *pool, int size)
     int n = (size + 3) & ~3;
     pool->size = n;
     pool->left = n;
-    pool->base = (char *)fn_801AC988(n, lbl_8049E52C, 0x1B8, 2);
+    pool->base = (char *)Mem_Alloc(n, lbl_8049E52C, 0x1B8, 2);
     pool->cur = pool->base;
 }
 
