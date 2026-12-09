@@ -70,8 +70,8 @@ the `__restore_fpr` tail of `fn_800350F4` ([`baseline.md`](baseline.md#shifted-b
 
 | Range | Flags | Functions | Contents |
 |---|---|---|---|
-| 0x8023D994-0x80243F94 | `-O2` | 189 | RealCore 6.27 (file system, DVD, threads) |
-| 0x80243F94-0x8026D828 | `-O2 -fno-strength-reduce -G0` | 816 | CSIS allocator, audio, the core of the Apt runtime |
+| 0x8023D994-0x8024538C | `-O2` | 236 | RealCore 6.27 (file system, DVD, threads) |
+| 0x8024538C-0x8026D828 | `-O2 -fno-strength-reduce -G0` | 769 | C helpers, CSIS allocator, audio, the core of the Apt runtime |
 | 0x8026D828-0x803864CC | `-O2` | 2,980 | Apt, memory card, RealGraph/EAGL, AV/MAD video, Refpack, Havok |
 | 0x804114EC-0x80426A2C | `-O2` | 160 | wrappers around RealCore, Havok shapes, GX display lists |
 | 0x80472F34-0x8047EED8 | `-O2` | 352 | Havok |
@@ -79,10 +79,12 @@ the `__restore_fpr` tail of `fn_800350F4` ([`baseline.md`](baseline.md#shifted-b
 `python3 tools/flavor_map.py` prints this table with the evidence counted from the DOL, and
 `python3 tools/flavor_map.py 0x80246024` says which class and flag set a function belongs to. The
 middle block's edges are only known to within the functions that carry no evidence: it starts after
-0x80243EC0 (RealCore's last use of `r13`) and by 0x80246024 (first function proven `-G0`), and ends
-before 0x8026D828 (first use of `r13`).
+RealCore's last file (0x8024538C, [`core.md`](core.md) section 2) and by 0x80245B74, and ends before
+0x8026D828 (first use of `r13`). `fn_80245B74` reads the 4-byte `.bss` word 0x80635A54 through
+`lis`, and its counted loop keeps `mulli r0,r30,0xc`, which strength reduction turns into a pointer
+step (checked by compiling the loop both ways).
 
-The proof is 40 functions matched in throwaway units, the same on all five releases (each name
+The proof is 39 functions matched in throwaway units, the same on all five releases (each name
 below is the function's DOL address). Seven of them are now real units in the `Middleware` library, which
 confirms both flag sets through linking: `RealCore/fn_8023DAA0.c` and `Havok/fn_802E8348.c` (`-O2`,
 `cflags_prodg_middleware`), `CSIS/fn_80246024.c` and `Apt/fn_8026799C.c` (`cflags_prodg_middleware_g0`):
@@ -94,7 +96,7 @@ confirms both flag sets through linking: `RealCore/fn_8023DAA0.c` and `Havok/fn_
   `fn_8047534C` (an `hkBool` returned by value), `fn_80474FF0`; `fn_80419AF8`, `fn_80419B1C` (display-list
   writes) and `fn_80413E78`, `fn_80413EA4`.
 - **`-O2 -fno-strength-reduce -G0`:** `fn_80246024`, `fn_8024606C`, `fn_802460AC`, `fn_802460E4`,
-  `fn_80246130` (the CSIS allocator), `fn_802456C8` (table CRC-16), `fn_8024CD8C`, `fn_8025B34C` (`y[i] +=
+  `fn_80246130` (the CSIS allocator), `fn_8024CD8C`, `fn_8025B34C` (`y[i] +=
   a * x[i]`), `fn_8024D32C` (quarter-wave sine table), `fn_8025882C`/`fn_80258838`, `fn_80267834`,
   `fn_8026788C` and five accessors at 0x8026799C-0x802679BC.
 
@@ -112,7 +114,8 @@ What tells the sets apart, and what each proof rules out:
 - **Strength reduction:** with it, a counted loop becomes a `mtctr`/`bdnz` loop over a pointer; without
   it, the loop keeps its counter and indexes with `slwi` + `lwzx`/`stwx`/`lfsx`. The middle block has
   81 functions with such indexed loops and no `bdnz` loop (except `fn_80260AEC`, below), and
-  `fn_802456C8`, `fn_8024CD8C` and `fn_8025B34C` only match with `-fno-strength-reduce`. The `-O2`
+  `fn_8024CD8C` and `fn_8025B34C` only match with `-fno-strength-reduce`. The table CRC-16 `fn_802456C8`,
+  a pointer loop, matches with both sets and proves neither. The `-O2`
   ranges have 159 functions with `bdnz` loops, and `fn_8023DAE0` and `fn_802AFD6C` only match with it on.
 - **`-G0`:** no small data, so every global is reached through `lis`/`addi`. The middle block's 816
   functions never use `r13`. `fn_80267BC4` reads RealCore's 4-byte `.sdata` variable `lbl_8066C884`

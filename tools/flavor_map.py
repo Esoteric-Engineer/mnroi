@@ -35,8 +35,8 @@ INDEXED = {23, 151, 535, 663, 279, 343, 407, 87, 215, 599, 727}  # lwzx stwx lfs
 FLAG_SETS: List[Tuple[int, int, str, str]] = [
     (0x800034A0, 0x80168768, "-O0", "game code"),
     (0x80196884, 0x8023D994, "-O0", "game code"),
-    (0x8023D994, 0x80243F94, "-O2", "RealCore 6.27 (file system, DVD, threads)"),
-    (0x80243F94, 0x8026D828, "-O2 -fno-strength-reduce -G0", "CSIS allocator, audio, Apt runtime core"),
+    (0x8023D994, 0x8024538C, "-O2", "RealCore 6.27 (file system, DVD, threads)"),
+    (0x8024538C, 0x8026D828, "-O2 -fno-strength-reduce -G0", "C helpers, CSIS allocator, audio, Apt runtime core"),
     (0x8026D828, 0x803864CC, "-O2", "Apt, memory card, EAGL/RealGraph, AV/MAD video, Refpack, Havok"),
     (0x803864CC, 0x803FF3B0, "-O0", "game code"),
     (0x804114EC, 0x80426A2C, "-O2", "RealCore wrappers, Havok shapes, GX display lists"),

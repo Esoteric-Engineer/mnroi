@@ -23,8 +23,8 @@ Library code sits in two clusters inside `.text`, with game code on either side.
 | 0x800034A0-0x80168768 | Game |
 | 0x80168770-0x80196884 | Library: SN debug stub, compiler runtime, Newlib libc/libm, OS, SI, DB, DVD, VI, PAD, AI, GX, EXI, odenotstub, OdemuExi2 |
 | 0x80196884-0x8023D994 | Game (`-O0`) |
-| 0x8023D994-0x80243F94 | Middleware: RealCore (`-O2`) |
-| 0x80243F94-0x8026D828 | Middleware: CSIS allocator, audio, Apt runtime core (`-O2 -fno-strength-reduce -G0`) |
+| 0x8023D994-0x8024538C | Middleware: RealCore (`-O2`) |
+| 0x8024538C-0x8026D828 | Middleware: C helpers, CSIS allocator, audio, Apt runtime core (`-O2 -fno-strength-reduce -G0`) |
 | 0x8026D828-0x803864CC | Middleware: Apt, memory card, EAGL/RealGraph, AV/MAD video, Refpack, Havok (`-O2`) |
 | 0x803864CC-0x803FF3B0 | Game (`-O0`) |
 | 0x803FF3B0-0x804114EC | Library: Newlib libm/libc, VM, `__save_gpr`/`__restore_gpr`, OS, MTX, AR, ARQ, AX, DSP, CARD, GX display lists, texPalette |

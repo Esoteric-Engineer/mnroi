@@ -257,7 +257,7 @@ cflags_prodg_lib = [
 ]
 
 # Middleware (RealCore, Apt, RealGraph/EAGL, video, Havok): -O2. One block of the Apt runtime and the CSIS allocator,
-# 0x80243F94-0x8026D828, was built with -fno-strength-reduce -G0 (docs/prodg.md, "Middleware"; `python3 tools/flavor_map.py <address>`
+# 0x8024538C-0x8026D828, was built with -fno-strength-reduce -G0 (docs/prodg.md, "Middleware"; `python3 tools/flavor_map.py <address>`
 # says which a function is).
 cflags_prodg_middleware = [
     *cflags_prodg_base,

@@ -24,7 +24,7 @@ See also:
 
 ## 2. File Map
 
-All of it is `-O0` game code. A `.ctors` entry (`_GLOBAL_.I`) ends a file that has static constructors; edges marked "identify" are not settled yet (section 6 says which row settles each).
+All of it is `-O0` game code except RealCore (0x8023D994-0x8024538C, `-O2`). A `.ctors` entry (`_GLOBAL_.I`) ends a file that has static constructors; edges marked "identify" are not settled yet (section 6 says which row settles each).
 
 | Range | Contents | Row |
 |---|---|---|
@@ -49,6 +49,17 @@ All of it is `-O0` game code. A `.ctors` entry (`_GLOBAL_.I`) ends a file that h
 | 0x801B8E78-0x801BA090 | **View frustum**, called from the renderer (0x8039xxxx-0x803Bxxxx). `.rodata` 0x8049E9A8-0x8049E9B8, its last two zero words unread | 11 |
 | 0x801BA090-0x801BC9DC | **Geometry tests** on `Vector`, called from game code (0x8004xxxx, 0x8014xxxx); `_GLOBAL_.I` 0x801BC9A0. Starts a file: `fn_801BA090` opens a pair-carrying run right after `fn_801B9D78`, a pair-less function with no branches (so no `case` or label cleared the flag). `.rodata` 0x8049E9B8-0x8049EA68: its pool holds a double, so it starts 8-aligned, one word before the first literal. The unread words 0x8049EA68-0x8049EA8F are this file's or the trajectory file's, whose pool starts at 0x8049EA94 | 11 |
 | 0x801BC9DC-0x801BEE2C | **Math**, C++ files whose `.rodata` stays with dtk (`extern_pool`). Edges from the pools: each file's pools are closed by words no code reads (its linkonce copies) or by the font-name header block: trajectory solves 0x801BC9DC (pool 0x8049EA94), quaternions 0x801BCE6C (0x8049EAC0), Euler and rotate 0x801BD38C (0x8049EAE8), vector packing 0x801BD7B4 (0x8049EB14), degree trig 0x801BD9C4-0x801BEA34 (0x8049EB30; runs of pool words with no code also sit between its functions). The last file starts at 0x801BEA34, where the function-end pairs start, and ends with `_GLOBAL_.I` 0x801BEDE8 and the font block before 0x8049ED7C. The pow helper, the angle stepper `fn_801BE840` and the vector helpers `fn_801BE948`/`fn_801BE9C8` read no pool, so their file is a guess (the trig one) | 17 |
+| 0x8023D994-0x8023EBA4 | **RealCore system**: init `fn_8023D994` (a periodic alarm; the frame clock calls it), threads, mutex wrappers, sync objects, timers, message queues. `.rodata` 0x804A3638-0x804A3660 (its pool, `"Gekko PowerPC"`), `.data` 0x804D7C3C-0x804D7D90, `.bss` 0x8062C2A0-0x8062D7C0. One file (a guess): `fn_8023D994` and `fn_8023EA8C` share `.sdata` 0x8066C884, and `fn_8023DAE0`'s `.data` comes after `fn_8023EA94`'s. The end lies in 0x8023EAF0-0x8023EBA4, message-queue wrappers that read no data | 23 |
+| 0x8023EBA4-0x8023EF70 | **RealCore print channels**: `.data` 0x804D7D90-0x804D80F0 (tables pointing to the `"print_ch_*"` strings), `.rodata` 0x804A3660-0x804A3774; ends with `fn_8023EF44` (`OSReport` of `"%s"`) | 23 |
+| 0x8023EF70-0x80240214 | **RealCore heap** (`.bss` 0x8062D7C0), the one the memory manager sits on, and its dump (`"FIRST BLOCK"`, a CRC column through `fn_802456C8`). `.rodata` 0x804A3774-0x804A38C4, closed by the unread `"bad_alloc"`; `.sdata` 0x8066C8A4-0x8066C8B0 (pointers to `"SPACE"` and `"No name"`) | 23 |
+| 0x80240214-0x802407A8 | **In-memory BIG reader**: case-insensitive compare, header test (`BIGF`, `BIG`, 0xC0FB), directory lookup; called by `stdBigHashedVFS` and game code. It reads no data, so whether it is its own file (taken here), the heap's end or `filesys.cpp`'s start is a guess | 23 |
+| 0x802407A8-0x8024337C | **`filesys.cpp`** (assert path 0x804A38D0). Starts with the file-system base constructor `fn_802407A8` (vtable `.data` 0x804F6888, row 18). `.rodata` 0x804A38C4-0x804A3B30: `"File System"`, the path, `"dvd:"`, `"hd:"`, the request classes' vtables 0x804A3928-0x804A3AA8, `"null:"` and the null device's vtable 0x804A3AB0. Ends with the static initializer `fn_802428E0` (the null device, `.bss` 0x8062D8C0, 0x14 bytes), the inline virtuals 0x80242954-0x80243318 that its vtables name, and `_GLOBAL_.I`/`.D` 0x80243324/0x80243350. `.sbss` 0x8066F5E4 is the file system's instance | 23 |
+| 0x8024337C-0x802434A0 | **File-system config**: get and set of the 0x38-byte config `.data` 0x804D80F0 (the file layer's init calls both), a static object `.bss` 0x8062D8D4 (0xC), `_GLOBAL_.I` 0x80243474 and no `.D` | 23 |
+| 0x802434A0-0x80244258 | **`hlafile.cpp`** (assert path 0x804A3B40), async files. `.rodata` 0x804A3B30-0x804A3B88 (`"ASYNCFILE BUF"`, the path, `"ASYNCFILE"`), `.bss` 0x8062D8E0, `.sdata` 0x8066C8BC, `.sbss` 0x8066F5E8-0x8066F5F8; `_GLOBAL_.I` 0x8024422C | 23 |
+| 0x80244258-0x802445C8 | **`hlsfile.cpp`**: sync wrappers over the file system, called by the file layer, its back end, the VFS and Apt. Its `.rodata` 0x804A3B88-0x804A3BD8 (the path, `"BigFile Header (%s)"`) is read by no code: literals of asserts the optimizer dropped (a guess) | 23 |
+| 0x802445C8-0x80245058 | **DVD device** (`"dvd:"`): `.rodata` 0x804A3BD8-0x804A3C78 (`"DVD File Handles"`, vtable 0x804A3BF8), `.bss` 0x8062D900-0x80635A40; `_GLOBAL_.I`/`.D` 0x80245000/0x8024502C | 23 |
+| 0x80245058-0x8024538C | **Host device** (`"hd:"`) over SN's host-I/O stubs 0x8016AAD0-0x8016AB00: `.rodata` 0x804A3C78-0x804A3D00 (vtable 0x804A3C80), `.bss` 0x80635A40 (0x14); `_GLOBAL_.I`/`.D` 0x80245334/0x80245360. RealCore's last file: `.sdata` 0x8066C8C0 (`{&DVD device, &host device}`, the mount's device list) follows `hlafile.cpp`'s `.sdata`, so a file after it was built with small data, not `-G0` | 23 |
+| 0x8024538C-0x80245B74 | Not placed: C helpers, a word copy 0x8024538C, a fill 0x80245584, the CRC-16 0x802456C8 (`.data` table 0x804D8128), a little-endian string-table reader 0x80245708-0x80245AEC (only game code at 0x8012E560-0x8012E724 calls it), a zero fill 0x80245AEC and an overlap-safe copy 0x80245B14. RealCore calls all but the reader. No flag evidence; the CSIS block is proven from 0x80245B74 ([`prodg.md`](prodg.md), "Middleware") | |
 | 0x80426A2C-0x80431788 | **Linkonce tail, start.** Mixed: generic class inlines (`Color` 0x80426EC4, the localization singleton's getter `Loc_Instance` (`Loc:Instance`), five list-wrapper classes 0x80428314-0x80428F74 (section 4.4), `Vector` 0x80428F74, the vector and matrix operations), and inlines only the HUD or render code calls (section 5) | 1, 9, 19 |
 | 0x80465F68-0x80468888 | **Std inline functions** in the linkonce tail, one run per first-emitting file in the rows above, from `fn_8046655C` (the file layer) to `fn_804687D8` (geometry). Before 0x8046655C every caller is the model, graphics or render code (0x8019F02C-0x801A7BF8, 0x8022xxxx, 0x803Bxxxx-0x803Dxxxx), so those are out of scope. 0x80466A44-0x80466BA0 and `fn_80467380` are the RealCore file system base's default virtuals (vtable 0x804F6888), and they keep the function-end pair | 18 |
 
@@ -59,7 +70,7 @@ Out of scope: the model code 0x8019F02C-0x801A6390 and the graphics files above;
 ## 3. Layers
 
 1. **Dolphin SDK** (matched): `DVD`, `CARD`, `PAD`, `SI`, `OS`, `VM`, `GX`.
-2. **Middleware** (`-O2`; RealCore is rows 22-24): the heap functions 0x8023F2D4-0x8023FE2C and the file functions 0x80242244-0x80245AEC that the memory manager and the file layer sit on ([`baseline.md`](baseline.md#memory-map) has which library each range is).
+2. **Middleware** (`-O2`; RealCore is rows 22-24): RealCore's heap and file system (section 2), which the memory manager and the file layer sit on ([`baseline.md`](baseline.md#memory-map) has which library each range is).
 3. **Std** (this map): memory, files, pad, system monitor, containers, strings, `stdVar`, geometry.
 4. **Shared classes** in the linkonce tail: `Vector`, `Color`, the matrix operations, the list wrappers.
 5. Everything else calls down into 3 and 4.
@@ -197,8 +208,8 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 19 | Rest of the generic tail inlines | the unclaimed functions in 0x8042A7D8-0x80431788 | Done. What is left has callers in one game file (or only in tail functions or vtables), is HUD- or render-only, or is the loading-screen and APT-glue set in 0x8042A858-0x8042EA08. |
 | 21 | Generic tail inlines before row 19's range | `Clock_GetGameDelta`, `fn_80426AB0`, `Image_GetWidth`, `Image_GetHeight`, `fn_80426D90`, `fn_80426DF0`, `fn_80426E50`, `Text_SetFont` (0x80426A84-0x80426EC4) | Done; the rest of 0x80426A2C-0x8042A7D8 is HUD-, render- or one-file-only |
 | 20 | Rename pass | the functions sections 1 and 4 describe, then the shared tail inlines | Done for every described function with 5 or more calling functions, and the file layer's and pad's entry points; rules below. `config/GVLE69/renames.txt` is the record. The rest keeps `fn_` until a match or a caller gives a reason |
-| 22 | RealCore: identify | 0x8023D994 to the `-G0` block (section 7) | Identify the range's end and its file edges; the DOL names `file/cmn/filesys.cpp`, `hlafile.cpp` and `hlsfile.cpp` under `realcore/6.27.00/source/`. Write them into section 2 |
-| 23 | RealCore under Std | the files row 22 finds, in `.text` order | `-O2` ([`prodg.md`](prodg.md), "Middleware"): units in `RealCore/` in the `Middleware` library, growing from `RealCore/fn_8023DAA0.c` and `RealCore/fn_8023DAE0.c`, named after the DOL's paths once row 22 places them |
+| 22 | RealCore: identify | 0x8023D994-0x8024538C | Done (section 2) |
+| 23 | RealCore under Std | the files row 22 finds, in `.text` order | `-O2` ([`prodg.md`](prodg.md), "Middleware"): units in `RealCore/` in the `Middleware` library, one per section 2 row, named after its first function or its DOL path (`RealCore/filesys.cpp`); the first, `RealCore/fn_8023D994.c`, takes in `RealCore/fn_8023DAA0.c` and `RealCore/fn_8023DAE0.c` |
 | 24 | RealCore wrappers | the RealCore part of 0x804114EC-0x80426A2C | Identify: separate it from the Havok shapes and GX display lists in the same range, then match as row 23 |
 
 **Row 20 rules:**
@@ -211,5 +222,4 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 
 ## 7. Open Questions
 
-- Where RealCore ends. [`baseline.md`](baseline.md#memory-map) ends it at 0x80243F94, the start of the `-G0` block, which [`prodg.md`](prodg.md) only bounds between 0x80243EC0 (RealCore's last use of `r13`) and 0x80246024 (the first function proven `-G0`). Section 3 runs the file functions to 0x80245AEC, and the device reads the file layer calls (`fn_802444A8`, `fn_80244538`) fall inside that band.
 - What the 100 (0x64) that the file layer passes to close, open and the RealCore reads and writes means (a timeout or a priority: a guess).
