@@ -1,0 +1,10 @@
+# Symbol renames, applied by tools/rename.py (docs/core.md row 20). One `old new` per line.
+# Names are this project's guesses unless a comment cites the DOL.
+
+# File layer (docs/core.md 4.1); module from the DOL tag "stdFile:Find"
+fn_801A8500 stdFile_Open
+fn_801A875C stdFile_Close
+fn_801A8B60 stdFile_Read
+
+# Tail inlines
+fn_8042DC84 Vector_Copy

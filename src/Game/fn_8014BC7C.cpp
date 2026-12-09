@@ -54,7 +54,7 @@ int fn_8014C5C4(Nav *nav);
 void *fn_80430050(void *level);
 void *fn_8004DD38(void *level, Vector *pos);
 int fn_800B13D8(Ent *actor);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 unsigned int fn_8042EFF8(void *clock);
 extern char lbl_8052F060[];
 extern char lbl_80593BE8[];
@@ -193,7 +193,7 @@ extern "C" void fn_8014BF9C(register Nav *self, void *ai, Ent *dest, void *world
     self->f4C = fn_80463204(self->f5C);
     self->f70 = dest ? fn_800B13D8(dest) : 0;
     if (pos && &self->f60 != pos)
-        fn_8042DC84(&self->f60, pos);
+        Vector_Copy(&self->f60, pos);
     self->f74 = world;
     self->f56 = 0;
     self->f58 = 0;
@@ -294,7 +294,7 @@ extern "C" int fn_8014C6D8(register Nav *self)
 
     if (wp) {
         Vector a;
-        fn_8042DC84(&a, fn_8044460C(wp));
+        Vector_Copy(&a, fn_8044460C(wp));
         Vector b;
         fn_8042D80C(&b, &a);
         Vector c;
@@ -326,13 +326,13 @@ extern "C" int fn_8014C6D8(register Nav *self)
                     return 0;
                 }
             }
-            fn_8042DC84(&a, fn_800B1750(*AI_GetEntity(self->f5C)));
+            Vector_Copy(&a, fn_800B1750(*AI_GetEntity(self->f5C)));
             fn_8042D80C(&b, &a);
             spot = fn_80444904(wp, 0);
             fn_801BABC8(fn_800B1724(*AI_GetEntity(self->f5C)), fn_80444688(fn_80444904(wp, 0)),
                         fn_80444688(fn_80444984(wp, 0)), &d);
         }
-        fn_8042DC84(&c, fn_80444688(spot));
+        Vector_Copy(&c, fn_80444688(spot));
         int flag = 0;
         if (!fn_80444E14(spot) && fn_800CCA58(*AI_GetActor(self->f5C))) {
             flag = 1;
@@ -357,9 +357,9 @@ extern "C" int fn_8014C6D8(register Nav *self)
             h.z += 0.05f;
         }
         Vector p;
-        fn_8042DC84(&p, fn_800B1724(*AI_GetEntity(self->f5C)));
+        Vector_Copy(&p, fn_800B1724(*AI_GetEntity(self->f5C)));
         Vector q;
-        fn_8042DC84(&q, &a);
+        Vector_Copy(&q, &a);
         fn_8042FE08(&p, &b, 0.5f);
         float d1 = fn_8015E580(fn_800B1724(*AI_GetEntity(self->f5C)), &c);
         float d2 = fn_8015E580(&p, &c);
@@ -428,8 +428,8 @@ extern "C" int fn_8014D034(register Nav *self)
             Vector a;
             Vector b;
             Vector c;
-            fn_8042DC84(&a, fn_800B1724(*AI_GetEntity(self->f5C)));
-            fn_8042DC84(&b, fn_80444688(self->f50));
+            Vector_Copy(&a, fn_800B1724(*AI_GetEntity(self->f5C)));
+            Vector_Copy(&b, fn_80444688(self->f50));
             fn_80429038(&c, &b, &a);
             float len = fn_8042EC54(&c);
             hit = fn_8004A9CC(&a, &c, len, 0x8000, 0, fn_800B24AC(*AI_GetEntity(self->f5C)),
@@ -566,7 +566,7 @@ extern "C" void fn_8014D928(register Nav *self, void *spot)
         if (fn_801BABC8(fn_800B1724(*AI_GetEntity(self->f5C)), fn_80444A04(spot, 0), fn_804635EC(spot, 0), &a) > 0.0f) {
             Vector b;
             Vector c;
-            fn_8042DC84(&b, fn_800B1724(*AI_GetEntity(self->f5C)));
+            Vector_Copy(&b, fn_800B1724(*AI_GetEntity(self->f5C)));
             b.z = a.z;
             fn_80429038(&c, &a, &b);
             float len = fn_8042EC54(&c);

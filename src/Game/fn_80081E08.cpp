@@ -235,7 +235,7 @@ struct SMat4 {
 extern "C" {
 
 void fn_8042DCC0(SMat4 *m);
-void fn_8042DC84(void *dst, void *src);
+void Vector_Copy(void *dst, void *src);
 SModel *fn_800B1CC8(SActor *a);
 void *fn_8004DCA0(void *p, float *pos);
 SLevel *fn_80430050(void *level);
@@ -250,7 +250,7 @@ int fn_80082254(void *name, void *pos, int handle)
 {
     SMat4 m;
     fn_8042DCC0(&m);
-    fn_8042DC84(m.m[3], pos);
+    Vector_Copy(m.m[3], pos);
     return fn_800822D8(name, &m, handle);
 }
 
@@ -297,7 +297,7 @@ int fn_800824AC(register int handle, void *pos)
         return 0;
     SMat4 m;
     fn_8042E438(&m, fn_800B1668(a));
-    fn_8042DC84(m.m[3], pos);
+    Vector_Copy(m.m[3], pos);
     void *p = fn_80441C90(m.m[3], fn_800B1CC8(a));
     if (p == 0)
         return 0;
@@ -369,9 +369,9 @@ int fn_8008291C(register int handle, unsigned int i, void *b, void *pa, unsigned
     if (i >= a->nodeCount)
         return 0;
     if (b)
-        fn_8042DC84(b, a->nodes[i].b);
+        Vector_Copy(b, a->nodes[i].b);
     if (pa)
-        fn_8042DC84(pa, a->nodes[i].a);
+        Vector_Copy(pa, a->nodes[i].a);
     if (id)
         *id = a->nodes[i].id;
     return 1;
@@ -758,7 +758,7 @@ void fn_80083EE8(int a, float f, int b)
     else
         p = fn_8043289C(lbl_80552110);
     if (p)
-        fn_8042DC84(lbl_80567720, (char *)p + 0x390);
+        Vector_Copy(lbl_80567720, (char *)p + 0x390);
     fn_80115154(0x117, 1);
 }
 

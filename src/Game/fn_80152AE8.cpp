@@ -174,7 +174,7 @@ int fn_800CCAE8(Ctl &c);
 int fn_8015F4A4(void *ai, float f);
 int fn_800865E4(void *actor);
 int fn_8015F6CC(void *ai, Vector *out);
-void fn_8042DC84(Vector *dst, Vec *src);
+void Vector_Copy(Vector *dst, Vec *src);
 void fn_8042D8A8(Vector *dst, Vector *src);
 float fn_8042EBF4(Vector *a, Vector *b);
 float fn_8042EC54(Vector *v);
@@ -727,7 +727,7 @@ extern "C" int Task_Melee_Update(register Self *self)
                 Vector dir;
                 fn_8015F6CC(self->ai, &dir);
                 Vector face;
-                fn_8042DC84(&face, fn_800B1750(*AI_GetEntity(self->ai)));
+                Vector_Copy(&face, fn_800B1750(*AI_GetEntity(self->ai)));
                 float dist = fn_8015E64C(self->ai);
                 int inRange = dist > fn_800B1884(*AI_GetEntity(self->ai), 0xd3)
                     && dist < fn_800B1884(*AI_GetEntity(self->ai), 0xd4);
@@ -788,13 +788,13 @@ extern "C" int Task_Melee_Update(register Self *self)
                     break;
                 case 4: {
                     Vector from;
-                    fn_8042DC84(&from, fn_800B1724(*AI_GetEntity(self->ai)));
+                    Vector_Copy(&from, fn_800B1724(*AI_GetEntity(self->ai)));
                     from.z += 1.0f;
                     Vector to;
-                    fn_8042DC84(&to, fn_800B1724(*fn_80134870(self->ai)));
+                    Vector_Copy(&to, fn_800B1724(*fn_80134870(self->ai)));
                     to.z += 1.0f;
                     Vector ray;
-                    fn_8042DC84(&ray, (Vec *)&to);
+                    Vector_Copy(&ray, (Vec *)&to);
                     fn_8042D8A8(&ray, &from);
                     float len = fn_8042EC54(&ray);
                     len -= 1.0f;
@@ -2364,7 +2364,7 @@ extern "C" int Task_RangedOnly_Update(register RangedOnly *self)
             if (t) {
                 Vector from;
                 Vector dir;
-                fn_8042DC84(&from, fn_800B1724(*AI_GetEntity(self->ai)));
+                Vector_Copy(&from, fn_800B1724(*AI_GetEntity(self->ai)));
                 from.z += 1.0f;
                 fn_80429038V(&dir, fn_800B1724(*t), &from);
                 float len = fn_8042EC54(&dir);

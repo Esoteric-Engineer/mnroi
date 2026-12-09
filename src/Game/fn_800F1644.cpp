@@ -58,7 +58,7 @@ int fn_800B1668(Ent &c);
 int fn_801A5104(void *f, int kind, unsigned short a, void *vec, int e);
 int fn_800B1318(Ent &actor);
 void *fn_800B1724(Ent &actor);
-void fn_8042DC84(void *dst, void *src);
+void Vector_Copy(void *dst, void *src);
 float fn_800B2620(Ent &actor);
 void fn_80429090(void *out, void *a, void *b, float s);
 void fn_80429038(void *out, void *a, void *b);
@@ -111,7 +111,7 @@ extern "C" int fn_800F1644(register Obj *self)
     if (!fn_801A5104(fn_8009AD80(*Entity_GetActor(self)), self->b40c, self->b40b, &b,
                      fn_800B1668(*Entity_GetActor(self)))) {
         if (fn_800B1318(*Entity_GetActor(self)) == 1)
-            fn_8042DC84(&b, fn_800B1724(*Entity_GetActor(self)));
+            Vector_Copy(&b, fn_800B1724(*Entity_GetActor(self)));
         else
             fn_80429090(&b, fn_800B1724(*Entity_GetActor(self)), &lbl_80593DE0,
                         fn_800B2620(*Entity_GetActor(self)) * 0.9f);
@@ -126,20 +126,20 @@ extern "C" int fn_800F1644(register Obj *self)
             && (fn_800CCC28(fn_80085928(fn_800B14A0(tgt))) || fn_800CC6DC(fn_80085928(fn_800B14A0(tgt))) == 0xD))
             a.z += 0.1f;
         if (fn_8008582C(Entity_GetActor(self)) && !fn_80085D3C(Entity_GetActor(self))) {
-            fn_8042DC84(&a, fn_800B1750(*Entity_GetActor(self)));
+            Vector_Copy(&a, fn_800B1750(*Entity_GetActor(self)));
             a.z -= 0.6f;
             fn_8042F76C(&a);
             tgt = 0;
         }
     } else {
-        fn_8042DC84(&a, fn_800B1750(*Entity_GetActor(self)));
+        Vector_Copy(&a, fn_800B1750(*Entity_GetActor(self)));
         a.z -= 0.6f;
         fn_8042F76C(&a);
     }
     Mtx m;
     fn_8042D7B0(&m);
     fn_801BC080(&m, &a);
-    fn_8042DC84((char *)&m + 0x30, &b);
+    Vector_Copy((char *)&m + 0x30, &b);
     void *proj = fn_800503B8(tpl, &m, Entity_GetActor(self), fn_800B13D8(*Entity_GetActor(self)), 0, 0, 0, 1);
     if (proj) {
         fn_800A1100(proj, tgt, 0);

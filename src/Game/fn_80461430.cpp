@@ -234,7 +234,7 @@ public:
 
 extern "C" {
 void __6Vector(Vector *v);
-void fn_8042DC84(Vector *dst, const Vector *src);
+void Vector_Copy(Vector *dst, const Vector *src);
 void BitSet_Set(BitSet *b, unsigned int bit);
 void BitSet_Clear(BitSet *b, unsigned int bit);
 int BitSet_Test(BitSet *b, unsigned int bit);
@@ -319,7 +319,7 @@ extern "C" void AI_SetMoverMoveDest(register Sub210 *self, register const Vector
     if (!v) {
         self->hasPoint = 0;
     } else {
-        fn_8042DC84(&self->point, v);
+        Vector_Copy(&self->point, v);
         self->hasPoint = 1;
     }
 }
@@ -404,7 +404,7 @@ extern "C" char *fn_80461E2C(register char *self)
 extern "C" void fn_80461E58(register AIObject *self, register const Vector *v)
 {
     if (v) {
-        fn_8042DC84(&self->point, v);
+        Vector_Copy(&self->point, v);
         self->hasPoint = 1;
     } else {
         self->hasPoint = 0;

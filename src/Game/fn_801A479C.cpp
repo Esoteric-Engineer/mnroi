@@ -68,7 +68,7 @@ void fn_8042E438(Matrix *dst, Matrix *src);
 int fn_80466268(Instance *self);
 void fn_804602CC(Matrix *m, Vector *scale);
 void fn_8042DCC0(Matrix *m);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void fn_8043570C(Matrix *out, Matrix *a, Matrix *b);
 Vector *fn_80441334(Instance *self, int i);
 void fn_80440F30(Matrix *m, Vector *v);
@@ -97,12 +97,12 @@ void fn_801A479C(register Instance *self, Matrix *world, int force)
         unsigned int n = self->model->nodes;
         for (i = 0, out = self->matrices, node = self->model->nodeList; i < n; i++, out++, node++) {
             fn_8042DCC0(&local);
-            fn_8042DC84(&local.r[3], &node->offset);
+            Vector_Copy(&local.r[3], &node->offset);
             if (node->parent < 0)
                 fn_8043570C(out, &base, &local);
             else
                 fn_8043570C(out, &self->matrices[node->parent], &local);
-            fn_8042DC84(fn_80441334(self, i), &out->r[3]);
+            Vector_Copy(fn_80441334(self, i), &out->r[3]);
         }
         for (i = 0, out = self->matrices, node = self->model->nodeList; i < n; i++, out++, node++)
             fn_80440F30(out, &node->unbind);
@@ -117,18 +117,18 @@ void fn_801A479C(register Instance *self, Matrix *world, int force)
 void fn_801A4A4C(register Instance *self, int node, Vector *out, Matrix *world)
 {
     fn_801A479C(self, world, 0);
-    fn_8042DC84(out, fn_80441334(self, node));
+    Vector_Copy(out, fn_80441334(self, node));
 }
 
 void fn_801A4AB4(register Instance *self, int node, Vector *out)
 {
-    fn_8042DC84(out, fn_80441334(self, node));
+    Vector_Copy(out, fn_80441334(self, node));
 }
 
 void fn_801A4B08(register Instance *self, int node, Matrix *out)
 {
     fn_8042E438(out, &self->matrices[node]);
-    fn_8042DC84(&out->r[3], fn_80441334(self, node));
+    Vector_Copy(&out->r[3], fn_80441334(self, node));
 }
 
 unsigned char fn_801A4B84(register Instance *self, unsigned char kind)

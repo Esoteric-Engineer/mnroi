@@ -32,7 +32,7 @@ int fn_80433D70(void *record, int id, int slot);
 float *fn_8042FB28(void *p);
 float fn_801BDE20(float a, float b);
 float fn_801BDA3C(float a);
-void fn_8042DC84(Vector *dst, void *src);
+void Vector_Copy(Vector *dst, void *src);
 void fn_8042F76C(Vector *v);
 float fn_8042FE6C(Vector *v);
 int fn_8003932C(Obj *self, int a, int b);
@@ -57,7 +57,7 @@ extern "C" void fn_80038618(register Obj *self, int a, int b, unsigned int *flag
     }
     if (fn_8003932C(self, a, b) == 2) {
         Vector v;
-        fn_8042DC84(&v, &self->vC0);
+        Vector_Copy(&v, &self->vC0);
         v.z = 0.0f;
         fn_8042F76C(&v);
         y = fn_8042FE6C(&v) + self->f190 + self->f210;

@@ -46,7 +46,7 @@ extern "C" {
 int sprintf(char *dst, const char *fmt, ...);
 void *fn_801AC988(unsigned size, const char *tag, int line, int align);
 void fn_80466054(NodHeader *hdr);
-int fn_801A8B60(void *dst, int size, int count, void *file);
+int stdFile_Read(void *dst, int size, int count, void *file);
 void fn_8042FC74(void *v);
 Model *fn_801A05CC(NodHeader *hdr);
 int fn_80220D54(Model *model, void *file, NodHeader *hdr, unsigned int flags);
@@ -69,7 +69,7 @@ extern "C" Instance *fn_801A0FA4(void *file, unsigned int flags)
     unsigned int n;
 
     fn_80466054(&hdr);
-    if (!fn_801A8B60(&hdr, 0x70, 1, file))
+    if (!stdFile_Read(&hdr, 0x70, 1, file))
         goto bad;
     hdr.version = SWAP32(hdr.version);
     hdr.nIndices = SWAP32(hdr.nIndices);
@@ -96,12 +96,12 @@ extern "C" Instance *fn_801A0FA4(void *file, unsigned int flags)
             }
         }
     }
-    fn_801A8B60(&n, 4, 1, file);
+    stdFile_Read(&n, 4, 1, file);
     n = SWAP32(n);
     model->nPlanes = n;
     if (model->nPlanes) {
         model->planes = (Plane *)fn_801AC988(model->nPlanes * sizeof(Plane), lbl_8049D458, 0x292, 2);
-        fn_801A8B60(model->planes, sizeof(Plane), model->nPlanes, file);
+        stdFile_Read(model->planes, sizeof(Plane), model->nPlanes, file);
         for (i = 0; i < model->nPlanes; i++)
             fn_8042FC74(&model->planes[i]);
         model->memSize += (model->nPlanes * sizeof(Plane) + 0x1F) & ~0x1F;

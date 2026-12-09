@@ -9,7 +9,7 @@ struct Vector
 };
 
 extern "C" {
-void fn_8042DC84(void *dst, void *src);
+void Vector_Copy(void *dst, void *src);
 int BitSet_Set(void *set, int bit);
 int BitSet_Clear(void *set, int bit);
 unsigned int fn_8042EFF8(void *clock);
@@ -75,7 +75,7 @@ extern "C" void fn_804640C0(register AIObject *self, register int v)
 
 extern "C" void fn_804640E8(register AIObject *self, register void *v)
 {
-    fn_8042DC84(&self->v580, v);
+    Vector_Copy(&self->v580, v);
 }
 
 extern "C" void fn_8046412C(register AIObject *self, register int bit)

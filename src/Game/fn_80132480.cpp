@@ -113,7 +113,7 @@ void *fn_80085980(void *actor);
 void AI_SetCondition(void *ai, int bit);
 void AI_ClearCondition(void *ai, int bit);
 void *fn_80461E2C(void *ai);
-void fn_8042DC84(void *p, int v);
+void Vector_Copy(void *p, int v);
 void fn_80134028(AIObject *ai);
 void fn_80134280(AIObject *ai);
 void fn_801346C0(AIObject *ai);
@@ -681,7 +681,7 @@ extern "C" void fn_80133B94(void *actor, int a, int b, int c)
             AI_ClearCondition(ai, 0x39);
         }
         if (b) {
-            fn_8042DC84(fn_80461E2C(ai), b);
+            Vector_Copy(fn_80461E2C(ai), b);
             AI_SetCondition(ai, 0x3a);
         } else {
             AI_ClearCondition(ai, 0x3a);
@@ -1025,7 +1025,7 @@ int fn_8015EC1C(float chance);
 int AI_GetDamageRegionCount(void *list);
 void *AI_GetDamageRegion(void *list, int i);
 int fn_801464E4(void *e, Vector *pos);
-void fn_8042DC84V(Vector *dst, Vector *src) __asm__("fn_8042DC84");
+void fn_8042DC84V(Vector *dst, Vector *src) __asm__("Vector_Copy");
 int fn_800861EC(void *actor);
 void *fn_800B24AC(void *actor);
 int fn_80048DD0(void *body, Vector *pos, int a, int b, int c, float r, int d);

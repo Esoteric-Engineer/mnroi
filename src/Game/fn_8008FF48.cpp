@@ -42,9 +42,9 @@ void fn_801ACC0C(void *p);
 void fn_801B4094(char *path, const char *ext);
 int fn_801B3FBC(char *path, const char *ext);
 void *fn_801A8368(const char *path, const char *mode, int flags);
-void fn_801A875C(void *file);
+void stdFile_Close(void *file);
 void fn_801A953C(void *file);
-int fn_801A8B60(void *dst, int size, int count, void *file);
+int stdFile_Read(void *dst, int size, int count, void *file);
 void fn_801A8C08(char *buf, int size, void *file);
 int fn_801A8C84(void *file);
 int fn_801A8DC0(void *file);
@@ -215,7 +215,7 @@ extern "C" int fn_80090034(register MotionSet *set, int flags)
     }
     if (overlay->n)
         fn_8008F6A0(set, base);
-    fn_801A875C(file);
+    stdFile_Close(file);
     if (!flags) {
         for (i = 0; i < set->count; i++) {
             overlay = &set->overlays[i];
@@ -232,7 +232,7 @@ fail:
     goto close;
 close:
     if (file)
-        fn_801A875C(file);
+        stdFile_Close(file);
     return 0;
 }
 
@@ -301,7 +301,7 @@ extern "C" void fn_80090A68(char *name, int x)
         return;
     lbl_8066D638 = fn_801A8DC0(file);
     lbl_8066D63C = lbl_8066D634 = (char *)fn_801AC988(lbl_8066D638, lbl_8048A16C, 0x3EA, 2);
-    fn_801A8B60(lbl_8066D634, lbl_8066D638, 1, file);
+    stdFile_Read(lbl_8066D634, lbl_8066D638, 1, file);
     while ((tok = fn_800909C4())) {
         set = fn_80090BF8();
         if (!set) {
@@ -312,7 +312,7 @@ extern "C" void fn_80090A68(char *name, int x)
         fn_801B4628(lbl_8066B8F4, set->name, set);
         set->x130 = x;
     }
-    fn_801A875C(file);
+    stdFile_Close(file);
     fn_801ACC0C(lbl_8066D634);
 }
 

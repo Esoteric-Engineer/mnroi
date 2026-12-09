@@ -27,8 +27,8 @@ extern int fn_801B3FBC(char *name, const char *ext);
 extern const TemplateFile *fn_801B48AC(void *registry, char *name);
 extern void *fn_801A8368(const char *name, const char *mode, int flags);
 extern void fn_801A953C(void *file);
-extern int fn_801A8B60(void *dst, int size, int count, void *file);
-extern void fn_801A875C(void *file);
+extern int stdFile_Read(void *dst, int size, int count, void *file);
+extern void stdFile_Close(void *file);
 extern void *fn_801AD324(int size, const char *tag, int line);
 extern void *memset(void *p, int c, unsigned n);
 extern void fn_801B4628(void *registry, void *key, void *value);
@@ -68,10 +68,10 @@ extern "C" TemplateFile *fn_800FCF50(const char *name)
     }
     fn_801A953C(file);
 
-    if (fn_801A8B60(&magic, 4, 1, file) != 1) {
+    if (stdFile_Read(&magic, 4, 1, file) != 1) {
         goto err1;
     }
-    if (fn_801A8B60(&version, 4, 1, file) != 1) {
+    if (stdFile_Read(&version, 4, 1, file) != 1) {
         goto err1;
     }
     version = SWAP32(version);
@@ -87,7 +87,7 @@ extern "C" TemplateFile *fn_800FCF50(const char *name)
     memset(rec, 0, 0x28);
     strncpy(rec->name, path, 0x20);
     rec->name[0x1F] = 0;
-    if (fn_801A8B60(&rec->count, 4, 1, file) != 1) {
+    if (stdFile_Read(&rec->count, 4, 1, file) != 1) {
         goto err1;
     }
     rec->count = SWAP32(rec->count);
@@ -104,11 +104,11 @@ extern "C" TemplateFile *fn_800FCF50(const char *name)
     for (i = 0; i < rec->count; i++) {
         TemplateEntry *e = rec->entries + i;
 
-        if (fn_801A8B60(e, 1, 0x20, file) != 0x20) {
+        if (stdFile_Read(e, 1, 0x20, file) != 0x20) {
             goto err1;
         }
         strlwr(e->name);
-        if (fn_801A8B60(&e->offset, 4, 1, file) != 1) {
+        if (stdFile_Read(&e->offset, 4, 1, file) != 1) {
             goto err1;
         }
         e->offset = SWAP32(e->offset);
@@ -121,10 +121,10 @@ extern "C" TemplateFile *fn_800FCF50(const char *name)
         TemplateEntry *e = rec->entries + i;
 
         fn_800FD9A0(e, file);
-        fn_801A8B60(&n, 4, 1, file);
+        stdFile_Read(&n, 4, 1, file);
         n = SWAP32(n);
         if (n) {
-            fn_801A8B60(data, 1, n, file);
+            stdFile_Read(data, 1, n, file);
         }
     }
 
@@ -135,7 +135,7 @@ extern "C" TemplateFile *fn_800FCF50(const char *name)
             break;
         }
     }
-    fn_801A875C(file);
+    stdFile_Close(file);
     lbl_8066BAF4++;
     return rec;
 
@@ -147,7 +147,7 @@ err3:
     goto fail;
 fail:
     if (file) {
-        fn_801A875C(file);
+        stdFile_Close(file);
     }
     return 0;
 }

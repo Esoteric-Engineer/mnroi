@@ -137,7 +137,7 @@ float fn_8042FE6C(SVector *v);
 extern char lbl_80593DD0[];
 void fn_801BEBBC(SVector *a, void *b, SVector *c);
 void fn_801BC080(SMat4 *m, SVector *v);
-void fn_8042DC84(void *dst, void *src);
+void Vector_Copy(void *dst, void *src);
 SObj *fn_800503B8(void *tmpl, SMat4 *m, SActor *owner, int h, int a, int b, int c, int d);
 void fn_8006683C(SObj *o, SActor *owner);
 void fn_8042FDBC(SVector *out, SVector *v, float f);
@@ -166,7 +166,7 @@ int fn_80080C88(void *name, SVector *from, SVector *to, float speed, int handle)
     fn_801BEBBC(&dir, lbl_80593DD0, &v);
     SMat4 m;
     fn_801BC080(&m, &dir);
-    fn_8042DC84((char *)&m + 0x30, from);
+    Vector_Copy((char *)&m + 0x30, from);
     SActor *owner = fn_800ACFA8(handle);
     SObj *obj = fn_800503B8(tmpl, &m, owner, owner ? fn_800B13D8A(owner) : 0, 0, 0, 0, 1);
     if (obj == 0)

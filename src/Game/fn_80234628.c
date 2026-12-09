@@ -30,7 +30,7 @@ void fn_801A8E54(void *file, const char *fmt, ...);
 void fn_801A9334(void *file);
 void fn_801B4094(char *path, const char *ext);
 void *fn_801A8368(const char *path, const char *mode, int flags);
-void fn_801A875C(void *file);
+void stdFile_Close(void *file);
 void fn_801B4628(void *registry, void *key, void *value);
 Material *fn_80234BC4(const char *name);
 Material *fn_80234F44(void *file, const char *name);
@@ -69,10 +69,10 @@ Material *fn_80234628(char *name, int keep)
                 if ((keep ^ 1) & 1) {
                     fn_80236860(m);
                 }
-                fn_801A875C(file);
+                stdFile_Close(file);
                 return m;
             } else {
-                fn_801A875C(file);
+                stdFile_Close(file);
             }
         }
     }

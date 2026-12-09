@@ -70,7 +70,7 @@ void *fn_800B1568(Actor *actor);
 void fn_80043EA4(void *entry, void *self, int flag);
 void fn_8003C5D8(void *cam, Vector *v);
 void fn_8003C69C(void *cam);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 Vector *fn_80430F74(void *cam);
 void fn_80429090(Vector *out, Vector *a, void *b, float s);
 float fn_800B2620(Actor *actor);
@@ -134,11 +134,11 @@ void fn_8003E5C4(void)
             if (focus) {
                 fn_8003C5D8(lbl_8066B750, focus->s7());
                 fn_8003C69C(lbl_8066B750);
-                fn_8042DC84(&at, focus->s7());
+                Vector_Copy(&at, focus->s7());
             } else {
                 focus = fn_800ACFA8(lbl_8066B798->first);
                 if (focus)
-                    fn_8042DC84(&at, focus->s7());
+                    Vector_Copy(&at, focus->s7());
                 else
                     fn_80429090(&at, fn_80430F74(lbl_8066B750), (char *)lbl_8066B750 + 0x370, 10.0f);
             }

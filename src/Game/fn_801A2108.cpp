@@ -24,8 +24,8 @@ int fn_804660DC(ModelBundle *bundle);
 void fn_801A2588(unsigned char slot);
 void *fn_801A8368(const char *path, const char *mode, int flags);
 void fn_801A953C(void *file);
-int fn_801A8B60(void *dst, int size, int count, void *file);
-void fn_801A875C(void *file);
+int stdFile_Read(void *dst, int size, int count, void *file);
+void stdFile_Close(void *file);
 void *fn_801AC988(unsigned size, const char *tag, int line, int align);
 void *fn_801AD324(unsigned size, const char *tag, int line);
 Model *fn_801A3ECC(char **cursor, unsigned char a, unsigned char b, unsigned char c, unsigned short d);
@@ -77,19 +77,19 @@ extern "C" int fn_801A2108(const char *name, unsigned char slot)
     }
     fn_801A953C(file);
     version = 0;
-    if (!fn_801A8B60(&version, 4, 1, file))
+    if (!stdFile_Read(&version, 4, 1, file))
         goto readError;
     if (version != 5)
         goto badVersion;
-    fn_801A8B60(&skip, 4, 1, file);
-    fn_801A8B60(&skip, 4, 1, file);
-    fn_801A8B60(&bundle->count, 4, 1, file);
-    fn_801A8B60(&bundle->nEntries, 4, 1, file);
+    stdFile_Read(&skip, 4, 1, file);
+    stdFile_Read(&skip, 4, 1, file);
+    stdFile_Read(&bundle->count, 4, 1, file);
+    stdFile_Read(&bundle->nEntries, 4, 1, file);
     if (bundle->nEntries) {
         bundle->entries = fn_801AC988(bundle->nEntries * 8, lbl_8049D4A0, 0x51F, 2);
         bundle->nUsed = 0;
     }
-    fn_801A8B60(&bundle->size, 4, 1, file);
+    stdFile_Read(&bundle->size, 4, 1, file);
     if (bundle->size == 0)
         goto done;
     bundle->data = fn_801AD324(bundle->size, lbl_8049D4BC, 0x52B);
@@ -98,11 +98,11 @@ extern "C" int fn_801A2108(const char *name, unsigned char slot)
     memset(bundle->data, 0, bundle->size);
     cursor = (char *)bundle->data;
     for (i = 0; i < bundle->count; i++) {
-        fn_801A8B60(&index, 4, 1, file);
-        fn_801A8B60(&b4d, 1, 1, file);
-        fn_801A8B60(&b4c, 1, 1, file);
-        fn_801A8B60(&b4e, 1, 1, file);
-        fn_801A8B60(&u50, 2, 1, file);
+        stdFile_Read(&index, 4, 1, file);
+        stdFile_Read(&b4d, 1, 1, file);
+        stdFile_Read(&b4c, 1, 1, file);
+        stdFile_Read(&b4e, 1, 1, file);
+        stdFile_Read(&u50, 2, 1, file);
         model = fn_801A3ECC(&cursor, b4c, b4e, b4d, u50);
         if (!fn_80221C08(model, file, bundle))
             goto readError;
@@ -115,19 +115,19 @@ extern "C" int fn_801A2108(const char *name, unsigned char slot)
     }
 done:
     lbl_8066C660 = 0;
-    fn_801A875C(file);
+    stdFile_Close(file);
     return 1;
 readError:
     lbl_8066C660 = 0;
-    fn_801A875C(file);
+    stdFile_Close(file);
     return 0;
 noMemory:
     lbl_8066C660 = 0;
-    fn_801A875C(file);
+    stdFile_Close(file);
     return 0;
 badVersion:
     lbl_8066C660 = 0;
     if (file)
-        fn_801A875C(file);
+        stdFile_Close(file);
     return 0;
 }

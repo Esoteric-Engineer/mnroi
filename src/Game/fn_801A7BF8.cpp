@@ -73,8 +73,8 @@ void fn_802433D0(SysParams *p);
 int fn_80241888(void);
 void fn_80241548(void *buf, int size);
 void fn_80243BD4(int a, int b);
-int fn_801A8500(const char *path, const char *mode);
-void fn_801A875C(int handle);
+int stdFile_Open(const char *path, const char *mode);
+void stdFile_Close(int handle);
 void fn_801B41B4(char *dst, int n, const char *src);
 int stricmp(const char *a, const char *b);
 int strcmp(const char *a, const char *b);
@@ -260,12 +260,12 @@ void fn_801A7F5C(const char *folder, int type, int unused)
 
 int fn_801A8088(const char *path)
 {
-    int h = fn_801A8500(path, "rb");
+    int h = stdFile_Open(path, "rb");
 
     if (h == 0) {
         return 0;
     }
-    fn_801A875C(h);
+    stdFile_Close(h);
     return 1;
 }
 
@@ -334,13 +334,13 @@ int fn_801A8368(const char *name, const char *mode, int type)
     }
     for (i = 0; i < f->count; i++) {
         sprintf(path, "%s%c%s", f->paths[i], '/', name);
-        h = fn_801A8500(path, mode);
+        h = stdFile_Open(path, mode);
         if (h != 0) {
             lbl_8066C61C = 1;
             return h;
         }
     }
-    h = fn_801A8500(name, mode);
+    h = stdFile_Open(name, mode);
     if (h != 0) {
         lbl_8066C61C = 1;
         return h;
@@ -349,7 +349,7 @@ int fn_801A8368(const char *name, const char *mode, int type)
     return 0;
 }
 
-int fn_801A8500(const char *path, const char *mode)
+int stdFile_Open(const char *path, const char *mode)
 {
     unsigned int i;
     char *root;
@@ -395,7 +395,7 @@ int fn_801A8500(const char *path, const char *mode)
     return slot + 1;
 }
 
-void fn_801A875C(int handle)
+void stdFile_Close(int handle)
 {
     FileRec *rec = &lbl_8066F4EC[handle - 1];
 
@@ -473,11 +473,11 @@ int fn_801A8AC4(const char *name, int type, char *out)
         return 0;
     }
     strncpy(out, (lbl_8066F4EC + h - 1)->path, 0x80);
-    fn_801A875C(h);
+    stdFile_Close(h);
     return 1;
 }
 
-unsigned int fn_801A8B60(void *ptr, unsigned int size, unsigned int count, int handle)
+unsigned int stdFile_Read(void *ptr, unsigned int size, unsigned int count, int handle)
 {
     FileRec *rec;
     int unused;
@@ -522,14 +522,14 @@ int fn_801A8CE0(int handle)
 
 int fn_801A8D40(const char *path)
 {
-    int h = fn_801A8500(path, "rb");
+    int h = stdFile_Open(path, "rb");
     int size;
 
     if (h == 0) {
         return 0;
     }
     size = fn_801A8DC0(h);
-    fn_801A875C(h);
+    stdFile_Close(h);
     return size;
 }
 

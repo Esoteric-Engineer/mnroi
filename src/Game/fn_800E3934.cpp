@@ -61,7 +61,7 @@ void fn_80040CE0(void *actor, Vector *v, float f, int z);
 void *fn_800B1724(Ent &actor);
 Vector *fn_800B1750(Ent &actor);
 void fn_80429038(Vector *out, Vector *a, void *b);
-void fn_8042DC84(Vector *dst, void *src);
+void Vector_Copy(Vector *dst, void *src);
 float fn_80434040(Vector *v);
 float fn_800B2670(Ent &actor);
 void fn_8042F76C(Vector *v);
@@ -129,7 +129,7 @@ extern "C" void fn_800E3934(register Obj *self)
         Vector v30;
         fn_80429038(&v30, &self->v430, fn_800B1724(*Entity_GetActor(self)));
         Vector v40;
-        fn_8042DC84(&v40, &v30);
+        Vector_Copy(&v40, &v30);
         v40.z = 0.0f;
         float f28 = fn_80434040(&v40);
         f28 = f28 - fn_800B2670(*Entity_GetActor(self));

@@ -15,7 +15,7 @@ void *fn_800ACFA8(int id);
 void __6Vector(Vector *v);
 void *fn_8042E83C(void *p);
 float *fn_8042FB28(void *p);
-void fn_8042DC84(void *dst, void *src);
+void Vector_Copy(void *dst, void *src);
 void *fn_80444984(void *p, int i);
 int fn_80444688(void *p);
 void *AI_GetMover(void *ai);
@@ -350,7 +350,7 @@ extern "C" void AI_SetMoverWaypoint(register Sub210 *self, register void *v)
     if (v == 0) {
         self->hasDest = 0;
     } else {
-        fn_8042DC84(&self->dest, v);
+        Vector_Copy(&self->dest, v);
         self->hasDest = 1;
     }
 }
@@ -434,7 +434,7 @@ extern "C" int AI_NextPathEntry(register Slots *self)
 
 extern "C" void AI_SetPathGoal(register Slots *self, register void *v, register int a, register int b)
 {
-    fn_8042DC84(&self->v80, v);
+    Vector_Copy(&self->v80, v);
     self->i90 = a;
     self->i98 = b;
     fn_80463470((Sub210 *)AI_GetMover(self->ai), self->i90);
@@ -647,7 +647,7 @@ struct TargetList
 extern "C" void fn_80463EF0(register Sub210 *self, register void *v)
 {
     if (v) {
-        fn_8042DC84(&self->v2E0, v);
+        Vector_Copy(&self->v2E0, v);
     }
 }
 

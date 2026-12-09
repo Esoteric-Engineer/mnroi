@@ -97,7 +97,7 @@ void fn_803AC5F8(Constraint *self, void *list);
 int fn_803CE010(Constraint *self);
 void fn_803BEC3C(Constraint *self, void *list, Vector *start, int a);
 int fn_8039A230(Constraint *self, Vector *out, unsigned char kind, unsigned char id);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void fn_803BF1AC(Constraint *self, void *list, Vector *a, Vector *b);
 int fn_8039CED4(Constraint *self);
 float fn_80394C28(Constraint *self);
@@ -167,7 +167,7 @@ void fn_803BF9D4(register Constraint *self)
             Vector a;
             Vector b;
             if (!fn_8039A230(self, &a, self->marker, self->marker_id))
-                fn_8042DC84(&a, &self->pos);
+                Vector_Copy(&a, &self->pos);
             if (fn_8039A230(self, &b, self->endmarker, self->endmarker_id))
                 fn_803BF1AC(self, list, &a, &b);
             else
@@ -185,7 +185,7 @@ void fn_803BFC88(register Constraint *self)
         return;
     if (fn_80394C28(self) == 0.0f)
         return;
-    fn_8042DC84(&self->f290, &self->pos);
+    Vector_Copy(&self->f290, &self->pos);
     fn_803AC7C4(self, lbl_8064E8A0);
     fn_803B5814(self);
     if (self->s74(lbl_8064E8A0))

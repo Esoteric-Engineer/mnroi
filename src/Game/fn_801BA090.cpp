@@ -33,7 +33,7 @@ public:
 extern "C" {
 double __ieee754_sqrt(double x);
 float fn_8042EBF4(Vector *a, Vector *b);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void fn_8042D80C(Vector *dst, Vector *src);
 void fn_80429090(Vector *out, Vector *a, Vector *b, float s);
 float *fn_8042FB28(Vector *v);
@@ -110,7 +110,7 @@ extern "C" int fn_801BA328(Vector *start, Vector *dir, float len, Vector *m, Vec
     float d;
 
     fn_80429090(&end, start, dir, len);
-    fn_8042DC84(&cur, start);
+    Vector_Copy(&cur, start);
     for (i = 0; i < 3; i++) {
         d = fn_8042EBF4(&m[3], &m[i]) + fn_804304CC(&box[1])[i];
         if (fn_804686B8(&cur, &end, dir, &m[i], d) == 0) {
@@ -237,14 +237,14 @@ extern "C" float fn_801BABC8(Vector *q, Vector *s, Vector *e, Vector *out)
     d = fn_8042EBF4(&sq, &se);
     if (d <= 0.0f) {
         if (out != 0) {
-            fn_8042DC84(out, s);
+            Vector_Copy(out, s);
         }
         return 0.0f;
     }
     l = fn_8042EBF4(&se, &se);
     if (l <= d) {
         if (out != 0) {
-            fn_8042DC84(out, e);
+            Vector_Copy(out, e);
         }
         return 1.0f;
     }
@@ -418,10 +418,10 @@ extern "C" float fn_801BB7EC(Vector *p0, Vector *p1, Vector *q0, Vector *q1, Vec
     fn_80429090(&cp, p0, &u, sc);
     fn_80429090(&cq, q0, &v, tc);
     if (outP != 0) {
-        fn_8042DC84(outP, &cp);
+        Vector_Copy(outP, &cp);
     }
     if (outQ != 0) {
-        fn_8042DC84(outQ, &cq);
+        Vector_Copy(outQ, &cq);
     }
     return fn_804290F8(&cp, &cq);
 }
@@ -448,8 +448,8 @@ extern "C" int fn_801BBCBC(Vector *p1, Vector *p2, Vector *outPt, Vector *outDir
     fn_8042FDBC(&a, p1, c1);
     fn_8042FDBC(&b, p2, c2);
     fn_80428FE0(&pt, &a, &b);
-    fn_8042DC84(outPt, &pt);
-    fn_8042DC84(outDir, &dir);
+    Vector_Copy(outPt, &pt);
+    Vector_Copy(outDir, &dir);
     return 1;
 }
 
@@ -491,7 +491,7 @@ __asm__(".section .rodata\n\t.float 0.0\n\t.float -0.5\n\t.text");
 extern "C" void fn_801BC080(Vector *m, Vector *fwd)
 {
     fn_8042DCC0(m);
-    fn_8042DC84(&m[1], fwd);
+    Vector_Copy(&m[1], fwd);
     fn_8042F984(m, &m[1], &lbl_80593DE0);
     if (fn_8042EC54(m) == 0.0f) {
         fn_8042F984(&m[2], &lbl_80593DC0, &m[1]);
@@ -521,8 +521,8 @@ extern "C" void fn_801BC228(Vector *m, Vector *out)
     float c;
     float ang;
 
-    fn_8042DC84(&f, &m[1]);
-    fn_8042DC84(&u, &m[2]);
+    Vector_Copy(&f, &m[1]);
+    Vector_Copy(&u, &m[2]);
     fn_8042D80C(&r, m);
     fn_8042FB28(&h)[0] = fn_8042FB28(&f)[0];
     fn_8042FB28(&h)[1] = fn_8042FB28(&f)[1];

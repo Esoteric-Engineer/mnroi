@@ -134,7 +134,7 @@ int fn_800B24AC(Ent &e);
 int fn_80048EBC(void *a, Vector *v, int b, int c, int d, float f, int e);
 void fn_800C7FF4(EObj &c, Vector *v, float f);
 void fn_8005A828(Ent &e, Vector *p);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void *fn_800B14A0(void *e);
 int fn_800CD0EC(EObj &c);
 void fn_80030930(void *a, int b, int c, int d, float f1, int e, int f, int g, int h, float f2);
@@ -391,7 +391,7 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
         Ent *f34 = fn_800C9FD0(fn_80085954(fn_800B14C8(f20)));
         if (!f34)
             break;
-        fn_8042DC84(&v38, fn_800B1724(*f20));
+        Vector_Copy(&v38, fn_800B1724(*f20));
         v38.z = fn_800B1724(*f34)->z + (float)value * 0.001f;
         if (fn_804290F8(&v38, fn_800B1724(*f20)) > 1.0f)
             break;

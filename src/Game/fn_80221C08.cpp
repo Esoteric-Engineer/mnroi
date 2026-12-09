@@ -92,7 +92,7 @@ struct ModelBundle;
 
 extern "C" {
 void *memset(void *dst, int c, unsigned n);
-int fn_801A8B60(void *dst, int size, int count, void *file);
+int stdFile_Read(void *dst, int size, int count, void *file);
 void *fn_801AC988(unsigned size, const char *tag, int line, int align);
 void *fn_801AC9EC(unsigned size, const char *tag, int line, int align, int a, int b);
 void *fn_801AD324(unsigned size, const char *tag, int line);
@@ -126,83 +126,83 @@ extern "C" int fn_80221C08(register Model *model, void *file, ModelBundle *bundl
     Mesh *m;
     Bone *bone;
 
-    fn_801A8B60(model->name, 1, 0x20, file);
-    fn_801A8B60(&model->nStreams, 1, 1, file);
-    fn_801A8B60(model, 4, 1, file);
-    fn_801A8B60(model->bB0, 0x20, 1, file);
+    stdFile_Read(model->name, 1, 0x20, file);
+    stdFile_Read(&model->nStreams, 1, 1, file);
+    stdFile_Read(model, 4, 1, file);
+    stdFile_Read(model->bB0, 0x20, 1, file);
     model->flags |= 0x400;
     for (i = 0; i < model->nStreams; i++) {
         s = &model->streams[i];
-        fn_801A8B60(&b, 1, 1, file);
+        stdFile_Read(&b, 1, 1, file);
         s->type = b;
-        fn_801A8B60(&s->count, 4, 1, file);
+        stdFile_Read(&s->count, 4, 1, file);
         s->p4 = fn_801AD324(s->count * 6, lbl_804A2308, 0x1D1);
         lbl_8066C5B8 += ALIGN32(s->count * 6);
         model->memSize += ALIGN32(s->count * 6);
-        fn_801A8B60(s->p4, 6, s->count, file);
+        stdFile_Read(s->p4, 6, s->count, file);
         stride = lbl_806707F8[s->type];
-        fn_801A8B60(&s->count2, 2, 1, file);
+        stdFile_Read(&s->count2, 2, 1, file);
         s->data = fn_801AC9EC(s->count2 * stride, lbl_804A2308, 0x1D9, 2, 0x20, 0);
-        fn_801A8B60(s->data, stride, s->count2, file);
+        stdFile_Read(s->data, stride, s->count2, file);
         lbl_8066C5B8 += ALIGN32(s->count2 * stride);
         model->memSize += ALIGN32(s->count2 * stride);
         if (s->type > 2) {
             stride = 6;
             s->p8 = fn_801AC988(stride * s->count, lbl_804A2308, 0x1E4, 2);
-            fn_801A8B60(s->p8, stride, s->count, file);
+            stdFile_Read(s->p8, stride, s->count, file);
             lbl_8066C5B8 += ALIGN32(stride * s->count);
             model->memSize += ALIGN32(stride * s->count);
         } else {
             s->p8 = 0;
         }
     }
-    fn_801A8B60(&u, 2, 1, file);
+    stdFile_Read(&u, 2, 1, file);
     model->p14 = fn_801AC9EC(u * 4, lbl_804A2308, 0x1F1, 2, 0x20, 0);
     model->memSize += ALIGN32(u * 4);
-    fn_801A8B60(model->p14, 4, u, file);
-    fn_801A8B60(&model->nIndices, 4, 1, file);
+    stdFile_Read(model->p14, 4, u, file);
+    stdFile_Read(&model->nIndices, 4, 1, file);
     model->indices = (unsigned short *)fn_801AD324(model->nIndices * 2, lbl_804A2308, 0x1F7);
     model->memSize += ALIGN32(model->nIndices * 2);
     model->flags |= 0x800;
-    if (fn_801A8B60(model->indices, 2, model->nIndices, file) != model->nIndices)
+    if (stdFile_Read(model->indices, 2, model->nIndices, file) != model->nIndices)
         return 0;
     for (i = 0; i < model->nParts; i++) {
-        fn_801A8B60(name, 1, 0x20, file);
+        stdFile_Read(name, 1, 0x20, file);
         model->parts[i] = fn_80234628(name, 0);
         if (model->parts[i] && fn_802360C4(model->parts[i]))
             model->flags |= 4;
     }
     for (i = 0; i < model->nNodes; i++) {
         node = &model->nodes[i];
-        fn_801A8B60(fn_8042FB28(&node->a), 0x10, 1, file);
-        fn_801A8B60(fn_8042FB28(&node->b), 0x10, 1, file);
-        fn_801A8B60(&node->b20, 1, 1, file);
-        fn_801A8B60(&node->b21, 1, 1, file);
+        stdFile_Read(fn_8042FB28(&node->a), 0x10, 1, file);
+        stdFile_Read(fn_8042FB28(&node->b), 0x10, 1, file);
+        stdFile_Read(&node->b20, 1, 1, file);
+        stdFile_Read(&node->b21, 1, 1, file);
         node->a.w = lbl_804A231C[0];
         node->b.w = lbl_804A231C[0];
     }
-    fn_801A8B60(&model->u158, 2, 1, file);
-    fn_801A8B60(&model->u15A, 2, 1, file);
+    stdFile_Read(&model->u158, 2, 1, file);
+    stdFile_Read(&model->u15A, 2, 1, file);
     sum = 0;
     memset(offsets, 0, 0x10);
     for (i = 0; i < model->nMeshes; i++) {
         m = &model->meshes[i];
         m->owner = model;
-        fn_801A8B60(&index, 4, 1, file);
+        stdFile_Read(&index, 4, 1, file);
         m->part = model->parts[index];
-        fn_801A8B60(&m->b3D, 1, 1, file);
-        fn_801A8B60(&m->u14, 2, 1, file);
-        fn_801A8B60(&m->u16, 2, 1, file);
-        fn_801A8B60(&u, 2, 1, file);
+        stdFile_Read(&m->b3D, 1, 1, file);
+        stdFile_Read(&m->u14, 2, 1, file);
+        stdFile_Read(&m->u16, 2, 1, file);
+        stdFile_Read(&u, 2, 1, file);
         m->n18 = u;
         m->offC = sum;
         m->off10 = sum + m->u14;
         sum += m->u14 + m->u16;
-        fn_801A8B60(&m->b3E, 1, 1, file);
-        fn_801A8B60(&m->b3F, 1, 1, file);
-        fn_801A8B60(&m->b40, 1, 1, file);
-        fn_801A8B60(&m->n42, 1, 1, file);
-        fn_801A8B60(m->b48, 1, m->n42, file);
+        stdFile_Read(&m->b3E, 1, 1, file);
+        stdFile_Read(&m->b3F, 1, 1, file);
+        stdFile_Read(&m->b40, 1, 1, file);
+        stdFile_Read(&m->n42, 1, 1, file);
+        stdFile_Read(m->b48, 1, m->n42, file);
         m->u8 = offsets[m->b3D];
         offsets[m->b3D] += m->n18;
         m->u38 = 0;
@@ -210,14 +210,14 @@ extern "C" int fn_80221C08(register Model *model, void *file, ModelBundle *bundl
     Vector v;
     for (i = 0; i < model->nBones; i++) {
         bone = &model->bones[i];
-        fn_801A8B60(&bone->b40, 1, 1, file);
-        fn_801A8B60(&bone->b41, 1, 1, file);
-        fn_801A8B60(&bone->u42, 2, 1, file);
+        stdFile_Read(&bone->b40, 1, 1, file);
+        stdFile_Read(&bone->b41, 1, 1, file);
+        stdFile_Read(&bone->u42, 2, 1, file);
         fn_8042DCC0(bone);
-        fn_801A8B60(&bone->rows[0], 0x10, 1, file);
-        fn_801A8B60(&bone->rows[1], 0x10, 1, file);
-        fn_801A8B60(&bone->rows[2], 0x10, 1, file);
-        fn_801A8B60(&bone->rows[3], 0x10, 1, file);
+        stdFile_Read(&bone->rows[0], 0x10, 1, file);
+        stdFile_Read(&bone->rows[1], 0x10, 1, file);
+        stdFile_Read(&bone->rows[2], 0x10, 1, file);
+        stdFile_Read(&bone->rows[3], 0x10, 1, file);
     }
     model->refs = 1;
     model->flags &= ~0x200;

@@ -89,7 +89,7 @@ void *memset(void *dst, int c, unsigned int n);
 float fn_80433D20(void *record, int id, int slot);
 float fn_801BDB9C(float v);
 void fn_8042DCC0(void *m);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void fn_80428FA8(Vector *v, float x, float y, float z);
 extern void *lbl_8066C6C8; // the GLOBALS record
 extern float lbl_8066D5C0;
@@ -123,7 +123,7 @@ extern "C" void fn_80033D2C(register Obj *self)
     self->f3A8 = 1;
     memset(self->a3BC, 0, 0x160);
     memset(&self->v3AC, 0, 0x10);
-    fn_8042DC84(&self->vD0, &self->v390);
+    Vector_Copy(&self->vD0, &self->v390);
     memset(&self->v120, 0, 0x10);
     self->f2C0 = 0;
     self->f114 = 0;

@@ -83,7 +83,7 @@ Model *fn_8009AD80(void *self);
 void *fn_800B1724(void *e);
 void fn_8042DA10(Vector *out, void *a, void *b);
 void fn_8042FDBC(Vector *out, Plane *p, float f);
-void fn_8042DC84(Vector *dst, Plane *src);
+void Vector_Copy(Vector *dst, Plane *src);
 void *fn_800B1668(void *self);
 void fn_80435754(Vector *v, void *m);
 }
@@ -171,7 +171,7 @@ extern "C" int fn_800A4B1C(register Kind3 *self, void *e, Vector *out)
     if (!best) {
         return 0;
     }
-    fn_8042DC84(out, best);
+    Vector_Copy(out, best);
     fn_80435754(out, fn_800B1668(self));
     return 1;
 }

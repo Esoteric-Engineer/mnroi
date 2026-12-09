@@ -40,7 +40,7 @@ extern "C" {
 void *AI_GetEntity(void *ai);
 PlayerEnt *fn_80442080P(void *ai) __asm__("AI_GetEntity");
 Vector *fn_800B1724(Ent &e);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void fn_8043539C(Placement *p);
 void *fn_800B24AC(void *e);
 int fn_8004A758(Vector *a, Vector *b, float r, int c, Placement *p, void *d, int e, int f, int g);
@@ -118,7 +118,7 @@ int fn_8015E2FC(void *ai, Vector *to, float r, int *hit, float height)
         return 0;
     void *actor = AI_GetEntity(ai);
     Vector from;
-    fn_8042DC84(&from, fn_800B1724(*(Ent *)actor));
+    Vector_Copy(&from, fn_800B1724(*(Ent *)actor));
     from.z += 0.4f;
     from.z += height;
     Placement p;
@@ -151,8 +151,8 @@ float fn_8015E580(Vector *a, Vector *b)
         return 0.0f;
     Vector va;
     Vector vb;
-    fn_8042DC84(&va, a);
-    fn_8042DC84(&vb, b);
+    Vector_Copy(&va, a);
+    Vector_Copy(&vb, b);
     va.z = 0.0f;
     vb.z = 0.0f;
     return fn_804290F8(&va, &vb);
@@ -164,8 +164,8 @@ float fn_8015E64C(void *ai)
         return 0.0f;
     Vector a;
     Vector b;
-    fn_8042DC84(&a, fn_800B1724(*fn_80442080P(ai)));
-    fn_8042DC84(&b, fn_800B1724(*fn_80134870(ai)));
+    Vector_Copy(&a, fn_800B1724(*fn_80442080P(ai)));
+    Vector_Copy(&b, fn_800B1724(*fn_80134870(ai)));
     fn_8042FB28(&a)[2] = 0.0f;
     fn_8042FB28(&b)[2] = 0.0f;
     return fn_804290F8(&a, &b);
@@ -323,11 +323,11 @@ int fn_8015F0F0(void *ai, Ent *target)
     if (target == 0)
         return 0;
     Vector me;
-    fn_8042DC84(&me, fn_800B1724(*fn_80442080P(ai)));
+    Vector_Copy(&me, fn_800B1724(*fn_80442080P(ai)));
     Vector them;
-    fn_8042DC84(&them, fn_800B1724(*target));
+    Vector_Copy(&them, fn_800B1724(*target));
     Vector level;
-    fn_8042DC84(&level, &them);
+    Vector_Copy(&level, &them);
     level.z = me.z;
     Vector flat;
     fn_80429038(&flat, &me, &level);
@@ -504,7 +504,7 @@ void fn_8015FD2C(void *ai, Vector *dir, float rate, Vector *out)
     float step;
     Vector res;
     Vector want;
-    fn_8042DC84(&want, dir);
+    Vector_Copy(&want, dir);
     want.z = 0.0f;
     fn_8042F76C(&want);
     cur = fn_8042FE6C(fn_800B1750(*fn_80442080P(ai)));
@@ -518,7 +518,7 @@ void fn_8015FD2C(void *ai, Vector *dir, float rate, Vector *out)
         diff = diff >= -step ? (diff <= step ? diff : step) : -step;
         fn_8042F838(&res, fn_800B1750(*fn_80442080P(ai)), diff);
     } else {
-        fn_8042DC84(&res, &want);
+        Vector_Copy(&res, &want);
     }
     *out = res;
 }
@@ -548,12 +548,12 @@ int fn_801600DC(void *ai, int side, float dist)
     case 1:
         if (AI_TestCondition(ai, 0x14))
             return 0;
-        fn_8042DC84(&dir, fn_800B1750(*fn_80442080P(ai)));
+        Vector_Copy(&dir, fn_800B1750(*fn_80442080P(ai)));
         break;
     case 2:
         if (AI_TestCondition(ai, 0x13))
             return 0;
-        fn_8042DC84(&dir, fn_800B17A8(*fn_80442080P(ai)));
+        Vector_Copy(&dir, fn_800B17A8(*fn_80442080P(ai)));
         break;
     case 3:
         if (AI_TestCondition(ai, 0x15))
@@ -563,7 +563,7 @@ int fn_801600DC(void *ai, int side, float dist)
     }
     Vector from;
     Vector to;
-    fn_8042DC84(&from, fn_800B1724(*fn_80442080P(ai)));
+    Vector_Copy(&from, fn_800B1724(*fn_80442080P(ai)));
     fn_80447C38(&to);
     fn_80429090(&to, &from, &dir, 2.5f);
     from.z = 0.0f;

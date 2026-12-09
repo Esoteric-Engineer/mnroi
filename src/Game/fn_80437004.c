@@ -9,7 +9,7 @@ extern void fn_80434BA4(void *out, void *v);
 extern void *fn_80434D88(void *self);
 extern void fn_80429090(void *out, void *a, void *b, float s);
 extern void fn_8037E52C(void *a, int b, void *c);
-extern void fn_8042DC84(void *dst, void *src);
+extern void Vector_Copy(void *dst, void *src);
 
 int fn_80437004(register char *self)
 {
@@ -87,7 +87,7 @@ void fn_80437300(register char *self, register int a, register void *b, register
 {
     *(int *)self = 2;
     *(int *)(self + 0x30) = a;
-    fn_8042DC84(self + 0x10, b);
-    fn_8042DC84(self + 0x20, c);
+    Vector_Copy(self + 0x10, b);
+    Vector_Copy(self + 0x20, c);
     *(float *)(self + 0x4) = s;
 }

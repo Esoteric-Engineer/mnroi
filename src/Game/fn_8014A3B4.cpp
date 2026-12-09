@@ -25,7 +25,7 @@ struct Sub : Ent { // matching_notes 44
 
 extern "C" {
 Vector *fn_800B1724(Ent &actor);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void fn_8042D8A8(Vector *dst, Vector *src);
 void fn_8042F76C(Vector *v);
 void fn_8042FE08(Vector *v, Vector *dir, float s);
@@ -106,9 +106,9 @@ extern "C" void fn_8014A3B4(register Mover *self, void *ai)
     fn_80428FA8(&self->fE0, 0.0f, 0.0f, 0.0f);
     self->f270 = 0;
     self->f274 = 0;
-    fn_8042DC84(&self->f280, fn_800B1724(*self->f4));
-    fn_8042DC84(&self->f2A0, &self->f280);
-    fn_8042DC84(&self->f2D0, fn_800B1724(*self->f4));
+    Vector_Copy(&self->f280, fn_800B1724(*self->f4));
+    Vector_Copy(&self->f2A0, &self->f280);
+    Vector_Copy(&self->f2D0, fn_800B1724(*self->f4));
     self->f2C8 = 0.0f;
     self->f8 = 0;
     self->f27C = 0;
@@ -124,7 +124,7 @@ extern "C" void fn_8014A3B4(register Mover *self, void *ai)
     self->f2BC = 0;
     self->f2C0 = 0;
     for (i = 0; i < 24; i++) {
-        fn_8042DC84(&self->fF0[i], &lbl_80593DD0);
+        Vector_Copy(&self->fF0[i], &lbl_80593DD0);
     }
 }
 
@@ -138,7 +138,7 @@ extern "C" void fn_8014A574(Ent *self, Ent *target, Vector *out)
     Vector b;
     float d;
 
-    fn_8042DC84(&b, fn_800B1724(*self));
+    Vector_Copy(&b, fn_800B1724(*self));
     fn_8042D8A8(&b, fn_800B1724(*target));
     b.z = 0.0f;
     fn_8042F76C(&b);
@@ -147,15 +147,15 @@ extern "C" void fn_8014A574(Ent *self, Ent *target, Vector *out)
         d = fn_800B1884(*self, 211);
     else
         d = fn_800B1884(*self, 209);
-    fn_8042DC84(&a, fn_800B1724(*target));
+    Vector_Copy(&a, fn_800B1724(*target));
     fn_8042FE08(&a, &b, d);
     if (!fn_800B0C58(*target)) {
         if (fn_80134870(fn_80085980(*self))) {
-            fn_8042DC84(&b, fn_800B1724(*fn_80134870(fn_80085980(*self))));
+            Vector_Copy(&b, fn_800B1724(*fn_80134870(fn_80085980(*self))));
             fn_8042D8A8(&b, fn_800B1724(*target));
             fn_8042F76C(&b);
             fn_80433FFC(&b);
-            fn_8042DC84(&a, fn_800B1724(*target));
+            Vector_Copy(&a, fn_800B1724(*target));
             fn_8042FE08(&a, &b, d);
         }
     } else {
@@ -165,7 +165,7 @@ extern "C" void fn_8014A574(Ent *self, Ent *target, Vector *out)
         if (fn_800CCA58(*fn_80085954(*self)) || fn_800CCAE8(*fn_80085954(*self)))
             a.z = fn_800B1724(*target)->z;
     }
-    fn_8042DC84(out, &a);
+    Vector_Copy(out, &a);
 }
 
 extern "C" int fn_80149388(void *ai, float dist, Vector *out, int byCamera);
@@ -176,18 +176,18 @@ extern "C" void fn_8014A860(Ent *self, Ent *target, Vector *out)
     Vector b;
     float d;
 
-    fn_8042DC84(&b, fn_800B1724(*self));
+    Vector_Copy(&b, fn_800B1724(*self));
     fn_8042D8A8(&b, fn_800B1724(*target));
     b.z = 0.0f;
     fn_8042F76C(&b);
     d = fn_800B1884(*self, 212);
-    fn_8042DC84(&a, fn_800B1724(*target));
+    Vector_Copy(&a, fn_800B1724(*target));
     fn_8042FE08(&a, &b, d);
     int t = fn_801332C0(*self);
     if (t)
         fn_80149388(fn_80085980(*self), d, &a, 0);
     a.z = fn_800B1724(*target)->z;
-    fn_8042DC84(out, &a);
+    Vector_Copy(out, &a);
 }
 
 extern "C" {
@@ -244,7 +244,7 @@ extern "C" int fn_8014AB90(register Mover *self)
     dir.z = 0.0f;
     float len = fn_8042EC54(&dir);
     if (len < 0.01f)
-        fn_8042DC84(&dir, fn_800B1750(*AI_GetMoverEntity(self)));
+        Vector_Copy(&dir, fn_800B1750(*AI_GetMoverEntity(self)));
     Vector p;
     fn_80429090(&p, fn_800B1724(*AI_GetMoverEntity(self)), &dir, 5.0f);
     if (fn_8013379C(self->f0, &p))
@@ -261,7 +261,7 @@ extern "C" int fn_8014ACA0(register Mover *self)
     dir.z = 0.0f;
     float len = fn_8042EC54(&dir);
     if (len < 0.01f)
-        fn_8042DC84(&dir, fn_800B1750(*AI_GetMoverEntity(self)));
+        Vector_Copy(&dir, fn_800B1750(*AI_GetMoverEntity(self)));
     Vector p;
     fn_80429090(&p, fn_800B1724(*AI_GetMoverEntity(self)), &dir, 15.0f);
     if (fn_8013379C(self->f0, &p))
@@ -341,7 +341,7 @@ extern "C" void fn_8014ADB0(register Mover *self)
     if (self->f274) {
         fn_80447C38(&self->fE0);
         Vector c;
-        fn_8042DC84(&c, fn_800B1724(*AI_GetEntity(self->f0)));
+        Vector_Copy(&c, fn_800B1724(*AI_GetEntity(self->f0)));
         c.z += 0.2f;
         int i;
         for (i = 0; i < self->f274; i++)
@@ -385,7 +385,7 @@ extern "C" void fn_8014B420(register Mover *self, Vector *v)
 {
     if (!v)
         return;
-    fn_8042DC84(&self->fF0[self->f270], v);
+    Vector_Copy(&self->fF0[self->f270], v);
     if (++self->f270 > 23)
         self->f270 = 0;
     if (self->f274 < 24)
@@ -482,7 +482,7 @@ void fn_80138AE0(int h, int a, Vector *v, float f);
 extern "C" void fn_8014B900(register Mover *self)
 {
     fn_8014BA7C(self);
-    fn_8042DC84(&self->f280, fn_800B1724(*AI_GetMoverEntity(self)));
+    Vector_Copy(&self->f280, fn_800B1724(*AI_GetMoverEntity(self)));
     self->f27C = 0;
     self->f294 = 0;
     self->f278 = 0.0f;
@@ -543,18 +543,18 @@ extern "C" void fn_8014BB4C(register Mover *self, Vector *out)
     int unused1 = 0;
     int found = 0;
     Vector v;
-    fn_8042DC84(&v, fn_800B1724(*AI_GetEntity(self->f0)));
+    Vector_Copy(&v, fn_800B1724(*AI_GetEntity(self->f0)));
     if (AI_HasMoverWaypoint(self)) {
-        fn_8042DC84(&v, AI_GetMoverWaypoint(self));
+        Vector_Copy(&v, AI_GetMoverWaypoint(self));
         found = 1;
         waypoint = 1;
     }
     if (!found && AI_HasMoverMoveDest(self)) {
-        fn_8042DC84(&v, AI_GetMoverMoveDest(self));
+        Vector_Copy(&v, AI_GetMoverMoveDest(self));
         found = 1;
         dest = 1;
     }
-    fn_8042DC84(out, &v);
+    Vector_Copy(out, &v);
 }
 
 // 0x8049B420-0x8049B468: linkonce pool words, then the header's "invalid" that closes the file's .rodata (docs/ai.md section 2).

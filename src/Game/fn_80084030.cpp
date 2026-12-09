@@ -425,7 +425,7 @@ extern char lbl_80593DF0[];
 
 extern "C" {
 
-void fn_8042DC84(void *dst, void *src);
+void Vector_Copy(void *dst, void *src);
 void fn_80050B04(Actor *self, int a, int b);
 void fn_800981B4(Actor *self);
 void fn_80070870(Actor *self);
@@ -474,13 +474,13 @@ int fn_80084E2C(register Actor *self, void *pos, float *out)
         if (fn_8004B2DC(self->f388, &t, &self->f38C, &p)) {
             if (out)
                 *out = fn_80434E0C(&p);
-            fn_8042DC84(self->v3A0, fn_80437168(&p));
+            Vector_Copy(self->v3A0, fn_80437168(&p));
             return 1;
         }
     } else if (fn_8004B150(self->f388, &t, &p)) {
         if (out)
             *out = fn_80434E0C(&p);
-        fn_8042DC84(self->v3A0, fn_80437168(&p));
+        Vector_Copy(self->v3A0, fn_80437168(&p));
         return 1;
     }
     return 0;
@@ -503,7 +503,7 @@ int fn_80436900(void *p);
 int fn_80085020(register Actor *self, float s)
 {
     SVector p;
-    fn_8042DC84(&p, fn_800B1724(self));
+    Vector_Copy(&p, fn_800B1724(self));
     p.z += 0.15f;
     SVec4 q(0.001f, 0.001f, -1.0f, 1.0f);
     VectorTriple t(&p, &q, s + 0.15f);
@@ -518,7 +518,7 @@ int fn_80085020(register Actor *self, float s)
 int fn_8008515C(register Actor *self, float f, void *b, float s)
 {
     SVector p;
-    fn_8042DC84(&p, fn_800B1724(self));
+    Vector_Copy(&p, fn_800B1724(self));
     p.z += 0.15f;
     SVec4 q(0.001f, 0.001f, -1.0f, 1.0f);
     VectorTriple t(&p, &q, s + 0.15f);
@@ -540,7 +540,7 @@ int fn_8008529C(register Actor *self)
 int fn_80085300(register Actor *self, void *pos, float f, float s, float *out)
 {
     SVector p;
-    fn_8042DC84(&p, pos);
+    Vector_Copy(&p, pos);
     p.z += 0.15f;
     SVec4 q(0.001f, 0.001f, -1.0f, 1.0f);
     VectorTriple t(&p, &q, s + 0.15f);
@@ -569,7 +569,7 @@ int fn_8008543C(register Actor *self, void *a, void *pos, int flags, float f, vo
 {
     if (fn_80084E2C(self, pos, out) && self->v3A0[2] >= f) {
         if (outPos)
-            fn_8042DC84(outPos, self->v3A0);
+            Vector_Copy(outPos, self->v3A0);
         return 1;
     }
     Placement p;
@@ -580,13 +580,13 @@ int fn_8008543C(register Actor *self, void *a, void *pos, int flags, float f, vo
         self->f388 = fn_80442888(&p);
         self->f390 = fn_800489BC(&p);
         self->f38C = fn_80434E7C(&p);
-        fn_8042DC84(self->v3A0, fn_80437168(&p));
+        Vector_Copy(self->v3A0, fn_80437168(&p));
     } else {
         self->f388 = 0;
     }
     if (hit) {
         if (outPos)
-            fn_8042DC84(outPos, self->v3A0);
+            Vector_Copy(outPos, self->v3A0);
         if (out)
             *out = fn_80434E0C(&p);
     }

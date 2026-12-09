@@ -23,13 +23,13 @@ float fn_804341BC(register float *a, register float *b)
     return (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]);
 }
 
-extern void fn_8042DC84(void *dst, void *src);
+extern void Vector_Copy(void *dst, void *src);
 extern void fn_8042FE08(void *self, void *dst, float s);
 
 void fn_80434244(register void *self, register void *a, register void *b, register void *c, register void *d, register float s)
 {
     float t = s;
-    fn_8042DC84(self, d);
+    Vector_Copy(self, d);
     fn_8042FE08(self, c, t);
     t = t * t;
     fn_8042FE08(self, b, t);

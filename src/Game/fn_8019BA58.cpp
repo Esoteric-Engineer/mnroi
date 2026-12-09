@@ -94,7 +94,7 @@ void fn_8019CEA0(Channel *ch, Vec4 *rot, Vector *pos);
 Vec4 fn_80465728(Vec4 a, Vec4 *b, float t);
 void fn_804304FC(Vector *dst, Vector *a, Vector *b, float t);
 void fn_8019C75C(Target *t, Vec4 *rot, Vector *pos);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void *fn_80465ACC(Animator *anim);
 Attachment *fn_801A4C58(void *model, int kind);
 void fn_8042D854(Vector *a, Vector *b);
@@ -155,7 +155,7 @@ extern "C" void fn_8019BA58(register Animator *self, int force, int root, int no
     }
     if (root || self->frame != lbl_8066C7D8) {
         Vector v;
-        fn_8042DC84(&v, self->pos);
+        Vector_Copy(&v, self->pos);
         Attachment *a = fn_801A4C58(fn_80465ACC(self), 0x11);
         if (a) {
             fn_8042D854(&v, &self->pos[a->node]);
@@ -168,7 +168,7 @@ extern "C" void fn_8019BA58(register Animator *self, int force, int root, int no
             fn_80447C38(&self->rootStep);
         else
             fn_80429038(&self->rootStep, &v, &self->rootPos);
-        fn_8042DC84(&self->rootPos, &v);
+        Vector_Copy(&self->rootPos, &v);
         fn_80447C38(self->pos);
         if (self->nodes > 1) {
             register float r = fn_801BCF14(self->rot) * 57.295792f;

@@ -207,7 +207,7 @@ void *fn_801B48AC(void *table, char *name);
 int fn_801B4628(Repo *r, int key, ShapeEntry *e);
 void fn_801B4094(char *path, char *ext);
 void *fn_801A8368(char *path, char *mode, int flags);
-void fn_801A875C(void *file);
+void stdFile_Close(void *file);
 void fn_801B5BA8(ShapeArr *a, int cap, float grow);
 int fn_801B6A44(ShapeArr *a);
 void *fn_801B5D3C(ShapeArr *a, int i);
@@ -215,7 +215,7 @@ void fn_801B60F4(ShapeArr *a);
 void fn_801B5C74(ShapeArr *a, int inChrg);
 void fn_801B6040(ShapeArr *a, Shape *s);
 void fn_801B5E38(ShapeArr *a, int n);
-int fn_801A8B60(void *buf, int size, int n, void *file);
+int stdFile_Read(void *buf, int size, int n, void *file);
 float fn_8043D570(Shape *s);
 void *fn_8043D544(Shape *s);
 int fn_804415C8(Shape *s);
@@ -712,7 +712,7 @@ int fn_800777C4(char *name, int flag)
         return 0;
     int e = fn_800781FC(file);
 
-    fn_801A875C(file);
+    stdFile_Close(file);
     if (flag)
         lbl_8066B888 = 1;
     return e;
@@ -813,9 +813,9 @@ int fn_80077DD0(register ShapeEntry *self, void *file)
     Shape *s;
     unsigned short i;
 
-    fn_801A8B60(self->name, 1, 0x20, file);
-    fn_801A8B60(&self->flags, 2, 1, file);
-    fn_801A8B60(&n, 2, 1, file);
+    stdFile_Read(self->name, 1, 0x20, file);
+    stdFile_Read(&self->flags, 2, 1, file);
+    stdFile_Read(&n, 2, 1, file);
     fn_801B5E38(&self->arr, n);
     for (i = 0; i < n; i++) {
         s = new Shape(0, 0, 0, 0, 0.0f, 0);
@@ -870,12 +870,12 @@ void fn_80078068(register Shape *self, ShapeXf *xf, float f)
 
 int fn_8007810C(register Shape *self, void *file)
 {
-    fn_801A8B60(self->name, 1, 0x20, file);
-    fn_801A8B60(&self->kind, 1, 1, file);
-    fn_801A8B60(&self->sub, 2, 1, file);
-    fn_801A8B60(&self->f28, 4, 1, file);
-    fn_801A8B60(&self->scale, 4, 1, file);
-    fn_801A8B60(&self->mat, 0x40, 1, file);
+    stdFile_Read(self->name, 1, 0x20, file);
+    stdFile_Read(&self->kind, 1, 1, file);
+    stdFile_Read(&self->sub, 2, 1, file);
+    stdFile_Read(&self->f28, 4, 1, file);
+    stdFile_Read(&self->scale, 4, 1, file);
+    stdFile_Read(&self->mat, 0x40, 1, file);
     self->handle = fn_8006EEDC(file);
     return self->handle != 0;
 }
@@ -884,14 +884,14 @@ int fn_800781FC(void *file)
 {
     unsigned short ver;
 
-    fn_801A8B60(&ver, 2, 1, file);
+    stdFile_Read(&ver, 2, 1, file);
     if (ver != 4)
         return 0;
     ShapeEntry *e;
     unsigned short tag;
 
     while (1) {
-        if (fn_801A8B60(&tag, 2, 1, file) != 1)
+        if (stdFile_Read(&tag, 2, 1, file) != 1)
             break;
         e = new ShapeEntry(0, 0, 0x40);
         if (!fn_80077DD0(e, file))

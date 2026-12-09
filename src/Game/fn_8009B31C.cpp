@@ -170,14 +170,14 @@ extern float lbl_8066D678;
 void fn_801B4094(char *path, const char *ext);
 void *fn_801A8368(const char *path, const char *mode, int flags);
 void fn_801A953C(void *file);
-int fn_801A8B60(void *dst, int size, int count, void *file);
-void fn_801A875C(void *file);
+int stdFile_Read(void *dst, int size, int count, void *file);
+void stdFile_Close(void *file);
 void *fn_801AC988(unsigned size, const char *tag, int line, int align);
 void SetLoadProgress__8GameFlowfi(void *self, float f, int a);
 Node *fn_80444904(Link *link, Level *lv);
 Node *fn_80444984(Link *link, Level *lv);
 void fn_80444638(Link *link, int off);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void fn_8009CB38(Node *node, void *file, unsigned version);
 void fn_80428FA8(Vector *v, float x, float y, float z);
 void fn_8042FC74(Vector *v);
@@ -222,17 +222,17 @@ int fn_8009B35C(Level *lv, char *h)
     if (!file)
         return 0;
     fn_801A953C(file);
-    fn_801A8B60(&version, 2, 1, file);
+    stdFile_Read(&version, 2, 1, file);
     version = SWAP16(version);
     if (version != 3 && version != 2 && version != 1)
         return 0;
     old = version == 1;
-    fn_801A8B60(&lv->nNodes, 2, 1, file);
+    stdFile_Read(&lv->nNodes, 2, 1, file);
     lv->nNodes = SWAP16(lv->nNodes);
-    fn_801A8B60(&lv->nLinks, 2, 1, file);
+    stdFile_Read(&lv->nLinks, 2, 1, file);
     lv->nLinks = SWAP16(lv->nLinks);
     if (!old) {
-        fn_801A8B60(&lbl_8066B97C, 2, 1, file);
+        stdFile_Read(&lbl_8066B97C, 2, 1, file);
         lbl_8066B97C = SWAP16(lbl_8066B97C);
     }
     lv->nodes = (Node *)fn_801AC988(lv->nNodes * 0x60, "Game:Pathing", 0x9E, 2);
@@ -257,7 +257,7 @@ int fn_8009B35C(Level *lv, char *h)
         fn_8009CDE4(lv->links + i, lv, file);
     if (missing)
         fn_8044256C(lbl_8066B56C, "PATH WARNING!  %d nodes have no sector.\n", missing);
-    fn_801A875C(file);
+    stdFile_Close(file);
     return 1;
 }
 
@@ -289,8 +289,8 @@ void fn_8009B994(void *volume, int on)
         link = lv->links + i;
         Vector a, b, c;
         int hit;
-        fn_8042DC84(&a, fn_80444688(fn_80444904(link, 0)));
-        fn_8042DC84(&b, fn_80444688(fn_80444984(link, 0)));
+        Vector_Copy(&a, fn_80444688(fn_80444904(link, 0)));
+        Vector_Copy(&b, fn_80444688(fn_80444984(link, 0)));
         a.z = b.z = 0.0f;
         hit = 0;
         if (fn_801464E4(volume, &a)) {
@@ -315,9 +315,9 @@ int fn_8009BB7C(register Query *path, Vector *from, Vector *to, Sector *fromWorl
     Vector a, b;
     Node *toSpot;
     Node *fromSpot;
-    fn_8042DC84(&a, from);
+    Vector_Copy(&a, from);
     fn_8042FB28(&a)[2] += 0.3f;
-    fn_8042DC84(&b, to);
+    Vector_Copy(&b, to);
     fn_8042FB28(&b)[2] += 0.3f;
     toSpot = fn_8009C55C(&b, toWorld, mask | 0x40000000, 20.0f, 0, 0, -1);
     if (!toSpot)
@@ -335,7 +335,7 @@ int fn_8009BD7C(register Query *path, Node *fromSpot, Vector *to, Sector *toWorl
         toWorld = fn_8004DD38((Level *)fn_80430050(lbl_8052F060), to);
     Vector b;
     Node *toSpot;
-    fn_8042DC84(&b, to);
+    Vector_Copy(&b, to);
     fn_8042FB28(&b)[2] += 0.3f;
     toSpot = fn_8009C55C(&b, toWorld, mask + 0x40000000, 20.0f, 0, 0, fn_80444710(fromSpot));
     if (!toSpot)
@@ -387,7 +387,7 @@ int fn_8009C004(register Query *path, Vector *from, Vector *to, Node *fromSpot, 
         return 0;
     fn_8009CFDC();
     fn_804448C0(path);
-    fn_8042DC84(&lbl_805528E0, from);
+    Vector_Copy(&lbl_805528E0, from);
     fn_80429038(&lbl_805528D0, to, from);
     lbl_8066D678 = fn_8042EC54(&lbl_805528D0);
     fromSpot->stamp = lbl_8066B984;
@@ -396,7 +396,7 @@ int fn_8009C004(register Query *path, Vector *from, Vector *to, Node *fromSpot, 
     fromSpot->f = fromSpot->h;
     fromSpot->via = 0;
     fromSpot->next = fromSpot->prev = 0;
-    fn_8042DC84(&fromSpot->pos, from);
+    Vector_Copy(&fromSpot->pos, from);
     fromSpot->flags |= 1;
     lbl_8066B988 = fromSpot;
     lbl_8066B98C = 1;
@@ -422,8 +422,8 @@ int fn_8009C004(register Query *path, Vector *from, Vector *to, Node *fromSpot, 
                 float lim = fn_80132DC4(path->kind);
                 Vector a;
                 Vector b;
-                fn_8042DC84(&a, fn_80444688(fn_80444904(link, 0)));
-                fn_8042DC84(&b, fn_80444688(fn_80444984(link, 0)));
+                Vector_Copy(&a, fn_80444688(fn_80444904(link, 0)));
+                Vector_Copy(&b, fn_80444688(fn_80444984(link, 0)));
                 float dz = ABS(a.z - b.z);
                 if (lim < dz)
                     continue;
@@ -452,7 +452,7 @@ int fn_8009C004(register Query *path, Vector *from, Vector *to, Node *fromSpot, 
             }
             next->via = link;
             next->cost = g;
-            fn_8042DC84(&next->pos, &v);
+            Vector_Copy(&next->pos, &v);
             next->h = h;
             next->f = f;
             if (!(next->flags & 1))
@@ -570,39 +570,39 @@ void fn_8009CB38(register Node *node, void *file, unsigned version)
     float v[3];
     unsigned short i;
     if (version > 1) {
-        fn_801A8B60(&node->id, 2, 1, file);
+        stdFile_Read(&node->id, 2, 1, file);
         node->id = SWAP16(node->id);
     } else {
         node->id = lbl_8066B97C++;
     }
     if (version <= 2) {
-        fn_801A8B60(v, 12, 1, file);
+        stdFile_Read(v, 12, 1, file);
         fn_80428FA8(&node->spot, v[0], v[1], v[2]);
     } else {
-        fn_801A8B60(&node->spot, 16, 1, file);
+        stdFile_Read(&node->spot, 16, 1, file);
     }
     fn_8042FC74(&node->spot);
-    fn_801A8B60(&node->flags, 2, 1, file);
+    stdFile_Read(&node->flags, 2, 1, file);
     node->flags = SWAP16(node->flags);
-    fn_801A8B60(&node->region, 1, 1, file);
-    fn_801A8B60(node->link, 2, 2, file);
+    stdFile_Read(&node->region, 1, 1, file);
+    stdFile_Read(node->link, 2, 2, file);
     for (i = 0; i < 2; i++)
         node->link[i] = SWAP16(node->link[i]);
-    fn_801A8B60(&node->sector, 2, 1, file);
+    stdFile_Read(&node->sector, 2, 1, file);
     node->sector = SWAP16(node->sector);
-    fn_801A8B60(&node->firstLink, 2, 1, file);
+    stdFile_Read(&node->firstLink, 2, 1, file);
     node->firstLink = SWAP16(node->firstLink);
-    fn_801A8B60(&node->nLinks, 1, 1, file);
+    stdFile_Read(&node->nLinks, 1, 1, file);
 }
 
 // Reads one link record of the .npd file and works out its direction.
 void fn_8009CDE4(register Link *link, Level *lv, void *file)
 {
-    fn_801A8B60(link, 2, 1, file);
+    stdFile_Read(link, 2, 1, file);
     link->from = SWAP16(link->from);
-    fn_801A8B60(&link->to, 2, 1, file);
+    stdFile_Read(&link->to, 2, 1, file);
     link->to = SWAP16(link->to);
-    fn_801A8B60(&link->flags, 2, 1, file);
+    stdFile_Read(&link->flags, 2, 1, file);
     link->flags = SWAP16(link->flags);
     fn_80429038(&link->dir, fn_80444688(fn_80444984(link, lv)), fn_80444688(fn_80444904(link, lv)));
     fn_8042F76C(&link->dir);

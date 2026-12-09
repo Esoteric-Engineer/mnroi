@@ -135,7 +135,7 @@ int fn_800CCC28O(EObj &c) __asm__("fn_800CCC28");
 int fn_800C4D70(void *self, int a, float f, int b);
 float fn_8042EC54(Vector *v);
 float fn_8042EBF4(Vector *a, Vector *b);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 int fn_800B13D8(Ent &a);
 int fn_800B13D8P(void *e) __asm__("fn_800B13D8");
 int fn_8004AC84(Vector *a, Vector *b, int c, int id, int mask);
@@ -273,8 +273,8 @@ extern "C" int fn_800E07A4(register Obj *self, int retarget)
             goto fail;
         Entity_GetActor(self)->s5(&v78, 0);
         target->s5(&v88, 0);
-        fn_8042DC84(&v98, fn_800B1724(*Entity_GetActor(self)));
-        fn_8042DC84(&vA8, fn_800B1724(*target));
+        Vector_Copy(&v98, fn_800B1724(*Entity_GetActor(self)));
+        Vector_Copy(&vA8, fn_800B1724(*target));
         v98.z += 0.5f;
         vA8.z += 0.5f;
         if (fn_8004AC84(&v98, &vA8, 0, fn_800B13D8(*Entity_GetActor(self)), 0x4D))

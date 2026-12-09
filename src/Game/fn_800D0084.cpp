@@ -89,7 +89,7 @@ int fn_800CC0BC(void *self, int id);
 float fn_800B2670(Ent &actor);
 Vector *fn_800B1724(Ent &actor);
 Vector *fn_800B1750(Ent &actor);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void fn_8042D80C(Vector *dst, Vector *src);
 int fn_8004A758(Vector *a, Vector *b, float r, int c, Placement *p, void *d, int e, int f, int g);
 int fn_800CDA20(void *self);
@@ -165,10 +165,10 @@ extern "C" int fn_800D01A4(register Obj *self)
     float f8 = 2.0f * fn_800B2670(*Entity_GetActor(self));
     Placement p;
     Vector v50;
-    fn_8042DC84(&v50, fn_800B1724(*Entity_GetActor(self)));
+    Vector_Copy(&v50, fn_800B1724(*Entity_GetActor(self)));
     v50.z += 0.25f;
     Vector v60;
-    fn_8042DC84(&v60, fn_800B1750(*Entity_GetActor(self)));
+    Vector_Copy(&v60, fn_800B1750(*Entity_GetActor(self)));
     if (!fn_8004A758(&v50, &v60, f8, 1, &p, 0, 0, 0, 10))
         return 0;
     if (!fn_800D0084(self, &p))
@@ -229,7 +229,7 @@ extern "C" void fn_800D05BC(register Obj *self)
     float f44 = 2.0f * fn_800B2670(*Entity_GetActor(self));
     Placement p;
     Vector v88;
-    fn_8042DC84(&v88, fn_800B1750(*Entity_GetActor(self)));
+    Vector_Copy(&v88, fn_800B1750(*Entity_GetActor(self)));
     if (!fn_8004A758(fn_800B1724(*Entity_GetActor(self)), &v88, f44, 1, &p, 0, 0, 0, 10)) {
         self->s5(5);
         fn_800CC3F4(self, 0xFA);
@@ -242,7 +242,7 @@ extern "C" void fn_800D05BC(register Obj *self)
         return;
     }
     Vector v98;
-    fn_8042DC84(&v98, fn_800B1724(*Entity_GetActor(self)));
+    Vector_Copy(&v98, fn_800B1724(*Entity_GetActor(self)));
     v98.z += 2.1f;
     if (!fn_8004A758(&v98, &v88, f44, 1, &p, 0, 0, 0, 10)) {
         if (fn_800C8CCC(self, 0x11A, 0.2f, 1, 0)) {
@@ -256,7 +256,7 @@ extern "C" void fn_800D05BC(register Obj *self)
         return;
     }
     Vector vA8;
-    fn_8042DC84(&vA8, fn_80437168(&p));
+    Vector_Copy(&vA8, fn_80437168(&p));
     float fB8 = v18.z;
     float fBC = v18.x;
     if (fn_8042EBF4(fn_800B1750(*Entity_GetActor(self)), fn_8043289C(lbl_80552110) + 0x370) < -0.2f)

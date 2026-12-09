@@ -113,7 +113,7 @@ void *fn_80444770(void *p, unsigned short i);
 Vector *fn_80444688(void *p);
 int fn_804445A4(void *link);
 int fn_804445D8(void *link);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 float fn_8015E580(Vector *a, Vector *b);
 void fn_80429038(Vector *out, Vector *a, Vector *b);
 void fn_8042F76C(Vector *v);
@@ -246,8 +246,8 @@ void fn_8014601C(register Registry *self)
             void *link = fn_80444770(links, j);
             Vector from;
             Vector to;
-            fn_8042DC84(&from, fn_80444688(fn_80444904(link, 0)));
-            fn_8042DC84(&to, fn_80444688(fn_80444984(link, 0)));
+            Vector_Copy(&from, fn_80444688(fn_80444904(link, 0)));
+            Vector_Copy(&to, fn_80444688(fn_80444984(link, 0)));
             if (to.z - from.z - 1.0f <= 0.0f) {
                 continue;
             }
@@ -321,19 +321,19 @@ void fn_80146604(register Volume *self, Vector *p, Vector *out)
         Vector q;
         Vector a;
         Vector b;
-        fn_8042DC84(&q, p);
-        fn_8042DC84(&a, &self->from[i]);
-        fn_8042DC84(&b, &self->to[i]);
+        Vector_Copy(&q, p);
+        Vector_Copy(&a, &self->from[i]);
+        Vector_Copy(&b, &self->to[i]);
         q.z = a.z = b.z = 0.0f;
         Vector c;
         fn_801BABC8(&q, &a, &b, &c);
         float d = fn_804290F8(&c, &q);
         if (d < bestDist) {
-            fn_8042DC84(&best, &self->normal[i]);
+            Vector_Copy(&best, &self->normal[i]);
             bestDist = d;
         }
     }
-    fn_8042DC84(out, &best);
+    Vector_Copy(out, &best);
     return;
 }
 
@@ -345,9 +345,9 @@ float fn_801467AC(register Volume *self, Vector *p)
         Vector q;
         Vector a;
         Vector b;
-        fn_8042DC84(&q, p);
-        fn_8042DC84(&a, &self->from[i]);
-        fn_8042DC84(&b, &self->to[i]);
+        Vector_Copy(&q, p);
+        Vector_Copy(&a, &self->from[i]);
+        Vector_Copy(&b, &self->to[i]);
         q.z = a.z = b.z = 0.0f;
         Vector c;
         fn_801BABC8(&q, &a, &b, &c);
@@ -367,10 +367,10 @@ int fn_80146918(register Volume *self, Vector *from, Vector *to, Vector *hit)
         Vector q;
         Vector a;
         Vector b;
-        fn_8042DC84(&p, from);
-        fn_8042DC84(&q, to);
-        fn_8042DC84(&a, &self->from[i]);
-        fn_8042DC84(&b, &self->to[i]);
+        Vector_Copy(&p, from);
+        Vector_Copy(&q, to);
+        Vector_Copy(&a, &self->from[i]);
+        Vector_Copy(&b, &self->to[i]);
         p.z = q.z = a.z = b.z = 0.0f;
         float t = fn_801BB7EC(&a, &b, &p, &q, hit, 0);
         if (t == 0.0f) {
@@ -396,8 +396,8 @@ int fn_80146A88(register Volume *self, Vector *from, Vector *to, Vector *hit)
     }
     Vector p;
     Vector q;
-    fn_8042DC84(&p, from);
-    fn_8042DC84(&q, to);
+    Vector_Copy(&p, from);
+    Vector_Copy(&q, to);
     p.z = self->from[0].z;
     q.z = p.z;
     for (unsigned int j = 0; j < self->edgeCount; j++) {
@@ -405,21 +405,21 @@ int fn_80146A88(register Volume *self, Vector *from, Vector *to, Vector *hit)
         Vector b;
         Vector e0;
         Vector e1;
-        fn_8042DC84(&a, from);
-        fn_8042DC84(&b, to);
-        fn_8042DC84(&e0, &self->from[j]);
-        fn_8042DC84(&e1, &self->to[j]);
+        Vector_Copy(&a, from);
+        Vector_Copy(&b, to);
+        Vector_Copy(&e0, &self->from[j]);
+        Vector_Copy(&e1, &self->to[j]);
         a.z = b.z = e0.z = e1.z = 0.0f;
         Vector h;
         float t = fn_801BB7EC(&e0, &e1, &a, &b, &h, 0);
         float d = fn_804290F8(&h, &a);
         if (t < 0.1f && d < bestDist) {
-            fn_8042DC84(&best, &h);
+            Vector_Copy(&best, &h);
             bestDist = d;
         }
     }
     if (bestDist != 3.4028235e+38f) {
-        fn_8042DC84(hit, &best);
+        Vector_Copy(hit, &best);
         return 1;
     }
     return 0;
@@ -481,7 +481,7 @@ void fn_80146ED0(Volume *vol)
     pl = hull->planes;
     for (unsigned int j = 0; j < n; j++, pl++) {
         Vector nrm;
-        fn_8042DC84(&nrm, pl);
+        Vector_Copy(&nrm, pl);
         fn_8042F76C(&nrm);
         dot = fn_8042EBF4(&nrm, &lbl_80593DE0);
         if (dot > -0.25f && dot < 0.25f) {
@@ -519,11 +519,11 @@ void fn_80146ED0(Volume *vol)
         Vector b;
         Vector d;
         for (unsigned int k = 0; k < vol->edgeCount; k++) {
-            fn_8042DC84(&a, &vol->from[k]);
-            fn_8042DC84(&b, &vol->to[k]);
+            Vector_Copy(&a, &vol->from[k]);
+            Vector_Copy(&b, &vol->to[k]);
             fn_80436100(&a, &inv);
             fn_80436100(&b, &inv);
-            fn_8042DC84(&d, &b);
+            Vector_Copy(&d, &b);
             fn_8042D8A8(&d, &a);
             fn_8042F76C(&d);
             dot = fn_8042EBF4(&d, pl);
@@ -531,8 +531,8 @@ void fn_80146ED0(Volume *vol)
                 if (fn_80146DA4(&a, &b, &d, pl, pl->w)) {
                     fn_80436100(&a, &o->xform);
                     fn_80436100(&b, &o->xform);
-                    fn_8042DC84(&vol->from[k], &a);
-                    fn_8042DC84(&vol->to[k], &b);
+                    Vector_Copy(&vol->from[k], &a);
+                    Vector_Copy(&vol->to[k], &b);
                 }
             }
         }
@@ -544,7 +544,7 @@ void fn_80146ED0(Volume *vol)
     }
     fn_80435530(&c, 1.0f / fn_8042CE28(vol->edgeCount));
     c.z = 0.0f;
-    fn_8042DC84(&vol->center, &c);
+    Vector_Copy(&vol->center, &c);
 }
 
 // Whether pos (or, without one, the AI's actor) is inside the hull of any list-2 volume
@@ -562,12 +562,12 @@ int fn_801475D8(register Registry *self, void *ai, Vector *pos)
                 fn_80434420(&inv, &e.xform);
                 Vector p;
                 if (!pos) {
-                    fn_8042DC84(&p, fn_800B1724(actor));
+                    Vector_Copy(&p, fn_800B1724(actor));
                 } else {
-                    fn_8042DC84(&p, pos);
+                    Vector_Copy(&p, pos);
                 }
                 Vector local;
-                fn_8042DC84(&local, &p);
+                Vector_Copy(&local, &p);
                 fn_80436100(&local, &inv);
                 if (fn_8004D2D8(&local, fn_8009AD80(e)->hull->planes, fn_8009AD80(e)->hull->planeCount)) {
                     return 1;

@@ -67,7 +67,7 @@ extern "C" float fn_8042EC54(register Vector *self)
 
 extern "C" void fn_8042DCC0(Matrix *m);
 extern "C" void fn_80429038(void *out, void *a, void *b);
-extern "C" void fn_8042DC84(void *dst, void *src);
+extern "C" void Vector_Copy(void *dst, void *src);
 extern "C" void fn_8042F838(void *out, void *axis, float angle);
 extern "C" void fn_8042F8D8(void *out, void *axis, float angle);
 extern "C" void fn_8042F984(void *out, void *a, void *b);
@@ -84,7 +84,7 @@ extern "C" void fn_8042ED2C(register Matrix *m, register Vector *eye, register V
     fn_80429038(&dir, target, eye);
     if (fn_8042EC54(&dir) == 0.0f)
         return;
-    fn_8042DC84(m->m[1], &dir);
+    Vector_Copy(m->m[1], &dir);
     if ((fn_8042EBF4((Vector *)m->m[1], &lbl_80593DE0) < 0.0f ? -fn_8042EBF4((Vector *)m->m[1], &lbl_80593DE0)
                                                                : fn_8042EBF4((Vector *)m->m[1], &lbl_80593DE0))
         > 0.999)
@@ -101,7 +101,7 @@ extern "C" void fn_8042ED2C(register Matrix *m, register Vector *eye, register V
         fn_8042F76C(m->m[0]);
         fn_8042F984(m->m[2], m->m[0], m->m[1]);
     }
-    fn_8042DC84(m->m[3], eye);
+    Vector_Copy(m->m[3], eye);
     m->at(0, 3) = 0.0f;
     m->at(1, 3) = 0.0f;
     m->at(2, 3) = 0.0f;

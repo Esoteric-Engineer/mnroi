@@ -122,7 +122,7 @@ float fn_800B1884(Ent &actor, int id);
 float fn_8015E8A8(void *a, void *b);
 int fn_8015F6CC(void *a, Vector *out);
 PEnt *fn_8015F7A4(PEnt *a, float f1, int kind, Vector *v, float f2);
-void fn_8042DC84(Vector *dst, void *src);
+void Vector_Copy(Vector *dst, void *src);
 void fn_80429038(Vector *out, void *a, void *b);
 void fn_8042F76C(Vector *v);
 float fn_8042EBF4(Vector *a, Vector *b);
@@ -313,7 +313,7 @@ extern "C" void fn_8014E288(register Self *self)
         }
         Vector v;
         if (!fn_8015F6CC(self->f0, &v))
-            fn_8042DC84(&v, fn_800B1750(*AI_GetEntity(self->f0)));
+            Vector_Copy(&v, fn_800B1750(*AI_GetEntity(self->f0)));
         PEnt *p = fn_8015F7A4(AI_GetEntity(self->f0), hi, 2, &v, lo);
         if (p)
             self->fE8 = fn_800B13D8(*p);
@@ -340,7 +340,7 @@ extern "C" void fn_8014E4FC(register Self *self)
         AI_ClearCondition(self->f0, 13);
         Vector v;
         if (!fn_8015F6CC(self->f0, &v))
-            fn_8042DC84(&v, fn_800B1750(*AI_GetEntity(self->f0)));
+            Vector_Copy(&v, fn_800B1750(*AI_GetEntity(self->f0)));
         float hi = 4.0f;
         float lo = 0.5f;
         PEnt *p = fn_8015F7A4(AI_GetEntity(self->f0), hi, 1, &v, lo);
@@ -452,8 +452,8 @@ extern "C" void fn_8014E648(register Self *self)
             Vector a;
             Vector b;
             Vector c;
-            fn_8042DC84(&a, fn_800B1724(*AI_GetEntity(self->f0)));
-            fn_8042DC84(&b, fn_800B1724(*target));
+            Vector_Copy(&a, fn_800B1724(*AI_GetEntity(self->f0)));
+            Vector_Copy(&b, fn_800B1724(*target));
             a.z = 0.0f;
             b.z = 0.0f;
             if (fn_80146A88(o, &a, &b, &c)) {
@@ -742,9 +742,9 @@ extern "C" void fn_8014FD94(register Self *self)
             Vector lo;
             Vector hi;
             Vector pos;
-            fn_8042DC84(&pos, fn_800B1724(*e));
-            fn_8042DC84(&lo, e->f50);
-            fn_8042DC84(&hi, e->f60);
+            Vector_Copy(&pos, fn_800B1724(*e));
+            Vector_Copy(&lo, e->f50);
+            Vector_Copy(&hi, e->f60);
             fn_80436100(&lo, e->f78);
             fn_80436100(&hi, e->f78);
             if (!fn_8015ED50(self->f0, fn_800B1724(*e)) && !fn_8015ED50(self->f0, &lo)

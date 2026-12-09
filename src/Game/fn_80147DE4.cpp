@@ -148,7 +148,7 @@ void *fn_80134870(void *a);
 char *fn_800AFF88(void *thing);
 Vector *fn_800B1750(Ent &actor);
 Vector *fn_800B1724v(Ent &actor) __asm__("fn_800B1724");
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void *fn_804304CC(void *p);
 void fn_804354B8(void *dst, void *src);
 void fn_80428FA8(Vector *v, float x, float y, float z);
@@ -443,7 +443,7 @@ extern "C" int fn_80148D30(Tgt *self, Tgt *center, float dist, int start, int co
     Vector pos;
     float d = dist;
     Vector fwd;
-    fn_8042DC84(&fwd, fn_800B1750(*center));
+    Vector_Copy(&fwd, fn_800B1750(*center));
     if (useFwd)
         fn_804354B8(&fwd, fn_804304CC(lbl_80593DD0));
     Vector rot;
@@ -485,7 +485,7 @@ extern "C" int fn_80148D30(Tgt *self, Tgt *center, float dist, int start, int co
             i = 0;
         if (i == start) {
             done = 1;
-            fn_8042DC84(&pos, fn_800B1724v(*center));
+            Vector_Copy(&pos, fn_800B1724v(*center));
         }
     }
     *out = pos;
@@ -523,15 +523,15 @@ extern "C" int fn_80149388(void *ai, float dist, Vector *out, int byCamera)
     int slot = fn_80147F20(rec, fn_800B13D8r(*AI_GetEntity(ai)));
     Vector best;
     float bestDist = 3.4028235e38f;
-    fn_8042DC84(&best, fn_800B1724v(t));
+    Vector_Copy(&best, fn_800B1724v(t));
     Vector spot;
     if (fn_80148D30(AI_GetEntity(ai), &t, dist, slot, n, &spot, byCamera, 1)) {
         float d = fn_804290F8(&spot, fn_800B1724v(*AI_GetEntity(ai)));
         if (d < bestDist) {
             bestDist = d;
-            fn_8042DC84(&best, &spot);
+            Vector_Copy(&best, &spot);
         }
     }
-    fn_8042DC84(out, &best);
+    Vector_Copy(out, &best);
     return 1;
 }

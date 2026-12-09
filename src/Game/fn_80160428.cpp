@@ -143,7 +143,7 @@ float fn_80462A30(void *ai);
 float fn_80464344(void *ai);
 unsigned int fn_8015EA6C(int n, float *w);
 void *fn_800B1724(Ent &e);
-void fn_8042DC84(Vector *dst, void *src);
+void Vector_Copy(Vector *dst, void *src);
 void fn_80429038(Vector *out, void *a, Vector *b);
 float fn_8042EC54(Vector *v);
 float fn_800B2670(Ent &e);
@@ -451,7 +451,7 @@ extern "C" int fn_80160950(register TaskSelf *self)
                 if (fn_80134870(self->ai)) {
                     Vector from;
                     Vector dir;
-                    fn_8042DC84(&from, fn_800B1724(*AI_GetEntity(self->ai)));
+                    Vector_Copy(&from, fn_800B1724(*AI_GetEntity(self->ai)));
                     from.z += 1.0f;
                     fn_80429038(&dir, fn_800B1724(*fn_80134870(self->ai)), &from);
                     float len = fn_8042EC54(&dir);
@@ -608,7 +608,7 @@ extern "C" int fn_80161754(register TaskSelf *self)
     Ent *t = fn_80134870(self->ai);
     if (t) {
         Vector v;
-        fn_8042DC84(&v, fn_800B1724(*t));
+        Vector_Copy(&v, fn_800B1724(*t));
         fn_8042D8A8(&v, fn_800B1724(*AI_GetEntity(self->ai)));
         v.z = 0.0f;
         float dist = fn_8042EC54(&v);
@@ -744,7 +744,7 @@ extern "C" int fn_801622DC(register TaskSelf *self)
             return 1;
         }
         Vector v;
-        fn_8042DC84(&v, fn_800B1724(*t));
+        Vector_Copy(&v, fn_800B1724(*t));
         fn_8042D8A8(&v, fn_800B1724(*AI_GetEntity(self->ai)));
         v.z = 0.0f;
         float dist = fn_8042EC54(&v);
@@ -1068,7 +1068,7 @@ extern "C" int fn_80162F80(register TaskSelf *self)
                 if (fn_80134870(self->ai)) {
                     Vector from;
                     Vector dir;
-                    fn_8042DC84(&from, fn_800B1724(*AI_GetEntity(self->ai)));
+                    Vector_Copy(&from, fn_800B1724(*AI_GetEntity(self->ai)));
                     from.z += 1.0f;
                     fn_80429038(&dir, fn_800B1724(*fn_80134870(self->ai)), &from);
                     float len = fn_8042EC54(&dir);

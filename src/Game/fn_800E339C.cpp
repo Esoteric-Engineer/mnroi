@@ -46,7 +46,7 @@ void fn_800BEAC0(void *self, int v);
 void fn_800C05BC(void *self);
 void *fn_800B1724(Ent &actor);
 Vector *fn_800B1750(Ent &actor);
-void fn_8042DC84(Vector *dst, void *src);
+void Vector_Copy(Vector *dst, void *src);
 void fn_8042FE08(Vector *a, Vector *b, float t);
 void fn_800B16D8(void *node, Vector *out);
 void fn_80429038(Vector *out, Vector *a, void *b);
@@ -70,7 +70,7 @@ extern "C" int fn_800E339C(register Obj *self)
         return 0;
     fn_800BEAC0(self, 0);
     fn_800C05BC(self);
-    fn_8042DC84(&self->v430, fn_800B1724(*Entity_GetActor(self)));
+    Vector_Copy(&self->v430, fn_800B1724(*Entity_GetActor(self)));
     self->v430.z = self->v430.z - 40.0f;
     fn_8042FE08(&self->v430, fn_800B1750(*Entity_GetActor(self)), 40.0f);
     if (node) {
@@ -87,7 +87,7 @@ extern "C" int fn_800E339C(register Obj *self)
                 fn_800B9CE8(fn_80085928(fn_800B14A0(node)), 4, 0, Entity_GetActor(self));
             }
             fn_8005A828(*Entity_GetActor(self), &v10);
-            fn_8042DC84(&self->v430, &v10);
+            Vector_Copy(&self->v430, &v10);
         }
     }
     int state = 0x42;

@@ -76,7 +76,7 @@ struct Constraint : Effect {
 
 extern "C" {
 void fn_803AB27C(Constraint *self);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 int fn_803CE0A0(Constraint *self);
 int fn_803CE0D0(Constraint *self);
 void fn_80428FA8(Vector *v, float x, float y, float z);
@@ -97,8 +97,8 @@ void fn_803BE35C(register Constraint *self)
     self->f1FC = -1.0f;
     self->target = 0;
     fn_803AB27C(self);
-    fn_8042DC84(&self->f290, &self->pos);
-    fn_8042DC84(&self->end, &self->pos);
+    Vector_Copy(&self->f290, &self->pos);
+    Vector_Copy(&self->end, &self->pos);
     self->end.x += 0.01f;
     self->end.y += 0.01f;
     self->end.z += 0.01f;

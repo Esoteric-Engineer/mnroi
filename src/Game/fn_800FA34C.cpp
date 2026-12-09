@@ -127,7 +127,7 @@ extern int lbl_8066BAAC;
 inline int sn_return_decl(int a) { return a; }
 
 extern "C" {
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void fn_80447C38(Vector *v);
 int fn_80041A8C(void);
 void fn_800FA7B4(register AIInput *self);
@@ -219,7 +219,7 @@ extern "C" float fn_800FA5CC(register AIInput *self, int i, Vector *out)
     } else {
         return 0.0f;
     }
-    fn_8042DC84(out, &self->axes[i].v20);
+    Vector_Copy(out, &self->axes[i].v20);
     return self->axes[i].f18;
 }
 
@@ -550,7 +550,7 @@ extern "C" void fn_800FB550(register PadInput *self)
             default:
                 break;
             }
-            fn_8042DC84(&a->v20, &v);
+            Vector_Copy(&a->v20, &v);
             a->f18 = m;
             break;
         }

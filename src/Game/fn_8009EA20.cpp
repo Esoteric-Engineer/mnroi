@@ -49,7 +49,7 @@ int fn_800B0C58(void *a);
 void *fn_800B14A0(void *a);
 void *fn_80085954(void *p);
 int fn_800CCA08(void *p);
-void fn_8042DC84(void *dst, void *src);
+void Vector_Copy(void *dst, void *src);
 void fn_80429038(void *out, void *a, void *b);
 int fn_800B13D8(void *a);
 void fn_8009AD04(void *self, int v);
@@ -97,12 +97,12 @@ extern "C" int fn_8009EA20(register Obj *self, Obj *a, int b, int c)
             if (fn_8009ACC0(self) != 0) {
                 Vector v40;
                 Vector v50;
-                fn_8042DC84(&v40, fn_800B1724(fn_8009ACC0(self)));
-                fn_8042DC84(&v50, fn_800B1724(a));
+                Vector_Copy(&v40, fn_800B1724(fn_8009ACC0(self)));
+                Vector_Copy(&v50, fn_800B1724(a));
                 v40.z += 0.2f;
                 fn_80429038(self->v2F0, &v40, &v50);
             } else {
-                fn_8042DC84(self->v2F0, self->v2D0);
+                Vector_Copy(self->v2F0, self->v2D0);
             }
             self->flags |= 0x10000000;
         } else {

@@ -24,7 +24,7 @@ void *fn_801A8368(const char *name, const char *mode, int flags);
 void fn_801A953C(void *file);
 int fn_801A8C84(void *file);
 int fn_801A8C08(char *buf, int size, void *file);
-void fn_801A875C(void *file);
+void stdFile_Close(void *file);
 char *strtok(char *s, const char *delim);
 int fn_80480344(const char *name);
 void *fn_803A3224(EffectCache *self, const char *name, int type);
@@ -76,7 +76,7 @@ extern "C" int fn_803A38DC(register EffectCache *self)
         fn_803A3224(self, tok, type);
         fn_803A3578(self, file, 0, 0);
     }
-    fn_801A875C(file);
+    stdFile_Close(file);
     self->loaded = 1;
     return 1;
 }

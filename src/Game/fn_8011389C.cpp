@@ -39,7 +39,7 @@ extern char *fn_80094630(void *g);
 extern char *fn_8043289C(void *g);
 extern int fn_80432A60(void *level);
 extern unsigned int fn_8042EFF8(void *p);
-extern void fn_8042DC84(void *dst, void *src);
+extern void Vector_Copy(void *dst, void *src);
 extern void fn_800B16D8(Ent &actor, Vector *out);
 extern void fn_80428FA8(Vector *v, float x, float y, float z);
 extern void fn_80428FE0(Vector *out, Vector *a, Vector *b);
@@ -88,8 +88,8 @@ void fn_8011389C(void)
         else
             focus = fn_8043289C(lbl_80552110);
         if (focus) {
-            fn_8042DC84(lbl_80567730, focus + 0x390);
-            fn_8042DC84(lbl_80567740, focus + 0x370);
+            Vector_Copy(lbl_80567730, focus + 0x390);
+            Vector_Copy(lbl_80567740, focus + 0x370);
             Vector pos;
             float level = 0.5f;
             if (fn_80432844(lbl_80552110) || fn_80432870(lbl_80552110)) {

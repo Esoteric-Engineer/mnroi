@@ -147,7 +147,7 @@ int fn_800A4130(void *p);
 void fn_800E893C(void *self);
 int fn_800BEAC0(void *self, int v);
 Vector *fn_800B1750(Ent &actor);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 Ent *fn_800C9FD0(void *self);
 float fn_800CC1D4(void *self, int id, Vector *v);
 int fn_800CC60C(void *self);
@@ -274,17 +274,17 @@ extern "C" int fn_800DDCB4(register Obj *self, int motion, int retarget)
     fn_800E893C(self);
     if (fn_800BEAC0(self, 0))
         return 0;
-    fn_8042DC84(&v60, fn_800B1750(*Entity_GetActor(self)));
+    Vector_Copy(&v60, fn_800B1750(*Entity_GetActor(self)));
     if (retarget) {
         f3C = fn_800C9FD0(self);
-        fn_8042DC84(&v60, fn_800B1750(*Entity_GetActor(self)));
+        Vector_Copy(&v60, fn_800B1750(*Entity_GetActor(self)));
     } else {
         Vector v78;
         float f88 = fn_800CC1D4(self, 0, &v78);
         if (f88 > 0.2f && !fn_800CC60C(self))
-            fn_8042DC84(&v60, &v78);
+            Vector_Copy(&v60, &v78);
         else
-            fn_8042DC84(&v60, fn_800B1750(*Entity_GetActor(self)));
+            Vector_Copy(&v60, fn_800B1750(*Entity_GetActor(self)));
         if ((motion == 0x5D || motion == 0x36) && fn_80086374(Entity_GetActor(self)))
             f3C = fn_800E9AF8(self, fn_800B1884(*Entity_GetActor(self), 0xA), fn_800B1884(*Entity_GetActor(self), 9),
                               fn_800B1884(*Entity_GetActor(self), 0x14), 0, &v60);
@@ -382,7 +382,7 @@ picked:
         if (fn_8008FCEC(f9C, 0x12F, 0, -1.0f) && fn_8008FCEC(f9C, 0x12E, 0, -1.0f)) {
             Vector v78;
             Vector vA0;
-            fn_8042DC84(&vA0, fn_800B1724(*f3C));
+            Vector_Copy(&vA0, fn_800B1724(*f3C));
             if (fn_800B0C58(f3C) && fn_80085928(fn_800B14A0(f3C)) && fn_800CCC28(*fn_80085928(fn_800B14A0(f3C)))
                 && fn_800B1724(*Entity_GetActor(self))->z >= vA0.z - 0.4f)
                 vA0.z -= 0.8f;
@@ -520,9 +520,9 @@ extern "C" int fn_800DF03C(register Obj *self, int super, int retarget)
             return 0;
         fE8 = fn_800CC1D4(self, 0, &vD8);
         if (fE8 > 0.2f && !fn_800CC60C(self))
-            fn_8042DC84(&v80, &vD8);
+            Vector_Copy(&v80, &vD8);
         else
-            fn_8042DC84(&v80, fn_800B1750(*Entity_GetActor(self)));
+            Vector_Copy(&v80, fn_800B1750(*Entity_GetActor(self)));
         if (fn_800CCA88(self) && fn_80084B68(Entity_GetActor(self), fn_800B1884(*Entity_GetActor(self), 0x25)))
             target = (Act *)fn_800E89B0A(self, fn_800B1884(*Entity_GetActor(self), 0xF1), fn_800B1884(*Entity_GetActor(self), 0x1C), 0, &v80, 1);
         else
@@ -551,8 +551,8 @@ extern "C" int fn_800DF03C(register Obj *self, int super, int retarget)
             goto fail;
         Entity_GetActor(self)->s5(&v90, 0);
         target->s5(&vB0, 0);
-        fn_8042DC84(&vA0, fn_800B1724(*Entity_GetActor(self)));
-        fn_8042DC84(&vC0, fn_800B1724(*target));
+        Vector_Copy(&vA0, fn_800B1724(*Entity_GetActor(self)));
+        Vector_Copy(&vC0, fn_800B1724(*target));
         vA0.z += 0.5f;
         vC0.z += 0.5f;
         if (fn_8004AC84(&vA0, &vC0, 0, fn_800B13D8(*Entity_GetActor(self)), 0x4D))
@@ -615,10 +615,10 @@ extern "C" int fn_800DF03C(register Obj *self, int super, int retarget)
     if (f70 >= 0.0f)
         fn_80429090(&v38, fn_800B1724(*target), fn_800B1750(*target), f70);
     else
-        fn_8042DC84(&v38, fn_800B1724(*self->fE4));
+        Vector_Copy(&v38, fn_800B1724(*self->fE4));
     if (fn_80048EBC(self->s22(), &v38, 0, fn_800B24AC(*target), Entity_GetActor(self)->s21(), -0.11f, 0)) {
         f78 = 1;
-        fn_8042DC84(&v38, fn_800B1724(*Entity_GetActor(self)));
+        Vector_Copy(&v38, fn_800B1724(*Entity_GetActor(self)));
     }
     fn_8009AF80A(*Entity_GetActor(self))->clearX();
     f10 = fn_80097CE8(*Entity_GetActor(self), motion, 0, 30.0f, 0, 7.5f, -1.0f);

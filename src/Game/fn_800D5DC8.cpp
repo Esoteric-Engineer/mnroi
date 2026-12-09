@@ -46,7 +46,7 @@ int fn_800ACD20(Ent &actor, int id);
 Handle *fn_80393D0C(Ent &actor, int id, int a, int b);
 Vector *fn_800B1724(Ent &actor);
 Vector *fn_800B1750(Ent &actor);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void fn_8042FE08(Vector *out, Vector *dir, float t);
 void fn_800D5514(void *self);
 }
@@ -69,7 +69,7 @@ extern "C" int fn_800D5DC8(register Obj *self, int unused, int type, int value, 
     case 0x23: {
         Handle *f18 = fn_80393D0C(*Entity_GetActor(self), fn_800ACD20(*Entity_GetActor(self), 0xA8), 0x15, 1);
         Vector v20;
-        fn_8042DC84(&v20, fn_800B1724(*Entity_GetActor(self)));
+        Vector_Copy(&v20, fn_800B1724(*Entity_GetActor(self)));
         fn_8042FE08(&v20, fn_800B1750(*Entity_GetActor(self)), 10.0f);
         v20.z += 3.0f;
         if (f18)

@@ -117,7 +117,7 @@ struct ParamEntity {
 };
 
 void *fn_801AC988(int size, char *tag, int line, int x);
-int fn_801A8B60(void *buf, int size, int n, void *file);
+int stdFile_Read(void *buf, int size, int n, void *file);
 
 #define SWAP32(x) ((unsigned int)(x) >> 24 | ((unsigned int)(x) >> 8 & 0xFF00) | ((unsigned int)(x) & 0xFF00) << 8 | (unsigned int)(x) << 24)
 
@@ -136,7 +136,7 @@ int fn_8007CABC(ParamEntity *ent, unsigned int count, void *file)
         return 0;
     for (i = 0; i < count; i++) {
         l = &s->links[i];
-        if (fn_801A8B60(l, 4, 1, file) == 0)
+        if (stdFile_Read(l, 4, 1, file) == 0)
             goto fail;
         l->type = SWAP32(l->type);
         switch (l->type) {
@@ -148,19 +148,19 @@ int fn_8007CABC(ParamEntity *ent, unsigned int count, void *file)
         case 11:
         case 12:
         case 13:
-            if (fn_801A8B60(&l->v, 4, 1, file) != 1)
+            if (stdFile_Read(&l->v, 4, 1, file) != 1)
                 goto fail;
             l->v = SWAP32(l->v);
             break;
         case 2:
-            if (fn_801A8B60(&l->f, 4, 1, file) != 1)
+            if (stdFile_Read(&l->f, 4, 1, file) != 1)
                 goto fail;
             *(unsigned int *)&l->f = SWAP32(*(unsigned int *)&l->f);
             break;
         case 7:
         case 8:
         case 9:
-            if (fn_801A8B60(&len, 4, 1, file) != 1)
+            if (stdFile_Read(&len, 4, 1, file) != 1)
                 goto fail;
             len = SWAP32(len);
             l->str = (char *)fn_801AC988(len + 1, "Scripts:Params", 0x107, 1);
@@ -168,7 +168,7 @@ int fn_8007CABC(ParamEntity *ent, unsigned int count, void *file)
                 goto nomem;
             if (len == 0)
                 l->str[0] = 0;
-            else if (fn_801A8B60(l->str, 1, len, file) != len)
+            else if (stdFile_Read(l->str, 1, len, file) != len)
                 goto fail;
             break;
         }

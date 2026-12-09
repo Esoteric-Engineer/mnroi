@@ -39,7 +39,7 @@ extern "C" {
 float fn_80433D20(void *record, int id, int slot);
 float fn_8042E998(char *globals);
 Vector *fn_800B1750(Actor &actor);
-void fn_8042DC84(Vector *dst, void *src);
+void Vector_Copy(Vector *dst, void *src);
 void fn_80429038(Vector *out, Vector *a, Vector *b);
 float fn_8042EC54(Vector *v);
 void fn_80067050(Actor *actor, Vector *out);
@@ -54,9 +54,9 @@ extern char lbl_80593BE8[]; // the globals object of Game/fn_80443908.cpp
 
 extern "C" void fn_80034DB0(register Obj *self, int a, int b, int c)
 {
-    fn_8042DC84(&self->vC0, fn_800B1750(*self->p1F4));
+    Vector_Copy(&self->vC0, fn_800B1750(*self->p1F4));
     Vector v18;
-    fn_8042DC84(&v18, self->p1F4->s6());
+    Vector_Copy(&v18, self->p1F4->s6());
     Vector v28;
     fn_80429038(&v28, &self->vB0, &v18);
     float dist = fn_8042EC54(&v28);

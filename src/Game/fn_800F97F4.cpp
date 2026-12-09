@@ -99,7 +99,7 @@ void *fn_800B14A0(void *node);
 void *fn_80085928(void *p);
 void fn_800B9CE8(void *a, int b, void *c, void *d);
 Vector *fn_800B1750(Ent &actor);
-void fn_8042DC84(Vector *dst, void *src);
+void Vector_Copy(Vector *dst, void *src);
 void fn_8042F76C(Vector *v);
 void fn_8043CEE4(Vector *out, Vector *v);
 float fn_8042EBF4(Vector *a, Vector *b);
@@ -174,7 +174,7 @@ extern "C" int fn_800F97F4(register void *self, int a4, int kind, int a6, int a7
             }
         } else {
         steer:
-            fn_8042DC84(&v30, fn_800B1750(*Entity_GetActor(self)));
+            Vector_Copy(&v30, fn_800B1750(*Entity_GetActor(self)));
             v30.z += 0.2f;
             fn_8042F76C(&v30);
             fn_80435530(&v30, f48);

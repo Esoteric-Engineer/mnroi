@@ -101,7 +101,7 @@ extern void fn_8042DCC0(void *root);
 extern void fn_800AFAB0(void *actor, Scene *scene, void *world, void *root, int flag);
 extern void fn_800B16D8(void *actor, void *out);
 extern void *fn_800B1750(void *actor);
-extern void fn_8042DC84(void *dst, void *src);
+extern void Vector_Copy(void *dst, void *src);
 extern void fn_80429090(void *out, void *a, void *b, float s);
 extern void fn_8042D80C(void *dst, void *src);
 extern void fn_8042ED2C(void *root, void *a, void *b, float s);
@@ -149,7 +149,7 @@ extern "C" void fn_800956D4(register GameState *g)
     Vector v60;
     fn_800B16D8(a, &v60);
     Vector v70;
-    fn_8042DC84(&v70, fn_800B1750(a));
+    Vector_Copy(&v70, fn_800B1750(a));
     Vector v80;
     Vector v90;
     float scale = lbl_8066B948;

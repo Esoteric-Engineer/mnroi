@@ -38,7 +38,7 @@ extern "C" {
 float fn_8043489C(int a, int b);
 Vector *fn_800B1750(Actor &actor);
 float fn_8042EBF4(Vector *a, Vector *b);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 unsigned int fn_8042E96C(char *g);
 unsigned int fn_8042EFF8(char *g);
 Actor *fn_800ACFA8(int handle);
@@ -73,7 +73,7 @@ extern "C" unsigned int fn_80034894(register Obj *self, unsigned int a, unsigned
     if (fn_8042EBF4(&self->v100, fn_800B1750(*self->p1F4)) < 0.9f)
         flags |= 0x100;
     if (fn_8042E96C(lbl_80593BE8) > self->u1B0) {
-        fn_8042DC84(&self->v100, fn_800B1750(*self->p1F4));
+        Vector_Copy(&self->v100, fn_800B1750(*self->p1F4));
         self->u1B0 = fn_8042E96C(lbl_80593BE8) + 50;
     }
     if (*b & 0x2000) {
@@ -92,7 +92,7 @@ extern "C" unsigned int fn_80034894(register Obj *self, unsigned int a, unsigned
             target = 0;
     }
     if (target)
-        fn_8042DC84(&self->v200, fn_800B1724(*target));
+        Vector_Copy(&self->v200, fn_800B1724(*target));
     else
         self->h1FC = 0;
     if ((*b & 0x800000) && self->f110)
@@ -106,7 +106,7 @@ extern "C" unsigned int fn_80034894(register Obj *self, unsigned int a, unsigned
             flags |= 0x1000000;
         }
     }
-    fn_8042DC84(&self->v150, &self->vB0);
-    fn_8042DC84(&self->v160, &self->vC0);
+    Vector_Copy(&self->v150, &self->vB0);
+    Vector_Copy(&self->v160, &self->vC0);
     return flags;
 }

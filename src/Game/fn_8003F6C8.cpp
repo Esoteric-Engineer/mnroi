@@ -62,7 +62,7 @@ int fn_800ACFA8(int handle);
 void fn_80046B4C(int actor, Node *node, Rec *rec, int kind);
 void *fn_800B1724(int actor);
 void fn_80429038(Vector *out, Vector *a, void *b);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 float fn_80434040(Vector *v);
 float fn_800B2670(int actor);
 void fn_8042F76C(Vector *v);
@@ -125,7 +125,7 @@ int fn_8003F6C8(Rec *p)
         Vector v;
         fn_80429038(&v, &p->pos, fn_800B1724(actor));
         Vector flat;
-        fn_8042DC84(&flat, &v);
+        Vector_Copy(&flat, &v);
         flat.z = 0.0f;
         float d = fn_80434040(&flat);
         d -= fn_800B2670(actor);

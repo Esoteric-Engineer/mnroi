@@ -325,13 +325,13 @@ void fn_80444F20(register char *self, register int a, register int b, register i
     fn_8038C0C0(self + 0x610, a, b, c, f, d, e, g, h, flag);
 }
 
-extern void fn_8042DC84(void *self, int a);
+extern void Vector_Copy(void *self, int a);
 extern void fn_801B6768(void *self, int a);
 extern void fn_80445590(float *m, float *angles);
 
 void fn_80444FB4(register char *self, register int a)
 {
-    fn_8042DC84(self + 0x20, a);
+    Vector_Copy(self + 0x20, a);
     *(int *)(self + 4) |= 0x800;
 }
 

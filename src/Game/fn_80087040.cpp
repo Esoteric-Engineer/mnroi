@@ -120,7 +120,7 @@ extern char *strlwr(char *s);
 extern int atoi(const char *s);
 extern double atof(const char *s);
 extern void *fn_801A8368(const char *name, const char *mode, int flags); // open a text file
-extern void fn_801A875C(void *file);
+extern void stdFile_Close(void *file);
 extern int fn_801A8C08(char *buf, int size, void *file);                 // read one line
 extern int fn_801A8C84(void *file);                                      // at end of file
 extern void fn_801A953C(void *file);
@@ -869,7 +869,7 @@ extern "C" int fn_800887AC(register ScriptTable *table, const char *path)
         }
     }
 
-    fn_801A875C(file);
+    stdFile_Close(file);
     return 0;
 }
 

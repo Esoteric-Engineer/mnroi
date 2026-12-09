@@ -262,7 +262,7 @@ extern "C" void fn_80438900(register char *self, register int v)
     *(int *)(self + 0x94) = v;
 }
 
-extern "C" void fn_8042DC84(void *dst, void *src);
+extern "C" void Vector_Copy(void *dst, void *src);
 extern "C" void fn_80429090(void *out, void *a, void *b, float s);
 extern "C" float fn_80434E0C(char *self);
 extern "C" float fn_80438D68(char *self);
@@ -270,8 +270,8 @@ extern "C" void fn_80438D94(char *self, float s);
 
 extern "C" void fn_80438928(register char *self, register void *a, register void *b, register float s)
 {
-    fn_8042DC84(self, a);
-    fn_8042DC84(self + 0x20, b);
+    Vector_Copy(self, a);
+    Vector_Copy(self + 0x20, b);
     *(float *)(self + 0x30) = s;
     fn_80429090(self + 0x10, self, self + 0x20, *(float *)(self + 0x30));
 }

@@ -101,7 +101,7 @@ void fn_800C7BEC(void *self);
 int fn_800CC76C(void *self);
 void fn_800C8098(void *self);
 float fn_800CC1D4(void *self, int id, Vector *v);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 int fn_800CC2E0(void *self);
 void fn_8006668C(Ent &actor, float v);
 void fn_800BDFFC(void *self);
@@ -222,7 +222,7 @@ extern "C" void fn_800C0F48(register Obj *self)
     Vector v50;
     float f60 = fn_800CC1D4(self, 0, &v50);
     if (f60 != 0.0f)
-        fn_8042DC84(&self->v440, &v50);
+        Vector_Copy(&self->v440, &v50);
     if (fn_800CC2E0(self)) {
         fn_8006668C(*Entity_GetActor(self), 0.0f);
         fn_800BDFFC(self);
@@ -514,7 +514,7 @@ extern "C" void fn_800C0F48(register Obj *self)
             float f9C = fn_8042EBF4(&v50, fn_800B17A8(*Entity_GetActor(self)));
             if ((f9C < 0.0f ? -f9C : f9C) > (f24 < 0.0f ? -f24 : f24)) {
                 if (f9C > 0.0f) {
-                    fn_8042DC84(&self->v470, fn_800B17A8(*Entity_GetActor(self)));
+                    Vector_Copy(&self->v470, fn_800B17A8(*Entity_GetActor(self)));
                     f98 = 0x24;
                     self->f18 |= 0x1000000;
                 } else {

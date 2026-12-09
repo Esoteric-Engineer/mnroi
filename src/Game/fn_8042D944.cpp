@@ -9,11 +9,11 @@ struct Matrix
 };
 
 extern "C" void fn_8042DD30(Matrix *m, void *rot);
-extern "C" void fn_8042DC84(float *dst, const float *src);
+extern "C" void Vector_Copy(float *dst, const float *src);
 
 extern "C" void fn_8042D944(register Matrix *m, register void *rot, register const float *pos)
 {
     fn_8042DD30(m, rot);
-    fn_8042DC84(m->m[3], pos);
+    Vector_Copy(m->m[3], pos);
     m->at(3, 3) = 1.0f;
 }

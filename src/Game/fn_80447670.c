@@ -1,7 +1,7 @@
 // Accessors and setters on the 0x70-byte object whose reset is fn_80446E10.
 extern const float lbl_8048DE6C[]; // 0.0f
 
-extern void fn_8042DC84(void *dst, void *src);
+extern void Vector_Copy(void *dst, void *src);
 extern void fn_80429038(void *a, void *b, void *c);
 extern float fn_8042EC54(void *v);
 extern int fn_800F4560(void *a, int b);
@@ -9,8 +9,8 @@ extern void fn_800F45EC(void *a, int b);
 
 void fn_80447670(register char *self, register void *a, register void *b)
 {
-    fn_8042DC84(self, a);
-    fn_8042DC84(self + 0x10, b);
+    Vector_Copy(self, a);
+    Vector_Copy(self + 0x10, b);
     fn_80429038(self + 0x20, self + 0x10, self);
     *(float *)(self + 0x30) = fn_8042EC54(self + 0x20);
 }

@@ -32,8 +32,8 @@ extern void *fn_801AC988(int size, char *tag, int line, int flags);
 extern void fn_801B34D8(Nvb *nvb, NvbSource *src);
 extern void *fn_801A8368(char *name, char *mode, int flags);
 extern void fn_801A953C(void *file);
-extern int fn_801A8B60(void *dst, int size, int count, void *file);
-extern void fn_801A875C(void *file);
+extern int stdFile_Read(void *dst, int size, int count, void *file);
+extern void stdFile_Close(void *file);
 extern NvbEntry *fn_801B35CC(Nvb *nvb, int idx);
 extern unsigned int *fn_801B31E4(void *pool, int size);
 extern void fn_8042FC74(unsigned int *elem);
@@ -84,26 +84,26 @@ Nvb *fn_801B3638(char *a, char *b)
     file = fn_801A8368(name, lbl_8049E4F8, 9);
     if (file) {
         fn_801A953C(file);
-        fn_801A8B60(&h0, 1, 4, file);
-        fn_801A8B60(&h1, 1, 4, file);
-        fn_801A8B60(&h2, 1, 4, file);
-        fn_801A8B60(nameA, 1, 0x40, file);
-        fn_801A8B60(nameB, 1, 0x40, file);
+        stdFile_Read(&h0, 1, 4, file);
+        stdFile_Read(&h1, 1, 4, file);
+        stdFile_Read(&h2, 1, 4, file);
+        stdFile_Read(nameA, 1, 0x40, file);
+        stdFile_Read(nameB, 1, 0x40, file);
         if (strcmp(nameA, a) != 0) {
         }
         if (strcmp(nameB, b) != 0) {
         }
-        fn_801A8B60(&count, 1, 4, file);
+        stdFile_Read(&count, 1, 4, file);
         count = SWAP32(count);
         for (i = 0; i < count; i++) {
-            fn_801A8B60(&x, 1, 4, file);
+            stdFile_Read(&x, 1, 4, file);
             x = SWAP32(x);
-            fn_801A8B60(&y, 1, 4, file);
+            stdFile_Read(&y, 1, 4, file);
             y = SWAP32(y);
             for (j = 0; j < y; j++) {
-                fn_801A8B60(&idx, 1, 4, file);
+                stdFile_Read(&idx, 1, 4, file);
                 idx = SWAP32(idx);
-                fn_801A8B60(&type, 1, 4, file);
+                stdFile_Read(&type, 1, 4, file);
                 type = SWAP32(type);
                 p = fn_801B35CC(nvb, x);
                 if (type != p->type) {
@@ -118,12 +118,12 @@ Nvb *fn_801B3638(char *a, char *b)
                     size = 0x10;
                     break;
                 default:
-                    fn_801A8B60(&size, 1, 4, file);
+                    stdFile_Read(&size, 1, 4, file);
                     size = SWAP32(size);
                 }
                 elem = fn_801B31E4(nvb->pool, size);
                 p->elems[idx] = elem;
-                fn_801A8B60(elem, 1, size, file);
+                stdFile_Read(elem, 1, size, file);
                 switch (type) {
                 case -0x2779:
                     fn_8042FC74(elem);
@@ -145,7 +145,7 @@ Nvb *fn_801B3638(char *a, char *b)
                 }
             }
         }
-        fn_801A875C(file);
+        stdFile_Close(file);
     } else {
     }
     return nvb;
@@ -181,7 +181,7 @@ void fn_801B3C4C(void)
                 strcat(list, lbl_8049E558);
             }
         }
-        fn_801A875C(file);
+        stdFile_Close(file);
     }
     a = strtok(list, lbl_8049E558);
     while (a) {

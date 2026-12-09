@@ -110,7 +110,7 @@ float fn_804473BC(Key *k);
 Vec4 fn_80465960(Key *k);
 Vec4 fn_801BD1C0(const Vec4 &a, const Vec4 &b);
 Vec4 fn_80465728(const Vec4 &a, const Vec4 &b, float t);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void fn_8042D854(Vector *a, Vector *b);
 void fn_80429038(Vector *dst, Vector *a, Vector *b);
 void fn_80435530(Vector *v, float s);
@@ -157,7 +157,7 @@ void fn_8019C75C(register Target *self, Vec4 *rot, Vector *pos)
             if (t->channel == 1) {
                 Vector v = t->keys[j - 1].value();
                 if (self->flags & 1)
-                    fn_8042DC84(&pos[bone], &v);
+                    Vector_Copy(&pos[bone], &v);
                 else
                     fn_8042D854(&pos[bone], &v);
             } else {
@@ -287,7 +287,7 @@ void fn_8019D5E0(register Instance *self, Matrix *parent, int force)
             fn_8043570C(m, parent, &local);
         else
             fn_8043570C(m, &self->matrices[p], &local);
-        fn_8042DC84(fn_80441334(self, i), &m->r[3]);
+        Vector_Copy(fn_80441334(self, i), &m->r[3]);
     }
     for (i = 0, m = self->matrices; i < self->model->nodes; i++, m++) {
         fn_80440F30(m, &self->model->nodeList[i].unbind);

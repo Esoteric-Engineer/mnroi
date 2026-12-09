@@ -146,7 +146,7 @@ For an unlinked object, raw objdump output is noisy. This tool wraps the bundled
 python3 tools/objdiff_mismatches.py Game/fn_800092CC __static_initialization_and_destruction_0
 ```
 
-It is stricter than the progress numbers. `report.json` runs objdiff with the default `functionRelocDiffs=none`, which flags a relocation only when the other side has none, so a reloc to the wrong symbol or addend still counts as 100% there. After renaming, splitting or resizing a symbol that matched units reference, check those units with this tool, or run `build/tools/objdiff-cli report generate --config functionRelocDiffs=all -o <file>` and look for anything below 100%.
+It is stricter than the progress numbers. `report.json` runs objdiff with the default `functionRelocDiffs=none`, which flags a relocation only when the other side has none, so a reloc to the wrong symbol or addend still counts as 100% there. After renaming, splitting or resizing a symbol that matched units reference, check those units with this tool, or run `build/tools/objdiff-cli report generate --config functionRelocDiffs=all -o <file>` and look for anything below 100%. Some matched functions already score below 100% this way (81 in December 2026, with `main.dol` matching), so compare against a report built from the clean tree (`git stash -u`) rather than reading the new one alone.
 
 ### Decoding a data constant before you use it
 

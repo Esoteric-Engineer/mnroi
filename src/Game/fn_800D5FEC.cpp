@@ -78,7 +78,7 @@ Vector *fn_800B1750(Ent &actor);
 void *fn_800B1CC8(Ent &actor);
 float fn_800B1884(Ent &actor, int id);
 int fn_800B13D8(Ent &actor);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 int fn_8004AC84(Vector *a, Vector *b, int c, int d, int e);
 int fn_800CC6DC(void *self);
 void *fn_800B1668(void *p);
@@ -142,8 +142,8 @@ extern "C" int fn_800D5FEC(register Obj *self, int mode)
                 continue;
             Vector v1888;
             Vector v1898;
-            fn_8042DC84(&v1888, fn_800B1724(*Entity_GetActor(self)));
-            fn_8042DC84(&v1898, fn_800B1724(*cand));
+            Vector_Copy(&v1888, fn_800B1724(*Entity_GetActor(self)));
+            Vector_Copy(&v1898, fn_800B1724(*cand));
             v1888.z += 0.5f;
             v1898.z += 0.2f;
             if (fn_8004AC84(&v1888, &v1898, 0, fn_800B13D8(*cand), 0x55))

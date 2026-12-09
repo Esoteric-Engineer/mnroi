@@ -81,7 +81,7 @@ Prop *fn_800CE0FC(void *self);
 int fn_800B0CC0(void *p);
 Vector *fn_800B1724(Ent &actor);
 Vector *fn_800B1750(Ent &actor);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void fn_8042FE08(Vector *out, Vector *dir, float t);
 int fn_8010CDCC(Ent &self, int event, void *target, int a3, int a4, int a5, int a6);
 void fn_800D5514(void *self);
@@ -131,9 +131,9 @@ extern "C" int fn_800D73F0(register Obj *self, int unused, int type, int value, 
         Prop &obj = *fn_800CE0FC(self);
         Vector v30;
         if (&obj && fn_800B0CC0(&obj)) {
-            fn_8042DC84(&v30, fn_800B1724(obj));
+            Vector_Copy(&v30, fn_800B1724(obj));
         } else {
-            fn_8042DC84(&v30, fn_800B1724(*Entity_GetActor(self)));
+            Vector_Copy(&v30, fn_800B1724(*Entity_GetActor(self)));
             fn_8042FE08(&v30, fn_800B1750(*Entity_GetActor(self)), 10.0f);
             v30.z += 3.0f;
         }
@@ -205,11 +205,11 @@ extern "C" int fn_800D73F0(register Obj *self, int unused, int type, int value, 
             Vector vb0;
             Vector vc0;
             float t;
-            fn_8042DC84(&vc0, fn_800B1724(*Entity_GetActor(self)));
+            Vector_Copy(&vc0, fn_800B1724(*Entity_GetActor(self)));
             vc0.z = 0.0f;
             fn_80067050(obj, &va0);
             va0.z = 0.0f;
-            fn_8042DC84(&vb0, fn_800B1724(obj));
+            Vector_Copy(&vb0, fn_800B1724(obj));
             t = fn_804290F8(&vc0, &vb0) / (float)__ieee754_sqrt(va0.x * va0.x + va0.y * va0.y);
             t = t * 1000.0f;
             t = t + 250.0f;

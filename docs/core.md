@@ -8,7 +8,7 @@ See also:
 - The `.BIG`/`.BH` archive layout: the docstrings of `tools/bigtool.py` and `tools/nbig.py`.
 - The tuning code between the Std files (`Misc/defaults.ndb`, the NVB registry): [`characters.md`](characters.md) section 4.
 
-**This is a reference, not a narrative: read the section you need.** `configure.py` is the authority on which units are matched, and a matched function's source is the authority on what it does; this file records what the source can't say. **Names:** the `Std/` source paths and the allocator tags (`Game:KVList`, `MC:VM`...) are the DOL's; the stdio names (`fopen`, `fread`) and the class names below are this project's guesses. Symbols stay `fn_` and `extern "C"` until a rename pass (row 20).
+**This is a reference, not a narrative: read the section you need.** `configure.py` is the authority on which units are matched, and a matched function's source is the authority on what it does; this file records what the source can't say. **Names:** the `Std/` source paths and the allocator tags (`Game:KVList`, `MC:VM`...) are the DOL's; the stdio names (`fopen`, `fread`) and the class names below are this project's guesses. Row 20 renames symbols (section 6 has the rules); a symbol not in `config/GVLE69/renames.txt` keeps its `fn_` name.
 
 ---
 
@@ -16,7 +16,7 @@ See also:
 
 - **Startup.** `fn_8002F070` calls the memory manager's init `fn_801ABA48`, the file layer's init `fn_801A7DF0` and the `stdVar` init `fn_801B8530`. `fn_801A7DF0` allocates the open-file table (section 4.1), fills the search folders (`fn_801A8FC4`, section 4.2) and mounts `CLASH.BIG` (`fn_801A935C`).
 - **Allocation.** `__builtin_new` (295 calling functions), `__builtin_delete` (158), `__builtin_vec_new`, `__builtin_vec_delete`, and the tagged allocator (section 4.3). `__builtin_new` and `__builtin_vec_new` also run the memory init lazily.
-- **Files.** `fn_801A8500(path, mode)` opens, `fn_801A875C(handle)` closes (32 calling functions), `fn_801A8B60(ptr, size, count, handle)` reads (46). Callers include the tuning init `fn_801B26DC` and the model loaders.
+- **Files.** `stdFile_Open(path, mode)` opens, `stdFile_Close(handle)` closes (32 calling functions), `stdFile_Read(ptr, size, count, handle)` reads (46). Callers include the tuning init `fn_801B26DC` and the model loaders.
 - **Pad.** `fn_801AA1E8` (`PADInit`, `SISetSamplingRate`) is called from the video and GX init `fn_80219900`.
 - **System monitor.** `fn_801AD6F0` registers `fn_801AD768` as its `CTask` callback (section 4.7), which polls the reset button (`fn_801AEAE8`) and the drive (`fn_801AD7BC`). `fn_801AEBFC` polls the reset button alone, for the memory-card manager (0x8011F270).
 
@@ -52,14 +52,14 @@ All of it is `-O0` game code. A `.ctors` entry (`_GLOBAL_.I`) ends a file that h
 | 0x80426A2C-0x80431788 | **Linkonce tail, start.** Mixed: generic class inlines (`Color` 0x80426EC4, the localization singleton's getter `fn_80427400` (`Loc:Instance`), five list-wrapper classes 0x80428314-0x80428F74 (section 4.4), `Vector` 0x80428F74, the vector and matrix operations), and inlines only the HUD or render code calls (section 5) | 1, 9, 19 |
 | 0x80465F68-0x80468888 | **Std inline functions** in the linkonce tail, one run per first-emitting file in the rows above, from `fn_8046655C` (the file layer) to `fn_804687D8` (geometry). Before 0x8046655C every caller is the model, graphics or render code (0x8019F02C-0x801A7BF8, 0x8022xxxx, 0x803Bxxxx-0x803Dxxxx), so those are out of scope. 0x80466A44-0x80466BA0 and `fn_80467380` are the RealCore file system base's default virtuals (vtable 0x804F6888), and they keep the function-end pair | 18 |
 
-Out of scope: the model code 0x8019F02C-0x801A6390 and the graphics files above; the render inlines 0x8046DCD4 on and 0x8047EED8-0x804825A0; the memory-card manager and APT glue 0x8011EDE0-0x8012D9F0 (including the getter `fn_80122228`); the gameplay inlines 0x80460334-0x80465C9C; middleware.
+Out of scope: the model code 0x8019F02C-0x801A6390 and the graphics files above; the render inlines 0x8046DCD4 on and 0x8047EED8-0x804825A0; the memory-card manager and APT glue 0x8011EDE0-0x8012D9F0 (including the getter `fn_80122228`); the gameplay inlines 0x80460334-0x80465C9C; middleware other than RealCore (rows 22-24).
 
 ---
 
 ## 3. Layers
 
 1. **Dolphin SDK** (matched): `DVD`, `CARD`, `PAD`, `SI`, `OS`, `VM`, `GX`.
-2. **Middleware** (unmatched, `-O2`): the heap functions 0x8023F2D4-0x8023FE2C and the file functions 0x80242244-0x80245AEC that the memory manager and the file layer sit on ([`baseline.md`](baseline.md#memory-map) has which library each range is).
+2. **Middleware** (`-O2`; RealCore is rows 22-24): the heap functions 0x8023F2D4-0x8023FE2C and the file functions 0x80242244-0x80245AEC that the memory manager and the file layer sit on ([`baseline.md`](baseline.md#memory-map) has which library each range is).
 3. **Std** (this map): memory, files, pad, system monitor, containers, strings, `stdVar`, geometry.
 4. **Shared classes** in the linkonce tail: `Vector`, `Color`, the matrix operations, the list wrappers.
 5. Everything else calls down into 3 and 4.
@@ -80,7 +80,7 @@ Out of scope: the model code 0x8019F02C-0x801A6390 and the graphics files above;
 | +0x10 | `unsigned *` to the file size +0x128 |
 | +0x12C | read position; the end test compares it with +0x128 |
 
-The calls callers need: open `fn_801A8500(path, mode)`, open through the search folders `fn_801A8368(name, mode, type)` (23 calling functions), close `fn_801A875C(handle)`, read `fn_801A8B60(ptr, size, count, handle)`, line read `fn_801A8C08(buf, n, handle)`, formatted write `fn_801A8E54(handle, fmt, ...)`, exists `fn_801A8088(path)`. The mode string sets 0x11 for `r` and 0x6 for `w` (`fn_801A7CD8`).
+The calls callers need: open `stdFile_Open(path, mode)`, open through the search folders `fn_801A8368(name, mode, type)` (23 calling functions), close `stdFile_Close(handle)`, read `stdFile_Read(ptr, size, count, handle)`, line read `fn_801A8C08(buf, n, handle)`, formatted write `fn_801A8E54(handle, fmt, ...)`, exists `fn_801A8088(path)`. The mode string sets 0x11 for `r` and 0x6 for `w` (`fn_801A7CD8`).
 
 ### 4.2 Search folders (`lbl_805864B0`)
 
@@ -196,10 +196,20 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 18 | Std inline functions | 0x8046655C-0x80468888 | Done; 0x80465F68-0x8046655C is the model's and graphics' (section 2) |
 | 19 | Rest of the generic tail inlines | the unclaimed functions in 0x8042A7D8-0x80431788 | Done. What is left has callers in one game file (or only in tail functions or vtables), is HUD- or render-only, or is the loading-screen and APT-glue set in 0x8042A858-0x8042EA08. |
 | 21 | Generic tail inlines before row 19's range | `fn_80426A84`, `fn_80426AB0`, `fn_80426B04`, `fn_80426B54`, `fn_80426D90`, `fn_80426DF0`, `fn_80426E50`, `fn_80426E88` (0x80426A84-0x80426EC4) | Done; the rest of 0x80426A2C-0x8042A7D8 is HUD-, render- or one-file-only |
-| 20 | Rename pass | the functions section 4 describes | Names only where section 4 records what a function does; leaf accessors keep `fn_`. Naming style (C names or mangled methods) not decided: needs planning before starting |
+| 20 | Rename pass | the functions sections 1 and 4 describe, then the shared tail inlines | Open; rules below. `config/GVLE69/renames.txt` is the record of what is renamed |
+| 22 | RealCore: identify | 0x8023D994 to the `-G0` block (section 7) | Identify the range's end and its file edges; the DOL names `file/cmn/filesys.cpp`, `hlafile.cpp` and `hlsfile.cpp` under `realcore/6.27.00/source/`. Write them into section 2 |
+| 23 | RealCore under Std | the files row 22 finds, in `.text` order | `-O2` ([`prodg.md`](prodg.md), "Middleware"): units in `RealCore/` in the `Middleware` library, growing from `RealCore/fn_8023DAA0.c` and `RealCore/fn_8023DAE0.c`, named after the DOL's paths once row 22 places them |
+| 24 | RealCore wrappers | the RealCore part of 0x804114EC-0x80426A2C | Identify: separate it from the Havok shapes and GX display lists in the same range, then match as row 23 |
+
+**Row 20 rules:**
+
+- **Form:** `<module>_<Verb>` with C linkage (`stdFile_Open`, `Vector_Copy`). That is the shape of the DOL's own names (`clashControl_GetLanguage` is in `control.cpp`), without their C++ mangling, which waits for real class names. A module the DOL names keeps that name (`stdFile`, `stdVar`, `stdBitmap`, `stdBigHashedVFS`); other prefixes are guesses (the memory manager's only tags are `MC:VM` and `MC:SMALL`).
+- **Scope:** most calling functions first. Small accessors and the HUD- and render-only tail keep `fn_`, names dtk gives stay, and units keep their names.
+- **How:** add `old new` lines to `config/GVLE69/renames.txt`, run `python3 tools/rename.py`, then require `main.dol: OK` and the strict objdiff comparison ([`workflow.md`](workflow.md) section 3, "Reading the diff"). A branch merged after a rename reruns the tool; `--check` lists leftover old names.
 
 ---
 
 ## 7. Open Questions
 
+- Where RealCore ends. [`baseline.md`](baseline.md#memory-map) ends it at 0x80243F94, the start of the `-G0` block, which [`prodg.md`](prodg.md) only bounds between 0x80243EC0 (RealCore's last use of `r13`) and 0x80246024 (the first function proven `-G0`). Section 3 runs the file functions to 0x80245AEC, and the device reads the file layer calls (`fn_802444A8`, `fn_80244538`) fall inside that band.
 - What the 100 (0x64) that the file layer passes to close, open and the RealCore reads and writes means (a timeout or a priority: a guess).

@@ -77,7 +77,7 @@ PEnt *fn_800B1478P(void *c) __asm__("fn_800B1478");
 int fn_800B11F8(Ent &e);
 int fn_800B1258(void *c);
 int fn_80085D3C(void *c);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void *fn_80434C2CV(Slot *s) __asm__("fn_80434C2C");
 void *fn_800B14A0(void *c);
 int fn_800B0FB8(void *c);
@@ -99,9 +99,9 @@ extern "C" Target *fn_800E89B0(register void *self, float minDot, float radius, 
     if (useOwner)
         owner = fn_800C9FD0(self);
     if (dir)
-        fn_8042DC84(&fwd, dir);
+        Vector_Copy(&fwd, dir);
     else
-        fn_8042DC84(&fwd, fn_800B1750(*Entity_GetActor(self)));
+        Vector_Copy(&fwd, fn_800B1750(*Entity_GetActor(self)));
     fn_8004E9C8(&q);
     fn_80434C88(&q);
     fn_80434CDC(&q, 0);

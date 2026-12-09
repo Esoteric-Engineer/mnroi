@@ -52,7 +52,7 @@ int fn_80084B68(void *actor, float f);
 float fn_800B1884(Ent &actor, int id);
 float fn_800CC1D4(void *self, int a, Vector *out);
 int fn_800CC60C(void *self);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 Vector *fn_800B1750(Ent &actor);
 void *fn_800E9AF8(void *self, float a, float b, float c, int d, Vector *e);
 void *fn_800B1724(void *node);
@@ -87,9 +87,9 @@ extern "C" int fn_800F0328(register Obj *self)
     Vector v48;
     float f58 = fn_800CC1D4(self, 0, &v38);
     if (f58 > 0.2f && !fn_800CC60C(self))
-        fn_8042DC84(&v48, &v38);
+        Vector_Copy(&v48, &v38);
     else
-        fn_8042DC84(&v48, fn_800B1750(*Entity_GetActor(self)));
+        Vector_Copy(&v48, fn_800B1750(*Entity_GetActor(self)));
     register float a = fn_800B1884(*Entity_GetActor(self), 10);
     register float b = fn_800B1884(*Entity_GetActor(self), 9);
     node = fn_800E9AF8(self, a, b, fn_800B1884(*Entity_GetActor(self), 0x14), 0, &v48);

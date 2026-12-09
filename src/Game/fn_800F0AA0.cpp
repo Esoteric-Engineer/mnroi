@@ -83,7 +83,7 @@ int fn_80171F8C(void);
 void fn_80429038(void *out, void *a, void *b);
 void fn_8042F76C(void *v);
 Vector *fn_800B1750(Ent &actor);
-void fn_8042DC84(void *dst, void *src);
+void Vector_Copy(void *dst, void *src);
 int fn_800ACD20(Ent &actor, int id);
 void *fn_800FD5FC(int name, int flag);
 TObj *fn_800C9FD0(void *self);
@@ -154,7 +154,7 @@ extern "C" int fn_800F0C70(register Obj *self, int retarget, int noTarget, int f
     Vector v40;
     TObj *f50;
     int f54 = 0;
-    fn_8042DC84(&v40, fn_800B1750(*Entity_GetActor(self)));
+    Vector_Copy(&v40, fn_800B1750(*Entity_GetActor(self)));
     switch (self->b409) {
     case 4:
     case 5:
@@ -186,12 +186,12 @@ extern "C" int fn_800F0C70(register Obj *self, int retarget, int noTarget, int f
     }
     if (!fn_801A5104(fn_8009AD80(*Entity_GetActor(self)), self->b40C, self->b40B, &v20, fn_800B1668(*Entity_GetActor(self)))) {
         if (fn_800B1318(*Entity_GetActor(self)) == 1)
-            fn_8042DC84(&v20, fn_800B1724(*Entity_GetActor(self)));
+            Vector_Copy(&v20, fn_800B1724(*Entity_GetActor(self)));
         else
             fn_80429090(&v20, fn_800B1724(*Entity_GetActor(self)), &lbl_80593DE0, fn_800B2620(*Entity_GetActor(self)) * 0.9f);
     }
     if (at)
-        fn_8042DC84(&v20, at);
+        Vector_Copy(&v20, at);
     if (f50) {
         Vector v60;
         f50->s5(&v60, 0);
@@ -208,7 +208,7 @@ extern "C" int fn_800F0C70(register Obj *self, int retarget, int noTarget, int f
         fn_8042D80C(&v30, fn_800B1750(*Entity_GetActor(self)));
         fn_8005A9B8(*Entity_GetActor(self), &v30);
     } else {
-        fn_8042DC84(&v30, fn_800B1750(*Entity_GetActor(self)));
+        Vector_Copy(&v30, fn_800B1750(*Entity_GetActor(self)));
         fn_8005A9B8(*Entity_GetActor(self), &v30);
     }
     Mtx m;
@@ -217,7 +217,7 @@ extern "C" int fn_800F0C70(register Obj *self, int retarget, int noTarget, int f
         fn_801BC080(&m, fn_800B1750(*Entity_GetActor(self)));
     else
         fn_801BC080(&m, &v30);
-    fn_8042DC84((char *)&m + 0x30, &v20);
+    Vector_Copy((char *)&m + 0x30, &v20);
     void *f58 = fn_800503B8(f18, &m, Entity_GetActor(self), fn_800B13D8(*Entity_GetActor(self)), 0, 0, 0, 1);
     if (f58) {
         fn_800A1100(f58, f50, 0);

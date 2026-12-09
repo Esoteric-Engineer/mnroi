@@ -17,7 +17,7 @@ void *AI_GetPath(void *mover);
 void *AI_GetTargetList(void *ai);
 void fn_8014B518(void *mover, void *pos, int index);
 void fn_8014D034(void *x);
-void fn_8042DC84(void *dst, void *src);
+void Vector_Copy(void *dst, void *src);
 int fn_800B0CC0(void *actor);
 int fn_800B13D8(void *actor);
 void fn_801501AC(void *list, void *actor);
@@ -234,7 +234,7 @@ void fn_8007A738(int handle, void *pos)
         MoveTask *t = (MoveTask *)task;
         fn_8014B518(AI_GetMover(ai), pos, -1);
         fn_8014D034(AI_GetPath(AI_GetMover(ai)));
-        fn_8042DC84(t->dest, pos);
+        Vector_Copy(t->dest, pos);
         return;
     }
 }
@@ -255,7 +255,7 @@ void fn_8007A818(int handle, unsigned int index)
         MoveTask *t = (MoveTask *)task;
         fn_8014B518(AI_GetMover(ai), w->pos, index);
         fn_8014D034(AI_GetPath(AI_GetMover(ai)));
-        fn_8042DC84(t->dest, w->pos);
+        Vector_Copy(t->dest, w->pos);
         return;
     }
 }

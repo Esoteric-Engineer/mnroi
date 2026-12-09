@@ -49,7 +49,7 @@ Ent *fn_800ACFA8(int handle);
 void *fn_800B14A0(Ent *node);
 int fn_800B13D8(Ent *actor);
 Vector *fn_80444688(void *a);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void *fn_800B1724(Ent &node);
 void fn_80429038(Vector *out, Vector *a, Vector *b);
 float fn_8042EC54(Vector *v);
@@ -130,8 +130,8 @@ extern "C" int fn_801502CC(void *a, void *b, short c, void *user)
     Ent *t = fn_80134870(target);
     if (!t)
         return 0;
-    fn_8042DC84(&from, fn_80444688(a));
-    fn_8042DC84(&to, (Vector *)fn_800B1724(*t));
+    Vector_Copy(&from, fn_80444688(a));
+    Vector_Copy(&to, (Vector *)fn_800B1724(*t));
     from.z += 1.5f;
     to.z += 1.5f;
     Vector dir;
@@ -151,7 +151,7 @@ extern "C" int fn_801504BC(register Finder *self, Vector *out)
     void *found = fn_8009C55C(fn_800B1724(*AI_GetEntity(self->ai)), fn_800B1CC8(*AI_GetEntity(self->ai)),
                               fn_801370B0(self->ai), 20.0f, (void *)fn_801502CC, self->ai, -1);
     if (found) {
-        fn_8042DC84(out, fn_80444688(found));
+        Vector_Copy(out, fn_80444688(found));
         return 1;
     }
     return 0;
@@ -676,7 +676,7 @@ extern "C" int fn_80151674(register BrainSelf *self)
         if (!AI_IsActionActive(e)) {
             if (AI_GetActionPriority(e) == 5) {
                 best = AI_GetActionSpeed(e);
-                fn_8042DC84(&v, AI_GetActionMove(e));
+                Vector_Copy(&v, AI_GetActionMove(e));
                 break;
             }
             continue;
@@ -694,7 +694,7 @@ extern "C" int fn_80151674(register BrainSelf *self)
             fn_8042FE08(&v, AI_GetActionMove(e), w);
         }
         if (AI_GetActionPriority(e) == 5) {
-            fn_8042DC84(&v, AI_GetActionMove(e));
+            Vector_Copy(&v, AI_GetActionMove(e));
             break;
         }
     }
@@ -829,9 +829,9 @@ extern "C" int fn_80151D64(void *ai, Vector *out, float *weight)
     Vector pos;
     Vector fwd;
     Vector vel;
-    fn_8042DC84(&pos, (Vector *)fn_800B1724(*self));
+    Vector_Copy(&pos, (Vector *)fn_800B1724(*self));
     fn_80067050(*self, &fwd);
-    fn_8042DC84(&vel, AI_GetMoverLookAhead(AI_GetMover(ai)));
+    Vector_Copy(&vel, AI_GetMoverLookAhead(AI_GetMover(ai)));
     Vector from;
     Vector to;
     for (int i = 0; i < n; i++) {
@@ -847,9 +847,9 @@ extern "C" int fn_80151D64(void *ai, Vector *out, float *weight)
         Vector opos;
         Vector ofwd;
         Vector ovel;
-        fn_8042DC84(&opos, (Vector *)fn_800B1724(*other));
+        Vector_Copy(&opos, (Vector *)fn_800B1724(*other));
         fn_80067050(*other, &ofwd);
-        fn_8042DC84(&ovel, AI_GetMoverLookAhead(AI_GetMover(fn_80085980(other))));
+        Vector_Copy(&ovel, AI_GetMoverLookAhead(AI_GetMover(fn_80085980(other))));
         Vector d;
         fn_80429038(&d, &opos, &pos);
         float dist = fn_8042EC54(&d);
@@ -858,15 +858,15 @@ extern "C" int fn_80151D64(void *ai, Vector *out, float *weight)
             float s = 1.0f - dist / (2.0f * radius);
             fn_80463F3C(AI_GetMover(ai), 1);
             Vector push;
-            fn_8042DC84(&push, &pos);
+            Vector_Copy(&push, &pos);
             fn_8042D8A8(&push, &opos);
             fn_8042F76C(&push);
             float w = s;
             float dot = fn_8042EBF4(&push, &d);
             if (dot < -0.5f)
                 w = 1.0f;
-            fn_8042DC84(&from, &opos);
-            fn_8042DC84(&to, &pos);
+            Vector_Copy(&from, &opos);
+            Vector_Copy(&to, &pos);
             from.z += 0.06f;
             to.z += 0.06f;
             fn_8042D854(out, &push);
@@ -877,7 +877,7 @@ extern "C" int fn_80151D64(void *ai, Vector *out, float *weight)
         if (vdist < 2.0f * radius) {
             fn_80463F3C(AI_GetMover(ai), 1);
             Vector push;
-            fn_8042DC84(&push, &d);
+            Vector_Copy(&push, &d);
             fn_8042F76C(&push);
             float w = 1.0f - vdist / (2.0f * radius);
             Vector rot;
@@ -888,8 +888,8 @@ extern "C" int fn_80151D64(void *ai, Vector *out, float *weight)
             fn_8042D854(out, &push);
             *weight += w;
             hits++;
-            fn_8042DC84(&from, &opos);
-            fn_8042DC84(&to, &vel);
+            Vector_Copy(&from, &opos);
+            Vector_Copy(&to, &vel);
             from.z += 0.06f;
             to.z += 0.06f;
         }
@@ -938,15 +938,15 @@ extern "C" int fn_8015243C(Ent *a, Obstacle *b, Vector *out)
     Vector pos;
     Vector v28;
     Vector fwd;
-    fn_8042DC84(&pos, (Vector *)fn_800B1724(*a));
-    fn_8042DC84(&fwd, fn_800B1750(*a));
+    Vector_Copy(&pos, (Vector *)fn_800B1724(*a));
+    Vector_Copy(&fwd, fn_800B1750(*a));
     pos.z += 0.5f;
     Vector bpos;
-    fn_8042DC84(&bpos, (Vector *)fn_800B1724(*b));
+    Vector_Copy(&bpos, (Vector *)fn_800B1724(*b));
     Rec20 box = b->box;
     float size = fn_800B2670(*a);
     float t;
-    fn_8042DC84(out, &fwd);
+    Vector_Copy(out, &fwd);
     float range = 2.0f * size;
     range = 3.0f;
     Angles angles = lbl_8049B5D8;
@@ -987,7 +987,7 @@ extern "C" Ent *fn_801526E4(void *ai, Vector *out, float *weight)
             Vector v;
             int r = fn_8015243C(self, (Obstacle *)e, &v);
             if (r) {
-                fn_8042DC84(out, &v);
+                Vector_Copy(out, &v);
                 *weight = 1.0f;
                 return e;
             }
@@ -1008,7 +1008,7 @@ extern "C" Ent *fn_801526E4(void *ai, Vector *out, float *weight)
         Vector v;
         int r = fn_8015243C(self, (Obstacle *)e, &v);
         if (r) {
-            fn_8042DC84(out, &v);
+            Vector_Copy(out, &v);
             *weight = 1.0f;
             return e;
         }

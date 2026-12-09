@@ -49,7 +49,7 @@ int fn_8043B31C(void *p);
 void fn_80428EEC(void *p, int v);
 float fn_800CC1D4(void *self, int id, Vector *v);
 int fn_800CC60C(void *self);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void *fn_80085980(void *actor);
 Ent *fn_80134870(void *a);
 int fn_800B0C58(void *actor);
@@ -150,15 +150,15 @@ extern "C" int fn_800E2970(register Obj *self, int a)
     Ent *target;
     float dist;
     if (f40 > 0.2f && !fn_800CC60C(self)) {
-        fn_8042DC84(&v30, &v20);
+        Vector_Copy(&v30, &v20);
     } else if (fn_800CC60C(self)) {
         target = fn_80134870(fn_80085980(Entity_GetActor(self)));
         if (target && fn_800B0C58(target))
             dist = fn_8015F538(fn_80085980(Entity_GetActor(self)), fn_800B1724(*target), &v30);
         else
-            fn_8042DC84(&v30, fn_800B1750(*Entity_GetActor(self)));
+            Vector_Copy(&v30, fn_800B1750(*Entity_GetActor(self)));
     } else {
-        fn_8042DC84(&v30, fn_800B1750(*Entity_GetActor(self)));
+        Vector_Copy(&v30, fn_800B1750(*Entity_GetActor(self)));
     }
     if ((motion == 0x3B || motion == 0x3C) && fn_80086374(Entity_GetActor(self)))
         target = fn_800E9AF8(self, fn_800B1884(*Entity_GetActor(self), 0xA), fn_800B1884(*Entity_GetActor(self), 9),

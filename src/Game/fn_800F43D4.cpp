@@ -165,7 +165,7 @@ void fn_8004E4B4(Query *q, Vector *pos, float r, void *world);
 void *fn_80434C2C(Slot *s);
 int fn_800B13D8(void *a);
 void fn_800E7A4C(void *self, void *a, Vector *b, Vector *c, int d, unsigned char e, int f, int g, int h, int i);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 unsigned int fn_8042EFF8(void *g);
 int fn_80095BC4(void *g);
 void fn_80438928(Segment *s, Vector *a, Vector *b, float f);
@@ -224,8 +224,8 @@ int fn_800F45EC(register Volume *self, int target)
 
 void fn_800F4664(register Volume *self, Vector *from, Vector *to)
 {
-    fn_8042DC84(&self->lastFrom, from);
-    fn_8042DC84(&self->lastTo, to);
+    Vector_Copy(&self->lastFrom, from);
+    Vector_Copy(&self->lastTo, to);
     self->started = fn_8042EFF8(lbl_80593BE8);
 }
 
@@ -368,7 +368,7 @@ int fn_800F4B58(register Volume *self)
                     Vector normal(0.0f, 0.0f, 1.0f, 1.0f);
                     Vector offset(0.0f, 0.0f, fn_800B2670(target), 1.0f);
                     Vector pos;
-                    fn_8042DC84(&pos, fn_800B1724(target));
+                    Vector_Copy(&pos, fn_800B1724(target));
                     fn_8042D854(&pos, &offset);
                     fn_800E7A4C(self->owner, target, &pos, &normal, tier, 0, 1, self->fromKind, self->fromIndex, data);
                 } else {
@@ -403,7 +403,7 @@ int fn_800F4B58(register Volume *self)
                             Vector normal(0.0f, 0.0f, 1.0f, 1.0f);
                             Vector offset(0.0f, 0.0f, fn_800B2670(target), 1.0f);
                             Vector pos;
-                            fn_8042DC84(&pos, fn_800B1724(target));
+                            Vector_Copy(&pos, fn_800B1724(target));
                             fn_8042D854(&pos, &offset);
                             fn_800E7A4C(self->owner, target, &pos, &normal, tier, 0, fn_80437194(fn_804374E8(&res)), self->fromKind, self->fromIndex, data);
                         } else {

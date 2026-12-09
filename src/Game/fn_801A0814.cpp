@@ -52,10 +52,10 @@ void fn_801A8E54(void *file, const char *fmt, ...);
 void fn_801A9334(void *file);
 void *fn_801A8368(const char *path, const char *mode, int flags);
 Model *fn_801A09F0(void *file, char *path, unsigned int flags);
-void fn_801A875C(void *file);
+void stdFile_Close(void *file);
 void fn_80466054(NodHeader *hdr);
 void fn_801A953C(void *file);
-int fn_801A8B60(void *dst, int size, int count, void *file);
+int stdFile_Read(void *dst, int size, int count, void *file);
 void fn_8042FC74(void *v);
 Model *fn_801A05CC(NodHeader *hdr);
 int fn_80220D54(Model *model, void *file, NodHeader *hdr, unsigned int flags);
@@ -149,7 +149,7 @@ extern "C" Model *fn_801A0814(const char *name, unsigned int flags)
         return 0;
     model = fn_801A09F0(file, path, flags);
     if (file)
-        fn_801A875C(file);
+        stdFile_Close(file);
     return model;
 }
 
@@ -163,7 +163,7 @@ extern "C" Model *fn_801A09F0(void *file, char *path, unsigned int flags)
     fn_80466054(&hdr);
     model = 0;
     fn_801A953C(file);
-    if (!fn_801A8B60(&hdr, 0x70, 1, file))
+    if (!stdFile_Read(&hdr, 0x70, 1, file))
         goto bad;
     hdr.version = SWAP32(hdr.version);
     hdr.nIndices = SWAP32(hdr.nIndices);

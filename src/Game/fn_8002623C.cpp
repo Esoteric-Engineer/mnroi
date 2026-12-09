@@ -181,7 +181,7 @@ extern World *fn_800B1CC8(void *entity);
 extern Vector *fn_800B1724(void *actor);
 extern float fn_800B2620(Actor *actor);
 extern float fn_800B2670(Actor *actor);
-extern void fn_8042DC84(Vector *dst, Vector *src);
+extern void Vector_Copy(Vector *dst, Vector *src);
 extern float fn_8002851C(Vector *a, Vector *b, float r);
 extern void fn_80430128(AimState *state);
 extern int fn_8001C744(Actor *actor);
@@ -219,7 +219,7 @@ extern "C" void fn_8002623C(void *entity)
 
     x->v10();
 
-    fn_8042DC84(&pos, fn_800B1724(x));
+    Vector_Copy(&pos, fn_800B1724(x));
 
     if (w->unkE4 == lbl_8066B600) {
         Node *node;

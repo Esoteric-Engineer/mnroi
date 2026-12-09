@@ -90,7 +90,7 @@ void fn_804342EC(Mat4 *m, Vector *rot);
 void fn_80435754(Vector *v, Mat4 *m);
 int fn_80067050(Ent &actor, Vector *vel);
 void fn_8042DCC0(Mat4 *m);
-void fn_8042DC84(float *dst, Vector *src);
+void Vector_Copy(float *dst, Vector *src);
 void fn_8042F984(float *dst, void *a, void *b);
 void fn_8042F76C(float *v);
 float fn_8042EBF4(Vector *a, float *b);
@@ -180,7 +180,7 @@ void fn_800BE2F8(register void *self, Vector *up)
     Mat4 basis;
     fn_8042D7B0(&basis);
     fn_8042DCC0(&basis);
-    fn_8042DC84(basis.m[2], up);
+    Vector_Copy(basis.m[2], up);
     fn_8042F984(basis.m[0], lbl_80593DD0, up);
     fn_8042F76C(basis.m[0]);
     fn_8042F984(basis.m[1], basis.m[2], basis.m[0]);

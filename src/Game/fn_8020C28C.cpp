@@ -303,7 +303,7 @@ void fn_80329AEC(void *mgr, Suck *obj);
 int fn_8046D7AC(IntArray *a, const int *key);
 void fn_8046D83C(IntArray *a, const int *v);
 void fn_8046D8C8(IntArray *a, int i);
-void fn_8042DC84(Vector *out, Vector *v);
+void Vector_Copy(Vector *out, Vector *v);
 Path *fn_800ACFA8P(int id) __asm__("fn_800ACFA8");
 void fn_8020F8C0(Suck *self, Vector *pos, Path *path, Vector *out);
 void fn_80429038(Vector *out, Vector *a, Vector *b);
@@ -1080,7 +1080,7 @@ void fn_8020F8C0(register Suck *self, Vector *pos, Path *path, Vector *out)
             best = i;
         }
     }
-    fn_8042DC84(out, &path->nodes[best].pos);
+    Vector_Copy(out, &path->nodes[best].pos);
 }
 
 void fn_8020F9D0(register Suck *self, int a, int b)

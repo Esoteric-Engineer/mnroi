@@ -89,7 +89,7 @@ void *fn_800B14A0(void *p);
 void *fn_80085928(void *p);
 void fn_800B9CE8(void *a, int b, void *c, void *d);
 Vector *fn_800B1750(Ent &actor);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void fn_8042F76C(Vector *v);
 int fn_800A4370(void *p);
 int fn_800B1D48(void *p);
@@ -171,7 +171,7 @@ extern "C" void fn_800D6AFC(register Obj *self)
             goto done;
         }
     fallback:
-        fn_8042DC84(&v20, fn_800B1750(*Entity_GetActor(self)));
+        Vector_Copy(&v20, fn_800B1750(*Entity_GetActor(self)));
         v20.z += 0.2f;
         fn_8042F76C(&v20);
         fn_80435530(&v20, f38);

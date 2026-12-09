@@ -49,7 +49,7 @@ int fn_800CC60C(void *self);
 void fn_80067050(Ent &actor, Vector *out);
 float fn_8042EC54(Vector *v);
 Vector *fn_800B1750(Ent &actor);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void fn_80435530(Vector *v, float s);
 void fn_80065CB0(Ent &actor, Vector *v);
 int fn_800CCA88(void *self);
@@ -88,7 +88,7 @@ extern "C" int fn_800C45B0(register Obj *self, int a)
             float len = fn_8042EC54(&v);
             if (len < fn_80086D54(Entity_GetActor(self))) {
                 len = fn_80086D54(Entity_GetActor(self));
-                fn_8042DC84(&v, fn_800B1750(*Entity_GetActor(self)));
+                Vector_Copy(&v, fn_800B1750(*Entity_GetActor(self)));
             }
             fn_80435530(&v, len);
             fn_80065CB0(*Entity_GetActor(self), &v);
