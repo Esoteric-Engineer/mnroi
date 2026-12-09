@@ -2,7 +2,7 @@
 
 Functions claimed as `NonMatching`, with what has already been tried. Don't re-guess these. When a unit flips to `Matching`, delete its entry and move any general lesson to [`matching_notes.md`](matching_notes.md).
 
-No registered unit is `NonMatching`. One compiler behaviour used to park whole files:
+No registered unit is `NonMatching`. One compiler behaviour used to park whole files, then the functions that stop a unit:
 
 ## The C++ function-end branch pair
 
@@ -17,3 +17,7 @@ original's flag was already set there (`Game/fn_80087040.cpp`, `Game/handlers/ch
 and the ordering rules, and `python3 tools/pair_map.py <address>` says which state a function was in. There
 is no build-side workaround: the build used to have a per-unit `strip_fn_end_pair` that deleted the pair from
 the assembly, and it was removed because it can't model a file where a `switch` brings the pair back.
+
+## Unclaimed functions
+
+- **`fn_8023E090`** (RealCore system file, [`core.md`](core.md) row 23) stops `RealCore/fn_8023D994.c` at 0x8023E090. It stores the CPU clock (0x800000FC) to `.data` 0x804D7C3C, copies `"Gekko PowerPC"` (`.rodata` 0x804A3650) to 0x804D7C40, and returns the clock. Best shape: `unsigned int clock = ((LowMem *)0x80000000)->cpuClock; info.clock = clock; strcpy(info.name, "Gekko PowerPC"); return clock;`, with `CpuInfo { unsigned int clock; char name[0x10]; }`. Registers and stores match; the scheduler issues the clock `lwz` after the second and third string words where the DOL has it right after the `lhz`. Tried without effect: every order of the read, the store and the copy, through a `CpuInfo *`, a `char *` or `&info + 4`; `int` clock; `memcpy`; a `volatile` struct, field or destination; strict-aliasing on and off; cc1plus. A `volatile unsigned int *` read gets the order but folds the address into `ori r9, r9, 0xfc`. Layout: the string sits 4 bytes past `fn_8023D994`'s pool, and a dead `if (0) strcpy(info.name, "");` placed before it reproduces that (a guess at the original). `fn_8023E0D8`, next, matches with the second loop written `for (...) { if (!tbl[i]) { tbl[i] = fn; break; } }`.
