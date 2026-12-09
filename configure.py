@@ -1203,6 +1203,7 @@ config.libs = [
         "progress_category": "middleware",
         "objects": [
             Object(Matching, "RealCore/fn_8023D994.c"),
+            Object(Matching, "RealCore/fn_8023EBA4.cpp"),
             Object(Matching, "CSIS/fn_80246024.c", cflags=cflags_prodg_middleware_g0),
             Object(Matching, "Apt/fn_8026799C.c", cflags=cflags_prodg_middleware_g0),
             Object(Matching, "Havok/fn_802E8348.c"),
