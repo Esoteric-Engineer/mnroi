@@ -3288,6 +3288,12 @@ RealCore/fn_8023F870.cpp:
 RealCore/fn_80240214.cpp:
 	.text       start:0x80240214 end:0x802407A8
 
+RealCore/filesys.cpp:
+	.text       start:0x802407A8 end:0x80241548
+
+RealCore/fn_80241888.cpp:
+	.text       start:0x80241888 end:0x80241C34
+
 CSIS/fn_80246024.c:
 	.text       start:0x80246024 end:0x8024606C
 

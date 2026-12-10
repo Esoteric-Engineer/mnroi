@@ -53,7 +53,7 @@ All of it is `-O0` game code except RealCore (0x8023D994-0x8024538C, `-O2`). A `
 | 0x8023EBA4-0x8023EF70 | **RealCore print channels**: `.data` 0x804D7D90-0x804D80F0 (tables pointing to the `"print_ch_*"` strings), `.rodata` 0x804A3660-0x804A3774; ends with `fn_8023EF44` (`OSReport` of `"%s"`). C++: its initializers' strings run in source order, which cc1 reverses | 23 |
 | 0x8023EF70-0x80240214 | **RealCore heap** (`.bss` 0x8062D7C0), the one the memory manager sits on, and its dump (`"FIRST BLOCK"`, a CRC column through `fn_802456C8`). `.rodata` 0x804A3774-0x804A38C4, closed by the unread `"bad_alloc"`; `.sdata` 0x8066C8A4-0x8066C8B0 (pointers to `"SPACE"` and `"No name"`) | 23 |
 | 0x80240214-0x802407A8 | **In-memory BIG reader** (header kinds: `tools/bigtool.py`); called by `stdBigHashedVFS` and game code. It reads no data, so whether it is its own file (taken here), the heap's end or `filesys.cpp`'s start is a guess | 23 |
-| 0x802407A8-0x8024337C | **`filesys.cpp`** (assert path 0x804A38D0). Starts with the file-system base constructor `fn_802407A8` (vtable `.data` 0x804F6888, row 18). `.rodata` 0x804A38C4-0x804A3B30: `"File System"`, the path, `"dvd:"`, `"hd:"`, the request classes' vtables 0x804A3928-0x804A3AA8, `"null:"` and the null device's vtable 0x804A3AB0. Ends with the static initializer `fn_802428E0` (the null device, `.bss` 0x8062D8C0, 0x14 bytes), the inline virtuals 0x80242954-0x80243318 that its vtables name, and `_GLOBAL_.I`/`.D` 0x80243324/0x80243350. `.sbss` 0x8066F5E4 is the file system's instance | 23 |
+| 0x802407A8-0x8024337C | **`filesys.cpp`** (assert path 0x804A38D0). Starts with the file-system base constructor `fn_802407A8` (vtable `.data` 0x804F6888, row 18). `.rodata` 0x804A38C4-0x804A3B30: `"File System"`, the path, `"dvd:"`, `"hd:"`, the request classes' vtables 0x804A3928-0x804A3AA8, `"null:"` and the null device's vtable 0x804A3AB0. Ends with the static initializer `fn_802428E0` (the null device, `.bss` 0x8062D8C0, 0x14 bytes), the inline virtuals 0x80242954-0x80243318 that its vtables name, and `_GLOBAL_.I`/`.D` 0x80243324/0x80243350. `.sbss` 0x8066F5E4 is the file system's instance, `.sdata` 0x8066C8B0-0x8066C8BC the block its init allocated and the init flag | 23 |
 | 0x8024337C-0x802434A0 | **File-system config**: get and set of the 0x38-byte config `.data` 0x804D80F0 (the file layer's init calls both), a static object `.bss` 0x8062D8D4 (0xC), `_GLOBAL_.I` 0x80243474 and no `.D` | 23 |
 | 0x802434A0-0x80244258 | **`hlafile.cpp`** (assert path 0x804A3B40), async files. `.rodata` 0x804A3B30-0x804A3B88 (`"ASYNCFILE BUF"`, the path, `"ASYNCFILE"`), `.bss` 0x8062D8E0, `.sdata` 0x8066C8BC, `.sbss` 0x8066F5E8-0x8066F5F8; `_GLOBAL_.I` 0x8024422C | 23 |
 | 0x80244258-0x802445C8 | **`hlsfile.cpp`**: sync wrappers over the file system, called by the file layer, its back end, the VFS and Apt. Its `.rodata` 0x804A3B88-0x804A3BD8 (the path, `"BigFile Header (%s)"`) is read by no code: literals of asserts the optimizer dropped (a guess) | 23 |
@@ -174,6 +174,10 @@ The monitor uses the base's text measure and draw in place of its own font code 
 | +0x60, +0x64 | `float` target game scale and its ramp rate per second (`Clock_SetGameScale(scale, seconds)`) |
 | +0x68, +0x6C | flag, `float` fixed delta in seconds that replaces the measured delta in both blocks |
 
+### 4.9 RealCore file system (`lbl_8066F5E4`)
+
+`RealCore/filesys.cpp` declares the records: a 0x9C-byte manager followed by its pools, sized by the config `lbl_804D80F0` (row 33): +0x8 files (0x28 bytes each), +0xC requests (0x48), +0x10 mount names, +0x14 bytes for the names, +0x18 devices (0x3D8, one thread each), +0x1C thread stack size, +0x30 1 to make `"dvd:"` the default device, else `"hd:"`. An async call returns a request id, `(serial << 8) | device index`. A request's byte +0xD is its priority: the device queue is sorted on it, and the device thread serves only requests at or below the device's limit (+0x3CC, 0xFF at start). The 100 that the file layer and the VFS pass (`fn_80244404(path, 1, 100)`, which hands it to `fn_80241DD0(path, mode, priority, user)`) is that priority.
+
 ---
 
 ## 5. Notes
@@ -211,7 +215,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 21 | Generic tail inlines before row 19's range | `Clock_GetGameDelta`, `fn_80426AB0`, `Image_GetWidth`, `Image_GetHeight`, `fn_80426D90`, `fn_80426DF0`, `fn_80426E50`, `Text_SetFont` (0x80426A84-0x80426EC4) | Done; the rest of 0x80426A2C-0x8042A7D8 is HUD-, render- or one-file-only |
 | 20 | Rename pass | the functions sections 1 and 4 describe, then the shared tail inlines | Done for every described function with 5 or more calling functions, and the file layer's and pad's entry points; rules below. `config/GVLE69/renames.txt` is the record. The rest keeps `fn_` until a match or a caller gives a reason |
 | 22 | RealCore: identify | 0x8023D994-0x8024538C | Done (section 2) |
-| 23 | RealCore under Std | the files row 22 finds, in `.text` order | `-O2` ([`prodg.md`](prodg.md), "Middleware"): units in `RealCore/` in the `Middleware` library, one per section 2 row, named after its first function or its DOL path (`RealCore/filesys.cpp`). C++ with `extern "C"` (section 2, print channels). Stuck ([`nonmatching.md`](nonmatching.md)): `fn_8023E090`, `fn_8023EF88`, `fn_8023F804`; the heap file's units merge once they match. Next, `filesys.cpp` from `fn_802407A8` |
+| 23 | RealCore under Std | the files row 22 finds, in `.text` order | `-O2` ([`prodg.md`](prodg.md), "Middleware"): units in `RealCore/` in the `Middleware` library, one per section 2 row, named after its first function or its DOL path (`RealCore/filesys.cpp`). C++ with `extern "C"` (section 2, print channels). Stuck ([`nonmatching.md`](nonmatching.md)): `fn_8023E090`, `fn_8023EF88`, `fn_8023F804`, `fn_80241548`; the heap file's and `filesys.cpp`'s units merge once they match. Next, `RealCore/fn_80241888.cpp` from `fn_80241C34` |
 | 24 | RealCore wrappers | the RealCore part of 0x804114EC-0x80426A2C | Identify: separate it from the Havok shapes and GX display lists in the same range, then match as row 23 |
 
 **Row 20 rules:**
@@ -224,4 +228,4 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 
 ## 7. Open Questions
 
-- What the 100 (0x64) that the file layer passes to close, open and the RealCore reads and writes means (a timeout or a priority: a guess).
+None open.
