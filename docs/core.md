@@ -109,11 +109,13 @@ The calls callers need: open `stdFile_Open(path, mode)`, open through the search
 | `Mem_Realloc` | realloc: `(p, size, tag, kind)` |
 | `Mem_Free` (67), `Mem_FreeVM` | free: `(p)`. Same body; `Mem_FreeVM` is named from its callers, which free VM blocks (a guess) |
 
+The heap flags are RealCore's (`fn_8023EF88`): bits 0-5 the heap id (`lbl_8062D7C0[64]`), 0x100 allocate from the heap's top end, 0x400 align to the heap's own alignment (heap +0x2C, 0x80 for `MC:VM`) when the call gives none. A block's header flags are the allocation's flags; free blocks add 0x4000.
+
 ### 4.4 Vtables
 
 | Vtable | Class | Constructor |
 |---|---|---|
-| 0x804F67D0 (`_vt.15BufferAllocator`) | BufferAllocator, a `Sink` (base vtable 0x804F5868, all four slots `__pure_virtual`). Slots: `+0x8` alloc(size, attrs), `+0x10` free(p, attrs), `+0x18` add a reference, `+0x20` release, `+0x28` destructor. The alloc attributes are RealCore `Attr` entries `{key, value, next}`: 1 tag, 2 alignment, 3 the fourth `fn_8023F2D4` argument, 4 heap flag 0x100 when positive, 5 file, 6 line | `fn_801B0B40` |
+| 0x804F67D0 (`_vt.15BufferAllocator`) | BufferAllocator, a `Sink` (base vtable 0x804F5868, all four slots `__pure_virtual`). Slots: `+0x8` alloc(size, attrs), `+0x10` free(p, attrs), `+0x18` add a reference, `+0x20` release, `+0x28` destructor. The alloc attributes are RealCore `Attr` entries `{key, value, next}`: 1 tag, 2 alignment, 3 the alignment offset (`fn_8023F2D4`'s fourth argument), 4 heap flag 0x100 when positive, 5 file, 6 line | `fn_801B0B40` |
 | 0x804F6808 (`_vt.15stdBigHashedVFS`, the class name a guess) | the VFS, a RealCore file system: base constructor `fn_802407A8(this, prefix)`, base vtable 0x804F6888, base destructor the tail inline `fn_80467100`; vptr at `+0x10`. Slots: `+0x20` open(path, mode, `int *dev`), `+0x28` close(h), `+0x30` read(h, buf, size, dev, devh), `+0x40` seek(h, `s64` off, whence, dev, devh), `+0x48` size(h), `+0x50` disc position(h); the rest are the base's tail inlines. `dev` is the file system that holds the archive | `fn_801B24A0` |
 | 0x804F6978 | `KVList`, a `Game:List` of `{char *key, void *value}` nodes (vptr `+0x20`, object 0x24). Slots: `+0x10`-`+0x20` the List's, stubbed to return -1; `+0x28` set(key, value); `+0x30` remove(key) | `fn_801B50BC(this, n, grow)` |
 | 0x804F6908 | `KSList` : `KVList`, string values. Adds `+0x38` set(key, string), then setters that format and call it: `+0x40` float, `+0x48` unsigned, `+0x50` int, `+0x58` vector (`"%f %f %f"`), `+0x60` bool (`"1"`/`"0"`). Its destructor is the tail inline `_._5Sub24` (0x80467428) | `fn_801B54E8(this, n, grow)` |
@@ -209,7 +211,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 21 | Generic tail inlines before row 19's range | `Clock_GetGameDelta`, `fn_80426AB0`, `Image_GetWidth`, `Image_GetHeight`, `fn_80426D90`, `fn_80426DF0`, `fn_80426E50`, `Text_SetFont` (0x80426A84-0x80426EC4) | Done; the rest of 0x80426A2C-0x8042A7D8 is HUD-, render- or one-file-only |
 | 20 | Rename pass | the functions sections 1 and 4 describe, then the shared tail inlines | Done for every described function with 5 or more calling functions, and the file layer's and pad's entry points; rules below. `config/GVLE69/renames.txt` is the record. The rest keeps `fn_` until a match or a caller gives a reason |
 | 22 | RealCore: identify | 0x8023D994-0x8024538C | Done (section 2) |
-| 23 | RealCore under Std | the files row 22 finds, in `.text` order | `-O2` ([`prodg.md`](prodg.md), "Middleware"): units in `RealCore/` in the `Middleware` library, one per section 2 row, named after its first function or its DOL path (`RealCore/filesys.cpp`). C++ with `extern "C"` (section 2, print channels). `RealCore/fn_8023D994.c` stops at `fn_8023E090` ([`nonmatching.md`](nonmatching.md)); next, the heap file 0x8023EF70 |
+| 23 | RealCore under Std | the files row 22 finds, in `.text` order | `-O2` ([`prodg.md`](prodg.md), "Middleware"): units in `RealCore/` in the `Middleware` library, one per section 2 row, named after its first function or its DOL path (`RealCore/filesys.cpp`). C++ with `extern "C"` (section 2, print channels). Stuck ([`nonmatching.md`](nonmatching.md)): `fn_8023E090`, `fn_8023EF88`, `fn_8023F804`; the heap file's units merge once they match. Next, `fn_8023F870` (the heap file runs to 0x80240214) |
 | 24 | RealCore wrappers | the RealCore part of 0x804114EC-0x80426A2C | Identify: separate it from the Havok shapes and GX display lists in the same range, then match as row 23 |
 
 **Row 20 rules:**
