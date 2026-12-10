@@ -3285,6 +3285,9 @@ RealCore/fn_8023F870.cpp:
 	.rodata     start:0x804A3790 end:0x804A38C4
 	.sdata      start:0x8066C8A4 end:0x8066C8B0
 
+RealCore/fn_80240214.cpp:
+	.text       start:0x80240214 end:0x802407A8
+
 CSIS/fn_80246024.c:
 	.text       start:0x80246024 end:0x8024606C
 

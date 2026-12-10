@@ -18,6 +18,12 @@ CLASH.BH:   "Viv4", u32 LE size of the .BH, u32 BE entry count, u32 BE size of t
             The unpacked size is 0 for a stored entry and the RefPack output size for a
             compressed one (data starts 10 FB; only the nested .big UI archives are compressed).
             The hash is djb2 (h = 5381; h = h * 33 + c) over the lowercased path.
+
+RealCore's in-memory reader (RealCore/fn_80240214.cpp) takes three header kinds: C0 FB (u16 BE index
+end - 4 at +2, entries from +6 with 3-byte offset and size), "BIGF" or "Shp?" (index end at +0xC,
+entries from +0x10, 4-byte fields), and "BIG" + digit n (as "BIGF", n-byte offsets, min(n, 4)-byte
+sizes). The tag is a letter, three digits (a version: 272) and a u32; the reader stops the directory
+before it. Names match case-insensitively.
 """
 import struct
 import sys
