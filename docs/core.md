@@ -109,7 +109,7 @@ The calls callers need: open `stdFile_Open(path, mode)`, open through the search
 | `Mem_Realloc` | realloc: `(p, size, tag, kind)` |
 | `Mem_Free` (67), `Mem_FreeVM` | free: `(p)`. Same body; `Mem_FreeVM` is named from its callers, which free VM blocks (a guess) |
 
-The heap flags are RealCore's (`fn_8023EF88`): bits 0-5 the heap id (`lbl_8062D7C0[64]`), 0x100 allocate from the heap's top end, 0x400 align to the heap's own alignment (heap +0x2C, 0x80 for `MC:VM`) when the call gives none. A block's header flags are the allocation's flags; free blocks add 0x4000.
+The heap flags are RealCore's (`fn_8023EF88`): bits 0-5 the heap id (`lbl_8062D7C0[64]`), 0x100 allocate from the heap's top end, 0x400 align to the heap's own alignment (heap +0x2C, 0x80 for `MC:VM`) when the call gives none. A block's header flags are the allocation's flags; free blocks add 0x4000, 0x1000 marks a name stored after the data, 0x2000 a `"BEND"` word after it, and 0x8000 the heap's two edge blocks. Header magics: `BS` edge, `BF` free, `BM` in use, `BO` just unlinked from the free list. `lbl_8066C8AC` holds the last check failure (1 bad free-list link, 2 edge block without 0x8000, 3 `BEND` overwritten, 4 bad magic).
 
 ### 4.4 Vtables
 
@@ -211,7 +211,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 21 | Generic tail inlines before row 19's range | `Clock_GetGameDelta`, `fn_80426AB0`, `Image_GetWidth`, `Image_GetHeight`, `fn_80426D90`, `fn_80426DF0`, `fn_80426E50`, `Text_SetFont` (0x80426A84-0x80426EC4) | Done; the rest of 0x80426A2C-0x8042A7D8 is HUD-, render- or one-file-only |
 | 20 | Rename pass | the functions sections 1 and 4 describe, then the shared tail inlines | Done for every described function with 5 or more calling functions, and the file layer's and pad's entry points; rules below. `config/GVLE69/renames.txt` is the record. The rest keeps `fn_` until a match or a caller gives a reason |
 | 22 | RealCore: identify | 0x8023D994-0x8024538C | Done (section 2) |
-| 23 | RealCore under Std | the files row 22 finds, in `.text` order | `-O2` ([`prodg.md`](prodg.md), "Middleware"): units in `RealCore/` in the `Middleware` library, one per section 2 row, named after its first function or its DOL path (`RealCore/filesys.cpp`). C++ with `extern "C"` (section 2, print channels). Stuck ([`nonmatching.md`](nonmatching.md)): `fn_8023E090`, `fn_8023EF88`, `fn_8023F804`; the heap file's units merge once they match. Next, `fn_8023F870` (the heap file runs to 0x80240214) |
+| 23 | RealCore under Std | the files row 22 finds, in `.text` order | `-O2` ([`prodg.md`](prodg.md), "Middleware"): units in `RealCore/` in the `Middleware` library, one per section 2 row, named after its first function or its DOL path (`RealCore/filesys.cpp`). C++ with `extern "C"` (section 2, print channels). Stuck ([`nonmatching.md`](nonmatching.md)): `fn_8023E090`, `fn_8023EF88`, `fn_8023F804`; the heap file's units merge once they match. Next, the BIG reader `fn_80240214` |
 | 24 | RealCore wrappers | the RealCore part of 0x804114EC-0x80426A2C | Identify: separate it from the Havok shapes and GX display lists in the same range, then match as row 23 |
 
 **Row 20 rules:**
