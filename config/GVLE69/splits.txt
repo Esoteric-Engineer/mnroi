@@ -3311,6 +3311,10 @@ RealCore/hlafile.cpp:
 	.sdata      start:0x8066C8BC end:0x8066C8C0
 	.sbss       start:0x8066F5E8 end:0x8066F5F8
 
+RealCore/hlsfile.cpp:
+	.text       start:0x80244258 end:0x802445C8
+	.rodata     start:0x804A3B88 end:0x804A3BD8
+
 CSIS/fn_80246024.c:
 	.text       start:0x80246024 end:0x8024606C
 
