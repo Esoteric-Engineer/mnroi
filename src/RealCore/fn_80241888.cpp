@@ -1,4 +1,4 @@
-// RealCore filesys.cpp from fn_80241888 to the static initializer, after the unmatched fn_80241548 (docs/core.md row 23).
+// RealCore filesys.cpp from fn_80241888 to its end, after the unmatched fn_80241548 (docs/core.md row 23).
 
 struct Node {
     Node *next;
@@ -71,6 +71,20 @@ struct List {
         }
         return found;
     }
+
+    void clear()
+    {
+        Node *n = head;
+        Node *p = n;
+        while (p && p->next) {
+            n = p->next;
+            p->next = 0;
+            p = n;
+        }
+        tail = 0;
+        head = 0;
+        count = 0;
+    }
 };
 
 struct Iter {
@@ -107,6 +121,8 @@ struct Mutex {
     char data[0x1C];
 };
 
+struct File;
+
 class Request : public Node {
 public:
     int id;
@@ -121,6 +137,7 @@ public:
     char *f30;
     int f34;
     long long f38;
+    File *file() { return (File *)f10; }
     int status()
     {
         if (done == 1) {
@@ -148,13 +165,19 @@ public:
     virtual int open(const char *path, int mode, void **root);
     virtual void close(int h);
     virtual unsigned int read(int h, void *buf, unsigned int size, FileSystem *dev, int devh);
-    virtual int v38(int a, int b, int c);
+    virtual unsigned int write(int h, const void *buf, unsigned int size, FileSystem *dev, int devh);
     virtual long long seek(int h, long long off, int whence, FileSystem *dev, int devh);
     virtual long long size(int h);
     virtual long long discPos(int h);
     virtual void v58();
     virtual void v60();
-    virtual const char *prefix();
+    virtual const char *prefix();   // +0x68
+    virtual unsigned int maxRead(); // +0x70
+};
+
+struct FsBase {
+    char name[0x10];
+    const void *vptr;
 };
 
 struct Dev : Node { // 0x3D8 bytes
@@ -228,10 +251,15 @@ extern const char lbl_804A39B8[];
 extern const char lbl_804A39E8[];
 extern const char lbl_804A3A18[];
 extern const char lbl_804A3A48[];
+extern const char lbl_804A3A78[];
+extern const char lbl_804A3AA8[]; // "null:"
+extern const char lbl_804A3AB0[];
+extern const char lbl_804F6888[];
 
 extern Config lbl_804D80F0;
 extern Sink *lbl_804D80F4[]; // lbl_804D80F0.sink
 extern int lbl_804D8104[];    // lbl_804D80F0.strSize
+extern unsigned int lbl_804D8118[]; // lbl_804D80F0 +0x28, the read chunk size
 extern Manager *lbl_8066F5E4;
 extern Manager *lbl_8066C8B0; // the block fn_80241548 allocated
 extern int lbl_8066C8B8;      // 1 once initialized
@@ -250,6 +278,8 @@ void fn_802412BC(Request *req);
 Dev *fn_802422AC(const char *name);
 void fn_80242244(File *f, long long *pos, long long *size);
 void fn_80242988(Manager *self, int inChrg); // ~Manager
+FsBase *fn_802407A8(FsBase *self, const char *name);
+void fn_80240C9C(Request *r);
 
 unsigned int fn_80241888(void)
 {
@@ -644,4 +674,259 @@ void fn_802426DC(int i)
     }
 }
 
+FsBase lbl_8062D8C0; // the null device
+
+void fn_802428E0(int initialize, int priority)
+{
+    if (priority == 65535) {
+        if (initialize) {
+            FsBase *p = &lbl_8062D8C0;
+            fn_802407A8(p, lbl_804A3AA8);
+            p->vptr = lbl_804A3AB0;
+        } else {
+            lbl_8062D8C0.vptr = lbl_804F6888;
+        }
+    }
+}
+
+#define REQ_DTOR(fn)                                \
+    void fn(Request *self, int inChrg)              \
+    {                                               \
+        ((ReqVPtr *)self)->vptr = lbl_804A3A78;     \
+        if (inChrg & 1) {                           \
+            fn_80240C9C(self);                      \
+        }                                           \
+    }
+
+REQ_DTOR(fn_80242954)
+
+void fn_80242988(Manager *self, int inChrg)
+{
+    self->list7C.clear();
+    self->freeDevs.clear();
+    self->freeFiles.clear();
+    self->freeReqs.clear();
+    if (inChrg & 1) {
+        operator delete(self);
+    }
+}
+
+// vtable 0x804A3A48
+REQ_DTOR(fn_80242AFC)
+
+void fn_80242B30(Request *self)
+{
+    Dev *d = fn_802407E8(self->id, 0);
+    File *f = fn_80240F3C(0x28, self->f30, 0x30001, d);
+
+    self->f20 = f != (File *)-1;
+    self->fC = 1;
+}
+
+long long fn_80242BA4(Request *self)
+{
+    lbl_804D80F4[0]->free(self->f30, 0);
+    return self->f20;
+}
+
+// vtable 0x804A3A18
+REQ_DTOR(fn_80242BFC)
+
+void fn_80242C30(Request *self)
+{
+    Dev *d = fn_802407E8(self->id, 0);
+    int f = (int)fn_80240F3C(0x28, self->f30, (int)self->f20, d);
+
+    self->f10 = f;
+    self->fC = f != -1 ? 1 : -2;
+}
+
+long long fn_80242C90(Request *self)
+{
+    lbl_804D80F4[0]->free(self->f30, 0);
+    if (self->done == 1) {
+        if (self->f10 != -1) {
+            fn_8024117C((File *)self->f10);
+        }
+    } else if (self->f10 != -1) {
+        return self->f10;
+    } else {
+        return 0;
+    }
+    return 0;
+}
+
+// vtable 0x804A39E8
+REQ_DTOR(fn_80242D20)
+
+void fn_80242D54(Request *self)
+{
+    self->fC = 1;
+}
+
+long long fn_80242D60(Request *self)
+{
+    fn_8024117C((File *)self->f10);
+    return 1;
+}
+
+void fn_80242D8C(Request *self)
+{
+}
+
+// vtable 0x804A39B8
+REQ_DTOR(fn_80242D90)
+
+void fn_80242DC4(Request *self)
+{
+    long long pos;
+    unsigned int n;
+    unsigned int max;
+    unsigned int got;
+
+    pos = self->file()->fs->seek(self->file()->h, self->f20, 0, self->file()->root->dev->fs, self->file()->root->h);
+    self->file()->root->f20 = pos;
+    n = self->f28;
+    max = self->file()->fs->maxRead();
+    if (max && n > max) {
+        n = max;
+    }
+    got = self->file()->fs->read(self->file()->h, self->f30, n, self->file()->root->dev->fs, self->file()->root->h);
+    self->f28 -= got;
+    self->f20 += got;
+    self->f38 += got;
+    self->f30 += got;
+    if (self->f28 > 0 && got == n) {
+        fn_802412BC(self);
+    } else {
+        self->fC = 1;
+    }
+}
+
+long long fn_80242F44(Request *self)
+{
+    return self->f38;
+}
+
+// vtable 0x804A3988
+REQ_DTOR(fn_80242F50)
+
+void fn_80242F84(Request *self)
+{
+    long long pos;
+    unsigned int n;
+    unsigned int max;
+    unsigned int got;
+
+    pos = self->file()->fs->seek(self->file()->h, self->f20, 0, self->file()->root->dev->fs, self->file()->root->h);
+    self->file()->root->f20 = pos;
+    n = lbl_804D8118[0];
+    if (n > (unsigned int)self->f28) {
+        n = self->f28;
+    }
+    max = self->file()->fs->maxRead();
+    if (max && n > max) {
+        n = max;
+    }
+    got = self->file()->fs->read(self->file()->h, self->f30, n, self->file()->root->dev->fs, self->file()->root->h);
+    self->f28 -= got;
+    self->f20 += got;
+    self->f38 += got;
+    self->f30 += got;
+    if (self->f28 > 0 && got == n) {
+        fn_802412BC(self);
+    } else {
+        self->fC = 1;
+    }
+}
+
+long long fn_80243118(Request *self)
+{
+    return self->f38;
+}
+
+// vtable 0x804A3958
+REQ_DTOR(fn_80243124)
+
+void fn_80243158(Request *self)
+{
+    long long pos;
+    unsigned int got;
+
+    if (self->f20 != self->file()->root->f20) {
+        pos = self->file()->fs->seek(self->file()->h, self->f20, 0, 0, 0);
+        self->file()->root->f20 = pos;
+    }
+    got = self->file()->fs->write(self->file()->h, self->f30, self->f28, 0, 0);
+    self->f28 = got;
+    self->file()->root->f20 += got;
+    self->fC = 1;
+}
+
+long long fn_80243258(Request *self)
+{
+    return self->f28;
+}
+
+// vtable 0x804A3928
+REQ_DTOR(fn_80243264)
+
+void fn_80243298(Request *self)
+{
+    self->f20 = ((File *)self->f10)->size;
+    self->fC = 1;
+}
+
+long long fn_802432B8(Request *self)
+{
+    return self->f20;
+}
+
+// the null device, vtable 0x804A3AB0
+void fn_802432C4(FsBase *self, int inChrg)
+{
+    self->vptr = lbl_804F6888;
+    if (inChrg & 1) {
+        operator delete(self);
+    }
+}
+
+int fn_802432F8(FsBase *self, const char *path, int mode, File **root)
+{
+    return -1;
+}
+
+void fn_80243300(FsBase *self, int h)
+{
+}
+
+unsigned int fn_80243304(FsBase *self, int h, void *buf, unsigned int size, FileSystem *dev, int devh)
+{
+    return 0;
+}
+
+long long fn_8024330C(FsBase *self, int h, long long off, int whence, FileSystem *dev, int devh)
+{
+    return 0;
+}
+
+long long fn_80243318(FsBase *self, int h)
+{
+    return 0;
+}
+
+void fn_80243324(void)
+{
+    fn_802428E0(1, 65535);
+}
+
+void fn_80243350(void)
+{
+    fn_802428E0(0, 65535);
+}
+
+extern void (*const lbl_804826F4)(void);
+extern void (*const lbl_804828C0)(void);
+void (*const lbl_804826F4)(void) __attribute__((section(".ctors"))) = fn_80243324;
+void (*const lbl_804828C0)(void) __attribute__((section(".dtors"))) = fn_80243350;
 }

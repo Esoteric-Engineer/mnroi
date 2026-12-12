@@ -3292,7 +3292,10 @@ RealCore/filesys.cpp:
 	.text       start:0x802407A8 end:0x80241548
 
 RealCore/fn_80241888.cpp:
-	.text       start:0x80241888 end:0x802428E0
+	.text       start:0x80241888 end:0x8024337C
+	.ctors      start:0x804826F4 end:0x804826F8
+	.dtors      start:0x804828C0 end:0x804828C4
+	.bss        start:0x8062D8C0 end:0x8062D8D4
 
 CSIS/fn_80246024.c:
 	.text       start:0x80246024 end:0x8024606C
