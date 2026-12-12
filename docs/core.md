@@ -178,6 +178,11 @@ The monitor uses the base's text measure and draw in place of its own font code 
 
 `RealCore/filesys.cpp` declares the records: a 0x9C-byte manager followed by its pools, sized by the config `lbl_804D80F0` (row 33): +0x8 files (0x28 bytes each), +0xC requests (0x48), +0x10 mount names, +0x14 bytes for the names, +0x18 devices (0x3D8, one thread each), +0x1C thread stack size, +0x30 1 to make `"dvd:"` the default device, else `"hd:"`. An async call returns a request id, `(serial << 8) | device index`. A request's byte +0xD is its priority: the device queue is sorted on it, and the device thread serves only requests at or below the device's limit (+0x3CC, 0xFF at start). The 100 that the file layer and the VFS pass (`fn_80244404(path, 1, 100)`, which hands it to `fn_80241DD0(path, mode, priority, user)`) is that priority.
 
+| Record | Fields |
+|---|---|
+| Request (0x48) | +0x10 the `File *` it works on, +0x20 and +0x28 `s64` arguments, +0x30 the buffer, or a heap copy of the path, +0x38 `s64` zeroed by the buffer kinds, vptr +0x40. One `.rodata` vtable per kind, set after the base constructor `fn_80240B68`: 0x804A3A48 path (`fn_80241D54`), 0x804A3A18 path and mode (`fn_80241DD0`), 0x804A39E8 and 0x804A3928 file only, 0x804A39B8, 0x804A3988 (`s64` arguments) and 0x804A3958 file and buffer |
+| Manager +0x88, +0x8C | the mount search path: `char *names[]` into +0x8C, the `;`-separated list (`fn_802423E8`) split in place. A path with no `x:` prefix goes to the first mount's device if it starts with `/` or `\\`, else to device 0 |
+
 ---
 
 ## 5. Notes
@@ -215,7 +220,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 21 | Generic tail inlines before row 19's range | `Clock_GetGameDelta`, `fn_80426AB0`, `Image_GetWidth`, `Image_GetHeight`, `fn_80426D90`, `fn_80426DF0`, `fn_80426E50`, `Text_SetFont` (0x80426A84-0x80426EC4) | Done; the rest of 0x80426A2C-0x8042A7D8 is HUD-, render- or one-file-only |
 | 20 | Rename pass | the functions sections 1 and 4 describe, then the shared tail inlines | Done for every described function with 5 or more calling functions, and the file layer's and pad's entry points; rules below. `config/GVLE69/renames.txt` is the record. The rest keeps `fn_` until a match or a caller gives a reason |
 | 22 | RealCore: identify | 0x8023D994-0x8024538C | Done (section 2) |
-| 23 | RealCore under Std | the files row 22 finds, in `.text` order | `-O2` ([`prodg.md`](prodg.md), "Middleware"): units in `RealCore/` in the `Middleware` library, one per section 2 row, named after its first function or its DOL path (`RealCore/filesys.cpp`). C++ with `extern "C"` (section 2, print channels). Stuck ([`nonmatching.md`](nonmatching.md)): `fn_8023E090`, `fn_8023EF88`, `fn_8023F804`, `fn_80241548`; the heap file's and `filesys.cpp`'s units merge once they match. Next, `RealCore/fn_80241888.cpp` from `fn_80241C34` |
+| 23 | RealCore under Std | the files row 22 finds, in `.text` order | `-O2` ([`prodg.md`](prodg.md), "Middleware"): units in `RealCore/` in the `Middleware` library, one per section 2 row, named after its first function or its DOL path (`RealCore/filesys.cpp`). C++ with `extern "C"` (section 2, print channels). Stuck ([`nonmatching.md`](nonmatching.md)): `fn_8023E090`, `fn_8023EF88`, `fn_8023F804`, `fn_80241548`; the heap file's and `filesys.cpp`'s units merge once they match. Next, `RealCore/fn_80241888.cpp` from the static initializer `fn_802428E0` (with the inline virtuals, `_GLOBAL_.I`/`.D` and the null device's `.bss`) |
 | 24 | RealCore wrappers | the RealCore part of 0x804114EC-0x80426A2C | Identify: separate it from the Havok shapes and GX display lists in the same range, then match as row 23 |
 
 **Row 20 rules:**
