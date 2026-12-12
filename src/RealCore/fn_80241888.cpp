@@ -115,6 +115,9 @@ struct Config {
     int nMounts;
     int strSize;
     int nDevs;
+    int stackSize;
+    int pad20[2];
+    unsigned int chunk; // +0x28
 };
 
 struct Mutex {
@@ -257,9 +260,6 @@ extern const char lbl_804A3AB0[];
 extern const char lbl_804F6888[];
 
 extern Config lbl_804D80F0;
-extern Sink *lbl_804D80F4[]; // lbl_804D80F0.sink
-extern int lbl_804D8104[];    // lbl_804D80F0.strSize
-extern unsigned int lbl_804D8118[]; // lbl_804D80F0 +0x28, the read chunk size
 extern Manager *lbl_8066F5E4;
 extern Manager *lbl_8066C8B0; // the block fn_80241548 allocated
 extern int lbl_8066C8B8;      // 1 once initialized
@@ -300,7 +300,7 @@ void fn_802418D0(void)
     fn_80242988(lbl_8066F5E4, 2);
     lbl_8066F5E4 = 0;
     if (lbl_8066C8B0) {
-        lbl_804D80F4[0]->free(lbl_8066C8B0, 0);
+        lbl_804D80F0.sink->free(lbl_8066C8B0, 0);
         lbl_8066C8B0 = 0;
     }
     lbl_8066C8B8 = 0;
@@ -621,8 +621,8 @@ void fn_802424F8(const char *path, int prepend)
         } while (p[1]);
     }
     *p = 0;
-    buf = (char *)__builtin_alloca(lbl_804D8104[0]);
-    fn_80245AEC(buf, lbl_804D8104[0]);
+    buf = (char *)__builtin_alloca(lbl_804D80F0.strSize);
+    fn_80245AEC(buf, lbl_804D80F0.strSize);
     if (prepend == 1) {
         strcpy(buf, path);
         strcat(buf, lbl_804A3920);
@@ -662,7 +662,7 @@ void fn_802426DC(int i)
                 fn_8023EB78(d->sync44);
                 fn_8023EB20(d->sync3A4);
                 fn_8023EB78(d->sync3A4);
-                lbl_804D80F4[0]->free(d->stack, 0);
+                lbl_804D80F0.sink->free(d->stack, 0);
                 d->stack = 0;
                 fn_8023E19C(d->mutex28);
                 fn_8023E19C(d->mutex6C);
@@ -725,7 +725,7 @@ void fn_80242B30(Request *self)
 
 long long fn_80242BA4(Request *self)
 {
-    lbl_804D80F4[0]->free(self->f30, 0);
+    lbl_804D80F0.sink->free(self->f30, 0);
     return self->f20;
 }
 
@@ -743,7 +743,7 @@ void fn_80242C30(Request *self)
 
 long long fn_80242C90(Request *self)
 {
-    lbl_804D80F4[0]->free(self->f30, 0);
+    lbl_804D80F0.sink->free(self->f30, 0);
     if (self->done == 1) {
         if (self->f10 != -1) {
             fn_8024117C((File *)self->f10);
@@ -820,7 +820,7 @@ void fn_80242F84(Request *self)
 
     pos = self->file()->fs->seek(self->file()->h, self->f20, 0, self->file()->root->dev->fs, self->file()->root->h);
     self->file()->root->f20 = pos;
-    n = lbl_804D8118[0];
+    n = lbl_804D80F0.chunk;
     if (n > (unsigned int)self->f28) {
         n = self->f28;
     }

@@ -272,7 +272,6 @@ extern const char lbl_804A390C[]; // ""
 extern const char lbl_804A3910[];
 
 extern Config lbl_804D80F0;
-extern Sink *lbl_804D80F4[]; // lbl_804D80F0.sink
 extern Manager *lbl_8066F5E4;
 void *fn_802413BC(void *param);
 Dev *fn_802422AC(const char *name);
@@ -394,7 +393,7 @@ void fn_80240D14(Request *self, const char *s)
         s = lbl_804A390C;
     }
     n = strlen(s) + 1;
-    self->f30 = (char *)lbl_804D80F4[0]->alloc(n, Attr(4, 1).chain(Attr(1, s)).chain(Attr(5, lbl_804A38D0)).chain(Attr(6, 0x1CC)));
+    self->f30 = (char *)lbl_804D80F0.sink->alloc(n, Attr(4, 1).chain(Attr(1, s)).chain(Attr(5, lbl_804A38D0)).chain(Attr(6, 0x1CC)));
     fn_8024538C(self->f30, s, n);
 }
 

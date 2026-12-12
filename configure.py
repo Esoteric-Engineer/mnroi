@@ -1210,6 +1210,7 @@ config.libs = [
             Object(Matching, "RealCore/fn_80240214.cpp"),
             Object(Matching, "RealCore/filesys.cpp"),
             Object(Matching, "RealCore/fn_80241888.cpp"),
+            Object(Matching, "RealCore/fn_8024337C.cpp"),
             Object(Matching, "CSIS/fn_80246024.c", cflags=cflags_prodg_middleware_g0),
             Object(Matching, "Apt/fn_8026799C.c", cflags=cflags_prodg_middleware_g0),
             Object(Matching, "Havok/fn_802E8348.c"),
