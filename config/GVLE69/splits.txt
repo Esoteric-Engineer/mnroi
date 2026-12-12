@@ -3303,6 +3303,14 @@ RealCore/fn_8024337C.cpp:
 	.data       start:0x804D80F0 end:0x804D8128
 	.bss        start:0x8062D8D4 end:0x8062D8E0
 
+RealCore/hlafile.cpp:
+	.text       start:0x802434A0 end:0x80244258
+	.ctors      start:0x804826FC end:0x80482700
+	.rodata     start:0x804A3B30 end:0x804A3B88
+	.bss        start:0x8062D8E0 end:0x8062D900
+	.sdata      start:0x8066C8BC end:0x8066C8C0
+	.sbss       start:0x8066F5E8 end:0x8066F5F8
+
 CSIS/fn_80246024.c:
 	.text       start:0x80246024 end:0x8024606C
 
