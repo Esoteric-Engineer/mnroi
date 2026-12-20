@@ -292,6 +292,7 @@ The MWCC notes from the SDK decomp (Dolphin SDK source shapes, MWCC data placeme
   than a `break` (`Game/fn_800B5BC4.cpp`, 71 cases in scrambled order with two fall-throughs).
 
 - **`cmpwi rX, K` / `beq Lbody` / `b Lend`, with `Lbody` right after it, where an `if (x == K)` gives `bne Lend`, is a `switch` with one `case K:`.** The `case` label also clears the pair flag, so the function keeps the branch pair (`Game/fn_80211494.cpp`, `fn_8021219C`).
+- **A dispatch that splits on a middle value with a `ble`/`blt` straight to the default (`cmpwi 1` / `beq L1` / `ble Ldef` / `cmpwi 2` / `beq L2`), where yours tests each value in a row, has a `case` below the split whose body is the default's:** the tree is built for the full set of values, then jump threading folds that case into the default. Add it back (`case 0: w = 0; break;` when `w` starts at 0) (`fn_802451B0`, `RealCore/fn_80245058.cpp`).
 - **A gap between two used frame slots is dead locals, not padding: `obey_regdecls` gives every
   plain local a slot whether or not the body reads it.** A dead array starts 8-aligned, so size it from the next multiple of 8 (`int pad[12]`, 0x18 to 0x48 in `Game/fn_80223B50.cpp`). So reproduce the gap by declaring locals of
   the right sizes in the right order rather than hunting for a compiler temp; temps are allocated
