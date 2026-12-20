@@ -17,8 +17,11 @@ typedef struct Req {
     unsigned char *start;
 } Req;
 
+typedef struct Stream Stream;
+
 typedef struct Kind {
-    int pad0[2];
+    Stream *stream;
+    int index;
     int bytes;
     unsigned char *first;
 } Kind;
@@ -29,7 +32,7 @@ typedef struct Match {
     int result;
 } Match;
 
-typedef struct Stream {
+struct Stream {
     int tag;
     Mutex mutex;
     Req *slots; // +0x20
@@ -37,7 +40,7 @@ typedef struct Stream {
     Match *matches;
     int nmatches;
     Kind *kinds;
-    char pad34[4];
+    int nkinds;
     unsigned char *base;
     unsigned char *start;
     unsigned char *end;
@@ -60,12 +63,9 @@ typedef struct Stream {
     int file; // +0x180
     int chunk;
     int min; // +0x188
-} Stream;
+};
 
-typedef struct Handle {
-    Stream *stream;
-} Handle;
-
+void fn_8023E178(Mutex *m);
 void fn_8023E1A0(Mutex *m);
 void fn_8023E1C4(Mutex *m);
 long long fn_80241B8C(int id);
@@ -75,6 +75,7 @@ int fn_80241DD0(const char *path, unsigned int mode, int prio, void *user);
 int fn_80241E60(void *f, int prio, void *user);
 int fn_80241EC8(void *f, int pos, void *buf, int count, int prio, void *user);
 void fn_8024538C(void *dst, const void *src, int n);
+void fn_80245AEC(void *p, unsigned int n);
 int strcmp(const char *a, const char *b);
 char *strcpy(char *d, const char *s);
 
@@ -98,7 +99,7 @@ static inline void put32(void *q, unsigned int v)
     p[3] = v >> 24;
 }
 
-int fn_80411B7C(Handle *h, Stream **ps, Handle **ph)
+int fn_80411B7C(Kind *h, Stream **ps, Kind **ph)
 {
     Stream *s;
 
@@ -502,4 +503,77 @@ issue:
 int fn_80412838(int nslots, int nmatches, int nkinds)
 {
     return sizeof(Stream) + nslots * sizeof(Req) + nmatches * sizeof(Match) + nkinds * sizeof(Kind) + 0x20;
+}
+
+Kind *fn_80412858(int nslots, int nmatches, int nkinds, Stream *s, int size)
+{
+    int avail = size - fn_80412838(nslots, nmatches, nkinds);
+    unsigned char *base;
+    Req *r;
+    Match *m;
+    Kind *k;
+    int i;
+
+    if (avail < 0x1800 || nslots < 2 || nslots > 0x100 || (unsigned int)(nmatches - 1) > 15 || nkinds < 1
+        || nkinds > nmatches) {
+        return 0;
+    }
+    s->tag = 0x4D525453;
+    fn_8023E178(&s->mutex);
+    s->nslots = nslots;
+    s->slots = (Req *)(s + 1);
+    s->nmatches = nmatches;
+    s->matches = (Match *)(s->slots + nslots);
+    s->nkinds = nkinds;
+    s->kinds = (Kind *)(s->matches + nmatches);
+    base = (unsigned char *)((unsigned int)(s->kinds + nkinds) & ~0x1F) + 0x20;
+    s->base = base;
+    s->start = base;
+    s->end = (unsigned char *)s + size;
+    s->mode = 0;
+    s->prio2 = 0x96;
+    s->prio = 0x32;
+    s->low = 0;
+    s->below = 0;
+    s->level = 0;
+    s->consumed = base;
+    s->rd = base;
+    s->wr = base;
+    s->head = 0;
+    s->cur = 0;
+    s->tail = 0;
+    s->free = s->slots;
+    fn_80245AEC(s->name, 0xFF);
+    s->handle = 0;
+    if (avail < 0x4000) {
+        s->min = 0x800;
+    } else if (avail < 0x8000) {
+        s->min = 0x1000;
+    } else if (avail < 0x10000) {
+        s->min = 0x2000;
+    } else if (avail < 0x20000) {
+        s->min = 0x4000;
+    } else {
+        s->min = 0x8000;
+    }
+    for (i = 0; i < nslots; i++) {
+        r = &s->slots[i];
+        r->id = i;
+        r->state = 0;
+        r->next = &s->slots[i + 1];
+    }
+    s->slots[nslots - 1].next = 0;
+    for (i = 0; i < nmatches; i++) {
+        m = &s->matches[i];
+        m->mask = 0;
+        m->value = 0;
+        m->result = 1;
+    }
+    for (i = 0; i < nkinds; i++) {
+        k = &s->kinds[i];
+        k->stream = s;
+        k->index = i + 1;
+        k->bytes = 0;
+    }
+    return s->kinds;
 }
