@@ -38,7 +38,7 @@ The `prodg` rule in `tools/project.py`:
   lines), so per-unit flags such as `-fno-strength-reduce -G0` work through the normal rule on every
   release. Game code reaches `cc1plus` as `-O0 -quiet`.
 
-`-d` options reach the compiler too: `ngccc -O0 -dr -dg -c file.cpp` leaves `<temp name>.rtl` (the RTL as generated) and `<temp name>.greg` (after register allocation) in the current directory, so run it outside the repository.
+`-d` options reach the compiler too: `ngccc -O0 -dr -dg -c file.cpp` leaves `<temp name>.rtl` (the RTL as generated) and `<temp name>.greg` (after register allocation) in the current directory, so run it outside the repository. At `-O2`, `-dG` leaves `<temp name>.gcse`: the CFG, the expression table, and a `PRE: redundant insn` line per load GCSE removes.
 
 `ngccc` ships without headers. `include/gcc` has freestanding `stddef.h` and `limits.h`, and the ProDG flags put it on the include path. `include/gcc/stdarg.h` is egcs's PowerPC V.4 `va-ppc.h` (this GCC has no `__builtin_va_list`) with SN's two changes: `va_start` copies the list by struct assignment, so it is an inline word copy and not a `memcpy` call, and `va_arg` dereferences inside its statement expression, so `__ptr` lands in `r9`. Each `va_arg` expands to the six-way register/overflow test, dead arms included (`Game/fn_80149554.cpp`, `fn_80149A6C`).
 
