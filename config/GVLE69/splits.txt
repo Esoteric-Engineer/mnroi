@@ -4317,6 +4317,13 @@ Dolphin/texPalette/TEXGet.c:
 	.data       start:0x804F2D80 end:0x804F2DBC
 	.sdata2     start:0x80670970 end:0x80670978
 
+RealCore/fn_804114EC.c:
+	.text       start:0x804114EC end:0x8041173C
+	.rodata     start:0x804BF460 end:0x804BF474
+
+RealCore/fn_8041173C.c:
+	.text       start:0x8041173C end:0x80411B7C
+
 Game/fn_80426A2C.cpp:
 	.text       start:0x80426A2C end:0x80426BA4
 
