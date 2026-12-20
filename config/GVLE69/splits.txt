@@ -4324,6 +4324,9 @@ RealCore/fn_804114EC.c:
 RealCore/fn_8041173C.c:
 	.text       start:0x8041173C end:0x80411B7C
 
+RealCore/fn_80411B7C.c:
+	.text       start:0x80411B7C end:0x80412858
+
 Game/fn_80426A2C.cpp:
 	.text       start:0x80426A2C end:0x80426BA4
 

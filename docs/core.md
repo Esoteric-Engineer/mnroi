@@ -225,7 +225,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 20 | Rename pass | the functions sections 1 and 4 describe, then the shared tail inlines | Done for every described function with 5 or more calling functions, and the file layer's and pad's entry points; rules below. `config/GVLE69/renames.txt` is the record. The rest keeps `fn_` until a match or a caller gives a reason |
 | 22 | RealCore: identify | 0x8023D994-0x8024538C | Done (section 2) |
 | 23 | RealCore under Std | the files row 22 finds, in `.text` order | `-O2` ([`prodg.md`](prodg.md), "Middleware"): units in `RealCore/` in the `Middleware` library, one per section 2 row, named after its first function or its DOL path (`RealCore/filesys.cpp`). C++ with `extern "C"` (section 2, print channels). Stuck ([`nonmatching.md`](nonmatching.md)): `fn_8023E090`, `fn_8023EF88`, `fn_8023F804`, `fn_80241548`; the heap file's and `filesys.cpp`'s units merge once they match. Every other file is done |
-| 24 | RealCore wrappers | 0x804114EC-0x8041408C (section 2) | As row 23, but C (`.c`): one unit per section 2 file. Next, the stream module from 0x80411B7C |
+| 24 | RealCore wrappers | 0x804114EC-0x8041408C (section 2) | As row 23, but C (`.c`): one unit per section 2 file. Next, the stream module's constructor `fn_80412858`, extending `RealCore/fn_80411B7C.c` |
 
 **Row 20 rules:**
 
