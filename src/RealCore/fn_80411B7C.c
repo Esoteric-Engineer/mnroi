@@ -65,24 +65,31 @@ struct Stream {
     int min; // +0x188
 };
 
+void fn_8023DD7C(int a);
 void fn_8023E178(Mutex *m);
+void fn_8023E19C(Mutex *m);
 void fn_8023E1A0(Mutex *m);
 void fn_8023E1C4(Mutex *m);
+void fn_8023E98C(void);
 long long fn_80241B8C(int id);
 void fn_80241C58(int id, void (*cb)(int id, int status, Stream *s));
 void fn_80241CDC(int id, int prio);
 int fn_80241DD0(const char *path, unsigned int mode, int prio, void *user);
 int fn_80241E60(void *f, int prio, void *user);
 int fn_80241EC8(void *f, int pos, void *buf, int count, int prio, void *user);
+int fn_802444E8(void *f, int kind);
 void fn_8024538C(void *dst, const void *src, int n);
 void fn_80245AEC(void *p, unsigned int n);
 int strcmp(const char *a, const char *b);
 char *strcpy(char *d, const char *s);
+char *strncpy(char *d, const char *s, unsigned long n);
 
 extern int lbl_8066FB24;
 
 void fn_80412388(Stream *s, int prio);
 void fn_804124EC(Stream *s, int prio);
+void fn_80412CB4(Kind *h, int below);
+int fn_804132E0(Kind *h);
 
 static inline unsigned int get32(unsigned char *p)
 {
@@ -576,4 +583,143 @@ Kind *fn_80412858(int nslots, int nmatches, int nkinds, Stream *s, int size)
         k->bytes = 0;
     }
     return s->kinds;
+}
+
+void fn_80412AA0(Kind *h, int idx, int mask, int value, int result)
+{
+    Stream *s;
+    Kind *k;
+    Match *m;
+
+    if (fn_80411B7C(h, &s, &k)) {
+        return;
+    }
+    if (idx < 1 || idx > s->nmatches) {
+        return;
+    }
+    if (idx == s->nmatches && (mask | value) != 0) {
+        return;
+    }
+    if (!(result > 0 || result == -1 || result == -2)) {
+        return;
+    }
+    if (result > s->nkinds || s->mode != 0) {
+        return;
+    }
+    m = &s->matches[idx - 1];
+    m->mask = mask;
+    m->value = value;
+    m->result = result;
+}
+
+void fn_80412B5C(Kind *h)
+{
+    Stream *s;
+    Kind *k;
+
+    if (fn_80411B7C(h, &s, &k)) {
+        return;
+    }
+    fn_804132E0(h);
+    while (s->mode == 1) {
+        fn_8023E98C();
+        fn_8023DD7C(0);
+    }
+    s->tag = 0;
+    fn_8023E19C(&s->mutex);
+    if (s->handle) {
+        fn_802444E8(s->handle, 100);
+    }
+}
+
+void fn_80412BF0(Kind *h, int prio2, int prio)
+{
+    Stream *s;
+    Kind *k;
+
+    if (fn_80411B7C(h, &s, &k)) {
+        return;
+    }
+    s->prio2 = prio2;
+    s->prio = prio;
+}
+
+void fn_80412C40(Kind *h, int low)
+{
+    Stream *s;
+    Kind *k;
+    int old;
+    int level;
+    int below;
+
+    if (fn_80411B7C(h, &s, &k)) {
+        return;
+    }
+    old = s->low;
+    s->low = low;
+    level = s->level;
+    below = level < low;
+    if ((level < old) != below) {
+        fn_80412CB4(h, below);
+    }
+}
+
+void fn_80412CB4(Kind *h, int below)
+{
+    Stream *s;
+    Kind *k;
+
+    if (fn_80411B7C(h, &s, &k)) {
+        return;
+    }
+    s->below = below;
+    if (below && s->mode == 1) {
+        fn_80241CDC(s->file, s->prio);
+    }
+}
+
+Kind *fn_80412D1C(Kind *h, int idx)
+{
+    Stream *s;
+    Kind *k;
+
+    if (fn_80411B7C(h, &s, &k) || idx < 1 || idx > s->nkinds) {
+        return 0;
+    }
+    return &s->kinds[idx - 1];
+}
+
+int fn_80412D88(Kind *h, const char *name, int offset, int marker)
+{
+    Stream *s;
+    Kind *k;
+    Req *r;
+    int busy;
+
+    if (fn_80411B7C(h, &s, &k)) {
+        return 0;
+    }
+    r = fn_80411C7C(s);
+    if (r == 0) {
+        return 0;
+    }
+    r->type = 0;
+    strncpy(r->name, name, 0xFE);
+    r->offset = offset;
+    r->marker = marker;
+    fn_80411D00(s, r);
+    fn_8023E1A0(&s->mutex);
+    busy = s->mode;
+    if (!busy) {
+        s->mode = 1;
+    }
+    fn_8023E1C4(&s->mutex);
+    if (!busy) {
+        if (s->below) {
+            fn_80412388(s, s->prio);
+        } else {
+            fn_80412388(s, s->prio2);
+        }
+    }
+    return r->id;
 }
