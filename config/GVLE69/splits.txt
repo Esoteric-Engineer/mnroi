@@ -3315,6 +3315,12 @@ RealCore/hlsfile.cpp:
 	.text       start:0x80244258 end:0x802445C8
 	.rodata     start:0x804A3B88 end:0x804A3BD8
 
+RealCore/fn_802445C8.cpp:
+	.text       start:0x802445C8 end:0x80245058
+	.ctors      start:0x80482700 end:0x80482704
+	.dtors      start:0x804828C4 end:0x804828C8
+	.bss        start:0x8062D900 end:0x80635A40
+
 CSIS/fn_80246024.c:
 	.text       start:0x80246024 end:0x8024606C
 
