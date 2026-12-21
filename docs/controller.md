@@ -1,0 +1,216 @@
+# Actor Controller Map
+
+Where the actor controller is (the state machine that moves a playable character, an enemy or a boss), what its record holds, and the order to decompile it in (section 6). It also covers the `Game:World` file, which sits between the entity and `GameFlow` files.
+
+See also:
+- The per-function loop: [`workflow.md`](workflow.md).
+- What the states do in play, the `ACTOR_ABILITIES` bits and the clip events: [`characters.md`](characters.md) sections 3 and 4.
+- The input object at `+0x1A4` (pad and AI): [`ai.md`](ai.md) section 2, "Actor controller input".
+- The actor it drives, and world and sector fields: [`entity.md`](entity.md) section 4.
+- The tuning fields the states read: `tools/nvbtool.py`.
+
+**This is a reference, not a narrative: read the section you need.** `configure.py` is the authority on which units are matched, and a matched function's source is the authority on what it does; this file records what the source can't say. **Names:** the state names are the DOL's. `Controller` and `ActorController` are this project's.
+
+---
+
+## 1. Entry Points
+
+- **Create.** `fn_800AD480` (the entity's set-up) constructs the controller with `fn_800B9854(self, actor)`, which runs the base constructor `fn_800B9674` and clears the state table.
+- **Actor and controller.** `Entity_GetActor(controller)` returns `+0xE4` (248 calling functions). `fn_80085954(actor)` returns the controller.
+- **State.** `fn_800CC6DC` returns the current state (53). A state is entered through virtual slot `+0x30` (`fn_800BD908`).
+- **Register.** `fn_800BB2D0` fills the state table, one `fn_800CDDD8` call per state, through slot `+0x28`.
+- **Per frame.** Slot `+0x40` (`fn_800BF488`) updates the input, then calls the state's update.
+- **Events.** Slot `+0x20` (`fn_800CDF84`) passes a clip event to the state's handler, then to the fallback `fn_800BD86C`.
+- **World.** `fn_800B271C` loads a world, called by `fn_8002CE78`.
+
+Counts are calling functions, not call sites.
+
+---
+
+## 2. File Map
+
+All of it is `-O0` game code. Each file's `.rodata` is one run in `.text` order, and a jump between runs marks an edge.
+
+| Range | Contents | Row |
+|---|---|---|
+| 0x800B271C-0x800B43F0 | **`Game:World`** (16 functions): load, sector and shader set-up, per-frame passes, teardown. `.rodata` 0x8048BAEC-0x8048BBA0. Static initializer `fn_800B42D8`, `_GLOBAL_.I` 0x800B43AC (`.ctors` 0x80482624) | 2 |
+| 0x800B869C-0x800B94E8 | **On-screen text and boxes** (10 functions; the use is a guess): a text object at `.sbss` `lbl_8066D6DC`, `fn_800B87DC` draws a quad, `fn_800B91D0` and `fn_800B92DC` print. `.rodata` 0x8048C010-0x8048C088. Static initializer `fn_800B9380`, `_GLOBAL_.I`/`.D` 0x800B9470/0x800B94AC (`.ctors` 0x80482630, `.dtors` 0x80482888) | 4 |
+| 0x800B94E8-0x800CE67C | **The controller**, one file: constructors, registration, per-frame code, the ground and air states, then the static initializer `fn_800CBFE8`, the in-class accessors and virtuals 0x800CC0BC-0x800CE638, and `_GLOBAL_.I` 0x800CE638 (`.ctors` 0x80482634). `.rodata` of the ordinary functions 0x8048C31C-0x8048CCE8; the accessors' pools follow at 0x8048CD58-0x8048CD78 | 3, 5-8 |
+| 0x800CE67C-0x800D93CC | **More states** (61 functions): ledge, walls, flight, swing, zipline, wire pickup, hover. `.rodata` 0x8048CF94-0x8048D2E8 without a jump, so one file. Static initializer `fn_800D9250`, one inline function `fn_800D9308`, `_GLOBAL_.I` 0x800D9388 (`.ctors` 0x80482638) | 9 |
+
+`GameFlow` (0x800B43F0-0x800B869C, [`versus.md`](versus.md) section 6) sits between the first two and is matched. The combat states follow from 0x800D93CC.
+
+---
+
+## 3. Classes
+
+```
+Controller         0x3B0 bytes, vtable lbl_804F54B0, slots +0x8 to +0x128
+  ActorController  0x960 bytes, vtable lbl_804F5348, slots +0x8 to +0x158
+```
+
+---
+
+## 4. Data
+
+### 4.1 The controller record
+
+From the constructors, the reset `fn_800BCF64` and the accessors.
+
+| Offset | What |
+|---|---|
+| +0x00 | `int` class: 0 `Controller`, 1 `ActorController` |
+| +0x06, +0x07 | two `u8` set together by `fn_800CC578`; slot `+0x8` returns the first |
+| +0x08 | `u8` current state (section 4.2) |
+| +0x0C | tick `fn_800CC498` measures from (when the state was entered, a guess) |
+| +0x14, +0x18 | flag words (section 4.3); `fn_800CC4E8` and `fn_800CC514` return them |
+| +0xB0, +0xB4 | a value and the tick it ends at (`fn_800CDD84`); the per-frame update clears it then |
+| +0xB8, +0xBC, +0xC0 | ticks tested against the clock by `fn_800CC2E0`, `fn_800CC338`, `fn_800CC440` |
+| +0xE4 | the actor |
+| +0xE8, +0xEC | handle and a second value set by `fn_800CD894`; `fn_800CD930` resolves the handle |
+| +0xF0, +0xF4 | handle of a linked entity and a second value (`fn_800CD8CC`). `fn_800CDA20` tests the handle and clears it when dead, `fn_800CD9B0` resolves it |
+| +0xF8 | 4x4 matrix, identity at construction |
+| +0x18C | set by `fn_800CD754`, tested by `fn_800CC338` |
+| +0x1A4 | the input object: AI subclass (0x5D0 bytes allocated) or pad subclass (0x8F0), by `fn_800CC60C` (`fn_800BAB70`) |
+| +0x1B0 | an object, constructor `fn_8006D418` |
+| +0x3A0 | an effect handle ([`characters.md`](characters.md)) |
+| +0x3AC | vptr |
+| +0x3B4 | `int[9]`, filled by `fn_800B9C28`; `fn_800CE25C` gives an entry's address |
+| +0x3F0 | handle from `fn_8006683C`, set with flag 0x800000 |
+| +0x420 | target handle: `fn_800C98BC` sets it, `fn_800C9FD0` resolves it (36) |
+| +0x424 | stored target handle, the object to pick up: `fn_800CE158` sets it, `fn_800CE0FC` resolves it |
+| +0x440 | vector copied from the actor by `fn_800CA8A0` |
+| +0x4EC | pointer to member: when set, slot `+0x50` runs it instead of the state's shared handler |
+| +0x580 | six 0x80-byte records, constructor `fn_80446E10` |
+| +0x900 | an object the destructor releases with `fn_802368C4` |
+
+### 4.2 The state table
+
+`lbl_8066A160`, 38 entries of 0x54 bytes (0xC78 in all; the size in `symbols.txt` is wrong). Pointers to member: shared handler `+0x0`, update `+0x8`, enter `+0x10`, exit `+0x18`, events `+0x20`, contact `+0x28`; then `char[0x20]` name `+0x30`, `u8` `+0x4F` cleared, and `int` `+0x50`, which `fn_800CDF4C` sets to 2 for 19 states (0x01-0x04, 0x0B-0x0F, 0x12-0x16, 0x18, 0x1C, 0x1D, 0x22, 0x23). The shared handler is `fn_800C72B0` unless noted. State 0x10 is never registered.
+
+| ID | Name | Enter | Update | Exit | Events | Contact |
+|---|---|---|---|---|---|---|
+| 0x00 | Invalid | | | | | |
+| 0x01 | Dead | `fn_800BFF08` | `fn_800BFFC8` | `fn_800C00AC` | `fn_800C0114` | |
+| 0x02 | Stand | `fn_800C40A8` | `fn_800C0F48` | `fn_800C440C` | `fn_800C3658` | |
+| 0x03 | Walk | `fn_800C3E74` | `fn_800C0F48` | | | `fn_800C8C8C` |
+| 0x04 | Run | `fn_800C3B44` | `fn_800C0F48` | `fn_800C3D9C` | | `fn_800C8C8C` |
+| 0x05 | Fall | `fn_800C6FF8` | `fn_800C5A84` | | | |
+| 0x06 | Flail | `fn_800C5F18` | `fn_800C60A4` | | | |
+| 0x07 | Jump | `fn_800C4CA4` | `fn_800C509C` | `fn_800C57B8` | `fn_800C5618` | |
+| 0x08 | WallClimb | `fn_800D0454` | `fn_800D05BC` | `fn_800D0544` | `fn_800D10D0` | |
+| 0x09 | LedgeHang | `fn_800CED68` | `fn_800CF058` | `fn_800CEF80` | `fn_800CF4FC` | |
+| 0x0A | PullUp | `fn_800CF27C` | `fn_800CF3CC` | `fn_800CF378` | | |
+| 0x0B | Melee | `fn_800DA5F8` | `fn_800DBF1C` | `fn_800E1570` | `fn_800E1788` | `fn_800E2788` |
+| 0x0C | HitReaction | `fn_800EA2F8` | `fn_800EB3DC` | `fn_800ECD1C` | `fn_800EA408` | `fn_800ECE1C` |
+| 0x0D | HugeReaction | `fn_800ED448` | `fn_800ED808` | `fn_800F02E8` | `fn_800EE060` | `fn_800EEE48` |
+| 0x0E | Strafe | `fn_800F1D8C` | `fn_800F21C0` | `fn_800F218C` | `fn_800F257C` | |
+| 0x0F | Prone | `fn_800F25D8` | `fn_800F2780` | `fn_800F30E8` | `fn_800F31BC` | |
+| 0x11 | DiveAttack | `fn_800E3720` | `fn_800E3934` | `fn_800E3FC8` | `fn_800E1788` | `fn_800E2788` |
+| 0x12 | ThrowObject | `fn_800F8C34` | `fn_800F90CC` | `fn_800F924C` | `fn_800F97F4` | |
+| 0x13 | PickUpObject | `fn_800F66C8` | `fn_800F6960` | `fn_800F7E90` | `fn_800F7F88` | |
+| 0x14 | MoveToPickUp | `fn_800F8334` | `fn_800F8710` | `fn_800F8798` | `fn_800F87CC` | |
+| 0x15 | Block | `fn_800E4268` | `fn_800E44DC` | `fn_800E4F3C` | `fn_800E4FCC` | |
+| 0x16 | SuperBlock | `fn_800E50AC` | `fn_800E5308` | `fn_800E592C` | `fn_800E4FCC` | |
+| 0x17 | Flying | `fn_800D2DA8` | `fn_800D3DC0` | `fn_800D4870` | `fn_800D4970` | |
+| 0x18 | Ranged | `fn_800F0780` | `fn_800F095C` | `fn_800F0A3C` | `fn_800E1788` | |
+| 0x19 | WallRunHoriz | `fn_800D199C` | `fn_800D1BEC` | `fn_800D23E0` | | |
+| 0x1A | WallRunVert | `fn_800D244C` | `fn_800D25CC` | `fn_800D2C98` | | |
+| 0x1B | Wallflip | `fn_800CFBDC` | `fn_800CFD2C` | `fn_800CFC54` | `fn_800D0020` | |
+| 0x1C | Dodge | `fn_800F3254` | `fn_800F3384` | `fn_800F3AE0` | `fn_800F3C2C` | |
+| 0x1D | Prone | `fn_800F4030` | `fn_800F4110` | `fn_800F4338` | `fn_800F436C` | |
+| 0x1E | Swing | `fn_800D4DCC` | `fn_800D4F20` | `fn_800D569C` | `fn_800D532C` | `fn_800D5C54` |
+| 0x1F | Animtest | `fn_800CB25C` | `fn_800CB324` | | | `fn_800C8C8C` |
+| 0x20 | Animscrub | `fn_800CB454` | `fn_800CB534` | | | `fn_800C8C8C` |
+| 0x21 | Zipline | `fn_800D579C` | `fn_800D58B0` | `fn_800D5BC0` | `fn_800D5DC8` | `fn_800D5C54` |
+| 0x22 | WirePickup | `fn_800D6974` | `fn_800D6AFC` | `fn_800D7370` | `fn_800D73F0` | `fn_800D73B0` |
+| 0x23 | Replay | `fn_800CA8F8` | `fn_800CAA6C` | `fn_800CA9E8` | `fn_800CACCC` | |
+| 0x24 | PlayAnim | `fn_800CB664` | `fn_800CB6F8` | `fn_800CB6C4` | | |
+| 0x25 | Hover | `fn_800D7CDC` | `fn_800D875C` | `fn_800D8D00` | `fn_800D8DF8` | |
+
+Shared handler: `fn_800C753C` for WallClimb, WallRunHoriz, WallRunVert and Wallflip; `fn_800C76B8` for LedgeHang.
+
+### 4.3 Flags at `+0x18`
+
+One accessor per bit. Meanings are open (section 7).
+
+| Bit | Test | Set | Bit | Test | Set |
+|---|---|---|---|---|---|
+| 0x1 | `fn_800CC70C` | `fn_800CD364` | 0x10000 | `fn_800CD7D4` | |
+| 0x2 | | `fn_800CD3AC` | 0x40000 | `fn_800CD804` | |
+| 0x4 | `fn_800CC79C` | `fn_800CD70C` | 0x80000 | `fn_800CC82C` | `fn_800CD5EC` |
+| 0x8 | `fn_800CC76C` | cleared by `fn_800CC540` | 0x100000 | `fn_800CC85C` | `fn_800CD6C4` |
+| 0x10 | `fn_800CC73C` | `fn_800CD3F4` | 0x200000 | `fn_800CC88C` | `fn_800CD5A4` |
+| 0x20 | `fn_800CC7CC` | | 0x800000 | | `fn_800CBE1C` |
+| 0x100 | `fn_800CC9D8` | `fn_800CD484` | 0x8000000 | `fn_800CCF60` | |
+| 0x200 | `fn_800CCA58` | `fn_800CD514` | 0x10000000 | `fn_800CD2B8` | `fn_800CD67C` |
+| 0x400 | `fn_800CCA88` | `fn_800CD55C` | 0x20000000 | `fn_800CD288` | `fn_800CD634` |
+| 0x2000 | `fn_800CC7FC` | `fn_800CD43C` | 0x40000000 | `fn_800CCAB8` | |
+| 0x4000 | `fn_800CC8BC` | `fn_800CD77C`, cleared by `fn_800CD7A8` | | | |
+| 0x8000 | `fn_800CCC28`, or clips 125-126 | `fn_800CD4CC` | | | |
+
+### 4.4 Virtual slots
+
+`Controller` and `ActorController` share `+0x8` to `+0x128`; the second adds `+0x130` to `+0x158`. Known, with the `ActorController` function:
+
+| Slot | Function | What |
+|---|---|---|
+| +0x18 | `fn_800B9B24` | destructor |
+| +0x20 | `fn_800CDF84` | event to the state |
+| +0x28 | `fn_800CE428` | registers the states |
+| +0x30 | `fn_800BD908` | enters a state |
+| +0x40 | `fn_800BF488` | per-frame update |
+| +0x50 | `fn_800BF7FC` | runs `+0x4EC` or the shared handler |
+| +0x58 | `fn_800BCF64` | reset; the base's `fn_800BAB70` creates the input object |
+| +0x68 | `fn_800BD298` | teardown through the base's `fn_800BAC68` |
+| +0x130 | `fn_800EADC0` | called to start a reaction by `fn_800C88E0` (a guess) |
+
+### 4.5 World
+
+The rest of the world and sector record is in [`entity.md`](entity.md) section 4.4. The world is 0x170 bytes (`"Game:World"`).
+
+| Offset | What |
+|---|---|
+| +0x08, +0x128 | count, and an array of pointers |
+| +0x0C, +0x12C | sector count and the sectors, 0x1C0 bytes each (`"Game:WorldSector"`, `fn_800B3B1C`) |
+| +0x2C, +0x15C | count, and 0x80-byte records with a matrix, read by `fn_800B2E14` |
+| +0x120, +0x124 | scenes, freed by `fn_800A6B28`; `fn_800B2FA0` reads the first |
+
+---
+
+## 5. Notes
+
+- **The accessors come after the static initializer**, so they were inline in the class ([`prodg.md`](prodg.md#inline-functions-and-the-tail-of-text)). `Game/fn_800AC7F8.cpp` is the same shape and shows how a unit writes it.
+- **`Entity_GetActor` takes a controller**, whatever its name says.
+- **The accessors' `.rodata` can't be claimed before the file is whole**: 0x8048CD14-0x8048CD74 is in a link-order cycle ([`versus.md`](versus.md) section 5, row 4), so read those floats as `extern`s or through `extern_pool`.
+- **Unmatched physics helpers** (`fn_8006668C`, `fn_80065AF8`, `fn_80066604`, `fn_80065CB0`, `fn_8006645C`) are the most common outside calls. Declare them; don't wait for them.
+
+---
+
+## 6. Target Order
+
+Work the rows in order and skip whatever is done; `configure.py` is the authority on unit status. Within a row, take the next function after the unit's current `.text` end, so that the unit grows as one contiguous range from the row's first function. If a function is stuck, record it in [`nonmatching.md`](nonmatching.md) and move on to the next row rather than leave a gap. Rows are numbered once; unit headers cite them (`docs/controller.md row N`), so don't renumber.
+
+| # | Target | Range | Unit | Next action |
+|---|---|---|---|---|
+| 1 | Identify the edges | 0x800B271C-0x800D93CC | | Done (section 2) |
+| 2 | `Game:World` | 0x800B271C-0x800B43F0 | `Game/fn_800B271C.cpp` | 16 open |
+| 3 | Static initializer, accessors and virtuals | 0x800CBFE8-0x800CE67C | `Game/fn_800CBFE8.cpp` | 132 open, 130 of them 0x100 bytes or less. Absorbs `Game/fn_800CC5E0.cpp`, `Game/fn_800CD9B0.cpp` |
+| 4 | On-screen text and boxes | 0x800B869C-0x800B94E8 | `Game/fn_800B869C.cpp` | 10 open |
+| 5 | Constructors to registration | 0x800B94E8-0x800BD86C | `Game/fn_800B94E8.cpp` | 43 open, `fn_800BB2D0` (0x1C94) the largest. Absorbs `Game/fn_800BA4D8.cpp` |
+| 6 | Per-frame code | 0x800BD86C-0x800C0F48 | row 5's | 12 open among 6 matched units |
+| 7 | Ground and air states | 0x800C0F48-0x800C98BC | row 5's | 37 open among 9 matched units |
+| 8 | Targets, replay and test states | 0x800C98BC-0x800CBFE8 | row 5's | 34 open. Then merge row 3's unit in |
+| 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | 39 open among 15 matched units |
+| 10 | Rename pass | the functions sections 1 and 4 describe | | By [`core.md`](core.md) row 20's rules |
+
+Out of scope: the combat states from 0x800D93CC, the controller input (matched), and the physics part's own code (0x8005A534-0x80067148).
+
+---
+
+## 7. Open Questions
+
+- What do the `+0x18` flag bits mean? The setters' callers would say.
+- What does the 2 at `+0x50` of a state's entry mean?
+- What are the six records at `+0x580`?
+- What does the array at world `+0x128` hold (the `"Game:WorldShader"` allocation, a guess)?
