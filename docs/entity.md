@@ -33,7 +33,7 @@ All of it is `-O0` game code. The range follows the scene reader's `_GLOBAL_.I` 
 |---|---|---|
 | 0x800A90F4-0x800A9EE8 | **Scene sectors** (16 functions): sector methods, the `qsort` comparator `fn_800A9454`, the visible-sector list and its portal walk (`fn_800A98CC`, `fn_800A99EC`, recursive). `.rodata` is one string, 0x8048B688 (`"Game:Scene:Objects"`); the three words before it are `fn_80445590`'s pool, the scene reader's tail | 4 |
 | 0x800A9EE8-0x800AA678 | **The sensor class** (9 functions, vtable `lbl_804F5170`). `.rodata` 0x8048B69C (0.5f), then the unread pools of the two float-reading inlines it calls, `__6Vector` (1.0f) and `Vector_NormalizeLen` (0.0f, 1.0f). Those close a file, so **0x800AA678 is an edge**. That 0x800A9EE8 is one is a guess: the class is its own subject, but nothing in the code or `.rodata` decides it | 4 |
-| 0x800AA678-0x800AC114 | **Portal clippers** (5 functions): `fn_800AA678` and `fn_800AA99C`, which call `fn_800AACC0` and `fn_800AB5BC` (0x8FC bytes each), and their helper `fn_800ABEB8`. `.rodata` 0x8048B6B0-0x8048B718; the unread 1.0, -1.0, 0.01 from 0x8048B700 close it (a header's constants, a guess) | 4 |
+| 0x800AA678-0x800AC114 | **Portal clippers** (5 functions): the same visibility test and clip for a portal (`fn_800AA678`, `fn_800AACC0`) and for a second class with its corners at `+0x0` and normal at `+0x40` (`fn_800AA99C`, `fn_800AB5BC`; a mirror, a guess). `.rodata` 0x8048B6B0-0x8048B718; the unread 1.0, -1.0, 0.01 and `double` 0.0 from 0x8048B700 close it (a header's constants, a guess) | 4 |
 | 0x800AC114-0x800AC7F8 | **Template to entity**: spawn (`fn_800AC114`, `fn_800AC1AC`), the property dispatcher `fn_800AC37C`, the property-list loop `fn_800AC6A8`, the `CASTID` handler. A file of its own: its `.rodata` is only the font-name block at 0x8048B718, which opens a file and comes again at 0x8048B7A8 for the entity file. Both edges are placed by subject, since none of the code around them reads `.rodata` | 5 |
 | 0x800AC7F8-0x800B271C | **The entity class**, one file: constructor, registry, handles, factory, update, world and sector lists, then the static initializer `fn_800B0B6C` (`List_Init` on `lbl_805528F0`, `.bss`, 0x30 with padding), the accessors and virtuals 0x800B0BEC-0x800B26A4, and `_GLOBAL_.I`/`.D` 0x800B26A4/0x800B26E0 (`.ctors` 0x80482620, `.dtors` 0x80482880). `.rodata` runs in `.text` order from the constructor's 0.0f at 0x8048B9E8 to `fn_800B2620`'s at 0x8048BA78. The font names, `"invalid"` and debris names from 0x8048B7A8 open it (the same three open a file elsewhere); the static block at 0x8048BA8C (1.2, 0.8, 2.0...) starts its tail | 2, 3 |
 
@@ -103,7 +103,7 @@ The casts 0x800B1478-0x800B15E0 are identity functions, one per class: `fn_800B1
 | +0xFC | `char[0x20]` `DESCRIPTIONID`; `fn_800AFF88` returns it, or the `+0xBC` name when empty |
 | +0x11C | the regions it is in, one bit per entry of its sector's region array; `fn_800AFD00` carries the bits over to a new sector |
 | +0x124, +0x134 | `int[4]` each, -1 at construction |
-| +0x144 | count (unknown); a sensor needs more than 1 |
+| +0x144, +0x148 | count and array of the scene's `tThingFrame`s, 0x30 bytes each, position at `+0x10`; a sensor aims at the second |
 | +0x14C | script (`SCRIPT`), started by `fn_800AD9A4` |
 | +0x154 | head of its effects (a guess), linked at `+0x78`, vptr at `+0xC8` |
 | +0x15C, +0x160 | `u8 *` to the indices of the sectors it touches, at most 15, and their `u8` count (`fn_800AF0C4`); only with thing flag 0x800000 (`fn_800B11C8`). While the count is not 0 the entity is on the list `lbl_805528F0` |
@@ -125,11 +125,14 @@ What this range reads of them; `Game/fn_800A4DF8.cpp` fills them in from the sce
 |---|---|
 | World +0x0C, +0x12C | sector count and the sectors, 0x1C0 bytes each |
 | World +0x130, +0x134, +0x138 | heads of the three entity lists |
+| Sector +0x10, +0xF4 | `u16` count and 0x60-byte items, which `fn_800A9524` sorts live ones first (`+0x8` set, flag 0x4000000 clear) |
 | Sector +0x12, +0x58 | `u16` region count and the region entities |
-| Sector +0x16, +0x1C | `u8` portal count and the portals, 0x70 bytes each, the sector on the other side at `+0x8` |
+| Sector +0x14, +0x18 | `u16` count and 0x70-byte model records: sector, material (a guess) |
+| Sector +0x16, +0x1C | `u8` portal count and the portals, 0x70 bytes each: flags (1 closed), the matching portal at `+0x4` and the sector on the other side at `+0x8` (indices until `fn_800A9524`), stamp `+0xC`, corners `+0x10`, normal `+0x50` |
 | Sector +0x24 | head of its entities |
 | Sector +0xD8 | stamp of the last flood that reached it (`lbl_8066B7D0`) |
 | Sector +0xEC, +0xF0 | stamp of the last visibility pass (`lbl_8066B9D0`) and its index in that pass's list |
+| Visible list | count, then 0x34-byte entries: sector, screen rectangle `+0x20`, portal depth `+0x30` |
 | Sector +0x110 | list of 0xC-byte `"Game:Scene:Objects"` nodes `{object, previous, next}` |
 
 ### 4.5 Virtual slots (`lbl_804F5268`)
@@ -138,14 +141,14 @@ What this range reads of them; `Game/fn_800A4DF8.cpp` fills them in from the sce
 
 ### 4.6 Sensor
 
-`+0x290` `SENSOR_FLAGS`, `+0x294` handle of the entity it sees, `+0x2A0` `Vector`. `fn_800A9FF4` casts a ray, and `fn_800AA45C` changes the seen entity and tells its scripts (`fn_8007E430` lost, `fn_8007E2FC` found, guesses).
+`+0x290` `SENSOR_FLAGS`: 0x1 on, 0x2 or 0x4 widen the ray's collision mask (by 0x10 or 0x1), 0x8 casts three parallel rays, half the `RADIUS` apart. `+0x294` handle of the entity it sees, `+0x2A0` where the ray ends. `fn_800AA45C` tells the scripts of the entity lost (`fn_8007E430`) and found (`fn_8007E2FC`).
 
 ---
 
 ## 5. Notes
 
 - **The accessors come after the static initializer**, so they were inline in the class ([`prodg.md`](prodg.md#inline-functions-and-the-tail-of-text)). `Game/fn_8007608C.cpp` hand-writes the same order.
-- **The tail is done.** Every tail inline that this range calls is in a matched unit, except `fn_80430858` (row 6).
+- **The tail is done.** Every tail inline that this range calls is in a matched unit.
 - **Accessors are easy to count wrong.** The virtuals among them have no direct callers; look in the vtables above before calling one dead.
 
 ---
@@ -159,10 +162,10 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 1 | Identify the front edges | 0x800A90F4-0x800AC7F8 | | Done (section 2); the edge at 0x800A9EE8 is still a guess |
 | 2 | Static initializer, accessors and virtuals | 0x800B0B6C-0x800B271C | `Game/fn_800AC7F8.cpp` | Done |
 | 3 | Entity methods | 0x800AC7F8-0x800B0B6C | `Game/fn_800AC7F8.cpp` | Done |
-| 4 | Scene sectors, sensor and portal clippers | 0x800A90F4-0x800AC114, 30 open | `Game/fn_800A90F4.cpp`, `Game/fn_800A9EE8.cpp` (from 0x800A9EE8), `Game/fn_800AA678.cpp` (from 0x800AA678) | Open |
-| 5 | Template to entity | 0x800AC114-0x800AC7F8, 3 open | `Game/fn_800AC114.cpp` | Open. Absorbs `fn_800AC37C` and `fn_800AC750` |
-| 6 | Last tail inline | `fn_80430858`, 0x80430858-0x804308AC | `Game/fn_804306D8.c`, which ends where it starts | Open |
-| 7 | Rename pass | the functions sections 1 and 4 describe | | After rows 2 to 5, through `tools/rename.py`, by [`core.md`](core.md) row 20's rules |
+| 4 | Scene sectors, sensor and portal clippers | 0x800A90F4-0x800AC114 | `Game/fn_800A90F4.cpp`, `Game/fn_800A9EE8.cpp`, `Game/fn_800AA678.cpp` | Done |
+| 5 | Template to entity | 0x800AC114-0x800AC7F8 | `Game/fn_800AC114.cpp` | Done |
+| 6 | Last tail inline | `fn_80430858`, 0x80430858-0x804308AC | `Game/fn_804306D8.c` | Done |
+| 7 | Rename pass | the functions sections 1 and 4 describe | | Open: through `tools/rename.py`, by [`core.md`](core.md) row 20's rules |
 
 Out of scope: the derived classes above, the `Game:World` file from 0x800B271C, the actor controller and its states to 0x800D0084, and the physics part's own code (0x800634C0).
 
@@ -170,5 +173,5 @@ Out of scope: the derived classes above, the `Game:World` file from 0x800B271C, 
 
 ## 7. Open Questions
 
-- What are `+0x124`, `+0x134` and `+0x144`?
+- What are `+0x124` and `+0x134`?
 - What do the `THINGFLAGS`, `RENDERFLAGS` and physics flag bits mean? The accessors' callers would say.

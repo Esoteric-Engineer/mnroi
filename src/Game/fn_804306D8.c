@@ -1,4 +1,4 @@
-/* A point to homogeneous copy, an empty constructor and a 4x4 point transform (docs/core.md row 19).
+/* A point to homogeneous copy, an empty constructor, a 4x4 point transform and a view's 2D scale (docs/core.md row 19).
    The pool 0x80484E7C is read through extern_pool. */
 
 float *Vector_ToPoint4(register float *out, register float *in)
@@ -21,4 +21,17 @@ void Vector_TransformPoint4(register float *out, register float *v, register flo
     out[1] = m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13];
     out[2] = m[2] * v[0] + m[6] * v[1] + m[10] * v[2] + m[14];
     out[3] = m[3] * v[0] + m[7] * v[1] + m[11] * v[2] + m[15];
+}
+
+typedef struct View
+{
+    char pad0[0x2B8];
+    float offset[2]; // +0x2B8
+    float scale[2];
+} View;
+
+void fn_80430858(register View *view, register float *p)
+{
+    p[0] = p[0] * view->scale[0] + view->offset[0];
+    p[1] = p[1] * view->scale[1] + view->offset[1];
 }
