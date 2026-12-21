@@ -1,4 +1,4 @@
-// The entity class: constructor, registry, handles, spawn, factory, release and common properties (docs/entity.md row 3).
+// The entity class: methods, static initializer, accessors and virtuals (docs/entity.md rows 2 and 3).
 
 typedef unsigned char u8;
 
@@ -20,11 +20,62 @@ struct Property {
     } v;
 };
 
+struct Entity;
+struct Sector;
+
+struct Portal {
+    char pad0[8];
+    Sector *other; // +0x8
+    char padC[0x64];
+};
+
+struct Sector {
+    char pad0[0x12];
+    unsigned short regionCount; // +0x12
+    char pad14[2];
+    u8 portalCount; // +0x16
+    char pad17[5];
+    Portal *portals; // +0x1C
+    char pad20[4];
+    Entity *entities; // +0x24
+    char pad28[0x30];
+    Entity *regions[32]; // +0x58
+    int floodStamp; // +0xD8
+    char padDC[0xE4];
+};
+
 struct World {
     char pad0[0xC];
     unsigned int count; // +0xC
     char pad10[0x11C];
-    char *sectors; // +0x12C, 0x1C0-byte records
+    Sector *sectors; // +0x12C
+    Entity *list1;
+    Entity *list2;
+    Entity *list3;
+};
+
+struct SpawnPoint {
+    Sector *sector;
+    char pad4[0xC];
+    Row mtx[4]; // +0x10
+};
+
+struct PhysEvent {
+    int type;
+    void *body;
+    int handle;
+    char padC[0x4C];
+    int arg; // +0x58
+    char pad5C[4];
+    PhysEvent() __asm__("fn_8043E204");
+};
+
+class Vector
+{
+public:
+    float x, y, z, w;
+    Vector();
+    Vector(const Vector &v) __asm__("fn_804362D4");
 };
 
 struct PendingRef {
@@ -32,7 +83,7 @@ struct PendingRef {
     int *slots; // +0x194
 };
 
-struct Entity;
+struct HavokBody;
 
 class Effect
 {
@@ -77,7 +128,7 @@ public:
     virtual void v118();
     virtual void v120();
     virtual void v128();
-    virtual void v130();
+    virtual void v130(int a, int b);
     virtual void v138();
     virtual void v140();
     virtual void v148();
@@ -98,6 +149,12 @@ public:
     virtual void v1C0();
     virtual void v1C8();
     virtual void v1D0(int on);
+    virtual void v1D8();
+    virtual void v1E0();
+    virtual void v1E8();
+    virtual void v1F0();
+    virtual void v1F8();
+    virtual int v200();
 };
 
 class Controller
@@ -141,7 +198,7 @@ struct Entity {
     int listId;
     Entity *listNext;
     Entity *listPrev;
-    void *sector; // +0x14
+    Sector *sector; // +0x14
     Entity *sectorNext;
     Entity *sectorPrev;
     Entity *pendingNext; // +0x20
@@ -162,7 +219,7 @@ struct Entity {
     char name[0x20]; // +0xBC
     char castId[0x20];
     char description[0x20]; // +0xFC
-    int f11C;
+    unsigned int regionBits; // +0x11C
     int f120;
     int f124[4];
     int f134[4];
@@ -172,17 +229,21 @@ struct Entity {
     int f150;
     Effect *effects; // +0x154
     int f158;
-    void *touched; // +0x15C
+    u8 *touched; // +0x15C
     u8 touchedCount;
     float farZDist; // +0x164
     int f168;
-    void *tuning;
+    char *tuning; // +0x16C
     int tuningSlot; // +0x170
     int physModel;
     unsigned int physFlags; // +0x178
     unsigned int physFlags2;
-    void *body; // +0x180
-    char pad184[0x14];
+    HavokBody *body; // +0x180
+    float f184;
+    float bodyOffset; // +0x188
+    char pad18C[4];
+    int f190;
+    char pad194[4];
     int Handle() __asm__("fn_800B13D8");
     virtual ~Entity();
     virtual void Release();
@@ -312,7 +373,7 @@ public:
 
 extern char lbl_804F5268[]; // the vtable
 extern char lbl_80552110[0x10]; // the game-state object
-extern char lbl_80593BE8[];
+extern int lbl_80593BE8[];
 extern char lbl_8064AA80[];
 extern char lbl_805528F0[];
 extern char lbl_8052F060[];
@@ -324,6 +385,10 @@ extern int lbl_8066B9F4;
 extern void *lbl_8066B9F8; // the handle registry
 extern int lbl_8066B9FC; // next handle
 extern int lbl_8066BA00; // live entities
+extern Entity *lbl_8066BA08;
+extern int lbl_8066B7D0;
+extern int lbl_8066B7DC;
+extern Vector lbl_80593DF0;
 
 extern "C" {
 
@@ -340,7 +405,7 @@ void *Hashtable_FindInt(void *reg, int id);
 int fn_801B4B90(void *reg, int id);
 int List_Remove(void *list, void *item);
 void Script_Destroy(void *script);
-int Clock_GetGameMs(char *g);
+unsigned int Clock_GetGameMs(void *clock);
 void Matrix_Identity(void *m);
 void Matrix_Copy(void *dst, void *src);
 void Vector_Copy(void *dst, void *src);
@@ -386,7 +451,7 @@ void fn_800B1950(Entity *self, int slot);
 int fn_800B1A08(Entity *self);
 World *fn_800B1A98(Entity *self);
 int fn_800B1C38(Entity *self);
-void *fn_800B1CC8(Entity *self);
+Sector *fn_800B1CC8(Entity *self);
 void fn_800B1D20(Entity *self);
 int fn_800B1DB4(Entity *self);
 int fn_800B2324(Entity *self);
@@ -398,19 +463,19 @@ int fn_800ACDE0(Entity *self);
 Entity *fn_800ACFA8(int id);
 void fn_800ACE68(Entity *self, int id);
 Entity *fn_800AD068(int name, int b);
-int fn_800AD358(Entity *self, World *world, void *sector, Row *mtx);
+int fn_800AD358(Entity *self, World *world, Sector *sector, Row *mtx);
 void fn_800AD9A4(Entity *self);
-int fn_800AF360(Entity *self, World *world, int flag);
-int fn_800AEE6C(Entity *self, void *sector, int flag);
+int fn_800AF360(Entity *self, World *world, int list);
+int fn_800AEE6C(Entity *self, Sector *sector, int flag);
 void fn_800AEBC8(Entity *self, int flag);
-int fn_800AECF4(Entity *self, char *sector, int flag);
-void fn_800AEDD0(Entity *self);
+int fn_800AECF4(Entity *self, Sector *sector, int flag);
+int fn_800AEDD0(Entity *self);
 void fn_800AF0C4(Entity *self);
-void fn_800AF6C8(Entity *self);
+int fn_800AF6C8(Entity *self);
 void fn_800AFCA0(Entity *self);
 void fn_800AFCD0(Entity *self);
-void fn_800AFF10(Entity *self);
-void fn_800AFFD4(Entity *self, int on);
+int fn_800AFF10(Entity *self);
+int fn_800AFFD4(Entity *self, int arg);
 int fn_800B0540(Entity *self);
 int fn_800AE46C(Entity *self);
 
@@ -432,8 +497,8 @@ void fn_80222B64(int m);
 void fn_80220C9C(ModelRes *res);
 void fn_801A5E3C(ModelInst *m, void *mtx);
 
-void *fn_8004DCA0(void *sector, void *pos);
-void *fn_8004DD38(World *world, void *pos);
+Sector *fn_8004DCA0(Sector *sector, void *pos);
+Sector *fn_8004DD38(World *world, void *pos);
 void fn_80435754(Row *out, void *mtx);
 void fn_80434BA4(void *out, void *in);
 void fn_80434420(void *dst, void *src);
@@ -474,6 +539,84 @@ void fn_8039CE18(void *p, int v);
 void fn_80393938(Entity *self, void *p, int v);
 int fn_80234628(int *name, int v);
 
+int fn_8004D388(Entity *self, Sector *sector);
+int fn_80444CA4(Sector *sector);
+World *fn_80430BA0(Sector *sector);
+void fn_804378CC(World *world);
+void List_Init(void *list, int capacity, float grow);
+void List_Destroy(void *list, int flags);
+int List_Add(void *list, void *item);
+void Vector_Set(Vector *v, float x, float y, float z);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
+void Vector_AddScaledTo(void *out, void *dir, float s);
+float Vector_Distance(Vector *a, Vector *b);
+void fn_804364BC(Vector *out, float s, void *v);
+void *fn_8043BEB8(void *transform, int axis);
+void *fn_8043B4A4(void);
+void fn_80319204(HavokBody *body, Vector *pos);
+void fn_80319074(HavokBody *body, void *v);
+void fn_803190C4(HavokBody *body, void *v);
+int fn_80085300(Actor *actor, Vector *pos, float a, float b, float *out);
+void *fn_80085B1C(Actor *actor);
+void fn_80034438(void *p);
+void *fn_80085980(Actor *actor);
+void fn_80134804(void *p);
+void fn_80031048(Actor *actor, float x, float y, int a, int b);
+void fn_80065E54(Entity *self, void *pos);
+void fn_80065F28(Entity *self, void *mtx);
+void fn_800691B4(Entity *self, int a);
+void fn_8007E430(Entity *region, Entity *self);
+int fn_80436964(void);
+void fn_8006C304(PhysEvent *ev);
+int fn_8007F3E0(Entity *self);
+int fn_8007F538(Entity *self);
+void fn_8007F690(Entity *self);
+void fn_8009AEC8(Model *self, int v);
+void fn_8009AF28(Model *self);
+void *fn_8009AE00(Model *self);
+void fn_80066604(Entity *self);
+void fn_8006645C(Entity *self, int a);
+void fn_80066794(Entity *self, int v);
+void fn_80445048(ModelInst *m);
+void fn_80070074(int p);
+void fn_8006BE88(HavokBody *body, int a, int b);
+void fn_800654E4(Entity *self);
+void fn_80065634(Entity *self);
+void fn_80076004(Entity *self, void *a, int b);
+void fn_8007EE5C(Entity *self, void *a, int b);
+void fn_8006B7DC(int a);
+void fn_801A4AB4(ModelInst *m, int node, Vector *out);
+int fn_801A5104(ModelInst *m, int kind, int id, Vector *out, void *world);
+void fn_8043432C(void *a, void *b);
+float fn_80433D20(char *record, int id, int slot);
+int fn_80433D70(char *record, int id, int slot);
+void fn_800AEF80(Entity *self, Sector *sector);
+int fn_800AF400(Entity *self, int list);
+void fn_800AFD00(Entity *self, Sector *to);
+void fn_800B0738(Entity *self);
+void fn_800B07DC(Entity *self, int arg);
+int fn_800B0FE8(Entity *self);
+int fn_800B1048(Entity *self);
+int fn_800B10D8(Entity *self);
+int fn_800B1138(Entity *self);
+int fn_800B1228(Entity *self);
+int fn_800B1288(Entity *self);
+int fn_800B13A8(Entity *self);
+void fn_800B1694(Entity *self, void *pos);
+Vector *fn_800B1724(Entity *self);
+void fn_800B1AF0(Entity *self, int list);
+int fn_800B1BC4(Entity *self);
+int fn_800B1BF0(Entity *self);
+int fn_800B1C80(Entity *self);
+int fn_800B1D48(Entity *self);
+int fn_800B1D78(Entity *self);
+int fn_800B1F54(Entity *self);
+void fn_800B1F80(Entity *self);
+int fn_800B2114(Entity *self);
+int fn_800B23BC(Entity *self);
+int fn_800B23EC(Entity *self);
+float fn_800B2670(Entity *self);
+
 Entity *fn_800AC7F8(register Entity *self)
 {
     *(void **)((char *)self + 0x198) = lbl_804F5268;
@@ -495,7 +638,7 @@ Entity *fn_800AC7F8(register Entity *self)
     self->description[0] = 0;
     self->refList = 0;
     self->refIndex = 0;
-    self->f11C = 0;
+    self->regionBits = 0;
     self->script = 0;
     self->f150 = 0;
     self->effects = 0;
@@ -564,7 +707,7 @@ int fn_800ACB3C(register Entity *self)
 
 int fn_800ACB7C(register Entity *self)
 {
-    self->tuning = fn_801B308C(self->kind, self->description);
+    self->tuning = (char *)fn_801B308C(self->kind, self->description);
     if (fn_800B0C58(self)) {
         Actor *actor = fn_800B14A0(self);
         int role = 2;
@@ -657,7 +800,7 @@ Entity *fn_800AD068(int name, int b)
     return e;
 }
 
-Entity *fn_800AD0DC(int name, World *world, void *sector, Row *mtx, int owner)
+Entity *fn_800AD0DC(int name, World *world, Sector *sector, Row *mtx, int owner)
 {
     Entity *e = fn_800AD068(name, 0);
     if (e == 0)
@@ -686,7 +829,7 @@ Entity *fn_800AD1FC(Entity *from, int name, int unused, int owner)
     return spawned;
 }
 
-int fn_800AD358(register Entity *self, World *world, void *sector, Row *mtx)
+int fn_800AD358(register Entity *self, World *world, Sector *sector, Row *mtx)
 {
     if (!world || !sector)
         return 0;
@@ -955,7 +1098,7 @@ int fn_800AE534(register Entity *self, Property *prop, World *world)
         unsigned int idx = prop->v.i;
         if (idx >= world->count)
             return 0;
-        return fn_800AECF4(self, world->sectors + idx * 0x1C0, 1);
+        return fn_800AECF4(self, &world->sectors[idx], 1);
     }
     case 4:
         if (prop->v.i)
@@ -967,7 +1110,7 @@ int fn_800AE534(register Entity *self, Property *prop, World *world)
     case 0x1F:
         self->thingFlags = prop->v.i;
         if (fn_800B11C8(self)) {
-            self->touched = Mem_Alloc(0xF, "Game:Objects", 0x56B, 1);
+            self->touched = (u8 *)Mem_Alloc(0xF, "Game:Objects", 0x56B, 1);
             self->touchedCount = 0;
         }
         break;
@@ -1074,4 +1217,1223 @@ int fn_800AE534(register Entity *self, Property *prop, World *world)
     return 1;
 }
 
+int fn_800AEB90(void *self, int *prop, int arg)
+{
+    return 1;
 }
+
+void fn_800AEBC8(register Entity *self, int on)
+{
+    if (on && !fn_800B1A08(self)) {
+        self->renderFlags |= 0x1000;
+        self->pendingNext = lbl_8066BA08;
+        lbl_8066BA08 = self;
+    } else if (!on && fn_800B1A08(self)) {
+        Entity *e;
+        Entity *prev = 0;
+        for (e = lbl_8066BA08; e; e = e->pendingNext) {
+            if (e == self)
+                break;
+            prev = e;
+        }
+        if (e) {
+            if (prev)
+                prev->pendingNext = e->pendingNext;
+            else
+                lbl_8066BA08 = e->pendingNext;
+        }
+        self->pendingNext = 0;
+        self->renderFlags &= ~0x1000;
+    }
+}
+
+int fn_800AECF4(register Entity *self, Sector *sector, int flag)
+{
+    if (self->sector) {
+        if (self->sector == sector) {
+            if (!flag && fn_800B11C8(self))
+                fn_800AF0C4(self);
+            return 1;
+        }
+        if (self->regionBits)
+            fn_800AFD00(self, sector);
+        if (!fn_800AEDD0(self))
+            return 0;
+    }
+    return fn_800AEE6C(self, sector, flag);
+}
+
+int fn_800AEDD0(register Entity *self)
+{
+    if (self->sector == 0)
+        return 0;
+    if (self->sectorNext)
+        self->sectorNext->sectorPrev = self->sectorPrev;
+    if (self->sectorPrev)
+        self->sectorPrev->sectorNext = self->sectorNext;
+    else
+        self->sector->entities = self->sectorNext;
+    self->sector = 0;
+    self->sectorPrev = 0;
+    self->sectorNext = 0;
+    return 1;
+}
+
+int fn_800AEE6C(register Entity *self, Sector *sector, int flag)
+{
+    if (self->sector)
+        return 0;
+    if (fn_800B1A98(self) != fn_80430BA0(sector)) {
+        if (fn_800B1A98(self))
+            fn_800AF6C8(self);
+        fn_800AF360(self, fn_80430BA0(sector), 1);
+    }
+    self->sectorNext = sector->entities;
+    if (self->sectorNext)
+        self->sectorNext->sectorPrev = self;
+    sector->entities = self;
+    self->sector = sector;
+    self->sectorPrev = 0;
+    if (!flag && fn_800B11C8(self))
+        fn_800AF0C4(self);
+    return 1;
+}
+
+void fn_800AEF80(Entity *self, Sector *sector)
+{
+    sector->floodStamp = lbl_8066B7D0;
+    if (fn_8004D388(self, sector)) {
+        if (self->touchedCount > 14)
+            return;
+        self->touched[self->touchedCount++] = fn_80444CA4(sector);
+        for (unsigned short i = 0; i < sector->portalCount; i++) {
+            if (sector->portals[i].other->floodStamp == lbl_8066B7D0)
+                continue;
+            fn_800AEF80(self, sector->portals[i].other);
+        }
+    }
+}
+
+void fn_800AF0C4(register Entity *self)
+{
+    int listed = self->touchedCount != 0;
+    self->touchedCount = 0;
+    if (self->sector == 0)
+        return;
+    unsigned short i;
+    if (self->moveType == 0) {
+        for (i = 0; i < self->world->count; i++) {
+            if (i == fn_80444CA4(self->sector))
+                continue;
+            if (fn_8004D388(self, &self->world->sectors[i]))
+                self->touched[self->touchedCount++] = fn_80444CA4(&self->world->sectors[i]);
+            if (self->touchedCount > 14)
+                break;
+        }
+    } else {
+        fn_804378CC(fn_80430BA0(self->sector));
+        lbl_8066B7DC = 1;
+        self->sector->floodStamp = lbl_8066B7D0;
+        for (i = 0; i < self->sector->portalCount; i++) {
+            if (self->sector->portals[i].other->floodStamp == lbl_8066B7D0)
+                continue;
+            fn_800AEF80(self, self->sector->portals[i].other);
+        }
+        lbl_8066B7DC = 0;
+    }
+    if (self->touchedCount == 0 && listed)
+        List_Remove(lbl_805528F0, self);
+    else if (self->touchedCount != 0 && !listed)
+        List_Add(lbl_805528F0, self);
+}
+
+int fn_800AF360(register Entity *self, World *world, int list)
+{
+    if (self->world) {
+        if (self->world == world && fn_800B1BC4(self) == list)
+            return 1;
+        fn_800AF6C8(self);
+    }
+    self->world = world;
+    fn_800AF400(self, list);
+    return 1;
+}
+
+int fn_800AF400(register Entity *self, int list)
+{
+    if (self->world == 0)
+        return 0;
+    switch (list) {
+    case 1:
+        if (self->world->list1) {
+            self->world->list1->listPrev = self;
+            self->listNext = self->world->list1;
+        } else {
+            self->listNext = 0;
+        }
+        self->listPrev = 0;
+        self->world->list1 = self;
+        break;
+    case 2:
+        if (self->world->list2) {
+            self->world->list2->listPrev = self;
+            self->listNext = self->world->list2;
+        } else {
+            self->listNext = 0;
+        }
+        self->listPrev = 0;
+        self->world->list2 = self;
+        break;
+    case 3:
+        if (self->world->list3) {
+            self->world->list3->listPrev = self;
+            self->listNext = self->world->list3;
+        } else {
+            self->listNext = 0;
+        }
+        self->listPrev = 0;
+        self->world->list3 = self;
+        break;
+    }
+    fn_800B1AF0(self, list);
+    return 1;
+}
+
+int fn_800AF568(register Entity *self)
+{
+    if (self->world == 0)
+        return 0;
+    switch (fn_800B1BC4(self)) {
+    case 1:
+        if (self->listNext)
+            self->listNext->listPrev = self->listPrev;
+        if (self->listPrev)
+            self->listPrev->listNext = self->listNext;
+        else
+            self->world->list1 = self->listNext;
+        break;
+    case 2:
+        if (self->listNext)
+            self->listNext->listPrev = self->listPrev;
+        if (self->listPrev)
+            self->listPrev->listNext = self->listNext;
+        else
+            self->world->list2 = self->listNext;
+        break;
+    case 3:
+        if (self->listNext)
+            self->listNext->listPrev = self->listPrev;
+        if (self->listPrev)
+            self->listPrev->listNext = self->listNext;
+        else
+            self->world->list3 = self->listNext;
+        break;
+    }
+    fn_800B1AF0(self, 0);
+    return 1;
+}
+
+int fn_800AF6C8(register Entity *self)
+{
+    if (self->world == 0)
+        return 0;
+    if (self->sector)
+        fn_800AEDD0(self);
+    fn_800AF568(self);
+    self->world = 0;
+    if (self->refList)
+        fn_800AE46C(self);
+    if (fn_800B1A08(self))
+        fn_800AEBC8(self, 0);
+    return 1;
+}
+
+int fn_800AF774(register Entity *self, int list)
+{
+    if (self->world == 0)
+        return 0;
+    if (fn_800B1BC4(self) == list)
+        return 1;
+    fn_800AF568(self);
+    fn_800AF400(self, list);
+    return 1;
+}
+
+void fn_800AF800(register Entity *self, World *world, SpawnPoint *point, int unused)
+{
+    if (!fn_800B1D48(self))
+        return;
+    if (world != fn_800B1A98(self)) {
+        if (fn_800B1A98(self))
+            fn_800AF6C8(self);
+        fn_800AF360(self, world, 1);
+    }
+    Matrix_Copy(&self->mtx, &point->mtx);
+    fn_800AECF4(self, point->sector, 0);
+    if (self->body) {
+        Vector pos(*fn_800B1724(self));
+        if (self->bodyOffset != 0.0f)
+            fn_804364BC(&pos, -self->bodyOffset, fn_8043BEB8(fn_80318EA8(fn_800B24AC(self)), 2));
+        fn_80319204(self->body, &pos);
+        fn_80319074(self->body, fn_8043B4A4());
+        fn_803190C4(self->body, fn_8043B4A4());
+    }
+    float height;
+    if (fn_800B0C58(self) && fn_80085300(fn_800B14A0(self), fn_800B1724(self), 0.7f, 1.0f, &height) && height > 0.0f) {
+        Vector pos;
+        Vector_AddScaled(&pos, fn_800B1724(self), &lbl_80593DF0, height);
+        fn_80065E54(self, &pos);
+        fn_800B1694(self, &pos);
+    }
+    fn_800691B4(self, 0);
+    if (fn_80095608(self) && fn_80085B1C(fn_800B14C8(self)))
+        fn_80034438(fn_80085B1C(fn_800B14C8(self)));
+}
+
+void fn_800AFAB0(register Entity *self, World *world, Sector *sector, void *mtx, int unused)
+{
+    if (!fn_800B1D48(self))
+        return;
+    if (world != fn_800B1A98(self)) {
+        if (fn_800B1A98(self))
+            fn_800AF6C8(self);
+        fn_800AF360(self, world, 1);
+    }
+    Matrix_Copy(&self->mtx, mtx);
+    fn_800AECF4(self, sector, 0);
+    if (self->body) {
+        Matrix m;
+        Matrix_Copy(&m, &self->mtx);
+        if (self->bodyOffset != 0.0f)
+            Vector_AddScaledTo(&m.m[3], &m.m[2], -self->bodyOffset);
+        if (fn_800B0C58(self))
+            fn_80065E54(self, &m.m[3]);
+        else
+            fn_80065F28(self, &m);
+        fn_80319074(self->body, fn_8043B4A4());
+        fn_803190C4(self->body, fn_8043B4A4());
+    }
+    fn_800691B4(self, 0);
+    if (fn_80095608(self) && fn_80085B1C(fn_800B14C8(self)))
+        fn_80034438(fn_80085B1C(fn_800B14C8(self)));
+}
+
+void fn_800AFCA0(register Entity *self)
+{
+    self->moveType = 3;
+}
+
+void fn_800AFCD0(register Entity *self)
+{
+    self->moveType = 2;
+}
+
+void fn_800AFD00(Entity *self, Sector *to)
+{
+    int bits = 0;
+    unsigned int i;
+    unsigned int j;
+    Sector *from = fn_800B1CC8(self);
+    for (i = 0; i < from->regionCount; i++) {
+        int bit = 1 << i;
+        if (self->regionBits & bit) {
+            Entity *region = from->regions[i];
+            for (j = 0; j < to->regionCount; j++) {
+                if (to->regions[j] == region) {
+                    bits |= 1 << j;
+                    break;
+                }
+            }
+            if (j == to->regionCount)
+                fn_8007E430(region, self);
+        }
+    }
+    self->regionBits = bits;
+}
+
+int fn_800AFE70(void)
+{
+    int id = lbl_8066B9FC;
+    if (++lbl_8066B9FC == 0)
+        lbl_8066B9FC = 1;
+    return id;
+}
+
+int fn_800AFEC0(void)
+{
+    return lbl_8066B9FC;
+}
+
+void fn_800AFEE8(int id)
+{
+    lbl_8066B9FC = id;
+}
+
+int fn_800AFF10(register Entity *self)
+{
+    Entity *found = fn_800ACFA8(self->handle);
+    fn_801B4B90(lbl_8066B9F8, self->handle);
+    if (found != self) {
+        if (found) {
+        } else {
+        }
+        return 0;
+    }
+    return 1;
+}
+
+char *fn_800AFF88(register Entity *self)
+{
+    if (self->description[0])
+        return self->description;
+    else
+        return self->name;
+}
+
+int fn_800AFFD4(register Entity *self, int arg)
+{
+    if (fn_800B1138(self))
+        return 0;
+    if (fn_800B24AC(self) && fn_80436964()) {
+        PhysEvent ev;
+        ev.type = 9;
+        ev.body = fn_800B24AC(self);
+        ev.handle = fn_800B13D8(self);
+        ev.arg = arg;
+        fn_8006C304(&ev);
+        return 1;
+    }
+    if (!fn_8007F3E0(self))
+        return 0;
+    self->v78();
+    fn_803934E4(self, 1);
+    self->renderFlags |= 0x2;
+    fn_800B07DC(self, 1);
+    self->vA0();
+    if (fn_800B0F0C(self)) {
+        fn_8009AEC8(fn_800B1568(self), 0);
+        fn_8009AF28(fn_800B1568(self));
+    }
+    if (fn_800B24AC(self)) {
+        fn_80066604(self);
+        fn_8006645C(self, 1);
+    }
+    fn_800B1F80(self);
+    fn_800B1C80(self);
+    self->thingFlags |= 0x20000;
+    fn_800691B4(self, 1);
+    return 1;
+}
+
+int fn_800B01C8(register Entity *self, int unused)
+{
+    if (!fn_800B1138(self))
+        return 0;
+    if (!fn_8007F538(self))
+        return 0;
+    self->renderFlags &= ~0x2;
+    fn_800B0738(self);
+    if (fn_800B24AC(self)) {
+        if (fn_800B23BC(self) || fn_800B23EC(self))
+            fn_8006645C(self, 1);
+        else
+            fn_8006645C(self, 0);
+        fn_80066794(self, 1);
+    }
+    if (fn_800B0F0C(self)) {
+        fn_80097CE8(fn_800B1568(self), 4, 1, 30.0f, 0, 7.5f, -1.0f);
+        int r = fn_80097CE8(fn_800B1568(self), 0x147, 0, 30.0f, 0, 7.5f, -1.0f);
+        if (fn_800B0C58(self) && fn_80085954(fn_800B14A0(self)) && r > 0) {
+            fn_800BD3A8(fn_80085954(fn_800B14A0(self)), r);
+            fn_800BD2D0(fn_80085954(fn_800B14A0(self)), r);
+        }
+        fn_8010CDCC(fn_800B1568(self), 0, 0, 0, 0, 0, 0);
+        if (fn_8009AD80(fn_800B1568(self)))
+            fn_80445048(fn_8009AD80(fn_800B1568(self)));
+    }
+    fn_800B1BF0(self);
+    if (fn_800B2114(self))
+        fn_800691B4(self, 2);
+    else
+        fn_80067478(self, self->physModel);
+    if (fn_800B0C58(self)) {
+        fn_80031048(fn_800B14A0(self), 1.0f, 1.0f, 0, 1);
+        if (fn_80085980(fn_800B14A0(self)))
+            fn_80134804(fn_80085980(fn_800B14A0(self)));
+    }
+    self->thingFlags &= ~0x20000;
+    fn_8007F690(self);
+    return 1;
+}
+
+// 0x8048BA44: an inline function's pool no code reads
+__asm__(".section .rodata\n\t.float 1.0\n\t.text");
+
+void fn_800B0504(register Entity *self)
+{
+    if (self->thingFlags & 0x8000000)
+        self->thingFlags |= 0x40;
+}
+
+int fn_800B0540(register Entity *self)
+{
+    if (fn_800B0F0C(self) && fn_8009AE00(fn_800B1568(self)))
+        return 0;
+    if (fn_800B0CC0(self) && fn_800B1D78(self) && !fn_800B0FE8(self) && !fn_800B1048(self) && !fn_800B1F54(self)) {
+        for (Effect *fx = self->effects; fx; fx = fx->next) {
+            if (!fx->v200())
+                return 0;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+void fn_800B0690(register Entity *self, int arg)
+{
+    if (!arg)
+        return;
+    for (Effect *fx = self->effects; fx; fx = fx->next)
+        fx->v130(arg, 0);
+}
+
+void fn_800B0738(register Entity *self)
+{
+    if (!fn_800B24AC(self))
+        return;
+    if (!fn_800B13A8(self))
+        return;
+    if (self->f190)
+        fn_80070074(self->f190);
+    self->thingFlags &= ~0x200;
+    fn_8006BE88(fn_800B24AC(self), 0, 0);
+    fn_800654E4(self);
+}
+
+void fn_800B07DC(register Entity *self, int arg)
+{
+    if (!fn_800B24AC(self))
+        return;
+    if (fn_800B13A8(self))
+        return;
+    self->thingFlags |= 0x200;
+    fn_8006BE88(fn_800B24AC(self), 1, 1);
+    if (arg)
+        fn_80065634(self);
+}
+
+void fn_800B087C(register Entity *self, void *a, int b)
+{
+    if (fn_800B1DB4(self))
+        fn_80076004(self, a, b);
+    fn_8007EE5C(self, a, b);
+}
+
+void fn_800B08E8(register Entity *self, int arg)
+{
+    if (fn_800B10D8(self)) {
+        fn_800AFFD4(self, 1);
+    } else {
+        fn_8006B7DC(arg);
+        fn_800AE398(self, 0, 0);
+    }
+}
+
+void fn_800B0958(register Entity *self, Vector *out)
+{
+    if (fn_800B1288(self) && fn_800B0F0C(self) && fn_8009AD80(fn_800B1568(self))) {
+        fn_801A4AB4(fn_8009AD80(fn_800B1568(self)), 0, out);
+    } else {
+        Vector_Copy(out, fn_800B1724(self));
+        out->z += self->height * 0.5f;
+    }
+}
+
+float fn_800B0A3C(register Entity *self)
+{
+    Vector a;
+    Vector b;
+    if (fn_800B0F0C(self) && fn_8009AD80(fn_800B1568(self)) && fn_801A5104(fn_8009AD80(fn_800B1568(self)), 0x15, 1, &a, 0) && fn_801A5104(fn_8009AD80(fn_800B1568(self)), 0x15, 2, &b, 0))
+        return Vector_Distance(&a, &b) * 0.5f;
+    return fn_800B2670(self);
+}
+
+void fn_800B0B6C(int initialize, int priority)
+{
+    if (priority == 65535) {
+        if (initialize) {
+            List_Init(lbl_805528F0, 0x40, 1.0f);
+        } else {
+            List_Destroy(lbl_805528F0, 2);
+        }
+    }
+}
+
+// 0x8048BA54-0x8048BA68: inline functions' pools no code reads
+__asm__(".section .rodata\n\t.float 1.0\n\t.float 1.0\n\t.float 1.0\n\t.float 0.0\n\t.float 1.0\n\t.text");
+
+int fn_800B0BEC(register Entity *self)
+{
+    return self->kind;
+}
+
+int fn_800B0C1C(register Entity *self)
+{
+    return self->kind == 7;
+}
+
+int fn_800B0C58(register Entity *self)
+{
+    return self->kind == 0 || fn_800B0C1C(self);
+}
+
+int fn_800B0CC0(register Entity *self)
+{
+    return self->kind == 2;
+}
+
+int fn_800B0CFC(register Entity *self)
+{
+    return self->kind == 16 || fn_800B0CC0(self);
+}
+
+int fn_800B0D64(register Entity *self)
+{
+    return self->kind == 3;
+}
+
+int fn_800B0DA0(register Entity *self)
+{
+    return self->kind == 4;
+}
+
+int fn_800B0DDC(register Entity *self)
+{
+    return self->kind == 8;
+}
+
+int fn_800B0E18(register Entity *self)
+{
+    return self->kind == 12;
+}
+
+int fn_800B0E54(register Entity *self)
+{
+    return self->kind == 15 || fn_800B0C58(self) || fn_800B0CC0(self) || fn_800B0DA0(self) || fn_800B0DDC(self) || fn_800B0E18(self);
+}
+
+int fn_800B0F0C(register Entity *self)
+{
+    return self->kind == 14 || fn_800B0E54(self) || fn_800B0D64(self);
+}
+
+int fn_800B0F88(register Entity *self)
+{
+    return self->thingFlags & 0x80;
+}
+
+int fn_800B0FB8(register Entity *self)
+{
+    return self->thingFlags & 0x8;
+}
+
+int fn_800B0FE8(register Entity *self)
+{
+    return self->thingFlags & 0x400;
+}
+
+int fn_800B1018(register Entity *self)
+{
+    return self->thingFlags & 0x2000;
+}
+
+int fn_800B1048(register Entity *self)
+{
+    return self->thingFlags & 0x4000;
+}
+
+int fn_800B1078(register Entity *self)
+{
+    return self->thingFlags & 0x1000000;
+}
+
+int fn_800B10A8(register Entity *self)
+{
+    return self->thingFlags & 0x10000;
+}
+
+int fn_800B10D8(register Entity *self)
+{
+    return self->thingFlags & 0x2000000;
+}
+
+int fn_800B1108(register Entity *self)
+{
+    return self->thingFlags & 0x4000000;
+}
+
+int fn_800B1138(register Entity *self)
+{
+    return self->thingFlags & 0x20000;
+}
+
+int fn_800B1168(register Entity *self)
+{
+    return self->thingFlags & 0x40000;
+}
+
+int fn_800B1198(register Entity *self)
+{
+    return self->thingFlags & 0x80000;
+}
+
+int fn_800B11C8(register Entity *self)
+{
+    return self->thingFlags & 0x800000;
+}
+
+int fn_800B11F8(register Entity *self)
+{
+    return self->thingFlags & 0x40000000;
+}
+
+int fn_800B1228(register Entity *self)
+{
+    return self->thingFlags & 0x400000;
+}
+
+int fn_800B1258(register Entity *self)
+{
+    return self->thingFlags & 0x40;
+}
+
+int fn_800B1288(register Entity *self)
+{
+    return self->renderFlags & 0x4000;
+}
+
+int fn_800B12B8(register Entity *self)
+{
+    return self->renderFlags & 0x2000000;
+}
+
+int fn_800B12E8(register Entity *self)
+{
+    return self->renderFlags & 0x1000000;
+}
+
+int fn_800B1318(register Entity *self)
+{
+    return self->collideType;
+}
+
+int fn_800B1344(register Entity *self)
+{
+    return self->collideType == 8 || self->collideType == 9 || self->collideType == 10 || self->collideType == 11;
+}
+
+int fn_800B13A8(register Entity *self)
+{
+    return self->thingFlags & 0x200;
+}
+
+int fn_800B13D8(register Entity *self)
+{
+    if (self)
+        return self->handle;
+    else
+        return 0;
+}
+
+void fn_800B1418(register Entity *self)
+{
+}
+
+void fn_800B1438(register Entity *self)
+{
+}
+
+void fn_800B1458(register Entity *self)
+{
+}
+
+Prop *fn_800B1478(register Entity *self)
+{
+    return (Prop *)self;
+}
+
+Actor *fn_800B14A0(register Entity *self)
+{
+    return (Actor *)self;
+}
+
+Actor *fn_800B14C8(register Entity *self)
+{
+    return (Actor *)self;
+}
+
+Projectile *fn_800B14F0(register Entity *self)
+{
+    return (Projectile *)self;
+}
+
+void *fn_800B1518(register void *self)
+{
+    return self;
+}
+
+void *fn_800B1540(register void *self)
+{
+    return self;
+}
+
+Model *fn_800B1568(register Entity *self)
+{
+    return (Model *)self;
+}
+
+void *fn_800B1590(register void *self)
+{
+    return self;
+}
+
+Region *fn_800B15B8(register Entity *self)
+{
+    return (Region *)self;
+}
+
+void fn_800B15E0(register Entity *self, register void *mtx)
+{
+    Matrix_Copy(&self->mtx, mtx);
+}
+
+void fn_800B1624(register Entity *self, register void *mtx)
+{
+    Matrix_Copy(mtx, &self->mtx);
+}
+
+void *fn_800B1668(register Entity *self)
+{
+    return &self->mtx;
+}
+
+void fn_800B1694(register Entity *self, register void *mtx)
+{
+    fn_8043432C(&self->mtx, mtx);
+}
+
+void fn_800B16D8(register Entity *self, register Row *out)
+{
+    *out = self->mtx[3];
+}
+
+Vector *fn_800B1724(register Entity *self)
+{
+    return (Vector *)&self->mtx[3];
+}
+
+void *fn_800B1750(register Entity *self)
+{
+    return &self->mtx[1];
+}
+
+void *fn_800B177C(register Entity *self)
+{
+    return &self->mtx[2];
+}
+
+void *fn_800B17A8(register Entity *self)
+{
+    return &self->mtx;
+}
+
+void *fn_800B17D4(register Entity *self)
+{
+    return &self->mtx[3];
+}
+
+void *fn_800B1800(register Entity *self)
+{
+    return &self->mtx[3];
+}
+
+Entity *fn_800B182C(register Entity *self)
+{
+    return self->pendingNext;
+}
+
+char *fn_800B1858(register Entity *self)
+{
+    return self->tuning;
+}
+
+float fn_800B1884(register Entity *self, register int id)
+{
+    if (self->tuning == 0)
+        return 0.0f;
+    return fn_80433D20(self->tuning, id, self->tuningSlot);
+}
+
+int fn_800B18EC(register Entity *self, register int id)
+{
+    if (self->tuning == 0)
+        return 0;
+    return fn_80433D70(self->tuning, id, self->tuningSlot);
+}
+
+void fn_800B1950(register Entity *self, register int slot)
+{
+    self->tuningSlot = slot;
+}
+
+int fn_800B1978(register Entity *self)
+{
+    return self->renderFlags & 0x8;
+}
+
+int fn_800B19A8(register Entity *self)
+{
+    return self->renderFlags & 0x10;
+}
+
+int fn_800B19D8(register Entity *self)
+{
+    return self->renderFlags & 0x2;
+}
+
+int fn_800B1A08(register Entity *self)
+{
+    return self->renderFlags & 0x1000;
+}
+
+int fn_800B1A38(register Entity *self)
+{
+    return self->renderFlags & 0x40;
+}
+
+int fn_800B1A68(register Entity *self)
+{
+    return self->renderFlags & 0x200000;
+}
+
+World *fn_800B1A98(register Entity *self)
+{
+    return self->world;
+}
+
+Entity *fn_800B1AC4(register Entity *self)
+{
+    return self->listNext;
+}
+
+void fn_800B1AF0(register Entity *self, register int list)
+{
+    self->listId = list;
+}
+
+int fn_800B1B18(register Entity *self)
+{
+    return 0;
+}
+
+int fn_800B1B40(register Entity *self)
+{
+    return 0;
+}
+
+void fn_800B1B68(register Entity *self)
+{
+}
+
+float fn_800B1B88(register Entity *self, register int a1, register float f1, register int a2, register int a3)
+{
+    return 3.4028235e38f;
+}
+
+int fn_800B1BC4(register Entity *self)
+{
+    return self->listId;
+}
+
+int fn_800B1BF0(register Entity *self)
+{
+    return fn_800AF774(self, 1);
+}
+
+int fn_800B1C38(register Entity *self)
+{
+    return fn_800AF774(self, 2);
+}
+
+int fn_800B1C80(register Entity *self)
+{
+    return fn_800AF774(self, 3);
+}
+
+Sector *fn_800B1CC8(register Entity *self)
+{
+    return self->sector;
+}
+
+Entity *fn_800B1CF4(register Entity *self)
+{
+    return self->sectorNext;
+}
+
+void fn_800B1D20(register Entity *self)
+{
+    self->moveType = 0;
+}
+
+int fn_800B1D48(register Entity *self)
+{
+    return self->moveType;
+}
+
+int fn_800B1D78(register Entity *self)
+{
+    return self->moveType == 0;
+}
+
+int fn_800B1DB4(register Entity *self)
+{
+    return self->moveType == 2;
+}
+
+int fn_800B1DF0(register Entity *self)
+{
+    return 0;
+}
+
+int fn_800B1E18(register Entity *self, register void *mtx)
+{
+    Matrix_Copy(mtx, &self->mtx);
+    return 1;
+}
+
+void fn_800B1E64(register Entity *self, register Vector *a, register Vector *b)
+{
+    if (a)
+        Vector_Set(a, 0.0f, 255.0f, 0.0f);
+    if (b)
+        Vector_Set(b, 0.0f, 255.0f, 0.0f);
+}
+
+int fn_800B1EEC(register Entity *self)
+{
+    return 0;
+}
+
+void fn_800B1F14(register Entity *self)
+{
+}
+
+void fn_800B1F34(register Entity *self)
+{
+}
+
+int fn_800B1F54(register Entity *self)
+{
+    return self->timer;
+}
+
+void fn_800B1F80(register Entity *self)
+{
+    self->timer = 0;
+}
+
+void fn_800B1FA8(register Entity *self, register int ms)
+{
+    self->timer = Clock_GetGameMs(lbl_80593BE8) + ms;
+    fn_800B1BF0(self);
+}
+
+void fn_800B1FFC(register Entity *self, register int a1, register int a2)
+{
+}
+
+int fn_800B2024(register Entity *self)
+{
+    return self->physFlags & 0x400;
+}
+
+int fn_800B2054(register Entity *self)
+{
+    return self->physFlags & 0x20000;
+}
+
+int fn_800B2084(register Entity *self)
+{
+    return self->physFlags & 0x40000;
+}
+
+int fn_800B20B4(register Entity *self)
+{
+    return self->physFlags & 0x2000000;
+}
+
+int fn_800B20E4(register Entity *self)
+{
+    return self->physFlags & 0x80000000;
+}
+
+int fn_800B2114(register Entity *self)
+{
+    return self->physFlags & 0x40000000;
+}
+
+int fn_800B2144(register Entity *self)
+{
+    return self->physFlags & 0x1;
+}
+
+int fn_800B2174(register Entity *self)
+{
+    return self->physFlags & 0x40;
+}
+
+int fn_800B21A4(register Entity *self)
+{
+    return self->physFlags & 0x10000000;
+}
+
+int fn_800B21D4(register Entity *self)
+{
+    return self->physFlags & 0x20000000;
+}
+
+int fn_800B2204(register Entity *self)
+{
+    return self->physFlags2 & 0x1;
+}
+
+int fn_800B2234(register Entity *self)
+{
+    return self->physFlags2 & 0x2;
+}
+
+int fn_800B2264(register Entity *self)
+{
+    return self->physFlags2 & 0x4;
+}
+
+int fn_800B2294(register Entity *self)
+{
+    return self->physFlags2 & 0x8;
+}
+
+int fn_800B22C4(register Entity *self)
+{
+    return self->physFlags2 & 0x10;
+}
+
+int fn_800B22F4(register Entity *self)
+{
+    return self->physFlags2 & 0x40;
+}
+
+int fn_800B2324(register Entity *self)
+{
+    return self->physFlags2 & 0x80 || fn_800B1228(self);
+}
+
+int fn_800B238C(register Entity *self)
+{
+    return self->physFlags2 & 0x100;
+}
+
+int fn_800B23BC(register Entity *self)
+{
+    return self->physFlags2 & 0x8200;
+}
+
+int fn_800B23EC(register Entity *self)
+{
+    return self->physFlags2 & 0x8000;
+}
+
+int fn_800B241C(register Entity *self)
+{
+    return self->physFlags2 & 0x400;
+}
+
+int fn_800B244C(register Entity *self)
+{
+    return self->physFlags2 & 0x1000;
+}
+
+int fn_800B247C(register Entity *self)
+{
+    return self->physFlags2 & 0x2000;
+}
+
+HavokBody *fn_800B24AC(register Entity *self)
+{
+    return self->body;
+}
+
+float fn_800B24D8(register Entity *self)
+{
+    return self->f184;
+}
+
+void *fn_800B2504(register Entity *self)
+{
+    return fn_800B24AC(self);
+}
+
+void fn_800B2548(register Entity *self, register int on)
+{
+    if (on)
+        self->physFlags2 |= 0x2000;
+    else
+        self->physFlags2 |= 0x2000;
+}
+
+void fn_800B2590(register Entity *self, register int on)
+{
+    if (on)
+        self->physFlags2 |= 0x800;
+    else
+        self->physFlags2 &= ~0x800;
+}
+
+void fn_800B25D8(register Entity *self, register int a1, register int a2)
+{
+}
+
+void fn_800B2600(register Entity *self)
+{
+}
+
+float fn_800B2620(register Entity *self)
+{
+    if (self->height != 0.0f)
+        return self->height;
+    else
+        return self->radius;
+}
+
+inline void sn_label_decl() { clear:; } // the pair on this one only
+
+float fn_800B2670(register Entity *self)
+{
+    return self->radius;
+}
+
+inline int sn_return_decl2(int a) { return a; }
+
+void fn_800B26A4(void)
+{
+    fn_800B0B6C(1, 65535);
+}
+
+void fn_800B26E0(void)
+{
+    fn_800B0B6C(0, 65535);
+}
+
+}
+
+static void (*const sCtorEntry)(void) __attribute__((section(".ctors"))) = fn_800B26A4;
+static void (*const sDtorEntry)(void) __attribute__((section(".dtors"))) = fn_800B26E0;

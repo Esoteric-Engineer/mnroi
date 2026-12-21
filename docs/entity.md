@@ -17,6 +17,7 @@ See also:
 - **Create.** `fn_800AD1FC` and `fn_800AD0DC` spawn an entity at run time. Among their callers are the script commands and the projectile release. They reach `fn_800AD068`, then `fn_800AC114`, `fn_800AC1AC` (finds the template) and the factory `fn_800AE00C(kind)` (section 4.1), and the properties are applied one by one through `fn_800AC37C` ([`characters.md`](characters.md) section 3).
 - **Handles.** `fn_800B13D8(entity)` gives an entity's handle and `fn_800ACFA8(handle)` the entity, or 0 (180 calling functions). Section 4.3.
 - **Remove.** `fn_800AE398(entity, int, int)` (16 calling functions) sets thing flag 0x1000000, which `fn_800B1078` tests, and takes the entity off `lbl_805528F0`; the virtual release `fn_800AE1E8` (slot `+0x10`) does the teardown.
+- **Disable.** `fn_800AFFD4(entity, int)` asks its scripts, then sets render flag 0x2 (hidden, a guess) and thing flag 0x20000 (`fn_800B1138`); `fn_800B01C8` undoes it.
 - **Kind tests.** `fn_800B0C58` actor (191), `fn_800B0CC0` prop (114), `fn_800B0F0C` has a model (80). Section 4.1.
 - **Init.** `fn_800ACA9C` creates the registry, called by `fn_8008A7EC` at startup.
 
@@ -84,7 +85,7 @@ The casts 0x800B1478-0x800B15E0 are identity functions, one per class: `fn_800B1
 | +0x00 | `u8` kind (section 4.1) |
 | +0x01 | `u8` move type, `MOVETYPE` 0-4 |
 | +0x04 | world, 0 while the entity is in none |
-| +0x08 | which of the world's three lists holds it (1-3) |
+| +0x08 | which of the world's three lists holds it: 1 live, 2 props at rest (`fn_800B0540`: static, no timer), 3 disabled (thing flag 0x20000) |
 | +0x0C, +0x10 | next and previous in that list |
 | +0x14 | sector (`SECTORID`) |
 | +0x18, +0x1C | next and previous in the sector's list |
@@ -100,6 +101,7 @@ The casts 0x800B1478-0x800B15E0 are identity functions, one per class: `fn_800B1
 | +0xBC | `char[0x20]` template name, or the scene's name for it |
 | +0xDC | `char[0x20]` `CASTID`, lowercased |
 | +0xFC | `char[0x20]` `DESCRIPTIONID`; `fn_800AFF88` returns it, or the `+0xBC` name when empty |
+| +0x11C | the regions it is in, one bit per entry of its sector's region array; `fn_800AFD00` carries the bits over to a new sector |
 | +0x124, +0x134 | `int[4]` each, -1 at construction |
 | +0x144 | count (unknown); a sensor needs more than 1 |
 | +0x14C | script (`SCRIPT`), started by `fn_800AD9A4` |
@@ -108,7 +110,7 @@ The casts 0x800B1478-0x800B15E0 are identity functions, one per class: `fn_800B1
 | +0x164 | `float` `THING_FARZDIST`, 30 at construction |
 | +0x16C, +0x170 | tuning record and slot ([`characters.md`](characters.md), "Tuning records") |
 | +0x174 | `PHYSMODEL` |
-| +0x178 | physics part, constructor `fn_800634C0`: flags `+0x178` and `+0x17C` (accessors 0x800B2024-0x800B24AC), Havok rigid body `+0x180`, `float` `+0x184` |
+| +0x178 | physics part, constructor `fn_800634C0`: flags `+0x178` and `+0x17C` (accessors 0x800B2024-0x800B24AC), Havok rigid body `+0x180`, `float` `+0x184`, `float` `+0x188` how far the body sits from the position along the matrix's third axis |
 | +0x198 | vptr |
 
 ### 4.3 Handles
@@ -123,6 +125,7 @@ What this range reads of them; `Game/fn_800A4DF8.cpp` fills them in from the sce
 |---|---|
 | World +0x0C, +0x12C | sector count and the sectors, 0x1C0 bytes each |
 | World +0x130, +0x134, +0x138 | heads of the three entity lists |
+| Sector +0x12, +0x58 | `u16` region count and the region entities |
 | Sector +0x16, +0x1C | `u8` portal count and the portals, 0x70 bytes each, the sector on the other side at `+0x8` |
 | Sector +0x24 | head of its entities |
 | Sector +0xD8 | stamp of the last flood that reached it (`lbl_8066B7D0`) |
@@ -154,8 +157,8 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | # | Target | Range | Unit | Next action |
 |---|---|---|---|---|
 | 1 | Identify the front edges | 0x800A90F4-0x800AC7F8 | | Done (section 2); the edge at 0x800A9EE8 is still a guess |
-| 2 | Static initializer, accessors and virtuals | 0x800B0B6C-0x800B271C | `Game/fn_800B0B6C.cpp` | Done |
-| 3 | Entity methods | 0x800AC7F8-0x800B0B6C, 33 open | `Game/fn_800AC7F8.cpp` | Open from 0x800AEB90. At its end, merge row 2's unit in |
+| 2 | Static initializer, accessors and virtuals | 0x800B0B6C-0x800B271C | `Game/fn_800AC7F8.cpp` | Done |
+| 3 | Entity methods | 0x800AC7F8-0x800B0B6C | `Game/fn_800AC7F8.cpp` | Done |
 | 4 | Scene sectors, sensor and portal clippers | 0x800A90F4-0x800AC114, 30 open | `Game/fn_800A90F4.cpp`, `Game/fn_800A9EE8.cpp` (from 0x800A9EE8), `Game/fn_800AA678.cpp` (from 0x800AA678) | Open |
 | 5 | Template to entity | 0x800AC114-0x800AC7F8, 3 open | `Game/fn_800AC114.cpp` | Open. Absorbs `fn_800AC37C` and `fn_800AC750` |
 | 6 | Last tail inline | `fn_80430858`, 0x80430858-0x804308AC | `Game/fn_804306D8.c`, which ends where it starts | Open |
@@ -169,4 +172,3 @@ Out of scope: the derived classes above, the `Game:World` file from 0x800B271C, 
 
 - What are `+0x124`, `+0x134` and `+0x144`?
 - What do the `THINGFLAGS`, `RENDERFLAGS` and physics flag bits mean? The accessors' callers would say.
-- What does each of the world's three lists hold (`fn_800AF774` moves an entity between them)?
