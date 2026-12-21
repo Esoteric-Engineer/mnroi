@@ -228,7 +228,7 @@ void fn_8007BCC8(int h, int on);
 void fn_8007BD7C(int h);
 int fn_8007BEA8(int h);
 void fn_8007BF40(int h, int a, int value, int b);
-float fn_804290F8(void *a, void *b);
+float Vector_Distance(void *a, void *b);
 int fn_80171F8C();
 Scene *fn_80430050(void *p);
 int fn_800B0C58(int node);
@@ -884,7 +884,7 @@ void fn_801E7250(register cRoekelFacility_RockBomb *self, unsigned char kind, fl
         Ref8 p;
         fn_8046B5A8(&p, fn_80080B34());
         fn_80082440(&p, &pos);
-        float dist = fn_804290F8(&pos, &at);
+        float dist = Vector_Distance(&pos, &at);
         if (dist < 5.0) {
             fn_8007C594(&p, 10.0f, 0, 0, 0, 0);
             int actor = fn_8007C034(&p);
@@ -1314,7 +1314,7 @@ void fn_801E90B0(register cRoekelFacility_PlasmaMine *self)
     fn_800838E0(&self->pos);
     fn_80082F30(&self->mine);
     fn_80082440(&self->player, &self->at);
-    float dist = fn_804290F8(&self->pos, &self->at);
+    float dist = Vector_Distance(&self->pos, &self->at);
     if (dist < 8.0)
         fn_8007C594(&self->player, 40.0f, 2, 0, 0, 0);
 }

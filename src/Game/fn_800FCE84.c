@@ -1,6 +1,6 @@
 // Template system init: allocates the "gameTemplate" buffers and loads Misc/Global.not; docs/versus.md section 5, row 11.
 
-extern void *fn_801B4284(int size, const char *tag);
+extern void *Hashtable_Create(int size, const char *tag);
 extern int fn_800FCF50(const char *name);
 extern void *memset(void *p, int c, unsigned n);
 
@@ -16,8 +16,8 @@ extern int lbl_8066BAEC;
 int fn_800FCE84(void)
 {
     lbl_8066BAF4 = 0x12C0;
-    lbl_8066BAF0 = fn_801B4284(0x20, lbl_8048FA08);
-    lbl_8066BAE4 = fn_801B4284(0x200, lbl_8048FA20);
+    lbl_8066BAF0 = Hashtable_Create(0x20, lbl_8048FA08);
+    lbl_8066BAE4 = Hashtable_Create(0x200, lbl_8048FA20);
     if (!lbl_8066BAE4 || !lbl_8066BAF0) {
         return 0;
     }

@@ -51,8 +51,8 @@ float *fn_80438360(void *self, int i);
 float *fn_804352C8(void *self, int i);
 void fn_80438398(void *out, void *v);
 void fn_804418F8(void *out, float w);
-int fn_801B6A44(void *p);
-int fn_801B5D3C(void *p, int a);
+int List_Count(void *p);
+int List_Get(void *p, int a);
 void fn_8043DBC8(void *p, int a);
 
 char *fn_80441334(register Slotted *self, register int i)
@@ -110,12 +110,12 @@ int fn_804415F8(register Rec *self)
 
 int fn_80441628(register char *self)
 {
-    return (unsigned short)fn_801B6A44(self + 0x24);
+    return (unsigned short)List_Count(self + 0x24);
 }
 
 int fn_80441674(register char *self, register int a)
 {
-    return fn_801B5D3C(self + 0x24, a);
+    return List_Get(self + 0x24, a);
 }
 
 int fn_804416C4(register Rec *self)

@@ -1,6 +1,6 @@
 // HandleE's copy constructor (class name is a guess; see fn_8045E6AC.cpp).
 extern "C" char lbl_804F58B8[];
-extern "C" void fn_8042A350(void *impl);
+extern "C" void RefBase_AddRef(void *impl);
 
 class HandleE
 {
@@ -13,6 +13,6 @@ public:
 HandleE::HandleE(register const HandleE &other)
 {
     vptr = lbl_804F58B8;
-    fn_8042A350(other.impl);
+    RefBase_AddRef(other.impl);
     impl = other.impl;
 }

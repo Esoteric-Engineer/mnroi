@@ -57,12 +57,12 @@ public:
     ~Sub24();
 };
 
-// 8-byte element, constructed by fn_80426A2C.
+// 8-byte element, constructed by Vec2_Init.
 class Cell8
 {
 public:
     char b[8];
-    Cell8() __asm__("fn_80426A2C");
+    Cell8() __asm__("Vec2_Init");
 };
 
 class Vector
@@ -177,7 +177,7 @@ void fn_801AF790(void *p);
 void *fn_8042FA34();
 void fn_80430C58(void *p, int id, float f);
 int fn_804329E0(void *p);
-int fn_8042D4CC();
+int LoadScreen_Instance();
 int fn_8042D52C(int v);
 int fn_8005287C();
 void fn_80015DB8(int v);
@@ -214,7 +214,7 @@ void fn_80061A10();
 void fn_800748A4(void *p);
 void fn_80061B44();
 void fn_80219E64();
-void *fn_8042F024(void *g);
+void *Clock_GetGameDeltaMs(void *g);
 void fn_80164608(void *a, void *b);
 void *fn_804325A0(void *g);
 void fn_8002C214(FrameCtx *p);
@@ -244,8 +244,8 @@ extern "C" void fn_8002BD34(register FrameCtx *self, int arg)
     fn_80430C58(fn_8042FA34(), 0x25, 0.0f);
     fn_80430C58(fn_8042FA34(), 0x26, 0.0f);
     if (fn_804329E0(self) != 0 && lbl_8066C7DC == 0) {
-        if (fn_8042D52C(fn_8042D4CC()) != 0 && fn_8005287C() != 0) {
-            fn_80015DB8(fn_8042D4CC());
+        if (fn_8042D52C(LoadScreen_Instance()) != 0 && fn_8005287C() != 0) {
+            fn_80015DB8(LoadScreen_Instance());
         }
     }
     if (lbl_8066B6C0 == 0) {
@@ -310,7 +310,7 @@ extern "C" void fn_8002BD34(register FrameCtx *self, int arg)
                 fn_800951E4(&lbl_80552110);
             }
             Update__8GameFlow(lbl_80552920);
-            if (fn_8042D52C(fn_8042D4CC()) != 0) {
+            if (fn_8042D52C(LoadScreen_Instance()) != 0) {
                 fn_80015894();
             }
             fn_8001854C();
@@ -331,7 +331,7 @@ extern "C" void fn_8002BD34(register FrameCtx *self, int arg)
             fn_80219E64();
         }
     }
-    fn_80164608(lbl_80571E04, fn_8042F024(lbl_80593BE8));
+    fn_80164608(lbl_80571E04, Clock_GetGameDeltaMs(lbl_80593BE8));
     fn_80164608(lbl_80571E54, fn_804325A0(lbl_80593BE8));
     fn_8002C214((FrameCtx *)lbl_8052F060);
     fn_8002E97C(self);
@@ -431,7 +431,7 @@ extern "C" void fn_8002C214(register FrameCtx *self)
         self->f5c = 0;
         break;
     case 10:
-        fn_80015960(fn_8042D4CC(), 3, 0);
+        fn_80015960(LoadScreen_Instance(), 3, 0);
         self->f5c = 0;
         fn_8002C594(self);
         break;

@@ -317,7 +317,7 @@ extern "C" {
 
 int fn_8008582C(Actor *actor);
 int fn_8043B31C(int h);
-void fn_80428EEC(void *p, int id);
+void HandleList_Invoke(void *p, int id);
 
 void fn_80084734(register Actor *self, int i, float v)
 {
@@ -360,7 +360,7 @@ int fn_80084A60(register Actor *self, float v)
         return 1;
     if (self->f324 < v) {
         if (self->f2FC && !fn_8008582C(self))
-            fn_80428EEC(lbl_8057217C, fn_8043B31C(self->f2FC));
+            HandleList_Invoke(lbl_8057217C, fn_8043B31C(self->f2FC));
         return 0;
     }
     self->f324 -= v;
@@ -425,11 +425,11 @@ extern char lbl_80593DF0[];
 
 extern "C" {
 
-void fn_8042DC84(void *dst, void *src);
+void Vector_Copy(void *dst, void *src);
 void fn_80050B04(Actor *self, int a, int b);
 void fn_800981B4(Actor *self);
 void fn_80070870(Actor *self);
-void fn_80429090(SVector *out, void *a, void *b, float t);
+void Vector_AddScaled(SVector *out, void *a, void *b, float t);
 SKind *fn_80435340(int p);
 int fn_8004B2DC(int p, VectorTriple *t, int *key, Placement *out);
 int fn_8004B150(int p, VectorTriple *t, Placement *out);
@@ -467,20 +467,20 @@ int fn_80084E2C(register Actor *self, void *pos, float *out)
     if (!fn_80086E2C(self))
         return 0;
     SVector a;
-    fn_80429090(&a, pos, lbl_80593DE0, 0.05f);
+    Vector_AddScaled(&a, pos, lbl_80593DE0, 0.05f);
     VectorTriple t(&a, lbl_80593DF0, 0.1f);
     Placement p;
     if (fn_80435340(self->f388)->v2() == 0x18) {
         if (fn_8004B2DC(self->f388, &t, &self->f38C, &p)) {
             if (out)
                 *out = fn_80434E0C(&p);
-            fn_8042DC84(self->v3A0, fn_80437168(&p));
+            Vector_Copy(self->v3A0, fn_80437168(&p));
             return 1;
         }
     } else if (fn_8004B150(self->f388, &t, &p)) {
         if (out)
             *out = fn_80434E0C(&p);
-        fn_8042DC84(self->v3A0, fn_80437168(&p));
+        Vector_Copy(self->v3A0, fn_80437168(&p));
         return 1;
     }
     return 0;
@@ -490,7 +490,7 @@ int fn_80084E2C(register Actor *self, void *pos, float *out)
 
 struct SVec4 {
     float v[4];
-    SVec4(float x, float y, float z, float w) __asm__("fn_8042D768");
+    SVec4(float x, float y, float z, float w) __asm__("Float4_Init");
 };
 
 extern "C" {
@@ -503,7 +503,7 @@ int fn_80436900(void *p);
 int fn_80085020(register Actor *self, float s)
 {
     SVector p;
-    fn_8042DC84(&p, fn_800B1724(self));
+    Vector_Copy(&p, fn_800B1724(self));
     p.z += 0.15f;
     SVec4 q(0.001f, 0.001f, -1.0f, 1.0f);
     VectorTriple t(&p, &q, s + 0.15f);
@@ -518,7 +518,7 @@ int fn_80085020(register Actor *self, float s)
 int fn_8008515C(register Actor *self, float f, void *b, float s)
 {
     SVector p;
-    fn_8042DC84(&p, fn_800B1724(self));
+    Vector_Copy(&p, fn_800B1724(self));
     p.z += 0.15f;
     SVec4 q(0.001f, 0.001f, -1.0f, 1.0f);
     VectorTriple t(&p, &q, s + 0.15f);
@@ -540,7 +540,7 @@ int fn_8008529C(register Actor *self)
 int fn_80085300(register Actor *self, void *pos, float f, float s, float *out)
 {
     SVector p;
-    fn_8042DC84(&p, pos);
+    Vector_Copy(&p, pos);
     p.z += 0.15f;
     SVec4 q(0.001f, 0.001f, -1.0f, 1.0f);
     VectorTriple t(&p, &q, s + 0.15f);
@@ -569,7 +569,7 @@ int fn_8008543C(register Actor *self, void *a, void *pos, int flags, float f, vo
 {
     if (fn_80084E2C(self, pos, out) && self->v3A0[2] >= f) {
         if (outPos)
-            fn_8042DC84(outPos, self->v3A0);
+            Vector_Copy(outPos, self->v3A0);
         return 1;
     }
     Placement p;
@@ -580,13 +580,13 @@ int fn_8008543C(register Actor *self, void *a, void *pos, int flags, float f, vo
         self->f388 = fn_80442888(&p);
         self->f390 = fn_800489BC(&p);
         self->f38C = fn_80434E7C(&p);
-        fn_8042DC84(self->v3A0, fn_80437168(&p));
+        Vector_Copy(self->v3A0, fn_80437168(&p));
     } else {
         self->f388 = 0;
     }
     if (hit) {
         if (outPos)
-            fn_8042DC84(outPos, self->v3A0);
+            Vector_Copy(outPos, self->v3A0);
         if (out)
             *out = fn_80434E0C(&p);
     }

@@ -22,20 +22,20 @@ extern char lbl_805720E8[];
 extern GState lbl_80552110;
 
 extern "C" {
-unsigned int fn_8042EFF8(void *g);
+unsigned int Clock_GetGameMs(void *g);
 int fn_800B18EC(void *self, int id);
 int fn_8043B31C(void *p);
-void fn_8042D1E8(void *p, int a, int b);
+void HandleList_Invoke2(void *p, int a, int b);
 int fn_80085D3C(void *actor);
 }
 
 extern "C" void fn_8009E144(register Actor *self)
 {
-    self->f334 = (unsigned int)(fn_8042EFF8(lbl_80593BE8) + fn_800B18EC(self, 0xC3));
+    self->f334 = (unsigned int)(Clock_GetGameMs(lbl_80593BE8) + fn_800B18EC(self, 0xC3));
     self->f338 = lbl_80552110.f768;
     self->flags |= 0x2000;
     if (self->f2FC != 0)
-        fn_8042D1E8(lbl_805720E8, fn_8043B31C(self->f2FC), 1);
+        HandleList_Invoke2(lbl_805720E8, fn_8043B31C(self->f2FC), 1);
     else if (fn_80085D3C(self) != 0)
-        fn_8042D1E8(lbl_805720E8, 1, 1);
+        HandleList_Invoke2(lbl_805720E8, 1, 1);
 }

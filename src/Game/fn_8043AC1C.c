@@ -4,7 +4,7 @@ struct Mat {
 };
 
 extern void fn_8042D7B0(void *self);
-extern void fn_8042E438(void *dst, float *src);
+extern void Matrix_Copy(void *dst, float *src);
 
 void fn_8043AC1C(register float *self, register float *b)
 {
@@ -13,7 +13,7 @@ void fn_8043AC1C(register float *self, register float *b)
 
     fn_8042D7B0(&tmp);
     m = &tmp;
-    fn_8042E438(m, self);
+    Matrix_Copy(m, self);
     self[0] = m->f[0] * b[0] + m->f[4] * b[1] + m->f[8] * b[2] + m->f[12] * b[3];
     self[1] = m->f[1] * b[0] + m->f[5] * b[1] + m->f[9] * b[2] + m->f[13] * b[3];
     self[2] = m->f[2] * b[0] + m->f[6] * b[1] + m->f[10] * b[2] + m->f[14] * b[3];

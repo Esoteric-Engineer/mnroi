@@ -74,9 +74,9 @@ extern char lbl_8064E8A0[];
 
 extern "C" {
 int fn_803CCFD4(Constraint *self);
-float fn_804310C0(Vector *a, Vector *b);
+float Vector_DistanceFast(Vector *a, Vector *b);
 int fn_803CE040(Constraint *self);
-float fn_80426A84(void *p);
+float Clock_GetGameDelta(void *p);
 Actor *fn_800ACFA8(int id);
 int fn_800B0F0C(Actor *actor);
 void *fn_800B1568(Actor *actor);
@@ -97,7 +97,7 @@ void fn_803AC5F8(Constraint *self, void *list);
 int fn_803CE010(Constraint *self);
 void fn_803BEC3C(Constraint *self, void *list, Vector *start, int a);
 int fn_8039A230(Constraint *self, Vector *out, unsigned char kind, unsigned char id);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void fn_803BF1AC(Constraint *self, void *list, Vector *a, Vector *b);
 int fn_8039CED4(Constraint *self);
 float fn_80394C28(Constraint *self);
@@ -112,10 +112,10 @@ int fn_803C0158(Constraint *self, int a);
 void fn_803BF77C(register Constraint *self)
 {
     if (fn_803CCFD4(self)) {
-        self->length = fn_804310C0(&self->pos, &self->end);
+        self->length = Vector_DistanceFast(&self->pos, &self->end);
         self->length = ABS(self->length);
     } else if (fn_803CE040(self) && self->length != 0.0f) {
-        self->length -= fn_80426A84(lbl_80593BE8) * self->rate;
+        self->length -= Clock_GetGameDelta(lbl_80593BE8) * self->rate;
         if (self->length < 0.0f)
             self->length = 0.0f;
     }
@@ -141,7 +141,7 @@ void fn_803BF9D4(register Constraint *self)
     if (!fn_8039D01C(self))
         return;
     fn_8039C2E0(self);
-    float dt = fn_80426A84(lbl_80593BE8);
+    float dt = Clock_GetGameDelta(lbl_80593BE8);
     if (dt == 0.0f)
         return;
     fn_80394088(self, dt);
@@ -167,7 +167,7 @@ void fn_803BF9D4(register Constraint *self)
             Vector a;
             Vector b;
             if (!fn_8039A230(self, &a, self->marker, self->marker_id))
-                fn_8042DC84(&a, &self->pos);
+                Vector_Copy(&a, &self->pos);
             if (fn_8039A230(self, &b, self->endmarker, self->endmarker_id))
                 fn_803BF1AC(self, list, &a, &b);
             else
@@ -185,7 +185,7 @@ void fn_803BFC88(register Constraint *self)
         return;
     if (fn_80394C28(self) == 0.0f)
         return;
-    fn_8042DC84(&self->f290, &self->pos);
+    Vector_Copy(&self->f290, &self->pos);
     fn_803AC7C4(self, lbl_8064E8A0);
     fn_803B5814(self);
     if (self->s74(lbl_8064E8A0))

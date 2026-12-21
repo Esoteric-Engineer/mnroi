@@ -34,7 +34,7 @@ extern const char lbl_804A32EC[];
 extern const char lbl_804A32F8[];
 extern const char lbl_804A3304[];
 
-extern void *fn_801B4284(int capacity, const char *name);
+extern void *Hashtable_Create(int capacity, const char *name);
 extern void fn_8023431C(const char *name, void *(*factory)());
 extern void *fn_8022B520();
 extern void *fn_8022B5E4();
@@ -68,8 +68,8 @@ extern void *fn_80472680();
 
 int fn_8023401C(void)
 {
-    lbl_8066C84C = fn_801B4284(0x53, lbl_804A31F0);
-    lbl_8066C850 = fn_801B4284(0x1F, lbl_804A31F8);
+    lbl_8066C84C = Hashtable_Create(0x53, lbl_804A31F0);
+    lbl_8066C850 = Hashtable_Create(0x1F, lbl_804A31F8);
     fn_8023431C(lbl_804A3204, fn_8022FC30); // default
     fn_8023431C(lbl_804A2B28, fn_802390E4); // envmap
     fn_8023431C(lbl_804A320C, fn_802391A4); // glossenvmap

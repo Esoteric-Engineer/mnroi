@@ -23,7 +23,7 @@ struct Constraint {
 
 extern "C" {
 int fn_803CCFD4(Constraint *self);
-void fn_804304FC(Vector *out, Vector *a, Vector *b, float t);
+void Vector_Lerp(Vector *out, Vector *a, Vector *b, float t);
 int fn_803BAE8C(Constraint *self, Vector *out, float t);
 
 int fn_803BF0D4(register Constraint *self, Vector *out, float t)
@@ -31,12 +31,12 @@ int fn_803BF0D4(register Constraint *self, Vector *out, float t)
     if (!out)
         return 0;
     if (fn_803CCFD4(self)) {
-        fn_804304FC(out, &self->pos, &self->end, t);
+        Vector_Lerp(out, &self->pos, &self->end, t);
         return 1;
     }
     if (self->f174)
         return fn_803BAE8C(self, out, t);
-    fn_804304FC(out, &self->pos, &self->f290, t);
+    Vector_Lerp(out, &self->pos, &self->f290, t);
     return 1;
 }
 }

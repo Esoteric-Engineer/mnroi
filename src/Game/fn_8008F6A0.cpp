@@ -26,7 +26,7 @@ struct MotionSet {
 
 extern "C" {
 void *memcpy(void *dst, const void *src, unsigned n);
-void *fn_801AD324(int size, const char *tag, int line);
+void *Mem_AllocVM(int size, const char *tag, int line);
 void *fn_80198DE4(void *anim, int flags);
 extern Motion lbl_8054FE10[]; // the parse buffer
 extern const char lbl_8048A16C[]; // "Animation:Motions"
@@ -56,7 +56,7 @@ extern "C" int fn_8008F6A0(register MotionSet *set, MotionSet *base)
         }
     }
     if (dst->n) {
-        dst->items = (Motion *)fn_801AD324(dst->n * sizeof(Motion), lbl_8048A16C, 0x17A);
+        dst->items = (Motion *)Mem_AllocVM(dst->n * sizeof(Motion), lbl_8048A16C, 0x17A);
         if (!dst->items)
             goto fail;
         memcpy(dst->items, lbl_8054FE10, dst->n * sizeof(Motion));

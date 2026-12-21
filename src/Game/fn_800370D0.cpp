@@ -10,8 +10,8 @@ extern "C" {
 float fn_80433D20(void *record, int id, int slot);
 float *fn_8042FB28(void *p);
 float fn_8043517C(Obj *self);
-float fn_8042E998(void *timer);
-float fn_801BDB9C(float x);
+float Clock_GetRealDelta(void *timer);
+float Math_WrapAngle180(float x);
 int fn_80037048(Obj *self, unsigned int flags, unsigned int flags2);
 extern void *lbl_8066C6C8; // the GLOBALS record
 extern float lbl_8066D5C0;
@@ -74,10 +74,10 @@ extern "C" void fn_800372A8(register Obj *self, unsigned int flags, unsigned int
             hi = fn_80433D20(lbl_8066C6C8, 0x10, 0) > fn_8043517C(self)
                 ? fn_80433D20(lbl_8066C6C8, 0x10, 0) : fn_8043517C(self);
         }
-        *fn_8042FB28(self->v180) = fn_801BDB9C(
-            *fn_8042FB28(self->v180) + fn_801BDB9C(*fn_8042FB28(self->v80)) >= lo
-                ? (*fn_8042FB28(self->v180) + fn_801BDB9C(*fn_8042FB28(self->v80)) <= hi
-                    ? *fn_8042FB28(self->v180) + fn_801BDB9C(*fn_8042FB28(self->v80)) : hi)
+        *fn_8042FB28(self->v180) = Math_WrapAngle180(
+            *fn_8042FB28(self->v180) + Math_WrapAngle180(*fn_8042FB28(self->v80)) >= lo
+                ? (*fn_8042FB28(self->v180) + Math_WrapAngle180(*fn_8042FB28(self->v80)) <= hi
+                    ? *fn_8042FB28(self->v180) + Math_WrapAngle180(*fn_8042FB28(self->v80)) : hi)
                 : lo);
         fn_800370D0(self, scale, flags);
     } else {
@@ -88,20 +88,20 @@ extern "C" void fn_800372A8(register Obj *self, unsigned int flags, unsigned int
             if (!(flags2 & 0x80000) && !(flags2 & 0x80))
                 return;
             *fn_8042FB28(self->v180) = *fn_8042FB28(self->v180) < fn_8043517C(self)
-                ? (*fn_8042FB28(self->v180) + fn_8042E998(lbl_80593BE8) * 80.0f > fn_8043517C(self)
-                    ? fn_8043517C(self) : *fn_8042FB28(self->v180) + fn_8042E998(lbl_80593BE8) * 80.0f)
-                : (*fn_8042FB28(self->v180) - fn_8042E998(lbl_80593BE8) * 80.0f < fn_8043517C(self)
-                    ? fn_8043517C(self) : *fn_8042FB28(self->v180) - fn_8042E998(lbl_80593BE8) * 80.0f);
+                ? (*fn_8042FB28(self->v180) + Clock_GetRealDelta(lbl_80593BE8) * 80.0f > fn_8043517C(self)
+                    ? fn_8043517C(self) : *fn_8042FB28(self->v180) + Clock_GetRealDelta(lbl_80593BE8) * 80.0f)
+                : (*fn_8042FB28(self->v180) - Clock_GetRealDelta(lbl_80593BE8) * 80.0f < fn_8043517C(self)
+                    ? fn_8043517C(self) : *fn_8042FB28(self->v180) - Clock_GetRealDelta(lbl_80593BE8) * 80.0f);
         } else {
             if (!fn_80037048(self, flags, flags2))
                 return;
             hi = lbl_8066D5C0 + self->f194 + self->f214;
             lo = flags2 & 0x8000 ? fn_80433D20(lbl_8066C6C8, 0x20, 0) : fn_80433D20(lbl_8066C6C8, 0x1F, 0);
             *fn_8042FB28(self->v180) = *fn_8042FB28(self->v180) < hi
-                ? (*fn_8042FB28(self->v180) + fn_8042E998(lbl_80593BE8) * lo > hi
-                    ? hi : *fn_8042FB28(self->v180) + fn_8042E998(lbl_80593BE8) * lo)
-                : (*fn_8042FB28(self->v180) - fn_8042E998(lbl_80593BE8) * lo < hi
-                    ? hi : *fn_8042FB28(self->v180) - fn_8042E998(lbl_80593BE8) * lo);
+                ? (*fn_8042FB28(self->v180) + Clock_GetRealDelta(lbl_80593BE8) * lo > hi
+                    ? hi : *fn_8042FB28(self->v180) + Clock_GetRealDelta(lbl_80593BE8) * lo)
+                : (*fn_8042FB28(self->v180) - Clock_GetRealDelta(lbl_80593BE8) * lo < hi
+                    ? hi : *fn_8042FB28(self->v180) - Clock_GetRealDelta(lbl_80593BE8) * lo);
         }
     }
 }

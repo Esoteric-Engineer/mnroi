@@ -9,13 +9,13 @@ struct Vector
 };
 
 extern "C" {
-int fn_801B6A44(void *list);
-int fn_801B5D3C(void *list, int i);
+int List_Count(void *list);
+int List_Get(void *list, int i);
 void *fn_800ACFA8(int id);
 void __6Vector(Vector *v);
 void *fn_8042E83C(void *p);
 float *fn_8042FB28(void *p);
-void fn_8042DC84(void *dst, void *src);
+void Vector_Copy(void *dst, void *src);
 void *fn_80444984(void *p, int i);
 int fn_80444688(void *p);
 void *AI_GetMover(void *ai);
@@ -99,42 +99,42 @@ extern "C" void AI_SetActionCooldown(register AIAction *self, register int v)
 // lbl_80569890 (docs/ai.md row 10): count and entry of its lists at +0x28, +0x4C, +0x70, +0x94
 extern "C" int AI_GetDefendRegionCount(register char *self)
 {
-    return fn_801B6A44(self + 0x28);
+    return List_Count(self + 0x28);
 }
 
 extern "C" int AI_GetDefendRegion(register char *self, register int i)
 {
-    return fn_801B5D3C(self + 0x28, i);
+    return List_Get(self + 0x28, i);
 }
 
 extern "C" int AI_GetRingOutCount(register char *self)
 {
-    return fn_801B6A44(self + 0x4C);
+    return List_Count(self + 0x4C);
 }
 
 extern "C" int AI_GetRingOut(register char *self, register int i)
 {
-    return fn_801B5D3C(self + 0x4C, i);
+    return List_Get(self + 0x4C, i);
 }
 
 extern "C" int AI_GetRooftopRegionCount(register char *self)
 {
-    return fn_801B6A44(self + 0x70);
+    return List_Count(self + 0x70);
 }
 
 extern "C" int AI_GetRooftopRegion(register char *self, register int i)
 {
-    return fn_801B5D3C(self + 0x70, i);
+    return List_Get(self + 0x70, i);
 }
 
 extern "C" int AI_GetCrystalCount(register char *self)
 {
-    return fn_801B6A44(self + 0x94);
+    return List_Count(self + 0x94);
 }
 
 extern "C" void *AI_GetCrystal(register char *self, register int i)
 {
-    register void *p = fn_800ACFA8(fn_801B5D3C(self + 0x94, i));
+    register void *p = fn_800ACFA8(List_Get(self + 0x94, i));
     return p;
 }
 
@@ -350,7 +350,7 @@ extern "C" void AI_SetMoverWaypoint(register Sub210 *self, register void *v)
     if (v == 0) {
         self->hasDest = 0;
     } else {
-        fn_8042DC84(&self->dest, v);
+        Vector_Copy(&self->dest, v);
         self->hasDest = 1;
     }
 }
@@ -434,7 +434,7 @@ extern "C" int AI_NextPathEntry(register Slots *self)
 
 extern "C" void AI_SetPathGoal(register Slots *self, register void *v, register int a, register int b)
 {
-    fn_8042DC84(&self->v80, v);
+    Vector_Copy(&self->v80, v);
     self->i90 = a;
     self->i98 = b;
     fn_80463470((Sub210 *)AI_GetMover(self->ai), self->i90);
@@ -647,7 +647,7 @@ struct TargetList
 extern "C" void fn_80463EF0(register Sub210 *self, register void *v)
 {
     if (v) {
-        fn_8042DC84(&self->v2E0, v);
+        Vector_Copy(&self->v2E0, v);
     }
 }
 

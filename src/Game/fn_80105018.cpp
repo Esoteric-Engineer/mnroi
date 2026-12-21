@@ -9,7 +9,7 @@ public:
 extern "C" {
 void fn_8012818C();
 void fn_8010FAE8();
-void *fn_80427400();
+void *Loc_Instance();
 int fn_8042D584(void *locale);
 char *strcpy(char *dst, const char *src);
 int sprintf(char *dst, const char *fmt, ...);
@@ -31,7 +31,7 @@ void Global_PlayFEStream(String name)
 
     fn_8012818C();
     fn_8010FAE8();
-    switch (fn_8042D584(fn_80427400())) {
+    switch (fn_8042D584(Loc_Instance())) {
     case 1:
         strcpy(lang, lbl_80490564);
         break;

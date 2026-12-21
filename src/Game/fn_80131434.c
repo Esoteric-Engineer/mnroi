@@ -10,8 +10,8 @@ typedef struct {
 extern State lbl_80552110; // the game-state object G
 extern char lbl_80593BE8[]; // the globals object of Game/fn_80443908.cpp
 
-extern int fn_8042EFF8(void *obj);
-extern int fn_8042F024(void *obj);
+extern int Clock_GetGameMs(void *obj);
+extern int Clock_GetGameDeltaMs(void *obj);
 extern void fn_801AFD14(int total, int *units, unsigned *a, unsigned *b, int *carry);
 
 void fn_80131434(unsigned *a, unsigned *b)
@@ -20,7 +20,7 @@ void fn_80131434(unsigned *a, unsigned *b)
     int carry;
     int total;
 
-    total = lbl_80552110.startTime + lbl_80552110.timeLimit - fn_8042EFF8(lbl_80593BE8) - fn_8042F024(lbl_80593BE8);
+    total = lbl_80552110.startTime + lbl_80552110.timeLimit - Clock_GetGameMs(lbl_80593BE8) - Clock_GetGameDeltaMs(lbl_80593BE8);
     if (total > 0) {
         fn_801AFD14(total, &units, a, b, &carry);
         *a = *a + units * 0x3C;

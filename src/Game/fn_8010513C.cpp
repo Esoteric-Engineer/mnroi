@@ -44,10 +44,10 @@ extern char lbl_80552920[]; // GameFlow instance
 extern "C" {
 void fn_8010FAE8();
 void fn_801281D0();
-void *fn_80427400();
+void *Loc_Instance();
 int fn_8042D584(void *locale);
 void fn_8044D824(void *flow, int on);
-void fn_801AA570(int pad);
+void Pad_SetCurrent(int pad);
 int fn_80433314(Table *table);
 void fn_80131B54(int player, int pad);
 void fn_8012D578(int pad, int ctrl);
@@ -92,7 +92,7 @@ void Global_StopFEStream()
 
 int Locale_GetLanguage()
 {
-    return fn_8042D584(fn_80427400());
+    return fn_8042D584(Loc_Instance());
 }
 
 void Control_EnableBackgroundDraw(int on)
@@ -123,7 +123,7 @@ int Control_GetControllerStatus(int pad)
     }
 
     saved = lbl_8066C63C;
-    fn_801AA570((unsigned short)pad);
+    Pad_SetCurrent((unsigned short)pad);
     if (fn_80433314(lbl_8066C63C)) {
         result = 1;
     }

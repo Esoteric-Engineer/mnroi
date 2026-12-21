@@ -115,7 +115,7 @@ void fn_800528EC();
 void fn_800578E4(char *cut, cCutscenePlay *self, int b, int actor, int flags, int c, int d);
 void fn_80058A98(char *cut);
 void fn_80058A48(char *cut, int i, int b);
-void *fn_80427400();
+void *Loc_Instance();
 int fn_8042D584(void *p);
 void *fn_804326B4(void *list);
 int fn_80433E08(void *p);
@@ -363,16 +363,16 @@ void fn_801F6B30(register cCutscenePlay *self)
         }
         fn_800528EC();
         if (strnicmp(fn_801FA698(self), "nycs_sp2_1", 10) == 0
-            && (fn_8042D584(fn_80427400()) == 1 || fn_8042D584(fn_80427400()) == 4 || fn_8042D584(fn_80427400()) == 2))
+            && (fn_8042D584(Loc_Instance()) == 1 || fn_8042D584(Loc_Instance()) == 4 || fn_8042D584(Loc_Instance()) == 2))
             fn_801F7758(self);
         else
             fn_800578E4(fn_801FA698(self), self, 0, actor, flags, 0, 999);
         fn_80058A98(fn_801FA698(self));
     } else if (fn_801FA770(self) == 2) {
         if (strnicmp(fn_801FA698(self), "mov_2_5", 7) == 0) {
-            if (fn_8042D584(fn_80427400()) == 1)
+            if (fn_8042D584(Loc_Instance()) == 1)
                 fn_800815C0("MOV_2_5_FR", self);
-            else if (fn_8042D584(fn_80427400()) == 4)
+            else if (fn_8042D584(Loc_Instance()) == 4)
                 fn_800815C0("MOV_2_5_IT", self);
             else
                 fn_800815C0("MOV_2_5", self);

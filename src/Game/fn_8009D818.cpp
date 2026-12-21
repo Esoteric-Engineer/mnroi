@@ -89,8 +89,8 @@ extern char lbl_80572154[];
 extern GState lbl_80552110;
 
 extern "C" {
-float fn_80426A84(void *g);
-unsigned int fn_8042EFF8(void *g);
+float Clock_GetGameDelta(void *g);
+unsigned int Clock_GetGameMs(void *g);
 float fn_800B1884(void *e, int id);
 int fn_800B18EC(void *e, int id);
 float fn_80086730(void *a);
@@ -120,7 +120,7 @@ float fn_80086A00(void *a);
 int fn_80086B6C(void *a);
 void fn_8009E09C(void *a);
 int fn_8043B31C(void *p);
-void fn_80428EEC(void *p, int v);
+void HandleList_Invoke(void *p, int v);
 int fn_80085D3C(void *a);
 void *fn_80085AF0(void *a);
 int fn_8043B2C8(void *p);
@@ -129,8 +129,8 @@ void fn_8009E144(void *a);
 
 extern "C" void fn_8009D818(register Actor *self)
 {
-    float dt = fn_80426A84(lbl_80593BE8);
-    unsigned int frame = fn_8042EFF8(lbl_80593BE8);
+    float dt = Clock_GetGameDelta(lbl_80593BE8);
+    unsigned int frame = Clock_GetGameMs(lbl_80593BE8);
     float limit = fn_800B1884(self, 0xDE);
     if (fn_80086730(self) < fn_8008677C(self))
         fn_800849EC(self, fn_80086730(self) + self->f3CC * dt);
@@ -182,9 +182,9 @@ extern "C" void fn_8009D818(register Actor *self)
             } else if ((float)frame > ((float)elapsed + self->f334) - (float)fn_800B18EC(self, 0xC0) * 0.25f) {
                 if (!(self->flags & 0x10000000)) {
                     if (self->f2FC)
-                        fn_80428EEC(lbl_80572154, fn_8043B31C(self->f2FC));
+                        HandleList_Invoke(lbl_80572154, fn_8043B31C(self->f2FC));
                     else if (fn_80085D3C(self))
-                        fn_80428EEC(lbl_80572154, 1);
+                        HandleList_Invoke(lbl_80572154, 1);
                     self->flags |= 0x10000000;
                 }
             }

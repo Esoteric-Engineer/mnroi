@@ -26,8 +26,8 @@ struct Obj {
 extern "C" {
 float fn_80433D20(void *record, int id, int slot);
 float *fn_8042FB28(void *p);
-float fn_8042FE6C(Vector *v);
-void fn_8042FDBC(Vector *out, Vector *v, float f);
+float Vector_Heading(Vector *v);
+void Vector_Scale(Vector *out, Vector *v, float f);
 float fn_804351AC(Obj *self);
 float fn_8043517C(Obj *self);
 int fn_80038A2C(Obj *self, int a, int b);
@@ -45,12 +45,12 @@ extern "C" void fn_80038B70(register Obj *self, int a, int b, int flags)
     if (flags & 0x20000)
         heading = fn_804351AC(self);
     else
-        heading = fn_8042FE6C(&self->vC0) + self->f190;
+        heading = Vector_Heading(&self->vC0) + self->f190;
     if (flags & 0x10000)
         fn_8042FB28(self->v180)[0] = fn_8043517C(self);
     else
         fn_8042FB28(self->v180)[0] = lbl_8066D5C0 + self->f194;
-    fn_8042FDBC(&self->v120, &self->vC0, fn_80433D20(lbl_8066C6C8, 0x18, 0));
+    Vector_Scale(&self->v120, &self->vC0, fn_80433D20(lbl_8066C6C8, 0x18, 0));
     fn_8042FB28(self->v180)[2] = heading;
     if (fn_80038A2C(self, a, b))
         return;

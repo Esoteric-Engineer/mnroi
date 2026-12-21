@@ -21,7 +21,7 @@ void fn_80093F64(void *g);
 int fn_80431DDC(void *g);
 int fn_80432DCC(void *g);
 void fn_80094E04(void *g);
-float fn_80426A84(void *g);
+float Clock_GetGameDelta(void *g);
 void fn_800A6E58(void *scene, float v);
 void fn_80052924();
 void fn_8003E5C4();
@@ -64,8 +64,8 @@ void fn_8005304C(void *obj, int v);
 void fn_80219DA0(int a, int b, int c);
 void fn_80052A6C(void *obj);
 void fn_8042D7B0(void *self);
-void fn_8042E438(void *self, void *v);
-void fn_8042DCC0(void *self);
+void Matrix_Copy(void *self, void *v);
+void Matrix_Identity(void *self);
 char *fn_8043289C(void *g);
 }
 
@@ -220,7 +220,7 @@ extern "C" void fn_8002E6DC(register FrameCtx *self)
     }
     if (((Scene *)fn_80430050(self))->f120) {
         register Scene *scene = (Scene *)fn_80430050(self);
-        fn_800A6E58(scene->f120, fn_80426A84(lbl_80593BE8));
+        fn_800A6E58(scene->f120, Clock_GetGameDelta(lbl_80593BE8));
     }
     fn_80052924();
     fn_8003E5C4();
@@ -388,8 +388,8 @@ extern "C" void fn_8002EE1C(register FrameCtx *self)
         lbl_8066D594 = 1;
     }
     if (fn_80432924(lbl_80552110)) {
-        fn_8042E438(lbl_8052F020, fn_8043289C(lbl_80552110) + 0x360);
+        Matrix_Copy(lbl_8052F020, fn_8043289C(lbl_80552110) + 0x360);
     } else {
-        fn_8042DCC0(lbl_8052F020);
+        Matrix_Identity(lbl_8052F020);
     }
 }

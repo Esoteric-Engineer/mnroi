@@ -5,7 +5,7 @@ class Root
 {
 public:
     int x; // +0x0
-    Root() __asm__("fn_8042A744");
+    Root() __asm__("RefBase_Init");
 };
 
 class BaseE : public Root

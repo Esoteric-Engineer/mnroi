@@ -9,7 +9,7 @@ void fn_80432D50(void *p, float a);
 void fn_80061778();
 int fn_80431E08(void *self);
 void fn_8002CA58(void *self);
-void fn_801B60F4(void *p);
+void List_Clear(void *p);
 void fn_8002C824(void *self);
 void fn_8002CB7C(void *self, const char *a, const char *b, int c, int d);
 }
@@ -45,7 +45,7 @@ extern "C" int fn_8002C690(register FrameCtx *self, const char *name, const char
         fn_8002CA58(self);
     }
     lbl_80552920.SetLoadProgress(0.5f, 1);
-    fn_801B60F4(self->s14);
+    List_Clear(self->s14);
     strncpy(self->name, name, 0x20);
     self->name[0x1F] = 0;
     if (name2) {

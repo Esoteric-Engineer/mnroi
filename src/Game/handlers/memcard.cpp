@@ -66,7 +66,7 @@ char *fn_80172CC4(const struct tm *t); // asctime
 void *Profile_Get();
 MemcardMgr *fn_80122228();
 Unk8011EE90 *fn_8011EE90();
-void *fn_80427400();
+void *Loc_Instance();
 void *fn_8044D354(void *chron);
 char *fn_804426AC(void *rec);
 char *fn_8044E9A8(void *rec);
@@ -317,8 +317,8 @@ AptObject clashMemcard_GetCurrentGame()
     char time[50];
     memset(date, 0, 50);
     memset(time, 0, 50);
-    fn_8012FAA0(fn_80427400(), date, year, month, day);
-    fn_8012FCE4(fn_80427400(), time, hours, minutes, seconds);
+    fn_8012FAA0(Loc_Instance(), date, year, month, day);
+    fn_8012FCE4(Loc_Instance(), time, hours, minutes, seconds);
     game[lbl_804910B0].SetLit50(date);
     game[lbl_804910BC].SetLit50(time);
     game[lbl_804910C8] = fn_804426AC(fn_8044D354(lbl_8054ED80));
@@ -359,23 +359,23 @@ AptObject clashMemcard_GetFileInformation(int slot)
     info[lbl_804910D8] = fn_80124CC8(fn_80122228(), slot);
     if (fn_8012491C(fn_80122228(), slot)) {
         if (fn_801249EC(fn_80122228(), slot)) {
-            fn_8012F154(fn_80427400(), fn_8012F32C(fn_80427400(), lbl_804910F8), lbl_805674F0, 0x200, 0);
+            fn_8012F154(Loc_Instance(), fn_8012F32C(Loc_Instance(), lbl_804910F8), lbl_805674F0, 0x200, 0);
             strncpy(fn_80124C88(fn_80122228(), slot), lbl_805674F0, 50);
             strncpy(fn_80124CC8(fn_80122228(), slot), lbl_805674F0, 50);
             info[lbl_804910C8] = fn_80124C88(fn_80122228(), slot);
             info[lbl_804910D8] = fn_80124CC8(fn_80122228(), slot);
             info[lbl_804910E4] = -2;
         } else {
-            fn_8012FAA0(fn_80427400(), fn_80124B18(fn_80122228(), slot), year, month, day);
-            fn_8012FCE4(fn_80427400(), fn_80124BD0(fn_80122228(), slot), hours, minutes, seconds);
+            fn_8012FAA0(Loc_Instance(), fn_80124B18(fn_80122228(), slot), year, month, day);
+            fn_8012FCE4(Loc_Instance(), fn_80124BD0(fn_80122228(), slot), hours, minutes, seconds);
             info[lbl_804910B0] = fn_80124B18(fn_80122228(), slot);
             info[lbl_804910BC] = fn_80124BD0(fn_80122228(), slot);
-            if (!fn_8012F32C(fn_80427400(), fn_80124C88(fn_80122228(), slot))) {
+            if (!fn_8012F32C(Loc_Instance(), fn_80124C88(fn_80122228(), slot))) {
                 memset(lbl_805674F0, 0, 0x200);
                 strncpy(fn_80124C88(fn_80122228(), slot), lbl_805674F0, 50);
                 strncpy(fn_80124CC8(fn_80122228(), slot), lbl_805674F0, 50);
             } else {
-                fn_8012F154(fn_80427400(), fn_8012F32C(fn_80427400(), fn_80124C88(fn_80122228(), slot)), lbl_805674F0, 0x200, 0);
+                fn_8012F154(Loc_Instance(), fn_8012F32C(Loc_Instance(), fn_80124C88(fn_80122228(), slot)), lbl_805674F0, 0x200, 0);
                 strncpy(fn_80124C88(fn_80122228(), slot), lbl_805674F0, 50);
                 strncpy(fn_80124CC8(fn_80122228(), slot), lbl_805674F0, 50);
             }

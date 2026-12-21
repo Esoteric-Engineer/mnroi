@@ -30,9 +30,9 @@ typedef struct TemplateEntry
 #define SWAP32(x) (((x) >> 24) | (((x) >> 8) & 0xFF00) | (((x) & 0xFF00) << 8) | ((x) << 24))
 
 extern "C" {
-extern int fn_801A8B60(void *dst, int size, int count, void *file);
-extern void *fn_801AD324(int size, const char *tag, int line);
-extern void fn_801ACC44(void *p);
+extern int stdFile_Read(void *dst, int size, int count, void *file);
+extern void *Mem_AllocVM(int size, const char *tag, int line);
+extern void Mem_FreeVM(void *p);
 
 extern char lbl_8048FA4C[]; // "Game:Templates"
 extern int lbl_8066BAE8;
@@ -44,16 +44,16 @@ extern "C" int fn_800FD9A0(TemplateEntry *entry, void *file)
     unsigned int i;
     unsigned int type;
 
-    if (fn_801A8B60(&entry->propCount, 4, 1, file) != 1) {
+    if (stdFile_Read(&entry->propCount, 4, 1, file) != 1) {
         goto err1;
     }
     entry->propCount = SWAP32(entry->propCount);
-    entry->props = (Prop *)fn_801AD324(entry->propCount * 0x24, lbl_8048FA4C, 0x2E3);
+    entry->props = (Prop *)Mem_AllocVM(entry->propCount * 0x24, lbl_8048FA4C, 0x2E3);
     if (!entry->props) {
         goto fail;
     }
     lbl_8066BAE8 += (entry->propCount * 0x24 + 0x1F) & ~0x1F;
-    if (fn_801A8B60(entry->props, 0x24, entry->propCount, file) != (int)entry->propCount) {
+    if (stdFile_Read(entry->props, 0x24, entry->propCount, file) != (int)entry->propCount) {
         goto err1;
     }
 
@@ -80,7 +80,7 @@ err1:
     goto fail;
 fail:
     if (entry->props) {
-        fn_801ACC44(entry->props);
+        Mem_FreeVM(entry->props);
     }
     return 0;
 }

@@ -52,7 +52,7 @@ int fn_80432870(GameState *g);
 Actor *fn_80443D44(GameState *g, int player);
 void fn_80080010();
 void fn_80133658();
-void fn_80428EEC(void *x, int v);
+void HandleList_Invoke(void *x, int v);
 
 void fn_8009717C(register Slot *self)
 {
@@ -76,6 +76,6 @@ void fn_8009717C(register Slot *self)
     self->flags |= 0x10;
     fn_80133658();
     lbl_80552110.phase = 5;
-    fn_80428EEC(lbl_80572030, fn_8043B31C(self));
+    HandleList_Invoke(lbl_80572030, fn_8043B31C(self));
 }
 }

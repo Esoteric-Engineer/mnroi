@@ -142,7 +142,7 @@ void fn_800816A0(int h);
 int fn_80081BD4(int h);
 void fn_8043323C(void *p, int on);
 int fn_8009B04C(int actor);
-float fn_804290F8(void *a, void *b);
+float Vector_Distance(void *a, void *b);
 int fn_80171F8C();
 Act *fn_80085954(int actor);
 int fn_800CDA20(Ent &e);
@@ -677,7 +677,7 @@ void fn_801D38BC(register cDailyBugle_DaredevilBoss *self, unsigned char kind, f
             Vector to;
             fn_80082440(&self->boss, &from);
             fn_80082440(&q, &to);
-            float dist = fn_804290F8(&from, &to);
+            float dist = Vector_Distance(&from, &to);
             if (dist < 10.0f) {
                 if (self->f74 != 2) {
                     fn_8007A4FC(fn_804425F8(&self->boss));

@@ -69,7 +69,7 @@ extern float lbl_8066F4DC;
 extern float lbl_8066F4E0;
 extern char lbl_80594EF0[];
 extern float *fn_8042E7E4(float *scale);
-extern void fn_8042F42C(char *obj, struct Sprite *sprite, int a);
+extern void TexBinder_Bind(char *obj, struct Sprite *sprite, int a);
 extern void GXBegin(int prim, int fmt, int count);
 extern void fn_8010160C(unsigned int a, unsigned int b, unsigned int c, unsigned int d);
 extern void fn_80101590(void);
@@ -86,7 +86,7 @@ int fn_804485AC(register struct SpriteOwner *self, register float x, register fl
     dy = (float)(int)self->sprite->h * ratio * fn_8042E7E4(&lbl_8066F4DC)[1];
     dx = (float)(int)self->sprite->w * ratio * fn_8042E7E4(&lbl_8066F4DC)[0];
     y = y - dy * 0.8f;
-    fn_8042F42C(lbl_80594EF0, self->sprite, 0);
+    TexBinder_Bind(lbl_80594EF0, self->sprite, 0);
     GXBegin(0x80, 2, 4);
     fn_801015B4(x, y, z);
     fn_8010160C(c0, c1, c2, c3);

@@ -39,7 +39,7 @@ extern int lbl_8066B794;
 extern int lbl_8066B7A0;
 
 extern "C" {
-int fn_8042EFF8(void *p);
+int Clock_GetGameMs(void *p);
 void *fn_800ACFA8(int handle);
 int fn_800B0C58(void *actor);
 void fn_800465FC(Rec *rec);
@@ -50,7 +50,7 @@ int fn_80047988(void);
 
 int fn_80046050(Rec *rec)
 {
-    int now = fn_8042EFF8(lbl_80593BE8);
+    int now = Clock_GetGameMs(lbl_80593BE8);
     void *actor = fn_800ACFA8(rec->handle);
     if (!actor) {
         if (rec->flags & 0x40) {

@@ -13,8 +13,8 @@ typedef struct PlaneSet
     Plane *planes;       // +0x20
 } PlaneSet;
 
-extern float fn_8042EBF4(void *a, void *b);
-extern void fn_8042FE08(void *a, void *b, float t);
+extern float Vector_Dot(void *a, void *b);
+extern void Vector_AddScaledTo(void *a, void *b, float t);
 
 int fn_80436BAC(register PlaneSet *self, register void *a, register void *b, register float *t)
 {
@@ -24,14 +24,14 @@ int fn_80436BAC(register PlaneSet *self, register void *a, register void *b, reg
     float s;
     while (i < self->count)
     {
-        da = fn_8042EBF4(&self->planes[i], a) - self->planes[i].d;
-        db = fn_8042EBF4(&self->planes[i], b);
+        da = Vector_Dot(&self->planes[i], a) - self->planes[i].d;
+        db = Vector_Dot(&self->planes[i], b);
         if (da < 0.0f)
         {
             if (db <= 0.0f || *t * db < -da)
                 return 0;
             s = -da / db;
-            fn_8042FE08(a, b, s);
+            Vector_AddScaledTo(a, b, s);
             *t = *t - s;
         }
         else if (db < 0.0f)

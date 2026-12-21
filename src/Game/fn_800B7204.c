@@ -41,7 +41,7 @@ extern int fn_8002B2C4(void *p, unsigned int index, int a);
 extern int SetCommand__8GameFlowi(GameFlow *p, int command);
 extern void OpenScreen__8GameFlowii(GameFlow *p, int screen, int keep);
 extern int Stub6CFC__8GameFlowiPv(GameFlow *p, int index, void *table);
-extern void *fn_801B5D3C(void *p, int index);
+extern void *List_Get(void *p, int index);
 extern void fn_8002A58C(char *p);
 extern void fn_8002A5D8(char *p);
 extern void fn_8002A7D0(char *p);
@@ -57,7 +57,7 @@ extern void fn_8002C690(char *level, char *name, int a, int b);
 extern void fn_8002CB7C(char *level, char *name, int a, int b, int c);
 extern void fn_8008856C(char *table, int index, int a);
 extern void fn_800949FC(char *g, int a);
-extern void fn_801AF754(char *globals);
+extern void Clock_PauseGame(char *globals);
 extern void fn_8002F884(char *level, int a);
 extern void fn_8043323C(char *p, int a);
 extern void BeginLoad__8GameFlow(GameFlow *p);
@@ -73,7 +73,7 @@ extern void fn_804317F4(char *g, int a);
 extern void fn_8043181C(char *g, int a);
 extern void fn_8002A418(void);
 extern void fn_8002A354(void);
-extern int fn_801B6A44(void *p);
+extern int List_Count(void *p);
 extern void fn_8002FA70(char *level);
 extern void fn_804463F8(GameFlow *p);
 extern void fn_80446094(GameFlow *p, int a);
@@ -168,7 +168,7 @@ void fn_800B743C(register GameFlow *this)
     char *p;
 
     this->unk1C4 = this->command - 0x35F;
-    p = fn_801B5D3C(lbl_8066B698, this->unk1C4);
+    p = List_Get(lbl_8066B698, this->unk1C4);
 
     if (lbl_8066B690 == 0) {
         fn_8002A58C(p);
@@ -190,7 +190,7 @@ void fn_800B74C4(register GameFlow *this)
 
 void fn_800B7514(register GameFlow *this)
 {
-    char *p = fn_801B5D3C(lbl_8066B698, this->unk1C4);
+    char *p = List_Get(lbl_8066B698, this->unk1C4);
 
     if (p) {
         fn_8002A7D0(p);
@@ -254,7 +254,7 @@ void fn_800B76C0(register GameFlow *this)
         fn_800949FC(lbl_80552110, 0);
     }
 
-    fn_801AF754(lbl_80593BE8);
+    Clock_PauseGame(lbl_80593BE8);
     fn_8002F884(lbl_8052F060, 5);
     SetCommand__8GameFlowi(this, 0x1B);
     this->unk130 = 0;
@@ -264,7 +264,7 @@ void fn_800B7894(register GameFlow *this)
 {
     fn_8043323C(lbl_80571EA4, 1);
     BeginLoad__8GameFlow(this);
-    fn_801AF754(lbl_80593BE8);
+    Clock_PauseGame(lbl_80593BE8);
     fn_8002F884(lbl_8052F060, 5);
     SetCommand__8GameFlowi(this, 0x40);
     fn_80128C3C("mainBE");
@@ -322,7 +322,7 @@ void fn_800B7AA4(register GameFlow *this)
 
 void fn_800B7B34(register GameFlow *this)
 {
-    fn_801AF754(lbl_80593BE8);
+    Clock_PauseGame(lbl_80593BE8);
     fn_8002F884(lbl_8052F060, 5);
     SetCommand__8GameFlowi(this, 0x40);
     SetCommand__8GameFlowi(this, 0);
@@ -337,7 +337,7 @@ void fn_800B7BD4(register GameFlow *this)
 {
     fn_8002A418();
 
-    if (fn_801B6A44(lbl_8066B698)) {
+    if (List_Count(lbl_8066B698)) {
         OpenScreen__8GameFlowii(this, 0x16, 1);
         SetCommand__8GameFlowi(this, 0);
     } else {
@@ -468,7 +468,7 @@ void fn_800B80E0(register GameFlow *this)
 
 void fn_800B8174(register GameFlow *this, int a)
 {
-    char *p = fn_801B5D3C(lbl_8066B698, this->unk1C4);
+    char *p = List_Get(lbl_8066B698, this->unk1C4);
 
     fn_804463C0(p, a);
     SetCommand__8GameFlowi(this, 0x18);
@@ -485,7 +485,7 @@ void fn_800B8210(register GameFlow *this)
 {
     fn_800B81D0(this);
 
-    if (fn_801B6A44(lbl_8066B698) == 0) {
+    if (List_Count(lbl_8066B698) == 0) {
         SetCommand__8GameFlowi(this, 0x26);
         this->unk1BC = 0x10;
     } else {
@@ -515,7 +515,7 @@ void fn_800B831C(register GameFlow *this)
     if (lbl_8066B694) {
         SetCommand__8GameFlowi(this, 0x25);
     } else if (lbl_8066B690) {
-        if (fn_801B6A44(lbl_8066B698) > 1) {
+        if (List_Count(lbl_8066B698) > 1) {
             OpenScreen__8GameFlowii(this, 0x14, 1);
             SetCommand__8GameFlowi(this, 0);
         } else {
@@ -524,7 +524,7 @@ void fn_800B831C(register GameFlow *this)
 
         this->unk1BC = 0x2C;
     } else {
-        if (fn_801B6A44(lbl_8066B698)) {
+        if (List_Count(lbl_8066B698)) {
             OpenScreen__8GameFlowii(this, 0x14, 1);
             SetCommand__8GameFlowi(this, 0);
         } else {
@@ -540,7 +540,7 @@ void fn_800B8408(register GameFlow *this)
     if (lbl_8066B694) {
         SetCommand__8GameFlowi(this, 0x24);
     } else if (lbl_8066B690) {
-        if (fn_801B6A44(lbl_8066B698) > 1) {
+        if (List_Count(lbl_8066B698) > 1) {
             OpenScreen__8GameFlowii(this, 0x13, 1);
             SetCommand__8GameFlowi(this, 0);
         } else {
@@ -549,7 +549,7 @@ void fn_800B8408(register GameFlow *this)
 
         this->unk1BC = 0x2A;
     } else {
-        if (fn_801B6A44(lbl_8066B698)) {
+        if (List_Count(lbl_8066B698)) {
             OpenScreen__8GameFlowii(this, 0x13, 1);
             SetCommand__8GameFlowi(this, 0);
         } else {

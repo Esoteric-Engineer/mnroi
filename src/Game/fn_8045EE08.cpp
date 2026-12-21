@@ -1,5 +1,5 @@
 // Implementation behind HandleF: base constructor, vptr, key, lookup (as ImplD/ImplE in fn_8045E6AC.cpp). Class names are guesses.
-extern "C" void *fn_8042A400(void *self, void *owner, int key);
+extern "C" void *Handle_MakeKey(void *self, void *owner, int key);
 extern char lbl_804F58D0[];
 
 class BaseF
@@ -19,6 +19,6 @@ public:
 };
 
 ImplF::ImplF(register const void *name)
-    : vptr(lbl_804F58D0), name(*(const int *)name), result(fn_8042A400(this, 0, *(const int *)name))
+    : vptr(lbl_804F58D0), name(*(const int *)name), result(Handle_MakeKey(this, 0, *(const int *)name))
 {
 }

@@ -73,7 +73,7 @@ void fn_8009E09C(Actor *a);
 void fn_80086AAC(Actor *a, float v);
 void fn_8008643C(Actor *a);
 void fn_80031048(Actor *a, float x, float y, int b, int c);
-void fn_80428EEC(void *p, int v);
+void HandleList_Invoke(void *p, int v);
 float fn_80086614(Actor *a);
 float fn_80086640(Actor *a);
 Actor *fn_80085928(Actor *a);
@@ -84,7 +84,7 @@ void fn_800CD5EC(Actor *a, int v);
 void fn_800CC540(Actor *a);
 int fn_800ACD20(Actor *a, int id);
 void *fn_80393D0C(Actor *a, int id, int x, int y);
-int fn_8042EFF8(void *p);
+int Clock_GetGameMs(void *p);
 Actor *fn_800B1AC4(Actor *a);
 int fn_800B0CC0(Actor *a);
 Actor *fn_800B24AC(Actor *a);
@@ -132,7 +132,7 @@ extern "C" void fn_80092550(register GameState *self, int unused)
             fn_8008643C(actor);
             fn_80031048(actor, 1.0f, 1.0f, 0, 1);
             if (self->timerMode == 2 && actor->player->unk80 - actor->player->unk78 == 1)
-                fn_80428EEC(lbl_80571FC4, fn_8043B31C(actor->player));
+                HandleList_Invoke(lbl_80571FC4, fn_8043B31C(actor->player));
         } else {
             t = fn_80086614(actor) / fn_80086640(actor) + 0.2f >= 0.0f
                     ? (fn_80086614(actor) / fn_80086640(actor) + 0.2f <= fn_80086640(actor)
@@ -151,7 +151,7 @@ extern "C" void fn_80092550(register GameState *self, int unused)
             fn_800CC540(p);
         }
         fn_80393D0C(actor, fn_800ACD20(actor, 0xCA), 0xFF, 0xFF);
-        actor->player->unk84 = fn_8042EFF8(lbl_80593BE8) + 1000;
+        actor->player->unk84 = Clock_GetGameMs(lbl_80593BE8) + 1000;
     }
     for (p = frame->list; p != 0; p = actor) {
         actor = fn_800B1AC4(p);
@@ -171,7 +171,7 @@ extern "C" void fn_80092550(register GameState *self, int unused)
     fn_80132D50();
     fn_8007FE68();
     lbl_8066D650->unk28 = -1;
-    fn_80428EEC(lbl_8057200C, 0);
+    HandleList_Invoke(lbl_8057200C, 0);
     lbl_80552110.phase = 4;
     lbl_8066B700 = 0;
 }

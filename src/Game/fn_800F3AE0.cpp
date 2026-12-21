@@ -24,7 +24,7 @@ extern char lbl_80593BE8[];
 
 extern "C" {
 PEnt *Entity_GetActor(void *self);
-unsigned int fn_8042EFF8(void *g);
+unsigned int Clock_GetGameMs(void *g);
 int fn_800B18EC(Ent &actor, int id);
 void fn_80065AF8(Ent &actor, int a, int b);
 void fn_800CD484(void *self, int a);
@@ -36,7 +36,7 @@ void AI_DisableBehavior(void *p, unsigned int bit);
 
 extern "C" int fn_800F3AE0(register Obj *self, int unused)
 {
-    register unsigned int now = fn_8042EFF8(lbl_80593BE8);
+    register unsigned int now = Clock_GetGameMs(lbl_80593BE8);
     self->fD4 = now + fn_800B18EC(*Entity_GetActor(self), 60);
     self->f18 &= 0xFFD7FFFF;
     ((Actor *)Entity_GetActor(self))->f30 &= ~2;

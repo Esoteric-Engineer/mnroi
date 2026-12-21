@@ -7,7 +7,7 @@ extern char lbl_80568DF0[0x10];
 extern "C" int strcmp(const char *a, const char *b);
 extern "C" char *strcpy(char *dst, const char *src);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
-extern "C" char *fn_801A7C30(void);
+extern "C" char *stdFile_GetRoot(void);
 extern "C" int fn_801B0C90(char *a, int b, const class Attr &c);
 extern "C" void fn_801B0E50(char *, int, int);
 extern "C" int fn_802421AC(char *path, int a, long long *b, long long *c);
@@ -93,8 +93,8 @@ extern "C" void fn_8045777C(register RecArr *self, register char *name, register
             lbl_8066C660 = flag == 0;
             lbl_8066BD80 = 0;
             lbl_8066BD7C = (int)((char *)&self->recs[j] + 0xC);
-            sprintf(path, lbl_804975D8, fn_801A7C30(), name);
-            sprintf(full, lbl_804975E8, fn_801A7C30(), name);
+            sprintf(path, lbl_804975D8, stdFile_GetRoot(), name);
+            sprintf(full, lbl_804975E8, stdFile_GetRoot(), name);
             if (fn_802421AC(full, 0, &sizeA, &sizeB) != 0) {
                 sprintf(alt, lbl_804975F8, name);
                 fn_8011931C(alt, full);

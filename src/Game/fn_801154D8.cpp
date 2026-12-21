@@ -11,7 +11,7 @@ extern int lbl_8066B63C;
 extern int lbl_8066BD04;
 
 extern "C" {
-unsigned int fn_801B4938(void *registry, unsigned int key);
+unsigned int Hashtable_FindInt(void *registry, unsigned int key);
 
 int fn_801154D8(int bank, int event)
 {
@@ -23,9 +23,9 @@ int fn_801154D8(int bank, int event)
     if (lbl_8066BD04 == 0) {
         return 0;
     }
-    found = fn_801B4938(lbl_80568DB0.fallback, (bank << 9) | event);
+    found = Hashtable_FindInt(lbl_80568DB0.fallback, (bank << 9) | event);
     if (found == 0) {
-        found = fn_801B4938(lbl_80568DB0.fallback, event | 0xFA000);
+        found = Hashtable_FindInt(lbl_80568DB0.fallback, event | 0xFA000);
     }
     return found != 0 ? 1 : 0;
 }

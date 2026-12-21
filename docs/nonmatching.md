@@ -2,7 +2,7 @@
 
 Functions claimed as `NonMatching`, with what has already been tried. Don't re-guess these. When a unit flips to `Matching`, delete its entry and move any general lesson to [`matching_notes.md`](matching_notes.md).
 
-No registered unit is `NonMatching`. One compiler behaviour used to park whole files:
+No registered unit is `NonMatching`. One compiler behaviour used to park whole files, then the functions that stop a unit:
 
 ## The C++ function-end branch pair
 
@@ -17,3 +17,7 @@ original's flag was already set there (`Game/fn_80087040.cpp`, `Game/handlers/ch
 and the ordering rules, and `python3 tools/pair_map.py <address>` says which state a function was in. There
 is no build-side workaround: the build used to have a per-unit `strip_fn_end_pair` that deleted the pair from
 the assembly, and it was removed because it can't model a file where a `switch` brings the pair back.
+
+## Unclaimed functions
+
+None at the moment. A function that stops a unit, with what has been tried on it, goes here.

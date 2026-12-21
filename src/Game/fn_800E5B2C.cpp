@@ -88,7 +88,7 @@ extern "C" {
 PEnt *Entity_GetActor(void *self);
 Target *Entity_GetActorT(void *self) __asm__("Entity_GetActor");
 void *fn_800B1724(Ent &actor);
-float fn_804290F8(void *a, void *b);
+float Vector_Distance(void *a, void *b);
 int fn_800CC60C(void *self);
 void *fn_80085980(void *actor);
 int AI_IsBehaviorEnabled(void *o, unsigned int bit);
@@ -114,7 +114,7 @@ void fn_803A0588(char *tbl, int a, int b, void *n1, void *n2, int d, void *e, un
 
 extern "C" int fn_800E5B2C(register Obj *self, Ent *other, int d, void *e, float f, int u1, int u2)
 {
-    int near = fn_804290F8(fn_800B1724(*other), fn_800B1724(*Entity_GetActor(self))) < 2.0f;
+    int near = Vector_Distance(fn_800B1724(*other), fn_800B1724(*Entity_GetActor(self))) < 2.0f;
     if ((fn_800CC60C(self) && AI_IsBehaviorEnabled(fn_80085980(Entity_GetActor(self)), 7) && near && fn_800CCF60(self))
         || fn_800CC6DC(self) == 0x22) {
         Ent *x = other;

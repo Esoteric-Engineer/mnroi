@@ -14,7 +14,7 @@ class Vec2
 public:
     float x; // +0x0
     float y; // +0x4
-    Vec2() __asm__("fn_80426A2C");
+    Vec2() __asm__("Vec2_Init");
 };
 
 class Text
@@ -23,7 +23,7 @@ public:
     char pad[0x80];
     void fn_800FE5A0(int n) __asm__("fn_800FE5A0");
     void fn_80100CAC(const char *s) __asm__("fn_80100CAC");
-    int fn_80426E88(int font) __asm__("fn_80426E88");
+    int Text_SetFont(int font) __asm__("Text_SetFont");
     void fn_80101188(float h) __asm__("fn_80101188");
     unsigned int fn_80100514(float s) __asm__("fn_80100514");
     unsigned int fn_8010065C() __asm__("fn_8010065C");
@@ -132,7 +132,7 @@ void fn_80017F34(void *res);
 int fn_8013086C();
 int fn_801308C0();
 void fn_80004FA8(Hud *self);
-int fn_80427400();
+int Loc_Instance();
 const char *fn_8012EB48(int lang);
 int sprintf(char *buf, const char *fmt, ...);
 int strcmp(const char *a, const char *b);
@@ -143,7 +143,7 @@ void fn_8000DF18(void *obj, void *res);
 void fn_800059A8(Hud *self, const char *name, Image *image);
 void fn_8000E298(void *obj, Image *images);
 char *fn_80131060(int player);
-void fn_801B738C(char *name);
+void Str_ToLower(char *name);
 void fn_8001384C(void *obj, void *res);
 Vec2 fn_8000C274(void *res, const char *name, int a, int b, int c);
 int fn_800FE284(int index);
@@ -221,7 +221,7 @@ extern "C" int fn_8000394C(register Hud *self)
     memset(self->overlays, 0, sizeof(self->overlays));
     fn_80004FA8(self);
 
-    lang = fn_80427400();
+    lang = Loc_Instance();
     suffix = (char *)fn_8012EB48(lang);
     sprintf(buf, "hud%s.2", suffix);
     lbl_8066C660 = 0;
@@ -249,10 +249,10 @@ extern "C" int fn_8000394C(register Hud *self)
                 sprintf(buf, "tex_%s_%d", lbl_804BF980[j], p / 2 + 1);
             } else if (!strcmp(lbl_804BF980[j], "portrait")) {
                 sprintf(buf, "%s", fn_80131060(p));
-                fn_801B738C(buf);
+                Str_ToLower(buf);
             } else if (!strcmp(lbl_804BF980[j], "portraitRage")) {
                 sprintf(buf, "%s_rage", fn_80131060(p));
-                fn_801B738C(buf);
+                Str_ToLower(buf);
             } else {
                 sprintf(buf, "tex_%s", lbl_804BF980[j]);
             }
@@ -281,9 +281,9 @@ extern "C" int fn_8000394C(register Hud *self)
     self->timeMin.fn_80100CAC("44");
     self->timeSec.fn_80100CAC("44");
     self->timeColon.fn_80100CAC(":");
-    self->timeMin.fn_80426E88(fn_800FE284(1));
-    self->timeSec.fn_80426E88(fn_800FE284(1));
-    self->timeColon.fn_80426E88(fn_800FE284(1));
+    self->timeMin.Text_SetFont(fn_800FE284(1));
+    self->timeSec.Text_SetFont(fn_800FE284(1));
+    self->timeColon.Text_SetFont(fn_800FE284(1));
     self->timeMin.fn_80101188(lbl_8066FB74);
     self->timeSec.fn_80101188(lbl_8066FB75);
     self->timeColon.fn_80101188(lbl_8066FB75);
@@ -306,7 +306,7 @@ extern "C" int fn_8000394C(register Hud *self)
     int n;
     for (n = 0; n <= 2; n++) {
         self->texts[n].fn_800FE5A0(3);
-        self->texts[n].fn_80426E88(fn_800FE284(1));
+        self->texts[n].Text_SetFont(fn_800FE284(1));
         self->texts[n].fn_80101188(lbl_8066FB77);
         self->texts[n].fn_8042714C(0.01f);
         self->texts[n].fn_80100CAC("00");

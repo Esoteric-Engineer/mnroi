@@ -3,7 +3,7 @@
 void fn_8023EC38(void);
 void fn_8023D994(int v);
 void fn_8023DBE4(void);
-void fn_801ABA48(void);
+void Mem_Init(void);
 void fn_801A9564(int v);
 int fn_801AD68C(void);
 void fn_801AD6F0(int v);
@@ -11,14 +11,14 @@ void fn_801A7BF8(void);
 void fn_801B6D70(void);
 int fn_8002A100(void);
 int fn_8019FCFC(int v);
-void fn_801A7DF0(int v);
+void stdFile_Init(int v);
 void fn_80432BC4(void);
 void fn_80432C3C(void);
 void fn_80432B4C(void);
-int fn_80427400(void);
+int Loc_Instance(void);
 int fn_8002EF98(void);
 void fn_8012ED58(int p, int lang);
-void *fn_8042D4CC(void);
+void *LoadScreen_Instance(void);
 void fn_80015960(void *p, int a, int b);
 void fn_80101A78(void);
 void fn_800B5594(void *flow, int v);
@@ -75,7 +75,7 @@ int fn_8002F070(register void *self)
     fn_8023EC38();
     fn_8023D994(100);
     fn_8023DBE4();
-    fn_801ABA48();
+    Mem_Init();
     lbl_8066C600 = 1;
     fn_801A9564(0x200000);
     fn_801AD6F0(fn_801AD68C());
@@ -87,13 +87,13 @@ int fn_8002F070(register void *self)
     }
     if (fn_8019FCFC(0) == 0) {
     }
-    fn_801A7DF0(0);
+    stdFile_Init(0);
     fn_80432BC4();
     fn_80432C3C();
     fn_80432B4C();
-    p = fn_80427400();
+    p = Loc_Instance();
     fn_8012ED58(p, fn_8002EF98());
-    fn_80015960(fn_8042D4CC(), 2, 0);
+    fn_80015960(LoadScreen_Instance(), 2, 0);
     fn_80101A78();
     fn_800B5594(lbl_80552920, lbl_8066B668 == 0);
     fn_80219CD8();
@@ -137,7 +137,7 @@ int fn_8002F070(register void *self)
     fn_801A9564(0);
     lbl_8066C600 = 0;
     fn_80118FF8();
-    lbl_8066B6C4 = fn_80427400();
+    lbl_8066B6C4 = Loc_Instance();
     lbl_8066B6C8 = Profile_Get();
     lbl_8066B6CC = fn_80122228();
     return 1;

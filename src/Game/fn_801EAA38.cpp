@@ -271,7 +271,7 @@ unsigned int fn_801F3D74(cSpawnPeon *self);
 int fn_801F440C(cSpawnPeon *self);
 int fn_80081E6C(void *ev);
 int fn_8046C8FC(void *ev);
-float fn_804290F8(Vector *a, Vector *b);
+float Vector_Distance(Vector *a, Vector *b);
 void fn_8007AC68(int h, int target, int c);
 int Script_LinkEntity(cScript *script, int handle, int value);
 void fn_8007A958(int h, int target);
@@ -971,7 +971,7 @@ void fn_801EC6D4(register cSpawnPeon *self, unsigned char kind, float a, float b
             fn_8046B6C8(ev, fn_801F3F34(self));
             Vector p;
             if (fn_80081E6C(ev) && !fn_8046C8FC(ev) && fn_80082440(ev, &p)) {
-                float dist = fn_804290F8(&self->pos, &p);
+                float dist = Vector_Distance(&self->pos, &p);
                 if (dist < 2.5f)
                     fn_8007AC68(fn_804425F8(&self->unk40), fn_804425F8(ev), 0);
             }
@@ -1010,7 +1010,7 @@ float fn_801ECD2C(register cSpawnPeon *self, int h, int word, int value) // slot
         fn_80082440(target, &to);
         char ev[8];
         fn_8046B638(ev, h);
-        if (fn_804290F8(&to, &at) <= 8.0f || (fn_800809CC(ev) && fn_800861EC(fn_800809CC(ev))))
+        if (Vector_Distance(&to, &at) <= 8.0f || (fn_800809CC(ev) && fn_800861EC(fn_800809CC(ev))))
             fn_8007A958(fn_804425F8(&self->unk40), fn_804425F8(target));
     } else if (fn_801F440C(self)) {
         fn_801EDEB8(self, fn_804425F8(&self->unk40));
@@ -1834,7 +1834,7 @@ void fn_801F1A44(register cAIRangedAttacker *self, unsigned char kind, float a, 
         fn_8046B638(ev, fn_80080B34());
         fn_80082440(&self->actor, &at);
         fn_80082440(ev, &to);
-        float dist = fn_804290F8(&to, &at);
+        float dist = Vector_Distance(&to, &at);
         if (ABS(dist) <= 5.0f) {
             fn_8007D8B0(self);
             if (fn_8007C034(&self->actor))

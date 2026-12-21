@@ -8,8 +8,8 @@ typedef struct MotionSet
 } MotionSet;
 
 extern void *lbl_8066B8F4; // the motion-set registry
-extern void *fn_801B48AC(void *registry, char *name);
-extern void fn_801B4628(void *registry, void *key, void *value);
+extern void *Hashtable_Find(void *registry, char *name);
+extern void Hashtable_Add(void *registry, void *key, void *value);
 extern void fn_80443908(MotionSet *set);
 extern void fn_80091028(MotionSet *set);
 extern MotionSet *fn_8008FF48(char *name, int a, int b);
@@ -31,7 +31,7 @@ int fn_8008F3B8(const char *name)
 
 MotionSet *fn_8008F470(char *name, int a, int b)
 {
-    MotionSet *set = fn_801B48AC(lbl_8066B8F4, name);
+    MotionSet *set = Hashtable_Find(lbl_8066B8F4, name);
 
     if (set) {
         fn_80443908(set);
@@ -42,6 +42,6 @@ MotionSet *fn_8008F470(char *name, int a, int b)
     if (!set)
         return 0;
     set->refs = 1;
-    fn_801B4628(lbl_8066B8F4, set->name, set);
+    Hashtable_Add(lbl_8066B8F4, set->name, set);
     return set;
 }

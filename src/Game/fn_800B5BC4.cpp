@@ -88,7 +88,7 @@ extern void fn_80446094(GameFlow *p, int a);
 extern int fn_80431DDC(GameFlow *p);
 extern int fn_80431E08(char *level);
 extern int fn_80196BF0(void *p);
-extern float fn_8042E998(char *globals);
+extern float Clock_GetRealDelta(char *globals);
 extern void *fn_80432BC4(void);
 extern int fn_804460BC(void *p);
 extern int fn_8016732C(void *p);
@@ -100,15 +100,15 @@ extern void fn_800B47C0(GameFlow *p);
 extern int sprintf(char *dst, const char *fmt, ...);
 extern unsigned int fn_804324EC(char *globals);
 extern int fn_800FE284(int index);
-extern int fn_80426E88(void *text, int font);
+extern int Text_SetFont(void *text, int font);
 extern void fn_80101188(void *text, float height);
 extern void fn_80100C08(void *text, int a);
 extern int fn_800B92DC(void **text, const char *s, float x, float y);
 
-extern void fn_801AA368(void);
+extern void Pad_Reset(void);
 extern void fn_8044606C(GameFlow *p);
 extern void fn_804325CC(char *globals);
-extern void fn_801AF754(char *globals);
+extern void Clock_PauseGame(char *globals);
 extern int fn_80432D74(GameFlow *p);
 extern void fn_8002F884(char *level, int a);
 extern void fn_8012D400(int a);
@@ -478,7 +478,7 @@ void GameFlow::Update()
     }
 
     fn_80196BF0(unk138);
-    dt = fn_8042E998(lbl_80593BE8);
+    dt = Clock_GetRealDelta(lbl_80593BE8);
 
     if ((flags1C & 1) && fn_804460BC(fn_80432BC4()) == 0) {
         if (unk134 != 0) {
@@ -511,7 +511,7 @@ void GameFlow::DrawFrameRate()
     frameTime = fn_804324EC(lbl_80593BE8) * 0.001f;
     fps = 1.0f / frameTime;
 
-    oldFont = fn_80426E88(lbl_8066D6DC, fn_800FE284(5));
+    oldFont = Text_SetFont(lbl_8066D6DC, fn_800FE284(5));
     if (unk1E0 == 1) {
         fn_80101188(lbl_8066D6DC, 32.0f);
     } else {
@@ -520,7 +520,7 @@ void GameFlow::DrawFrameRate()
     fn_80100C08(lbl_8066D6DC, 0);
     sprintf(text, "%.0f", fps);
     fn_800B92DC(&lbl_8066D6DC, text, 555.0f, 30.0f);
-    fn_80426E88(lbl_8066D6DC, oldFont);
+    Text_SetFont(lbl_8066D6DC, oldFont);
 }
 
 // The loader calls this with a fraction in [0,1]; the drawing itself is stripped in the release.
@@ -539,7 +539,7 @@ void GameFlow::DrawLoadProgress(int a, int b)
 void GameFlow::BeginLoad()
 {
     flags1C = 3;
-    fn_801AA368();
+    Pad_Reset();
 }
 
 void GameFlow::EndLoad()
@@ -567,7 +567,7 @@ void GameFlow::OpenScreen(int screen, int keep)
 void GameFlow::LoadLevel(char *name)
 {
     BeginLoad();
-    fn_801AF754(lbl_80593BE8);
+    Clock_PauseGame(lbl_80593BE8);
     fn_8002F884(lbl_8052F060, 5);
     if (name != 0) {
         strcpy(levelName, name);
@@ -580,7 +580,7 @@ void GameFlow::LoadLevel(char *name)
 void GameFlow::LoadFrontend()
 {
     BeginLoad();
-    fn_801AF754(lbl_80593BE8);
+    Clock_PauseGame(lbl_80593BE8);
     fn_8002F884(lbl_8052F060, 5);
     SetCommand(8);
     fn_8012D400(0);

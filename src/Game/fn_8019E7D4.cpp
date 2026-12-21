@@ -33,20 +33,20 @@ extern "C" {
 int sprintf(char *dst, const char *fmt, ...);
 char *strncpy(char *dst, const char *src, unsigned long n);
 int stricmp(const char *a, const char *b);
-void fn_801B4094(char *path, const char *ext);
+void Path_SetExt(char *path, const char *ext);
 void fn_801B40EC(char *path);
 int fn_80465B28(NgbSlot *slot);
 int fn_8019EBF8(const char *name, unsigned char slot);
 void fn_8019EE28(unsigned char slot);
-void fn_801B4628(void *registry, void *key, void *value);
+void Hashtable_Add(void *registry, void *key, void *value);
 extern void *lbl_8066C584;
 unsigned fn_801A8D40(const char *path);
 void fn_801AD19C(void *heap);
 void fn_801AD1C4(void);
-char *fn_801AD37C(unsigned size, const char *file, int line, int align);
-void *fn_801A89C0(char *path, unsigned *size, const char *tag, int a, int b);
+char *Mem_AllocVMAligned(unsigned size, const char *file, int line, int align);
+void *stdFile_Load(char *path, unsigned *size, const char *tag, int a, int b);
 void fn_801ACBC4(void *dst, void *src, unsigned size);
-void fn_801ACC0C(void *p);
+void Mem_Free(void *p);
 extern const char lbl_8049D304[];
 extern const char lbl_8049D310[];
 extern const char lbl_8049D314[];
@@ -69,7 +69,7 @@ extern "C" NgbAnim *fn_8019E7D4(char **cursor)
 
     anim = (NgbAnim *)*cursor;
     *cursor += sizeof(NgbAnim);
-    fn_801B4628(lbl_8066C584, anim, anim);
+    Hashtable_Add(lbl_8066C584, anim, anim);
     if (anim->trackCount) {
         anim->tracks = (NgbTrack *)*cursor;
         *cursor += anim->trackCount * sizeof(NgbTrack);
@@ -102,7 +102,7 @@ extern "C" NgbAnim *fn_8019E7D4(char **cursor)
 extern "C" void fn_8019E9DC(const char *name, char *path)
 {
     sprintf(path, lbl_8049D304, name);
-    fn_801B4094(path, lbl_8049D310);
+    Path_SetExt(path, lbl_8049D310);
 }
 
 extern "C" int fn_8019EA38(const char *name, int variant)
@@ -164,12 +164,12 @@ extern "C" int fn_8019EBF8(const char *name, unsigned char slot)
         return 0;
     }
     fn_801AD19C(lbl_8066C578);
-    s->data = fn_801AD37C(s->size, lbl_8049D31C, 0xA15, 0x10);
+    s->data = Mem_AllocVMAligned(s->size, lbl_8049D31C, 0xA15, 0x10);
     fn_801AD1C4();
     fileSize = 0;
-    file = fn_801A89C0(path, &fileSize, lbl_8049D330, 2, 0x20);
+    file = stdFile_Load(path, &fileSize, lbl_8049D330, 2, 0x20);
     fn_801ACBC4(s->data, file, s->size);
-    fn_801ACC0C(file);
+    Mem_Free(file);
     lbl_8066C660 = 0;
     if (s->size != 0) {
         i = 0;

@@ -25,7 +25,7 @@ extern "C" {
 void fn_80216E48(int on);
 int fn_80130718();
 void fn_8043323C(void *p, int on);
-void fn_80428EEC(void *p, int handle);
+void HandleList_Invoke(void *p, int handle);
 Ent *fn_800ACFA8(int handle);
 int fn_80095608(Ent *e);
 int fn_80426AB0(void *g);
@@ -63,13 +63,13 @@ void fn_801F63F8(register cCameraEvent *self, float a, unsigned int event, int c
         if (fn_80130718())
             fn_8043323C(lbl_80572278, 1);
         else
-            fn_80428EEC(lbl_80571F34, self->handle);
+            HandleList_Invoke(lbl_80571F34, self->handle);
         break;
     case 0x14D:
         if (fn_80130718())
             fn_8043323C(lbl_80572278, 0);
         else
-            fn_80428EEC(lbl_80571F34, self->handle);
+            HandleList_Invoke(lbl_80571F34, self->handle);
         break;
     case 0x63: {
         Ent &e = *fn_800ACFA8(self->handle);

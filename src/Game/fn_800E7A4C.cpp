@@ -53,7 +53,7 @@ PEnt *Entity_GetActor(void *self);
 void *fn_80085AF0(void *p);
 int fn_8043B2C8(void *p);
 int fn_80442624(void *slot);
-void fn_801AA414(int id, float a, float b, int c, int d);
+void Pad_Rumble(int id, float a, float b, int c, int d);
 PEnt *fn_80085954(void *p);
 void *fn_800CD9B0(Ent &e);
 int fn_800B0F0C(void *c);
@@ -86,7 +86,7 @@ int fn_800E6094(void *self, void *other);
 void fn_803A0588(char *tbl, int a, int b, void *n1, void *n2, void *d, void *e, unsigned char fl);
 void fn_80066DC4(void *a, Vector *v, int b, int c, int d);
 void fn_80066F74(void *a, Vector *v, int b);
-void fn_8042D80C(Vector *v, void *e);
+void Vector_Negate(Vector *v, void *e);
 void fn_800A140C(void *a, void *b, void *c, Vector *d, float f);
 int fn_80086344(void *actor);
 char *fn_8009AF80(Ent &actor);
@@ -103,9 +103,9 @@ extern "C" void fn_800E7A4C(register Self *self, void *a, void *b, void *c, void
         float t = (self->f10 & 0x80) ? 0.5f : 0.3f;
         int n = 50;
         if (h == 1)
-            fn_801AA414(fn_80442624(fn_80085AF0(self->fE4)), 0.0f, t, n, 2);
+            Pad_Rumble(fn_80442624(fn_80085AF0(self->fE4)), 0.0f, t, n, 2);
         else
-            fn_801AA414(fn_80442624(fn_80085AF0(self->fE4)), t, 0.0f, n, 2);
+            Pad_Rumble(fn_80442624(fn_80085AF0(self->fE4)), t, 0.0f, n, 2);
     }
     if (!a) {
         if (!e) {
@@ -165,7 +165,7 @@ extern "C" void fn_800E7A4C(register Self *self, void *a, void *b, void *c, void
             fn_80066F74(node, &v48, 0);
         }
         Vector v58;
-        fn_8042D80C(&v58, c);
+        Vector_Negate(&v58, c);
         fn_800A140C(node, Entity_GetActor(self), b, &v58, self->f3F8);
         if (fn_80086344(Entity_GetActor(self))) {
             if (fn_8009B04C(*Entity_GetActor(self)) == 0x33 || fn_8009B04C(*Entity_GetActor(self)) == 0x36) {

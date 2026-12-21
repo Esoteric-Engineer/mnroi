@@ -19,7 +19,7 @@ struct Effect {
 
 extern "C" {
 int fn_8039D480(Effect *self);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 
 void fn_803BA210(register Effect *self, Vector *pos, int z)
 {
@@ -28,7 +28,7 @@ void fn_803BA210(register Effect *self, Vector *pos, int z)
     } else {
         if (fn_8039D480(self))
             return;
-        fn_8042DC84(&self->end, pos);
+        Vector_Copy(&self->end, pos);
         self->flags |= 0x2000000;
     }
 }

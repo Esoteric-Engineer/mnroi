@@ -232,14 +232,14 @@ void fn_8007B618(int h, int on);
 void fn_8007BCC8(int h, int on);
 void fn_8007BD7C(int h);
 int fn_8007BEA8(int h);
-float fn_804290F8(void *a, void *b);
-void fn_80429038(Vector *out, void *a, void *b);
-float fn_8042EC54(Vector *v);
-float fn_8042FE6C(Vector *v);
+float Vector_Distance(void *a, void *b);
+void Vector_Sub(Vector *out, void *a, void *b);
+float Vector_NormalizeLen(Vector *v);
+float Vector_Heading(Vector *v);
 float *fn_8042FB28(Vector *v);
 void fn_80435530(Vector *v, float s);
 void fn_801BEBBC(Vector *out, void *m, Vector *in);
-int fn_801BCB08(Vector *a, Vector *b, float f1, float f2, float *o1, float *o2);
+int Math_LaunchAngles(Vector *a, Vector *b, float f1, float f2, float *o1, float *o2);
 int fn_80171F8C();
 void fn_80081C68();
 void fn_80081C94();
@@ -1233,8 +1233,8 @@ void fn_801D95E4(register cGrandCentral_MagnetoBoss *self)
     fn_80082440(&self->r48, &a);
     fn_80082440(&self->r40, &b);
     fn_80082440(&self->boss, &at);
-    float da = fn_804290F8(&at, &a);
-    float db = fn_804290F8(&at, &b);
+    float da = Vector_Distance(&at, &a);
+    float db = Vector_Distance(&at, &b);
     if (da < db) {
         fn_8007A738(fn_804425F8(&self->boss), &a);
         self->f9C = 2;
@@ -1364,7 +1364,7 @@ void fn_801D9FDC(register cGrandCentral_RockBomb *self, int h, int other, int a,
     Vector a2;
     fn_80082440(&p, &a1);
     fn_80082440(&self->obj, &a2);
-    float dist = fn_804290F8(&a1, &a2);
+    float dist = Vector_Distance(&a1, &a2);
     if (dist < 2.0) {
         fn_8007C594(&p, 10.0f, 0, 0, 0, 0);
         fn_800803DC(&p, 0x69, 30.0f);
@@ -1419,13 +1419,13 @@ void fn_801DA2B0(register cGrandCentral_RockBomb *self)
     pl->v5(&self->target, 0);
     fn_8006645C(o, 0);
     Vector d;
-    fn_80429038(&d, &self->target, fn_800B1724(o));
-    float len = fn_8042EC54(&d);
+    Vector_Sub(&d, &self->target, fn_800B1724(o));
+    float len = Vector_NormalizeLen(&d);
     float t = len / 2.0f;
     t = t >= 40.0f ? (t <= 70.0f ? t : 70.0f) : 40.0f;
     float a;
     float b;
-    if (!fn_801BCB08(&pos, &self->target, t, 20.0f, &a, &b))
+    if (!Math_LaunchAngles(&pos, &self->target, t, 20.0f, &a, &b))
         a = b = 45.0f;
     float lo = -70.0f;
     float hi = 50.0f;
@@ -1441,7 +1441,7 @@ void fn_801DA2B0(register cGrandCentral_RockBomb *self)
         else
             ang = 45.0f;
     }
-    float f = fn_8042FE6C(&d);
+    float f = Vector_Heading(&d);
     Vector rot;
     fn_8042FB28(&rot)[0] = ang;
     fn_8042FB28(&rot)[2] = f;

@@ -28,6 +28,7 @@ The `prodg` rule in `tools/project.py`:
 - **`SN_NGC_PATH`:** `ngccc` refuses to start unless this points at the folder holding its `sn.ini`. The rule sets it.
 - **Language:** `ngccc` picks C or C++ from the extension (`.c`, `.cpp`), so no `-lang` flag is added.
 - **Dependencies:** `-MD`, not `-MMD`: GCC 2.95's `-MMD` leaves out every `<...>` include.
+- **A `cc1plus` crash is silent.** `ngccc` still exits 0 and writes an empty object (284 bytes), so objdiff prints `?% match` for every function. Run `ngccc -E`, then `cc1plus.exe -O0 -quiet` on the `.ii`, to see the segfault, and bisect from there. Declaring `realloc` with a one-argument signature is one trigger; reach SN's `free` stub (dtk's `realloc`) through `void fn_free(void *) __asm__("realloc");` (`Game/fn_801B50BC.cpp`).
 - **Small data:** `dtk elf bake-sda` runs afterwards, as for MWCC objects (see [`baseline.md`](baseline.md#small-data-r13-problem)). `.sdata`/`.sbss` references stay `R_PPC_EMB_SDA21` relocations, which mwld resolves through `r13` like SN's linker did.
 - **Literal pool:** a unit registered with `extern_pool=<address>` goes through `tools/extern_pool.py` between the compile and `bake-sda` (the `prodg_pool` rule).
 - **MWCC-only options:** `shift_jis` is ignored, and `extab_padding` is an error.
@@ -37,7 +38,7 @@ The `prodg` rule in `tools/project.py`:
   lines), so per-unit flags such as `-fno-strength-reduce -G0` work through the normal rule on every
   release. Game code reaches `cc1plus` as `-O0 -quiet`.
 
-`-d` options reach the compiler too: `ngccc -O0 -dr -dg -c file.cpp` leaves `<temp name>.rtl` (the RTL as generated) and `<temp name>.greg` (after register allocation) in the current directory, so run it outside the repository.
+`-d` options reach the compiler too: `ngccc -O0 -dr -dg -c file.cpp` leaves `<temp name>.rtl` (the RTL as generated) and `<temp name>.greg` (after register allocation) in the current directory, so run it outside the repository. At `-O2`, `-dG` leaves `<temp name>.gcse`: the CFG, the expression table, and a `PRE: redundant insn` line per load GCSE removes.
 
 `ngccc` ships without headers. `include/gcc` has freestanding `stddef.h` and `limits.h`, and the ProDG flags put it on the include path. `include/gcc/stdarg.h` is egcs's PowerPC V.4 `va-ppc.h` (this GCC has no `__builtin_va_list`) with SN's two changes: `va_start` copies the list by struct assignment, so it is an inline word copy and not a `memcpy` call, and `va_arg` dereferences inside its statement expression, so `__ptr` lands in `r9`. Each `va_arg` expands to the six-way register/overflow test, dead arms included (`Game/fn_80149554.cpp`, `fn_80149A6C`).
 
@@ -55,13 +56,12 @@ Plain `char` is signed. `cc1` sign-extends it (`extsb`), even though `ngccc`'s p
 
 `-O2 -fno-omit-frame-pointer` gives the same prologue but not the doubled branch or the spills. Checked on `fn_8000923C`, `fn_80009280` (member calls through `this+0x39C0`) and the static initializer in `Game/fn_800092CC.cpp`.
 
-**The doubled branch only shows up through `cc1plus`.** A plain C leaf function (no calls) compiled at `-O0` with `register` on its parameters and any never-reassigned local keeps them in registers for the whole function (no frame slot, no `stw`/`lwz` round-trip) and emits exactly one `b` per `return`. The same source compiled as C++ (even `extern "C"`) adds a redundant second `b .Lepilogue` after each `return`'s branch (both relocated `R_PPC_REL24`/`_REL14` to the same target). `register` parameters stay in registers in C++ too: `fn_80431CCC`'s source compiled as C++ has no spills, and so does `__5ColorUcUcUcUc` below. Symptom: a `NonMatching` unit stuck a few instructions over size with otherwise-perfect fuzzy%. Fix: if the function has no class/this and no C++-only construct, give its unit a `.c` extension instead of `.cpp`. Confirmed on `fn_80431CCC` (0x80431CCC, roster accessor, [`characters.md`](characters.md#2-roster-table)).
+**The doubled branch only shows up through `cc1plus`.** A plain C leaf function (no calls) compiled at `-O0` with `register` on its parameters and any never-reassigned local keeps them in registers for the whole function (no frame slot, no `stw`/`lwz` round-trip) and emits exactly one `b` per `return`. The same source compiled as C++ (even `extern "C"`) adds a redundant second `b .Lepilogue` after each `return`'s branch (both relocated `R_PPC_REL24`/`_REL14` to the same target). `register` parameters stay in registers in C++ too: `fn_80431CCC`'s source compiled as C++ has no spills, and so does `__5ColorUcUcUcUc` (`Game/fn_80426EC4.cpp`). Symptom: a `NonMatching` unit stuck a few instructions over size with otherwise-perfect fuzzy%. Fix: if the function has no class/this and no C++-only construct, give its unit a `.c` extension instead of `.cpp`. Confirmed on `fn_80431CCC` (0x80431CCC, roster accessor, [`characters.md`](characters.md#2-roster-table)).
 
-**The colour constructor is `-O0`.** `__5ColorUcUcUcUc` (0x80426EC4) keeps its arguments in registers
-because they are declared `register`: `Color::Color(register unsigned char r_, ...) { r = r_; g = g_;
-b = b_; a = a_; }` compiles byte for byte to it at `-O0` as C++, and without `register` it spills them.
+**The tail's inlines keep their parameters in registers because they are declared `register`**; without
+it they spill. The constructor and setters of `Game/fn_80426EC4.cpp` and `Game/fn_80428F74.cpp` are `-O0` C++.
 
-**Middleware: `-O2`, and one block with `-fno-strength-reduce -G0`.** Every function without a frame
+**Middleware: `-O2`, and one block and one file with `-fno-strength-reduce -G0`.** Every function without a frame
 pointer in the game ranges is middleware: EA's RealCore, Apt, RealGraph/EAGL, an AV/MAD video player,
 Refpack, and Havok. All of `c:/Clash/mainline` is `-O0`: the 14 source paths under it are referenced from
 `-O0` code, and the 4 RealCore/RealGraph paths from optimized code. The optimized code sits in three runs
@@ -70,33 +70,38 @@ the `__restore_fpr` tail of `fn_800350F4` ([`baseline.md`](baseline.md#shifted-b
 
 | Range | Flags | Functions | Contents |
 |---|---|---|---|
-| 0x8023D994-0x80243F94 | `-O2` | 189 | RealCore 6.27 (file system, DVD, threads) |
-| 0x80243F94-0x8026D828 | `-O2 -fno-strength-reduce -G0` | 816 | CSIS allocator, audio, the core of the Apt runtime |
+| 0x8023D994-0x8024538C | `-O2` | 236 | RealCore 6.27 (file system, DVD, threads) |
+| 0x8024538C-0x8026D828 | `-O2 -fno-strength-reduce -G0` | 769 | C helpers, CSIS allocator, audio, the core of the Apt runtime |
 | 0x8026D828-0x803864CC | `-O2` | 2,980 | Apt, memory card, RealGraph/EAGL, AV/MAD video, Refpack, Havok |
-| 0x804114EC-0x80426A2C | `-O2` | 160 | wrappers around RealCore, Havok shapes, GX display lists |
+| 0x804114EC-0x80413900 | `-O2` | 70 | wrappers around RealCore |
+| 0x80413900-0x8041408C | `-O2 -fno-strength-reduce -G0` | 14 | wrappers around the audio library; `-G0` is assumed, since the file has no small data |
+| 0x8041408C-0x80426A2C | `-O2` | 76 | Havok shapes, GX display lists |
 | 0x80472F34-0x8047EED8 | `-O2` | 352 | Havok |
 
 `python3 tools/flavor_map.py` prints this table with the evidence counted from the DOL, and
 `python3 tools/flavor_map.py 0x80246024` says which class and flag set a function belongs to. The
 middle block's edges are only known to within the functions that carry no evidence: it starts after
-0x80243EC0 (RealCore's last use of `r13`) and by 0x80246024 (first function proven `-G0`), and ends
-before 0x8026D828 (first use of `r13`).
+RealCore's last file (0x8024538C, [`core.md`](core.md) section 2) and by 0x80245B74, and ends before
+0x8026D828 (first use of `r13`). The helpers between those two addresses (`RealCore/fn_8024538C.c`) come out
+the same with or without either option, so they don't narrow it. `fn_80245B74` reads the 4-byte `.bss` word 0x80635A54 through
+`lis`, and its counted loop keeps `mulli r0,r30,0xc`, which strength reduction turns into a pointer
+step (checked by compiling the loop both ways).
 
-The proof is 40 functions matched in throwaway units, the same on all five releases (each name
-below is the function's DOL address). Seven of them are now real units in the `Middleware` library, which
-confirms both flag sets through linking: `RealCore/fn_8023DAA0.c` and `Havok/fn_802E8348.c` (`-O2`,
-`cflags_prodg_middleware`), `CSIS/fn_80246024.c` and `Apt/fn_8026799C.c` (`cflags_prodg_middleware_g0`):
+The proof is 39 functions first matched in throwaway units, the same on all five releases (each name
+below is the function's DOL address). Some of them are now real units in the `Middleware` library, which
+confirms both flag sets through linking: `RealCore/fn_8023D994.c` and `Havok/fn_802E8348.c` (`-O2`,
+`cflags_prodg_middleware`), `CSIS/fn_80246024.c`, `Apt/fn_8026799C.c` and `RealCore/fn_80413900.c` (`cflags_prodg_middleware_g0`):
 
 - **`-O2`:** RealCore `fn_8023DAA0`, `fn_8023DAE0` (a loop over 8 function pointers), `fn_8023DB6C` (a
   7-case switch), `fn_8023DC08`, `fn_8023DC84`; Apt `fn_8026F77C`, `fn_8026F7AC`, `fn_8026F7D0`,
   `fn_8026F7DC`, `fn_8026F7E4`, `fn_802AFD6C` (allocates with `new int[n]` and fills it); Havok
   `fn_802E8348`, `fn_802E8350`, `fn_80416B08` (`hkVector4` member copies), `fn_80473620`, `fn_80475994`,
   `fn_8047534C` (an `hkBool` returned by value), `fn_80474FF0`; `fn_80419AF8`, `fn_80419B1C` (display-list
-  writes) and `fn_80413E78`, `fn_80413EA4`.
+  writes).
 - **`-O2 -fno-strength-reduce -G0`:** `fn_80246024`, `fn_8024606C`, `fn_802460AC`, `fn_802460E4`,
-  `fn_80246130` (the CSIS allocator), `fn_802456C8` (table CRC-16), `fn_8024CD8C`, `fn_8025B34C` (`y[i] +=
+  `fn_80246130` (the CSIS allocator), `fn_8024CD8C`, `fn_8025B34C` (`y[i] +=
   a * x[i]`), `fn_8024D32C` (quarter-wave sine table), `fn_8025882C`/`fn_80258838`, `fn_80267834`,
-  `fn_8026788C` and five accessors at 0x8026799C-0x802679BC.
+  `fn_8026788C` and five accessors at 0x8026799C-0x802679BC. Either set gives `fn_80413E78` and `fn_80413EA4`.
 
 What tells the sets apart, and what each proof rules out:
 
@@ -112,7 +117,8 @@ What tells the sets apart, and what each proof rules out:
 - **Strength reduction:** with it, a counted loop becomes a `mtctr`/`bdnz` loop over a pointer; without
   it, the loop keeps its counter and indexes with `slwi` + `lwzx`/`stwx`/`lfsx`. The middle block has
   81 functions with such indexed loops and no `bdnz` loop (except `fn_80260AEC`, below), and
-  `fn_802456C8`, `fn_8024CD8C` and `fn_8025B34C` only match with `-fno-strength-reduce`. The `-O2`
+  `fn_8024CD8C` and `fn_8025B34C` only match with `-fno-strength-reduce`. The table CRC-16 `fn_802456C8`,
+  a pointer loop, matches with both sets and proves neither. The `-O2`
   ranges have 159 functions with `bdnz` loops, and `fn_8023DAE0` and `fn_802AFD6C` only match with it on.
 - **`-G0`:** no small data, so every global is reached through `lis`/`addi`. The middle block's 816
   functions never use `r13`. `fn_80267BC4` reads RealCore's 4-byte `.sdata` variable `lbl_8066C884`
@@ -209,7 +215,9 @@ B baseline, and 7 of those 12 contain a switch.
 `Game/fn_80087040.cpp`, `Game/handlers/characterselect.cpp` and `Game/fn_8002623C.cpp` use that line, and
 without it each is 8 bytes over per function. Order matters inside a unit: a function that comes before the
 first setter, or after a `switch`/label, keeps the pair, so use a real constructor or header function when
-the original's is known.
+the original's is known. To alternate within one unit, give each pair-less function its own setter
+(`inline int sn_return_X(int a) { return a; }`) and each paired one its own clearer
+(`inline void sn_label_X() { clear:; }`) just ahead of it (`Game/fn_804293F4.cpp`).
 
 **Pair map.** `python3 tools/pair_map.py` classes every GCC function by its epilogue, and
 `python3 tools/pair_map.py 0x80103BAC` says which run an address is in. A = carries the pair (flag clear);
@@ -285,7 +293,7 @@ has to be zero padding, so a unit with a string literal or a table in `.rodata` 
 is for float pools only.
 
 The pool addresses of consecutive functions are consecutive when the original file wrote them out together,
-so several functions can share a unit and one address (`Game/fn_80448364.c`). When they are not, give each
+so several functions can share a unit and one address (`Game/fn_80448364.c`). Each function gets its own pool at `-O0`, so the same literal in two neighbouring pools (1.0f at 0x80483BF4 and 0x80483BFC) is no sign of a file edge: one unit emits it twice (`Game/fn_8042DCC0.cpp`, measured in a scratch unit). When they are not, give each
 function its own unit. A unit that owns its `.rodata` for real (strings, a file's ordinary functions) claims
 it in `splits.txt` as before; `extern_pool` is for the linkonce functions.
 
@@ -359,8 +367,9 @@ gives the hard register of each pseudo.
   A non-virtual member call at `-O0` is `mr r3, r30`, the arguments, then `bl`, which is exactly a
   free call with `this` as the first argument, so the asm side keeps its `fn_` name and nothing has to
   be renamed. `Game/fn_800B5BC4.cpp` calls 50 of its own class's methods that way.
-- **Static initialization.** For a file with global objects that have constructors, GCC 2.95 emits a local `__static_initialization_and_destruction_0(int initialize, int priority)` and a local `_GLOBAL_.I.<first global's name>` that calls it with `(1, 0xFFFF)`, at the end of the file's `.text`. A `_GLOBAL_.I` function in the DOL therefore marks the end of a file. In `symbols.txt`, give both their GCC names with `scope:local`. A global with a *destructor* adds a third function, `_GLOBAL_.D.<same name>`, calling it with `(0, 0xFFFF)` and listed in `.dtors`; the initializer's own branches are `if (priority == 0xFFFF) { if (initialize) ... else ... }`. A file can be nothing but these three (`Game/fn_800B7094.c`), and [`matching_notes.md`](matching_notes.md) has how to write all three by hand when the generated ones cannot be used.
+- **Static initialization.** For a file with global objects that have constructors, GCC 2.95 emits a local `__static_initialization_and_destruction_0(int initialize, int priority)` and a local `_GLOBAL_.I.<first global's name>` (the first global symbol of the file, a function's included: `_GLOBAL_.I.fn_801BA090`) that calls it with `(1, 0xFFFF)`, at the end of the file's `.text`. A `_GLOBAL_.I` function in the DOL therefore marks the end of a file. In `symbols.txt`, give both their GCC names with `scope:local`. A global with a *destructor* adds a third function, `_GLOBAL_.D.<same name>`, calling it with `(0, 0xFFFF)` and listed in `.dtors`; the initializer's own branches are `if (priority == 0xFFFF) { if (initialize) ... else ... }`. A file can be nothing but these three (`Game/fn_800B7094.c`), and [`matching_notes.md`](matching_notes.md) has how to write all three by hand when the generated ones cannot be used.
 - **An `__asm__` label on a destructor drops its calls.** cc1plus then treats the class as having no destructor to call: static destruction and array cleanup keep only their `__builtin_delete`/`__builtin_vec_delete` branches. A constructor's label works. A destructor that has to be called needs its mangled name (`_._<len><Class>`), so a static init that destroys a global waits for the class name ([`nonmatching.md`](nonmatching.md), the AI manager's static init).
+- **`new (p) T` tests `p` for null only when the placement `operator new` is declared `throw()`.** `inline void *operator new(unsigned int, void *p) throw() { return p; }` gives the DOL's `cmpwi rP, 0` / `beq` around the inlined constructor; without `throw()` the constructor runs unguarded (`fn_80241548`, [`nonmatching.md`](nonmatching.md)).
 - **`T x = T(...);`, not `T x(...);`:** copy-initialization keeps the constructor's returned `this` (`mr r0,r3` after each call), which the game's static initializers have.
 - **A class passed or returned by value travels through memory.** The caller puts it in a stack temp
   and passes the address, so a by-value parameter looks like a pointer one; the hidden return pointer

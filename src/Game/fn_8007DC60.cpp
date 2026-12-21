@@ -640,12 +640,12 @@ class HVec2
 {
 public:
     float x, y;
-    HVec2() __asm__("fn_80426A2C");
+    HVec2() __asm__("Vec2_Init");
 };
 
 extern "C" {
 
-void fn_80426A54(HVec2 *v, float x, float y);
+void Vec2_Set(HVec2 *v, float x, float y);
 void *fn_801A5A0C(HShape *s, int name, int i);
 int fn_80236760(void *p);
 void fn_8022D9A8(void *p, int y, HVec2 *v, float t);
@@ -662,7 +662,7 @@ int fn_800806E0(register int handle, int name, int y, float fx, float fy, float 
     if (idx < -1)
         idx = -1;
     HVec2 v;
-    fn_80426A54(&v, fx, fy);
+    Vec2_Set(&v, fx, fy);
     void *p;
     int i = 0;
     int found = 0;

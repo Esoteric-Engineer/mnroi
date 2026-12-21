@@ -45,9 +45,9 @@ int fn_800466D8(void *actor, int *kind);
 int fn_80045E9C(void *actor);
 void fn_800481E8(void);
 int fn_800B13D8(void *actor);
-unsigned int fn_8042EFF8(void *p);
+unsigned int Clock_GetGameMs(void *p);
 float fn_80435650(void *p);
-void fn_801AFC50(void *p, float a, float b);
+void Clock_SetGameScale(void *p, float a, float b);
 void *fn_800ACFA8(int id);
 void fn_8003FE44(void *actor, int a, int b);
 int fn_800B0CC0(void *actor);
@@ -97,7 +97,7 @@ int fn_800444B0(Actor *self, int mode, unsigned int flags)
             clock->first = self->target;
             clock->second = fn_800B13D8(self);
         }
-        clock->start = fn_8042EFF8(lbl_80593BE8);
+        clock->start = Clock_GetGameMs(lbl_80593BE8);
         lbl_8066B798 = clock;
     } else {
         return 0;
@@ -106,9 +106,9 @@ int fn_800444B0(Actor *self, int mode, unsigned int flags)
     lbl_8066B784 = 0;
     lbl_8066B7A4 = fn_80435650(lbl_80593BE8);
     if (mode)
-        fn_801AFC50(lbl_80593BE8, lbl_8053F2CC[1][kind].f, 0.0f);
+        Clock_SetGameScale(lbl_80593BE8, lbl_8053F2CC[1][kind].f, 0.0f);
     else
-        fn_801AFC50(lbl_80593BE8, lbl_8053F2CC[0][kind].f, 0.0f);
+        Clock_SetGameScale(lbl_80593BE8, lbl_8053F2CC[0][kind].f, 0.0f);
     lbl_8066B798->flags |= 0xC;
     lbl_8066B798->flags |= flags;
     if (lbl_8066B798->flags & 0x10)
@@ -119,7 +119,7 @@ int fn_800444B0(Actor *self, int mode, unsigned int flags)
     lbl_8066B798->offset = 0;
     lbl_8066B788 = 0;
     lbl_8066B78C = 0;
-    lbl_8066B794 = fn_8042EFF8(lbl_80593BE8);
+    lbl_8066B794 = Clock_GetGameMs(lbl_80593BE8);
     {
         Rec *rec = lbl_8066B774;
         while (rec) {
@@ -153,7 +153,7 @@ int fn_800444B0(Actor *self, int mode, unsigned int flags)
         if (!lbl_8066B788 && !lbl_8066B78C)
             lbl_8066B7A0 = 5;
     }
-    lbl_8066B768 = fn_8042EFF8(lbl_80593BE8);
+    lbl_8066B768 = Clock_GetGameMs(lbl_80593BE8);
     lbl_8066B79C = 0;
     lbl_8066B7AC = 0;
     return 1;

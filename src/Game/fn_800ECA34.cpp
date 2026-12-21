@@ -57,7 +57,7 @@ void fn_8009AEC8(Ent &actor, int v);
 void fn_800DDCB4(void *self, int a, int b);
 Vector *fn_800B1724(Ent &actor);
 Vector *fn_800B1750(Ent &actor);
-void fn_80429090(Vector *out, Vector *a, Vector *b, float s);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
 void fn_800C7FF4(void *self, Vector *v, float s);
 void fn_800C98BC(void *self, void *node, int v);
 void fn_800CBE1C(void *self, void *node);
@@ -88,7 +88,7 @@ extern "C" void fn_800ECA34(register Base *self)
         fn_800DDCB4(self, 0x50, 0);
     else
         fn_800DDCB4(self, 0x4F, 0);
-    fn_80429090(&v10, fn_800B1724(*Entity_GetActor(self)), fn_800B1750(*Entity_GetActor(self)), -1.0f);
+    Vector_AddScaled(&v10, fn_800B1724(*Entity_GetActor(self)), fn_800B1750(*Entity_GetActor(self)), -1.0f);
     fn_800C7FF4(self, &v10, 0.2f);
     fn_800C98BC(self, &held, 1);
     fn_800CBE1C(self, &held);

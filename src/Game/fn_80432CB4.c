@@ -14,8 +14,8 @@ typedef struct Node
 
 extern int lbl_8066BE48;
 
-extern int fn_801B6A44(void *list);
-extern const Node *fn_801B5D3C(void *list, int i);
+extern int List_Count(void *list);
+extern const Node *List_Get(void *list, int i);
 extern void fn_80433588(Handle *h) __asm__("release__4Link");
 
 void fn_80432CB4(register int v)
@@ -55,8 +55,8 @@ void fn_80432DF8(register void *list)
 {
     Node *node;
     int i = 0;
-    while (i < fn_801B6A44(list)) {
-        node = fn_801B5D3C(list, i);
+    while (i < List_Count(list)) {
+        node = List_Get(list, i);
         fn_80433588(node->handle);
         i++;
     }

@@ -68,8 +68,8 @@ void OSReport(char *fmt, ...);
 void DCStoreRange(void *p, unsigned int n);
 void fn_804708F8(void *out, Point *p, Matrix *m); // p * m
 void fn_804709C8(void *out, Point *p, Matrix *m); // p * m, without the translation
-void fn_8042FDBC(void *out, Vector *v, float f);  // out = v * f
-void fn_8042FE08(void *out, Vector *v, float f);  // out += v * f
+void Vector_Scale(void *out, Vector *v, float f);  // out = v * f
+void Vector_AddScaledTo(void *out, Vector *v, float f);  // out += v * f
 
 void fn_802244BC(Instance *self, unsigned char n)
 {
@@ -111,11 +111,11 @@ void fn_802244BC(Instance *self, unsigned char n)
         Vector tmp;
         for (i = 0; i < s->count; i++, v++, out++) {
             fn_804708F8(&tmp, &v->pos, &lbl_8066C810[v->node[0]]);
-            fn_8042FDBC(out, &tmp, v->weight[0]);
+            Vector_Scale(out, &tmp, v->weight[0]);
             fn_804708F8(&tmp, &v->pos, &lbl_8066C810[v->node[1]]);
-            fn_8042FE08(out, &tmp, v->weight[1]);
+            Vector_AddScaledTo(out, &tmp, v->weight[1]);
             fn_804708F8(&tmp, &v->pos, &lbl_8066C810[v->node[2]]);
-            fn_8042FE08(out, &tmp, v->weight[2]);
+            Vector_AddScaledTo(out, &tmp, v->weight[2]);
         }
         for (i = 0; i < s->refCount; i++, r++, out++)
             fn_804709C8(out, &lbl_8066F5A8[r->normal], &lbl_8066C810[base[r->vertex].node[0]]);

@@ -120,21 +120,21 @@ void *fn_80430050(void *level);
 extern char lbl_8052F060[]; // the level object
 void fn_8042D7B0(Mat4 *m);
 void fn_80434420(Mat4 *dst, Mat4 *src);
-void fn_8042DA10(Vector *out, Vector *v, Mat4 *m);
+void Vector_TransformPoint(Vector *out, Vector *v, Mat4 *m);
 Shape *fn_8009AD80(Ent *e);
 Vector *fn_80444688(Node *node);
 int fn_8004D2D8(Vector *p, Vector *planes, int count);
 void fn_80444870(Node *node, int on);
 char *strncpy(char *dst, const char *src, unsigned n);
 void fn_8009CF44(Level *graph);
-void fn_801ACC0C(void *p);
+void Mem_Free(void *p);
 float *fn_8042FB28(void *v);
 int fn_80444710(Node *node);
 Node *fn_8009C55C(Vector *pos, Sector *world, unsigned mask, float radius, SpotTest test, void *ctx, int region);
 void fn_8004E9C8(SectorQuery *q);
 void fn_8004E75C(SectorQuery *q, Vector *pos, float radius, Sector *world);
 Sector *fn_8042F1C4(SectorSlot *slot);
-void fn_80429090(Vector *out, Vector *a, Vector *b, float t);
+void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float t);
 int fn_8004A758(Vector *from, Vector *dir, float len, int a, int b, int c, Sector *world, int d, int e);
 int fn_8044483C(Node *node);
 int fn_804447D4(Node *node);
@@ -146,9 +146,9 @@ int fn_804445A4(Link *link);
 int fn_80444570(Link *link);
 int fn_8009C004(Query *query, Vector *from, Vector *to, Node *fromSpot, Node *toSpot, unsigned mask, float range);
 float fn_80132DC4(int kind);
-float fn_804290F8(Vector *a, Vector *b);
-void fn_80429038(Vector *out, Vector *a, Vector *b);
-float fn_8042EC54(Vector *v);
+float Vector_Distance(Vector *a, Vector *b);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
+float Vector_NormalizeLen(Vector *v);
 void fn_804448C0(Query *q);
 Link *fn_80444770(Node *node, int i);
 unsigned short fn_80444740(Node *node);
@@ -167,23 +167,23 @@ extern int lbl_8066B980;
 extern Node *lbl_8066B988;          // open list head
 extern int lbl_8066B98C;            // open list count
 extern float lbl_8066D678;
-void fn_801B4094(char *path, const char *ext);
-void *fn_801A8368(const char *path, const char *mode, int flags);
+void Path_SetExt(char *path, const char *ext);
+void *stdFile_OpenByType(const char *path, const char *mode, int flags);
 void fn_801A953C(void *file);
-int fn_801A8B60(void *dst, int size, int count, void *file);
-void fn_801A875C(void *file);
-void *fn_801AC988(unsigned size, const char *tag, int line, int align);
+int stdFile_Read(void *dst, int size, int count, void *file);
+void stdFile_Close(void *file);
+void *Mem_Alloc(unsigned size, const char *tag, int line, int align);
 void SetLoadProgress__8GameFlowfi(void *self, float f, int a);
 Node *fn_80444904(Link *link, Level *lv);
 Node *fn_80444984(Link *link, Level *lv);
 void fn_80444638(Link *link, int off);
-void fn_8042DC84(Vector *dst, Vector *src);
+void Vector_Copy(Vector *dst, Vector *src);
 void fn_8009CB38(Node *node, void *file, unsigned version);
-void fn_80428FA8(Vector *v, float x, float y, float z);
-void fn_8042FC74(Vector *v);
-void fn_8042F76C(Vector *v);
-void fn_8042F984(Vector *out, Vector *a, Vector *b);
-float fn_8042EBF4(Vector *a, Vector *b);
+void Vector_Set(Vector *v, float x, float y, float z);
+void ByteSwap32x4(Vector *v);
+void Vector_Normalize(Vector *v);
+void Vector_Cross(Vector *out, Vector *a, Vector *b);
+float Vector_Dot(Vector *a, Vector *b);
 Vector *fn_8044460C(Link *link);
 Vector *fn_80444A04(Link *link, int i);
 int fn_801464E4(void *volume, Vector *p);
@@ -217,26 +217,26 @@ int fn_8009B35C(Level *lv, char *h)
         strncpy(path, h + 0xC, 0x80);
     else
         strncpy(path, (char *)lv + 0x30, 0x80);
-    fn_801B4094(path, "npd");
-    file = fn_801A8368(path, "rb", 3);
+    Path_SetExt(path, "npd");
+    file = stdFile_OpenByType(path, "rb", 3);
     if (!file)
         return 0;
     fn_801A953C(file);
-    fn_801A8B60(&version, 2, 1, file);
+    stdFile_Read(&version, 2, 1, file);
     version = SWAP16(version);
     if (version != 3 && version != 2 && version != 1)
         return 0;
     old = version == 1;
-    fn_801A8B60(&lv->nNodes, 2, 1, file);
+    stdFile_Read(&lv->nNodes, 2, 1, file);
     lv->nNodes = SWAP16(lv->nNodes);
-    fn_801A8B60(&lv->nLinks, 2, 1, file);
+    stdFile_Read(&lv->nLinks, 2, 1, file);
     lv->nLinks = SWAP16(lv->nLinks);
     if (!old) {
-        fn_801A8B60(&lbl_8066B97C, 2, 1, file);
+        stdFile_Read(&lbl_8066B97C, 2, 1, file);
         lbl_8066B97C = SWAP16(lbl_8066B97C);
     }
-    lv->nodes = (Node *)fn_801AC988(lv->nNodes * 0x60, "Game:Pathing", 0x9E, 2);
-    lv->links = (Link *)fn_801AC988(lv->nLinks * 0x30, "Game:Pathing", 0x9F, 2);
+    lv->nodes = (Node *)Mem_Alloc(lv->nNodes * 0x60, "Game:Pathing", 0x9E, 2);
+    lv->links = (Link *)Mem_Alloc(lv->nLinks * 0x30, "Game:Pathing", 0x9F, 2);
     missing = 0;
     for (i = 0; i < lv->nNodes; i++) {
         SetLoadProgress__8GameFlowfi(lbl_80552920, (float)i / (float)(int)lv->nNodes, 1);
@@ -257,7 +257,7 @@ int fn_8009B35C(Level *lv, char *h)
         fn_8009CDE4(lv->links + i, lv, file);
     if (missing)
         fn_8044256C(lbl_8066B56C, "PATH WARNING!  %d nodes have no sector.\n", missing);
-    fn_801A875C(file);
+    stdFile_Close(file);
     return 1;
 }
 
@@ -272,7 +272,7 @@ void fn_8009B83C(Ent *e, int on)
     Vector p;
     for (unsigned short i = 0; i < lv->nNodes; i++) {
         node = lv->nodes + i;
-        fn_8042DA10(&p, fn_80444688(node), &inv);
+        Vector_TransformPoint(&p, fn_80444688(node), &inv);
         if (!fn_8004D2D8(&p, fn_8009AD80(e)->hull->planes, fn_8009AD80(e)->hull->planeCount))
             continue;
         fn_80444870(node, on == 0);
@@ -289,8 +289,8 @@ void fn_8009B994(void *volume, int on)
         link = lv->links + i;
         Vector a, b, c;
         int hit;
-        fn_8042DC84(&a, fn_80444688(fn_80444904(link, 0)));
-        fn_8042DC84(&b, fn_80444688(fn_80444984(link, 0)));
+        Vector_Copy(&a, fn_80444688(fn_80444904(link, 0)));
+        Vector_Copy(&b, fn_80444688(fn_80444984(link, 0)));
         a.z = b.z = 0.0f;
         hit = 0;
         if (fn_801464E4(volume, &a)) {
@@ -315,9 +315,9 @@ int fn_8009BB7C(register Query *path, Vector *from, Vector *to, Sector *fromWorl
     Vector a, b;
     Node *toSpot;
     Node *fromSpot;
-    fn_8042DC84(&a, from);
+    Vector_Copy(&a, from);
     fn_8042FB28(&a)[2] += 0.3f;
-    fn_8042DC84(&b, to);
+    Vector_Copy(&b, to);
     fn_8042FB28(&b)[2] += 0.3f;
     toSpot = fn_8009C55C(&b, toWorld, mask | 0x40000000, 20.0f, 0, 0, -1);
     if (!toSpot)
@@ -335,7 +335,7 @@ int fn_8009BD7C(register Query *path, Node *fromSpot, Vector *to, Sector *toWorl
         toWorld = fn_8004DD38((Level *)fn_80430050(lbl_8052F060), to);
     Vector b;
     Node *toSpot;
-    fn_8042DC84(&b, to);
+    Vector_Copy(&b, to);
     fn_8042FB28(&b)[2] += 0.3f;
     toSpot = fn_8009C55C(&b, toWorld, mask + 0x40000000, 20.0f, 0, 0, fn_80444710(fromSpot));
     if (!toSpot)
@@ -379,7 +379,7 @@ int fn_8009C004(register Query *path, Vector *from, Vector *to, Node *fromSpot, 
     float g;
     if (fromSpot == toSpot) {
         path->spot = fromSpot;
-        path->length = fn_804290F8(from, fn_80444688(path->spot)) + fn_804290F8(fn_80444688(path->spot), to);
+        path->length = Vector_Distance(from, fn_80444688(path->spot)) + Vector_Distance(fn_80444688(path->spot), to);
         path->flags |= 2;
         return 1;
     }
@@ -387,16 +387,16 @@ int fn_8009C004(register Query *path, Vector *from, Vector *to, Node *fromSpot, 
         return 0;
     fn_8009CFDC();
     fn_804448C0(path);
-    fn_8042DC84(&lbl_805528E0, from);
-    fn_80429038(&lbl_805528D0, to, from);
-    lbl_8066D678 = fn_8042EC54(&lbl_805528D0);
+    Vector_Copy(&lbl_805528E0, from);
+    Vector_Sub(&lbl_805528D0, to, from);
+    lbl_8066D678 = Vector_NormalizeLen(&lbl_805528D0);
     fromSpot->stamp = lbl_8066B984;
     fromSpot->cost = 0.0f;
     fromSpot->h = fn_8009D184(from, to);
     fromSpot->f = fromSpot->h;
     fromSpot->via = 0;
     fromSpot->next = fromSpot->prev = 0;
-    fn_8042DC84(&fromSpot->pos, from);
+    Vector_Copy(&fromSpot->pos, from);
     fromSpot->flags |= 1;
     lbl_8066B988 = fromSpot;
     lbl_8066B98C = 1;
@@ -422,8 +422,8 @@ int fn_8009C004(register Query *path, Vector *from, Vector *to, Node *fromSpot, 
                 float lim = fn_80132DC4(path->kind);
                 Vector a;
                 Vector b;
-                fn_8042DC84(&a, fn_80444688(fn_80444904(link, 0)));
-                fn_8042DC84(&b, fn_80444688(fn_80444984(link, 0)));
+                Vector_Copy(&a, fn_80444688(fn_80444904(link, 0)));
+                Vector_Copy(&b, fn_80444688(fn_80444984(link, 0)));
                 float dz = ABS(a.z - b.z);
                 if (lim < dz)
                     continue;
@@ -452,7 +452,7 @@ int fn_8009C004(register Query *path, Vector *from, Vector *to, Node *fromSpot, 
             }
             next->via = link;
             next->cost = g;
-            fn_8042DC84(&next->pos, &v);
+            Vector_Copy(&next->pos, &v);
             next->h = h;
             next->f = f;
             if (!(next->flags & 1))
@@ -483,7 +483,7 @@ Node *fn_8009C55C(Vector *pos, Sector *world, unsigned mask, float radius, SpotT
     int ni;
     unsigned short m;
     Vector from;
-    fn_80429090(&from, pos, &lbl_80593DE0, 0.05f);
+    Vector_AddScaled(&from, pos, &lbl_80593DE0, 0.05f);
 top:
     fn_8004E75C(&q, pos, radius, world);
     limit = radius + 1.0f;
@@ -502,8 +502,8 @@ top:
             m = mask;
             if (m && !(node->flags & m))
                 continue;
-            fn_80429038(&d, fn_80444688(node), pos);
-            dist = fn_8042EC54(&d);
+            Vector_Sub(&d, fn_80444688(node), pos);
+            dist = Vector_NormalizeLen(&d);
             if (dist > limit || dist < least)
                 continue;
             if (!(mask & 0x80000000)) {
@@ -537,14 +537,14 @@ int fn_8009C92C(register Query *q, Node *last, Vector *from, Vector *to)
     cur = last;
     while (cur->via) {
         if (prev)
-            q->length += fn_804290F8(fn_80444688(prev), fn_80444688(cur));
+            q->length += Vector_Distance(fn_80444688(prev), fn_80444688(cur));
         prev = cur;
         n++;
         if (n > 255)
             return 0;
         cur = fn_80444904(cur->via, 0);
     }
-    q->length += fn_804290F8(to, fn_80444688(last)) + fn_804290F8(from, fn_80444688(cur));
+    q->length += Vector_Distance(to, fn_80444688(last)) + Vector_Distance(from, fn_80444688(cur));
     q->flags = 0;
     if (n > 16) {
         q->flags |= 1;
@@ -570,42 +570,42 @@ void fn_8009CB38(register Node *node, void *file, unsigned version)
     float v[3];
     unsigned short i;
     if (version > 1) {
-        fn_801A8B60(&node->id, 2, 1, file);
+        stdFile_Read(&node->id, 2, 1, file);
         node->id = SWAP16(node->id);
     } else {
         node->id = lbl_8066B97C++;
     }
     if (version <= 2) {
-        fn_801A8B60(v, 12, 1, file);
-        fn_80428FA8(&node->spot, v[0], v[1], v[2]);
+        stdFile_Read(v, 12, 1, file);
+        Vector_Set(&node->spot, v[0], v[1], v[2]);
     } else {
-        fn_801A8B60(&node->spot, 16, 1, file);
+        stdFile_Read(&node->spot, 16, 1, file);
     }
-    fn_8042FC74(&node->spot);
-    fn_801A8B60(&node->flags, 2, 1, file);
+    ByteSwap32x4(&node->spot);
+    stdFile_Read(&node->flags, 2, 1, file);
     node->flags = SWAP16(node->flags);
-    fn_801A8B60(&node->region, 1, 1, file);
-    fn_801A8B60(node->link, 2, 2, file);
+    stdFile_Read(&node->region, 1, 1, file);
+    stdFile_Read(node->link, 2, 2, file);
     for (i = 0; i < 2; i++)
         node->link[i] = SWAP16(node->link[i]);
-    fn_801A8B60(&node->sector, 2, 1, file);
+    stdFile_Read(&node->sector, 2, 1, file);
     node->sector = SWAP16(node->sector);
-    fn_801A8B60(&node->firstLink, 2, 1, file);
+    stdFile_Read(&node->firstLink, 2, 1, file);
     node->firstLink = SWAP16(node->firstLink);
-    fn_801A8B60(&node->nLinks, 1, 1, file);
+    stdFile_Read(&node->nLinks, 1, 1, file);
 }
 
 // Reads one link record of the .npd file and works out its direction.
 void fn_8009CDE4(register Link *link, Level *lv, void *file)
 {
-    fn_801A8B60(link, 2, 1, file);
+    stdFile_Read(link, 2, 1, file);
     link->from = SWAP16(link->from);
-    fn_801A8B60(&link->to, 2, 1, file);
+    stdFile_Read(&link->to, 2, 1, file);
     link->to = SWAP16(link->to);
-    fn_801A8B60(&link->flags, 2, 1, file);
+    stdFile_Read(&link->flags, 2, 1, file);
     link->flags = SWAP16(link->flags);
-    fn_80429038(&link->dir, fn_80444688(fn_80444984(link, lv)), fn_80444688(fn_80444904(link, lv)));
-    fn_8042F76C(&link->dir);
+    Vector_Sub(&link->dir, fn_80444688(fn_80444984(link, lv)), fn_80444688(fn_80444904(link, lv)));
+    Vector_Normalize(&link->dir);
     link->pad20 = 0;
 }
 
@@ -613,11 +613,11 @@ void fn_8009CDE4(register Link *link, Level *lv, void *file)
 void fn_8009CF44(Level *graph)
 {
     if (graph->nodes) {
-        fn_801ACC0C(graph->nodes);
+        Mem_Free(graph->nodes);
         graph->nodes = 0;
     }
     if (graph->links) {
-        fn_801ACC0C(graph->links);
+        Mem_Free(graph->links);
         graph->links = 0;
     }
     graph->nNodes = 0;
@@ -674,7 +674,7 @@ void fn_8009D0F4(register Node *node)
 // Distance between two points.
 float fn_8009D184(register Vector *a, register Vector *b)
 {
-    return fn_804290F8(b, a);
+    return Vector_Distance(b, a);
 }
 
 // Resets a node's search fields.
@@ -703,19 +703,19 @@ float fn_8009D278(register Node *a, register Link *b, register Vector *out)
     float d;
     float res;
     float t;
-    fn_8042F984(&v1, fn_8044460C(b), &lbl_805528D0);
-    len = fn_8042EC54(&v1);
+    Vector_Cross(&v1, fn_8044460C(b), &lbl_805528D0);
+    len = Vector_NormalizeLen(&v1);
     if (len < 0.001f) {
         t = 0.0f;
     } else {
-        fn_8042F984(&v2, &v1, &lbl_805528D0);
-        fn_8042F76C(&v2);
-        dot = fn_8042EBF4(fn_8044460C(b), &v2);
+        Vector_Cross(&v2, &v1, &lbl_805528D0);
+        Vector_Normalize(&v2);
+        dot = Vector_Dot(fn_8044460C(b), &v2);
         d = (fn_80444A04(b, 0)->x - lbl_805528E0.x) * v2.x + (fn_80444A04(b, 0)->y - lbl_805528E0.y) * v2.y + (fn_80444A04(b, 0)->z - lbl_805528E0.z) * v2.z;
         t = -d / dot;
     }
-    fn_80429090(out, fn_80444A04(b, 0), fn_8044460C(b), t);
-    res = fn_804290F8(out, &a->pos);
+    Vector_AddScaled(out, fn_80444A04(b, 0), fn_8044460C(b), t);
+    res = Vector_Distance(out, &a->pos);
     return res;
 }
 

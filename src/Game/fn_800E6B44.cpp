@@ -116,7 +116,7 @@ int fn_8009B04C(Ent &actor);
 int fn_800CC9D8(EBase *c);
 int fn_800CC6DC(EBase *c);
 void fn_800D98B0(void *actor, float a, float b, int c);
-float fn_8042EBF4(Vector *a, Vector *b);
+float Vector_Dot(Vector *a, Vector *b);
 void fn_800D9408(void *actor, void *src, char *msg, int a, int b);
 void fn_800DDCB4(EBase *c, int motion, int z);
 float fn_80433D20(void *record, int id, int slot);
@@ -148,7 +148,7 @@ int fn_80085EEC(void *actor);
 int fn_80085F1C(void *actor);
 int fn_80085EBC(void *actor);
 Fx *fn_800707CC(void *actor);
-void fn_8042FDBC(Vector *out, Vector *v, float f);
+void Vector_Scale(Vector *out, Vector *v, float f);
 void fn_80040B98(void *actor, Vector *v, int a);
 int fn_800B0C1C(void *c);
 void *fn_800B14C8(void *c);
@@ -241,7 +241,7 @@ extern "C" void fn_800E6D54(register Self *self, Act *a, int b, int c, int d, un
             fl &= ~8;
             fn_800D98B0(a, self->f3F8, 0.0f, 1);
         } else {
-            if (fn_8042EBF4(fn_800B1750(*Entity_GetActor(self)), fn_800B1750(*a)) < -0.56 && fn_800CC6DC(tc) == 0x15
+            if (Vector_Dot(fn_800B1750(*Entity_GetActor(self)), fn_800B1750(*a)) < -0.56 && fn_800CC6DC(tc) == 0x15
                 && fn_8009B04C(*a) == 0x4D && (tc->f10 & 1)) {
                 if (self->f10 & 0x2000) {
                     fn_800D9408(a, Entity_GetActor(self), "SoftRedirect", 0, 0xFFA08000);
@@ -257,7 +257,7 @@ extern "C" void fn_800E6D54(register Self *self, Act *a, int b, int c, int d, un
                 fn_800E673C(self, 1, d, a, b, c, fl, e);
                 return;
             }
-            dot = fn_8042EBF4(fn_800B1750(*Entity_GetActor(self)), fn_800B1750(*a));
+            dot = Vector_Dot(fn_800B1750(*Entity_GetActor(self)), fn_800B1750(*a));
             angle = 140.0f;
             cone = angle / 180.0f + -1.0f;
             guard = fn_800B18EC(a, d + 0x81);
@@ -319,7 +319,7 @@ extern "C" void fn_800E6D54(register Self *self, Act *a, int b, int c, int d, un
             Fx *fx = fn_800707CC(a);
             if (fx) {
                 Vector v;
-                fn_8042FDBC(&v, fn_800B1750(*Entity_GetActor(self)), 100.0f);
+                Vector_Scale(&v, fn_800B1750(*Entity_GetActor(self)), 100.0f);
                 fx->s5(&v, 0, 0);
                 fn_80040B98(Entity_GetActor(self), &v, 0);
             }

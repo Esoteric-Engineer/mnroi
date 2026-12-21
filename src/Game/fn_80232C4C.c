@@ -16,8 +16,8 @@ typedef struct Texture {
 
 char *strncpy(char *dst, const char *src, unsigned n);
 void OSReport(const char *fmt, ...);
-int fn_801A8088(const char *name);
-int fn_801B3FBC(char *path, const char *ext);
+int stdFile_Exists(const char *name);
+int Path_DefaultExt(char *path, const char *ext);
 int fn_80233810(char *name, int kind, char *path);
 void fn_80233B9C(void **tpl, char *path);
 void TEXGetGXTexObjFromPalette(void *pal, void *obj, unsigned int id);
@@ -45,7 +45,7 @@ int fn_80232C4C(register Texture *tex, unsigned int fmt, const char *name)
 
     tpl = 0;
     if (name != 0) {
-        if (fn_801A8088(name)) {
+        if (stdFile_Exists(name)) {
             strncpy(path, name, 0x80);
             path[0x7F] = 0;
         } else {
@@ -54,7 +54,7 @@ int fn_80232C4C(register Texture *tex, unsigned int fmt, const char *name)
     } else if (!fn_80233810(tex->name, 1, path) && !fn_80233810(tex->name, 4, path)) {
         return 0;
     }
-    fn_801B3FBC(path, lbl_804A2868);
+    Path_DefaultExt(path, lbl_804A2868);
     OSReport(lbl_804A286C, path);
     fn_80233B9C(&tpl, path);
     if (tpl == 0)

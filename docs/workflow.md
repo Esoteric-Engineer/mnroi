@@ -70,7 +70,7 @@ Reference: [`splits.md`](splits.md)
 
 ### Step 3: Register the object in `configure.py`
 
-Add it to the `Game` library's `objects` in `config.libs`, which compiles with ProDG at `-O0`. A function in one of the middleware ranges (check with `python3 tools/flavor_map.py <address>`; they have no frame pointer) goes in the `Middleware` library instead, which compiles at `-O2`, and a function in the `-fno-strength-reduce -G0` block adds `cflags=cflags_prodg_middleware_g0` to its `Object`. Name middleware units `RealCore/`, `CSIS/`, `Apt/`, `Havok/` and so on, after the function, and write them as `.c` unless they need classes or `new` (at `-O2`, `cc1` and `cc1plus` agree for anything without classes). `RealCore/fn_8023DAA0.c`, `CSIS/fn_80246024.c`, `Apt/fn_8026799C.c` and `Havok/fn_802E8348.c` are the first matched examples.
+Add it to the `Game` library's `objects` in `config.libs`, which compiles with ProDG at `-O0`. A function in one of the middleware ranges (check with `python3 tools/flavor_map.py <address>`; they have no frame pointer) goes in the `Middleware` library instead, which compiles at `-O2`, and a function in the `-fno-strength-reduce -G0` block adds `cflags=cflags_prodg_middleware_g0` to its `Object`. Name middleware units `RealCore/`, `CSIS/`, `Apt/`, `Havok/` and so on, after the function, and write them as `.c` unless they need classes or `new` (at `-O2`, `cc1` and `cc1plus` agree for anything without classes). `RealCore/fn_8023D994.c`, `CSIS/fn_80246024.c`, `Apt/fn_8026799C.c` and `Havok/fn_802E8348.c` are the first matched examples.
 
 ```python
         "objects": [
@@ -146,7 +146,7 @@ For an unlinked object, raw objdump output is noisy. This tool wraps the bundled
 python3 tools/objdiff_mismatches.py Game/fn_800092CC __static_initialization_and_destruction_0
 ```
 
-It is stricter than the progress numbers. `report.json` runs objdiff with the default `functionRelocDiffs=none`, which flags a relocation only when the other side has none, so a reloc to the wrong symbol or addend still counts as 100% there. After renaming, splitting or resizing a symbol that matched units reference, check those units with this tool, or run `build/tools/objdiff-cli report generate --config functionRelocDiffs=all -o <file>` and look for anything below 100%.
+It is stricter than the progress numbers. `report.json` runs objdiff with the default `functionRelocDiffs=none`, which flags a relocation only when the other side has none, so a reloc to the wrong symbol or addend still counts as 100% there. After renaming, splitting or resizing a symbol that matched units reference, check those units with this tool, or run `build/tools/objdiff-cli report generate --config functionRelocDiffs=all -o <file>` and look for anything below 100%. Some matched functions already score below 100% this way (81 in December 2026, with `main.dol` matching), so compare against a report built from the clean tree (`git stash -u`) rather than reading the new one alone.
 
 ### Decoding a data constant before you use it
 
@@ -166,6 +166,7 @@ Most of the 17,161 functions are still `fn_XXXXXXXX`. Naming is a large part of 
 
 - **Work outward from a matched unit.** Pick the unclaimed function right before or after one you've matched, which keeps each unit's range contiguous. A `_GLOBAL_.I.<name>` function marks the end of a source file ([`prodg.md`](prodg.md#c)).
 - **Expect `-O0` first.** Game code has `-O0`'s shape: arguments spilled through `r31` and `this` kept in `r30`. A function with no frame pointer is middleware (RealCore, Apt, Havok, ...), built at `-O2`: [`prodg.md`](prodg.md#flags) has the ranges and `python3 tools/flavor_map.py <address>` classifies one. For a C++ unit that is 8 bytes over per function, see the function-end branch pair in [`prodg.md`](prodg.md#the-function-end-branch-pair) and `python3 tools/pair_map.py <address>`.
+- **The core layer is mapped.** [`core.md`](core.md) maps the memory manager, the file layer and `CLASH.BIG`, the containers, `stdVar`, the geometry helpers and the shared classes' inline functions.
 - **Story mode is mapped.** [`story.md`](story.md) maps the story and level-script code.
 - **Enemy AI is mapped.** [`ai.md`](ai.md) maps the AI code.
 - **Versus mode is mapped.** [`versus.md`](versus.md) maps the versus code, and [`characters.md`](characters.md) the character data it loads.

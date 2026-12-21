@@ -362,7 +362,7 @@ void fn_8046B638(void *ev, int x);
 SActor *fn_8007C034S(void *ev) __asm__("fn_8007C034");
 Vector *fn_800B1724(SObj *o);
 Vector *fn_800B1724R(SObj &o) __asm__("fn_800B1724");
-void fn_80429038(Vector *out, Vector *a, Vector *b);
+void Vector_Sub(Vector *out, Vector *a, Vector *b);
 float fn_80434040(Vector *v);
 int fn_80080ABC();
 void fn_80083DE0(float a, float b, unsigned int ms, int c);
@@ -442,7 +442,7 @@ int fn_80209E4C(cDebrisFall *self);
 int fn_80209EA4(cDebrisFall *self);
 char *fn_80209EEC(cDebrisFall *self);
 float fn_80209F34(cDebrisFall *self);
-unsigned int fn_8042EFF8(void *g);
+unsigned int Clock_GetGameMs(void *g);
 extern char lbl_80593BE8[];
 extern unsigned int lbl_8066C720; // next time debris may fall
 int strcmp(const char *a, const char *b);
@@ -623,10 +623,10 @@ int fn_800B2054(int a);
 SBody *fn_800B24AC(SObj *o);
 HkRef fn_80317960(SBodyBase &body);
 void fn_80318F1C(SBodyBase *body, const HkVec &a, const HkVec &b);
-void fn_80428FA8(Vector *v, float x, float y, float z);
+void Vector_Set(Vector *v, float x, float y, float z);
 void fn_8006645C(void *o, int a);
 void fn_80065CB0(SObj *o, Vector *v);
-void fn_8042F76C(Vector *v);
+void Vector_Normalize(Vector *v);
 void fn_80435530(Vector *v, float f);
 void fn_800A2B3C(int actor, int a, int b, int c, int d);
 int Script_CancelMessages(cScript *self, unsigned char kind);
@@ -1012,7 +1012,7 @@ void fn_801FF4BC(register cObjectRumbleShake *self, unsigned char kind, float a,
     char player[8];
     fn_8046B638(player, fn_80080B34());
     Vector delta;
-    fn_80429038(&delta, fn_800B1724(obj), fn_800B1724R(*fn_8007C034S(player)));
+    Vector_Sub(&delta, fn_800B1724(obj), fn_800B1724R(*fn_8007C034S(player)));
     if (fn_80434040(&delta) > fn_802084FC(self))
         Script_QueueMessage(self, fn_801FFA14(self), 0, 0.0f, 0.0f, 0.0f, 0.0f, 0);
     else {
@@ -1465,9 +1465,9 @@ void fn_80201910(register cDebrisFall *self) // slot 3
 
 void fn_80201948(register cDebrisFall *self, int a, int b, int kind, float x, float y, float z, float w, int value) // slot 23
 {
-    if (fn_8042EFF8(lbl_80593BE8) < lbl_8066C720)
+    if (Clock_GetGameMs(lbl_80593BE8) < lbl_8066C720)
         return;
-    lbl_8066C720 = fn_8042EFF8(lbl_80593BE8) + 2000;
+    lbl_8066C720 = Clock_GetGameMs(lbl_80593BE8) + 2000;
     if (!fn_80209E4C(self)) {
         int n;
         int i;
@@ -1741,9 +1741,9 @@ void fn_80202DDC(register cVehicleBreak *self)
     fn_8006645C(o, 0);
     Vector v;
     if (!fn_8020A014(self))
-        fn_80428FA8(&v, 0.0f, 0.0f, 12.0f);
+        Vector_Set(&v, 0.0f, 0.0f, 12.0f);
     else
-        fn_80428FA8(&v, 0.0f, 0.0f, fn_8020A014(self));
+        Vector_Set(&v, 0.0f, 0.0f, fn_8020A014(self));
     fn_80065CB0(o, &v);
 }
 
@@ -1757,10 +1757,10 @@ void fn_80202F38(register cVehicleBreak *self)
     fn_8006645C(o, 0);
     Vector v;
     if ((unsigned int)o->unk144 <= 1)
-        fn_80428FA8(&v, 0.0f, 0.0f, 1.0f);
+        Vector_Set(&v, 0.0f, 0.0f, 1.0f);
     else
-        fn_80429038(&v, &o->path->a, fn_800B1724(o));
-    fn_8042F76C(&v);
+        Vector_Sub(&v, &o->path->a, fn_800B1724(o));
+    Vector_Normalize(&v);
     fn_80435530(&v, fn_8020A0FC(self));
     if ((unsigned int)o->unk144 > 2)
         fn_80318F1C(fn_800B24AC(o), HkVec(&v), HkVec(&o->path->b));
@@ -2209,8 +2209,8 @@ void fn_802058D0(register cPropRespawn *self, int a, int b, int kind, float x, f
         fn_80082440(src, &to);
         Vector from;
         fn_80082440(ev, &from);
-        fn_80429038(&dir, &from, &to);
-        fn_8042F76C(&dir);
+        Vector_Sub(&dir, &from, &to);
+        Vector_Normalize(&dir);
         fn_80435530(&dir, 5.0f);
         fn_80066DC4R(*fn_80080EFCS(ev), &dir, 1, 0, 0);
         fn_80066794R(*fn_80080EFCS(ev), 1);

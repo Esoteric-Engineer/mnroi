@@ -7,7 +7,7 @@ extern "C" {
 int strcmp(const char *a, const char *b);
 char *strstr(const char *a, const char *b);
 void fn_80432518(void *g);
-int fn_8042D4CC();
+int LoadScreen_Instance();
 void fn_80015960(int a, int b, int c);
 void fn_80016570();
 void fn_80018234();
@@ -69,7 +69,7 @@ void fn_800909A0(char *name, int a);
 unsigned int fn_80432B20(void *p);
 char *fn_8007A2C4(void *p);
 int fn_800B13D8(void *p);
-void fn_801AA368();
+void Pad_Reset();
 void fn_800919F0(void *g);
 }
 
@@ -241,7 +241,7 @@ extern "C" void fn_8002D110(register FrameCtx *self, Scene *a, int b, int c)
 extern "C" void fn_8002D5F8(register FrameCtx *self, int a, int b)
 {
     if ((b & 0x20000) == 0) {
-        fn_80015960(fn_8042D4CC(), 3, 0);
+        fn_80015960(LoadScreen_Instance(), 3, 0);
     }
     fn_80016570();
     fn_80018234();
@@ -293,7 +293,7 @@ extern "C" void fn_8002D5F8(register FrameCtx *self, int a, int b)
 
 extern "C" void fn_8002D760(register FrameCtx *self, int a)
 {
-    fn_801AA368();
+    Pad_Reset();
     fn_80052820();
     fn_800919F0(lbl_80552110);
 }

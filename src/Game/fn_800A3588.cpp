@@ -54,7 +54,7 @@ void fn_8009A778(void *self);
 int fn_800B10D8(void *self);
 void fn_800AFFD4(void *self, int on);
 void fn_800AE398(void *self, int a, int b);
-void fn_80428EEC(void *x, int on);
+void HandleList_Invoke(void *x, int on);
 void fn_8007E9F4(void *self, void *other, int a, int b, float f);
 
 int fn_800A3588(register Actor *self, void *other, float f, void *a, void *v, float g)
@@ -98,7 +98,7 @@ int fn_800A3588(register Actor *self, void *other, float f, void *a, void *v, fl
     }
 
     if (fn_8009ABEC(self)) {
-        fn_80428EEC(lbl_805724F0, fn_8009ABEC(self));
+        HandleList_Invoke(lbl_805724F0, fn_8009ABEC(self));
     }
 
     if (!fn_800A3F74(self)) {
@@ -190,7 +190,7 @@ extern "C" int fn_800A3810(register Actor *self, int other, float f, void *a, vo
     }
 
     if (fn_8009ABEC(self)) {
-        fn_80428EEC(lbl_805724F0, fn_8009ABEC(self));
+        HandleList_Invoke(lbl_805724F0, fn_8009ABEC(self));
     }
 
     if (!fn_800A3F74(self)) {

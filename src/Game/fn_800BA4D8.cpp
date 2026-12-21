@@ -53,7 +53,7 @@ extern int lbl_8066B820;
 inline int sn_return_decl(int a) { return a; }
 
 extern "C" {
-int fn_8042EFF8(void *g);
+int Clock_GetGameMs(void *g);
 void *Entity_GetActor(void *self);
 int fn_80085EEC(void *actor);
 int fn_80432844(State *g);
@@ -70,7 +70,7 @@ int fn_800BA4D8(register Obj *self)
     if ((self->flags & 0x10000) == 0) {
         self->s35();
     }
-    if ((unsigned int)fn_8042EFF8(lbl_80593BE8) < (unsigned int)lbl_8066B820) {
+    if ((unsigned int)Clock_GetGameMs(lbl_80593BE8) < (unsigned int)lbl_8066B820) {
         return 0;
     }
     if (fn_80085EEC(Entity_GetActor(self)) != 0) {
