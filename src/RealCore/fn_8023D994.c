@@ -1,5 +1,5 @@
 // RealCore 6.27 system file: init, the alarm, threads, sleep and the message thread (docs/core.md section 2, row 23).
-// .rodata 0x804A3638-0x804A3650: fn_8023D994's pool.
+// .rodata 0x804A3638-0x804A3660: fn_8023D994's pool, then fn_8023E090's string.
 
 typedef long long OSTime;
 
@@ -14,6 +14,12 @@ typedef struct Sleep
     char alarm[0x28]; // OSAlarm
     char sync[0x28];
 } Sleep;
+
+typedef struct CpuInfo
+{
+    unsigned int clock;
+    char name[0x10];
+} CpuInfo;
 
 extern OSTime OSGetTime(void);
 extern void OSCreateAlarm(void *alarm);
@@ -30,7 +36,7 @@ extern void OSInitMessageQueue(void *queue, void *msgArray, int msgCount);
 extern int OSSendMessage(void *queue, void *msg, int flags);
 extern int OSReceiveMessage(void *queue, void *msg, int flags);
 extern void *fn_8017FD74(void); // OSGetCurrentThread
-extern void fn_8023E0D8(void (*fn)(void));
+extern char *strcpy(char *dst, const char *src);
 extern void fn_8023EA94(void);
 extern void fn_8023EAF0(void *sync);
 extern void fn_8023EB20(void *sync);
@@ -49,6 +55,12 @@ extern void *lbl_8062C2E8[32];
 extern char lbl_8062C368[];        // OSThread, then its stack
 extern char lbl_8062D680[];        // its stack's top
 extern void (*lbl_804D7D70[8])(void);
+extern CpuInfo lbl_804D7C3C;
+extern void (*lbl_804D7C50[64])(void); // exit functions
+
+// The CPU clock in low memory, as a symbol.
+// The order of fn_8023E090's loads needs a symbol read, not a LowMem field.
+extern unsigned int cpuClock[] __asm__("0x800000FC");
 
 void fn_8023DAA0(void);
 void fn_8023DB48(void *alarm, void *context);
@@ -57,6 +69,7 @@ void fn_8023DF30(void);
 void fn_8023DFB8(void);
 void fn_8023DFF0(int msg);
 void *fn_8023E020(void *param);
+void fn_8023E0D8(void (*fn)(void));
 
 int fn_8023D994(int hz)
 {
@@ -259,4 +272,36 @@ void *fn_8023E020(void *param)
         }
     }
     return 0;
+}
+
+// uncalled; its literal pads the string below to 0x804A3650 (matching_notes.md)
+static inline const char *empty(void)
+{
+    return "";
+}
+
+unsigned int fn_8023E090(void)
+{
+    unsigned int clock = cpuClock[0];
+
+    lbl_804D7C3C.clock = clock;
+    strcpy(lbl_804D7C3C.name, "Gekko PowerPC");
+    return clock;
+}
+
+void fn_8023E0D8(void (*fn)(void))
+{
+    int i;
+
+    for (i = 0; i < 64; i++) {
+        if (lbl_804D7C50[i] == fn) {
+            return;
+        }
+    }
+    for (i = 0; i < 64; i++) {
+        if (!lbl_804D7C50[i]) {
+            lbl_804D7C50[i] = fn;
+            break;
+        }
+    }
 }
