@@ -383,7 +383,7 @@ int fn_801F3644(cActorMoveToPos *self);
 void fn_8007B4D8(int h, int v);
 void fn_8007B6E4(int h, int a, int b, int c);
 int Script_CancelMessages(cScript *self, unsigned char kind);
-void *fn_800ACFA8(int h);
+void *gameThing_FromHandle(int h);
 int fn_8007AD0C(int h, int what, int at);
 unsigned int fn_801F55FC(cAIRangedAttacker *self);
 unsigned int fn_801F5644(cAIRangedAttacker *self);
@@ -1869,15 +1869,15 @@ void fn_801F1D78(register cAIRangedAttacker *self, int h, int other, int value) 
 
 void fn_801F1DF4(register cAIRangedAttacker *self)
 {
-    if (!fn_800ACFA8(fn_804425F8(&self->targets[0])))
+    if (!gameThing_FromHandle(fn_804425F8(&self->targets[0])))
         self->inRange[0] = 0;
-    if (!fn_800ACFA8(fn_804425F8(&self->targets[1])))
+    if (!gameThing_FromHandle(fn_804425F8(&self->targets[1])))
         self->inRange[1] = 0;
-    if (!fn_800ACFA8(fn_804425F8(&self->targets[2])))
+    if (!gameThing_FromHandle(fn_804425F8(&self->targets[2])))
         self->inRange[2] = 0;
-    if (!fn_800ACFA8(fn_804425F8(&self->targets[3])))
+    if (!gameThing_FromHandle(fn_804425F8(&self->targets[3])))
         self->inRange[3] = 0;
-    if (!fn_800ACFA8(fn_804425F8(&self->targets[4])))
+    if (!gameThing_FromHandle(fn_804425F8(&self->targets[4])))
         self->inRange[4] = 0;
 }
 

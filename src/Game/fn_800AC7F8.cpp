@@ -244,7 +244,7 @@ struct Entity {
     char pad18C[4];
     int f190;
     char pad194[4];
-    int Handle() __asm__("fn_800B13D8");
+    int Handle() __asm__("gameThing_GetHandle");
     virtual ~Entity();
     virtual void Release();
     virtual void v18();
@@ -431,21 +431,21 @@ int fn_80085DCC(Actor *actor);
 int fn_80095608(void *self);
 
 int fn_800B0BEC(Entity *self);
-int fn_800B0C1C(Entity *self);
-int fn_800B0C58(Entity *self);
-int fn_800B0CC0(Entity *self);
-int fn_800B0D64(Entity *self);
-int fn_800B0DA0(Entity *self);
-int fn_800B0F0C(Entity *self);
+int gameThing_IsPlayerChar(Entity *self);
+int gameThing_IsActor(Entity *self);
+int gameThing_IsProp(Entity *self);
+int gameThing_IsRegion(Entity *self);
+int gameThing_IsProjectile(Entity *self);
+int gameThing_HasModel(Entity *self);
 int fn_800B10A8(Entity *self);
-int fn_800B11C8(Entity *self);
+int gameThing_TracksSectors(Entity *self);
 int fn_800B1258(Entity *self);
-int fn_800B13D8(Entity *self);
-Prop *fn_800B1478(Entity *self);
-Actor *fn_800B14A0(Entity *self);
-Actor *fn_800B14C8(Entity *self);
-Projectile *fn_800B14F0(Entity *self);
-Model *fn_800B1568(Entity *self);
+int gameThing_GetHandle(Entity *self);
+Prop *gameThing_AsProp(Entity *self);
+Actor *gameThing_AsActor(Entity *self);
+Actor *gameThing_AsPlayerChar(Entity *self);
+Projectile *gameThing_AsProjectile(Entity *self);
+Model *gameThing_AsModel(Entity *self);
 Region *fn_800B15B8(Entity *self);
 void fn_800B1950(Entity *self, int slot);
 int fn_800B1A08(Entity *self);
@@ -457,12 +457,12 @@ int fn_800B1DB4(Entity *self);
 int fn_800B2324(Entity *self);
 HavokBody *fn_800B24AC(Entity *self);
 
-Entity *fn_800AC114(int name, int a, int b);
+Entity *gameThing_CreateFromTemplate(int name, int a, int b);
 int fn_800AFE70(void);
-int fn_800ACDE0(Entity *self);
-Entity *fn_800ACFA8(int id);
+int gameThing_AssignHandle(Entity *self);
+Entity *gameThing_FromHandle(int id);
 void fn_800ACE68(Entity *self, int id);
-Entity *fn_800AD068(int name, int b);
+Entity *gameThing_Create(int name, int b);
 int fn_800AD358(Entity *self, World *world, Sector *sector, Row *mtx);
 void fn_800AD9A4(Entity *self);
 int fn_800AF360(Entity *self, World *world, int list);
@@ -475,7 +475,7 @@ int fn_800AF6C8(Entity *self);
 void fn_800AFCA0(Entity *self);
 void fn_800AFCD0(Entity *self);
 int fn_800AFF10(Entity *self);
-int fn_800AFFD4(Entity *self, int arg);
+int gameThing_Disable(Entity *self, int arg);
 int fn_800B0540(Entity *self);
 int fn_800AE46C(Entity *self);
 
@@ -598,7 +598,7 @@ void fn_800B07DC(Entity *self, int arg);
 int fn_800B0FE8(Entity *self);
 int fn_800B1048(Entity *self);
 int fn_800B10D8(Entity *self);
-int fn_800B1138(Entity *self);
+int gameThing_IsDisabled(Entity *self);
 int fn_800B1228(Entity *self);
 int fn_800B1288(Entity *self);
 int fn_800B13A8(Entity *self);
@@ -683,7 +683,7 @@ void fn_800ACA34(register Entity *self, int inChrg)
     }
 }
 
-int fn_800ACA9C(void)
+int gameThing_Init(void)
 {
     lbl_8066B9F8 = Hashtable_Create(0x400, "gameThing");
     if (lbl_8066B9F8 == 0)
@@ -701,15 +701,15 @@ void fn_800ACB14(void)
 
 int fn_800ACB3C(register Entity *self)
 {
-    fn_800ACDE0(self);
+    gameThing_AssignHandle(self);
     return 1;
 }
 
 int fn_800ACB7C(register Entity *self)
 {
     self->tuning = (char *)fn_801B308C(self->kind, self->description);
-    if (fn_800B0C58(self)) {
-        Actor *actor = fn_800B14A0(self);
+    if (gameThing_IsActor(self)) {
+        Actor *actor = gameThing_AsActor(self);
         int role = 2;
         if (fn_80432870(lbl_80552110) && fn_800946D4(lbl_80552110, actor) && fn_80442774(fn_800946D4(lbl_80552110, actor))) {
             switch (fn_804428B4(fn_80085AF0(actor))) {
@@ -740,17 +740,17 @@ int fn_800ACD20(register Entity *self, int id)
 {
     if (self->tuning == 0)
         return 0;
-    if (fn_800B0C58(self) && fn_80085DCC(fn_800B14A0(self)))
+    if (gameThing_IsActor(self) && fn_80085DCC(gameThing_AsActor(self)))
         return fn_80445C4C(self->tuning, id, 5);
     else
         return fn_80445C4C(self->tuning, id, self->tuningSlot);
 }
 
-int fn_800ACDE0(register Entity *self)
+int gameThing_AssignHandle(register Entity *self)
 {
     int id = fn_800AFE70();
     for (;;) {
-        Entity *e = fn_800ACFA8(id);
+        Entity *e = gameThing_FromHandle(id);
         if (e == 0)
             goto found;
         id = fn_800AFE70();
@@ -770,17 +770,17 @@ void fn_800ACE68(register Entity *self, int id)
         }
         fn_801B4B90(lbl_8066B9F8, id);
         old->handle = 0;
-        fn_800ACDE0(old);
+        gameThing_AssignHandle(old);
     }
     if (self->handle)
         fn_801B4B90(lbl_8066B9F8, self->handle);
     self->handle = id;
     Hashtable_AddInt(lbl_8066B9F8, id, self);
-    if (fn_800B0F0C(self) && fn_8009AD80(fn_800B1568(self)) && fn_8009AD80(fn_800B1568(self))->anim)
-        fn_8009AD80(fn_800B1568(self))->anim->owner = id;
+    if (gameThing_HasModel(self) && fn_8009AD80(gameThing_AsModel(self)) && fn_8009AD80(gameThing_AsModel(self))->anim)
+        fn_8009AD80(gameThing_AsModel(self))->anim->owner = id;
 }
 
-Entity *fn_800ACFA8(int id)
+Entity *gameThing_FromHandle(int id)
 {
     if (id == 0)
         return 0;
@@ -791,22 +791,22 @@ Entity *fn_800ACFA8(int id)
     return e;
 }
 
-Entity *fn_800AD068(int name, int b)
+Entity *gameThing_Create(int name, int b)
 {
-    Entity *e = fn_800AC114(name, 0, b);
+    Entity *e = gameThing_CreateFromTemplate(name, 0, b);
     if (e == 0)
         return 0;
     fn_800ACB3C(e);
     return e;
 }
 
-Entity *fn_800AD0DC(int name, World *world, Sector *sector, Row *mtx, int owner)
+Entity *gameThing_SpawnAt(int name, World *world, Sector *sector, Row *mtx, int owner)
 {
-    Entity *e = fn_800AD068(name, 0);
+    Entity *e = gameThing_Create(name, 0);
     if (e == 0)
         return 0;
-    if (e && fn_800B0F0C(e))
-        fn_8009AD04(fn_800B1568(e), owner);
+    if (e && gameThing_HasModel(e))
+        fn_8009AD04(gameThing_AsModel(e), owner);
     if (!fn_800AD358(e, world, sector, mtx))
         goto fail;
     return e;
@@ -816,12 +816,12 @@ fail:
     return 0;
 }
 
-Entity *fn_800AD1FC(Entity *from, int name, int unused, int owner)
+Entity *gameThing_SpawnFrom(Entity *from, int name, int unused, int owner)
 {
     Entity *e = from;
     if (!e || !fn_800B1A98(e) || !fn_800B1CC8(e))
         return 0;
-    Entity *spawned = fn_800AD0DC(name, fn_800B1A98(e), fn_800B1CC8(e), e->mtx, owner ? owner : fn_800B13D8(e));
+    Entity *spawned = gameThing_SpawnAt(name, fn_800B1A98(e), fn_800B1CC8(e), e->mtx, owner ? owner : gameThing_GetHandle(e));
     if (owner) {
         for (Effect *fx = spawned->effects; fx; fx = fx->next)
             fx->v150(owner);
@@ -855,7 +855,7 @@ void fn_800AD480(register Entity *self, int flag)
     if (self->thingFlags & 0x20)
         return;
     self->v98();
-    if (fn_800B0F0C(self) && fn_8009AD80(fn_800B1568(self))) {
+    if (gameThing_HasModel(self) && fn_8009AD80(gameThing_AsModel(self))) {
         Model *m = (Model *)self;
         memcpy(&self->bounds, &fn_8009AD80(m)->res->bounds, 0x20);
         fn_801A5E3C(fn_8009AD80(m), &self->mtx);
@@ -865,18 +865,18 @@ void fn_800AD480(register Entity *self, int flag)
         }
     }
     fn_800ACB7C(self);
-    if (fn_800B0C58(self))
-        fn_800B14A0(self)->controller = new ActorController(fn_800B14A0(self));
+    if (gameThing_IsActor(self))
+        gameThing_AsActor(self)->controller = new ActorController(gameThing_AsActor(self));
     fn_80435754(&lbl_80544F00, &self->mtx);
-    if (fn_800B0DA0(self))
-        Vector_Copy(&fn_800B14F0(self)->f2D0, &lbl_80544F00);
+    if (gameThing_IsProjectile(self))
+        Vector_Copy(&gameThing_AsProjectile(self)->f2D0, &lbl_80544F00);
     if (!fn_80433EE0(lbl_8066D568) && (flag || fn_80061700())) {
-        if (fn_800B0C1C(self) && fn_80085928(fn_800B14C8(self)))
-            fn_80085928(fn_800B14C8(self))->v90();
+        if (gameThing_IsPlayerChar(self) && fn_80085928(gameThing_AsPlayerChar(self)))
+            fn_80085928(gameThing_AsPlayerChar(self))->v90();
         else
             fn_80063BCC(self, flag);
     }
-    if (fn_800B0F0C(self) && fn_8009AD80(fn_800B1568(self)) && fn_8009AAC8(fn_800B1568(self))) {
+    if (gameThing_HasModel(self) && fn_8009AD80(gameThing_AsModel(self)) && fn_8009AAC8(gameThing_AsModel(self))) {
         if (fn_800B24AC(self)) {
             Box box;
             fn_80435340(fn_800B24AC(self)->GetShape())->GetBounds(fn_80318EA8(fn_800B24AC(self)), 0.01f, &box);
@@ -887,11 +887,11 @@ void fn_800AD480(register Entity *self, int flag)
             fn_80436100(&self->bounds.min, &m);
             fn_80436100(&self->bounds.max, &m);
         } else {
-            fn_801A2D50(fn_8043D6CC(fn_8009AD80(fn_800B1568(self))));
-            memcpy(&self->bounds, &fn_8009AD80(fn_800B1568(self))->res->bounds, 0x20);
+            fn_801A2D50(fn_8043D6CC(fn_8009AD80(gameThing_AsModel(self))));
+            memcpy(&self->bounds, &fn_8009AD80(gameThing_AsModel(self))->res->bounds, 0x20);
             Matrix m;
             Matrix_Copy(&m, &self->mtx);
-            Vector_AddTo(&m.m[3], fn_8009B108(fn_800B1568(self)));
+            Vector_AddTo(&m.m[3], fn_8009B108(gameThing_AsModel(self)));
             fn_80436100(&self->bounds.min, &m);
             fn_80436100(&self->bounds.max, &m);
             fn_80434420(&m, &self->mtx);
@@ -909,63 +909,63 @@ void fn_800AD9A4(register Entity *self)
     fn_800AD480(self, 0);
     if (fn_800B24AC(self))
         fn_80064580(self, 0);
-    if (fn_800B0F0C(self)) {
+    if (gameThing_HasModel(self)) {
         Model *m = (Model *)self;
         fn_8009AA40(m);
         Anim *anim = fn_8009AF80(m);
         if (anim)
-            anim->owner = fn_800B13D8(self);
+            anim->owner = gameThing_GetHandle(self);
     }
-    if (fn_800B11C8(self))
+    if (gameThing_TracksSectors(self))
         fn_800AF0C4(self);
     if (self->script) {
-        fn_80078FDC(self->script, fn_800B13D8(self));
+        fn_80078FDC(self->script, gameThing_GetHandle(self));
         fn_8007E160(self);
     }
     if (self->physModel)
         fn_80067478(self, self->physModel);
     self->vD0();
     if (fn_800B10A8(self))
-        fn_800AFFD4(self, 1);
+        gameThing_Disable(self, 1);
     for (Effect *fx = self->effects; fx; fx = fx->next) {
         fn_8039D768(fx);
         fx->v160(self);
         if (!fn_8039D0E8(fx))
             fx->v30();
         fn_8039D794(fx);
-        if (fn_800B0CC0(self) && fn_800A4310(fn_800B1478(self)))
+        if (gameThing_IsProp(self) && fn_800A4310(gameThing_AsProp(self)))
             fx->v1D0(1);
     }
     if (fn_800B0540(self))
         fn_800B1C38(self);
-    if (fn_800B0C1C(self) && fn_800B14C8(self)->controller)
-        fn_800B14C8(self)->controller->v88();
-    if (fn_800B0F0C(self)) {
-        fn_80097CE8(fn_800B1568(self), 4, 1, 30.0f, 0, 7.5f, -1.0f);
-        int r = fn_80097CE8(fn_800B1568(self), 0x147, 0, 30.0f, 0, 7.5f, -1.0f);
-        if (fn_800B0C58(self) && fn_80085954(fn_800B14A0(self)) && r > 0) {
-            fn_800BD3A8(fn_80085954(fn_800B14A0(self)), r);
-            fn_800BD2D0(fn_80085954(fn_800B14A0(self)), r);
+    if (gameThing_IsPlayerChar(self) && gameThing_AsPlayerChar(self)->controller)
+        gameThing_AsPlayerChar(self)->controller->v88();
+    if (gameThing_HasModel(self)) {
+        fn_80097CE8(gameThing_AsModel(self), 4, 1, 30.0f, 0, 7.5f, -1.0f);
+        int r = fn_80097CE8(gameThing_AsModel(self), 0x147, 0, 30.0f, 0, 7.5f, -1.0f);
+        if (gameThing_IsActor(self) && fn_80085954(gameThing_AsActor(self)) && r > 0) {
+            fn_800BD3A8(fn_80085954(gameThing_AsActor(self)), r);
+            fn_800BD2D0(fn_80085954(gameThing_AsActor(self)), r);
         }
-        fn_8010CDCC(fn_800B1568(self), 0, 0, 0, 0, 0, 0);
+        fn_8010CDCC(gameThing_AsModel(self), 0, 0, 0, 0, 0, 0);
     }
-    if (fn_800B0D64(self))
+    if (gameThing_IsRegion(self))
         fn_80434420(&fn_800B15B8(self)->f248, &self->mtx);
     self->thingFlags |= 0x10000000;
     if (fn_804329E0(lbl_8052F060))
         self->v20();
-    if (fn_800B0F0C(self)) {
-        fn_8006B5AC(fn_800B1568(self), 0, 1);
+    if (gameThing_HasModel(self)) {
+        fn_8006B5AC(gameThing_AsModel(self), 0, 1);
         if (!fn_800B2324(self) || lbl_8066B888) {
-            Model *m = fn_800B1568(self);
+            Model *m = gameThing_AsModel(self);
             if (fn_8009AD80(m))
                 fn_80222B64(fn_8043D6CC(fn_8009AD80(m)));
             if (fn_8009B134(m))
                 fn_80222B64(fn_8043D6CC(fn_8009B134(m)));
             if (m->physModel)
                 fn_80222B64(m->physModel);
-            if (fn_800B0CC0(self) && fn_800B1478(self)->f2C4)
-                fn_80222B64(fn_8043D6CC(fn_800B1478(self)->f2C4));
+            if (gameThing_IsProp(self) && gameThing_AsProp(self)->f2C4)
+                fn_80222B64(fn_8043D6CC(gameThing_AsProp(self)->f2C4));
             if (fn_8009ADD4(m))
                 fn_80222B64(fn_8043D6CC(fn_8009ADD4(m)));
         }
@@ -974,7 +974,7 @@ void fn_800AD9A4(register Entity *self)
         self->thingFlags |= 0x8000000;
 }
 
-Entity *fn_800AE00C(int kind)
+Entity *gameThing_NewByKind(int kind)
 {
     Entity *e = 0;
     switch (kind) {
@@ -1016,7 +1016,7 @@ Entity *fn_800AE00C(int kind)
     return e;
 }
 
-void fn_800AE1E8(register Entity *self)
+void gameThing_Release(register Entity *self)
 {
     fn_800947B8(lbl_80552110, self);
     fn_8007E1EC(self);
@@ -1029,7 +1029,7 @@ void fn_800AE1E8(register Entity *self)
     fn_800AEDD0(self);
     if (self->world)
         fn_800AF6C8(self);
-    if (fn_800B11C8(self))
+    if (gameThing_TracksSectors(self))
         List_Remove(lbl_805528F0, self);
     if (self->touched)
         Mem_Free(self->touched);
@@ -1051,15 +1051,15 @@ void fn_800AE1E8(register Entity *self)
     delete self;
 }
 
-void fn_800AE398(register Entity *self, int a, int b)
+void gameThing_Remove(register Entity *self, int a, int b)
 {
     Entity *e = self;
     if (self->thingFlags & 0x1000000)
         return;
     self->thingFlags |= 0x1000000;
-    if (fn_800B0F0C(self) && a == 0 && b == 0)
-        fn_8009A778(fn_800B1568(self));
-    if (fn_800B11C8(self))
+    if (gameThing_HasModel(self) && a == 0 && b == 0)
+        fn_8009A778(gameThing_AsModel(self));
+    if (gameThing_TracksSectors(self))
         List_Remove(lbl_805528F0, self);
     if (a == 0)
         fn_80075B54(self);
@@ -1109,7 +1109,7 @@ int fn_800AE534(register Entity *self, Property *prop, World *world)
         break;
     case 0x1F:
         self->thingFlags = prop->v.i;
-        if (fn_800B11C8(self)) {
+        if (gameThing_TracksSectors(self)) {
             self->touched = (u8 *)Mem_Alloc(0xF, "Game:Objects", 0x56B, 1);
             self->touchedCount = 0;
         }
@@ -1180,7 +1180,7 @@ int fn_800AE534(register Entity *self, Property *prop, World *world)
         return 1;
     }
     case 0x22:
-        if (fn_800B0C58(self)) {
+        if (gameThing_IsActor(self)) {
             Actor *e = (Actor *)self;
             e->f34C = fn_800FD5FC(&prop->v.i, 0);
         } else if (fn_800B0BEC(self) == 8) {
@@ -1251,7 +1251,7 @@ int fn_800AECF4(register Entity *self, Sector *sector, int flag)
 {
     if (self->sector) {
         if (self->sector == sector) {
-            if (!flag && fn_800B11C8(self))
+            if (!flag && gameThing_TracksSectors(self))
                 fn_800AF0C4(self);
             return 1;
         }
@@ -1294,7 +1294,7 @@ int fn_800AEE6C(register Entity *self, Sector *sector, int flag)
     sector->entities = self;
     self->sector = sector;
     self->sectorPrev = 0;
-    if (!flag && fn_800B11C8(self))
+    if (!flag && gameThing_TracksSectors(self))
         fn_800AF0C4(self);
     return 1;
 }
@@ -1479,15 +1479,15 @@ void fn_800AF800(register Entity *self, World *world, SpawnPoint *point, int unu
         fn_803190C4(self->body, fn_8043B4A4());
     }
     float height;
-    if (fn_800B0C58(self) && fn_80085300(fn_800B14A0(self), fn_800B1724(self), 0.7f, 1.0f, &height) && height > 0.0f) {
+    if (gameThing_IsActor(self) && fn_80085300(gameThing_AsActor(self), fn_800B1724(self), 0.7f, 1.0f, &height) && height > 0.0f) {
         Vector pos;
         Vector_AddScaled(&pos, fn_800B1724(self), &lbl_80593DF0, height);
         fn_80065E54(self, &pos);
         fn_800B1694(self, &pos);
     }
     fn_800691B4(self, 0);
-    if (fn_80095608(self) && fn_80085B1C(fn_800B14C8(self)))
-        fn_80034438(fn_80085B1C(fn_800B14C8(self)));
+    if (fn_80095608(self) && fn_80085B1C(gameThing_AsPlayerChar(self)))
+        fn_80034438(fn_80085B1C(gameThing_AsPlayerChar(self)));
 }
 
 void fn_800AFAB0(register Entity *self, World *world, Sector *sector, void *mtx, int unused)
@@ -1506,7 +1506,7 @@ void fn_800AFAB0(register Entity *self, World *world, Sector *sector, void *mtx,
         Matrix_Copy(&m, &self->mtx);
         if (self->bodyOffset != 0.0f)
             Vector_AddScaledTo(&m.m[3], &m.m[2], -self->bodyOffset);
-        if (fn_800B0C58(self))
+        if (gameThing_IsActor(self))
             fn_80065E54(self, &m.m[3]);
         else
             fn_80065F28(self, &m);
@@ -1514,8 +1514,8 @@ void fn_800AFAB0(register Entity *self, World *world, Sector *sector, void *mtx,
         fn_803190C4(self->body, fn_8043B4A4());
     }
     fn_800691B4(self, 0);
-    if (fn_80095608(self) && fn_80085B1C(fn_800B14C8(self)))
-        fn_80034438(fn_80085B1C(fn_800B14C8(self)));
+    if (fn_80095608(self) && fn_80085B1C(gameThing_AsPlayerChar(self)))
+        fn_80034438(fn_80085B1C(gameThing_AsPlayerChar(self)));
 }
 
 void fn_800AFCA0(register Entity *self)
@@ -1571,7 +1571,7 @@ void fn_800AFEE8(int id)
 
 int fn_800AFF10(register Entity *self)
 {
-    Entity *found = fn_800ACFA8(self->handle);
+    Entity *found = gameThing_FromHandle(self->handle);
     fn_801B4B90(lbl_8066B9F8, self->handle);
     if (found != self) {
         if (found) {
@@ -1590,15 +1590,15 @@ char *fn_800AFF88(register Entity *self)
         return self->name;
 }
 
-int fn_800AFFD4(register Entity *self, int arg)
+int gameThing_Disable(register Entity *self, int arg)
 {
-    if (fn_800B1138(self))
+    if (gameThing_IsDisabled(self))
         return 0;
     if (fn_800B24AC(self) && fn_80436964()) {
         PhysEvent ev;
         ev.type = 9;
         ev.body = fn_800B24AC(self);
-        ev.handle = fn_800B13D8(self);
+        ev.handle = gameThing_GetHandle(self);
         ev.arg = arg;
         fn_8006C304(&ev);
         return 1;
@@ -1610,9 +1610,9 @@ int fn_800AFFD4(register Entity *self, int arg)
     self->renderFlags |= 0x2;
     fn_800B07DC(self, 1);
     self->vA0();
-    if (fn_800B0F0C(self)) {
-        fn_8009AEC8(fn_800B1568(self), 0);
-        fn_8009AF28(fn_800B1568(self));
+    if (gameThing_HasModel(self)) {
+        fn_8009AEC8(gameThing_AsModel(self), 0);
+        fn_8009AF28(gameThing_AsModel(self));
     }
     if (fn_800B24AC(self)) {
         fn_80066604(self);
@@ -1625,9 +1625,9 @@ int fn_800AFFD4(register Entity *self, int arg)
     return 1;
 }
 
-int fn_800B01C8(register Entity *self, int unused)
+int gameThing_Enable(register Entity *self, int unused)
 {
-    if (!fn_800B1138(self))
+    if (!gameThing_IsDisabled(self))
         return 0;
     if (!fn_8007F538(self))
         return 0;
@@ -1640,26 +1640,26 @@ int fn_800B01C8(register Entity *self, int unused)
             fn_8006645C(self, 0);
         fn_80066794(self, 1);
     }
-    if (fn_800B0F0C(self)) {
-        fn_80097CE8(fn_800B1568(self), 4, 1, 30.0f, 0, 7.5f, -1.0f);
-        int r = fn_80097CE8(fn_800B1568(self), 0x147, 0, 30.0f, 0, 7.5f, -1.0f);
-        if (fn_800B0C58(self) && fn_80085954(fn_800B14A0(self)) && r > 0) {
-            fn_800BD3A8(fn_80085954(fn_800B14A0(self)), r);
-            fn_800BD2D0(fn_80085954(fn_800B14A0(self)), r);
+    if (gameThing_HasModel(self)) {
+        fn_80097CE8(gameThing_AsModel(self), 4, 1, 30.0f, 0, 7.5f, -1.0f);
+        int r = fn_80097CE8(gameThing_AsModel(self), 0x147, 0, 30.0f, 0, 7.5f, -1.0f);
+        if (gameThing_IsActor(self) && fn_80085954(gameThing_AsActor(self)) && r > 0) {
+            fn_800BD3A8(fn_80085954(gameThing_AsActor(self)), r);
+            fn_800BD2D0(fn_80085954(gameThing_AsActor(self)), r);
         }
-        fn_8010CDCC(fn_800B1568(self), 0, 0, 0, 0, 0, 0);
-        if (fn_8009AD80(fn_800B1568(self)))
-            fn_80445048(fn_8009AD80(fn_800B1568(self)));
+        fn_8010CDCC(gameThing_AsModel(self), 0, 0, 0, 0, 0, 0);
+        if (fn_8009AD80(gameThing_AsModel(self)))
+            fn_80445048(fn_8009AD80(gameThing_AsModel(self)));
     }
     fn_800B1BF0(self);
     if (fn_800B2114(self))
         fn_800691B4(self, 2);
     else
         fn_80067478(self, self->physModel);
-    if (fn_800B0C58(self)) {
-        fn_80031048(fn_800B14A0(self), 1.0f, 1.0f, 0, 1);
-        if (fn_80085980(fn_800B14A0(self)))
-            fn_80134804(fn_80085980(fn_800B14A0(self)));
+    if (gameThing_IsActor(self)) {
+        fn_80031048(gameThing_AsActor(self), 1.0f, 1.0f, 0, 1);
+        if (fn_80085980(gameThing_AsActor(self)))
+            fn_80134804(fn_80085980(gameThing_AsActor(self)));
     }
     self->thingFlags &= ~0x20000;
     fn_8007F690(self);
@@ -1677,9 +1677,9 @@ void fn_800B0504(register Entity *self)
 
 int fn_800B0540(register Entity *self)
 {
-    if (fn_800B0F0C(self) && fn_8009AE00(fn_800B1568(self)))
+    if (gameThing_HasModel(self) && fn_8009AE00(gameThing_AsModel(self)))
         return 0;
-    if (fn_800B0CC0(self) && fn_800B1D78(self) && !fn_800B0FE8(self) && !fn_800B1048(self) && !fn_800B1F54(self)) {
+    if (gameThing_IsProp(self) && fn_800B1D78(self) && !fn_800B0FE8(self) && !fn_800B1048(self) && !fn_800B1F54(self)) {
         for (Effect *fx = self->effects; fx; fx = fx->next) {
             if (!fx->v200())
                 return 0;
@@ -1732,17 +1732,17 @@ void fn_800B087C(register Entity *self, void *a, int b)
 void fn_800B08E8(register Entity *self, int arg)
 {
     if (fn_800B10D8(self)) {
-        fn_800AFFD4(self, 1);
+        gameThing_Disable(self, 1);
     } else {
         fn_8006B7DC(arg);
-        fn_800AE398(self, 0, 0);
+        gameThing_Remove(self, 0, 0);
     }
 }
 
 void fn_800B0958(register Entity *self, Vector *out)
 {
-    if (fn_800B1288(self) && fn_800B0F0C(self) && fn_8009AD80(fn_800B1568(self))) {
-        fn_801A4AB4(fn_8009AD80(fn_800B1568(self)), 0, out);
+    if (fn_800B1288(self) && gameThing_HasModel(self) && fn_8009AD80(gameThing_AsModel(self))) {
+        fn_801A4AB4(fn_8009AD80(gameThing_AsModel(self)), 0, out);
     } else {
         Vector_Copy(out, fn_800B1724(self));
         out->z += self->height * 0.5f;
@@ -1753,7 +1753,7 @@ float fn_800B0A3C(register Entity *self)
 {
     Vector a;
     Vector b;
-    if (fn_800B0F0C(self) && fn_8009AD80(fn_800B1568(self)) && fn_801A5104(fn_8009AD80(fn_800B1568(self)), 0x15, 1, &a, 0) && fn_801A5104(fn_8009AD80(fn_800B1568(self)), 0x15, 2, &b, 0))
+    if (gameThing_HasModel(self) && fn_8009AD80(gameThing_AsModel(self)) && fn_801A5104(fn_8009AD80(gameThing_AsModel(self)), 0x15, 1, &a, 0) && fn_801A5104(fn_8009AD80(gameThing_AsModel(self)), 0x15, 2, &b, 0))
         return Vector_Distance(&a, &b) * 0.5f;
     return fn_800B2670(self);
 }
@@ -1777,32 +1777,32 @@ int fn_800B0BEC(register Entity *self)
     return self->kind;
 }
 
-int fn_800B0C1C(register Entity *self)
+int gameThing_IsPlayerChar(register Entity *self)
 {
     return self->kind == 7;
 }
 
-int fn_800B0C58(register Entity *self)
+int gameThing_IsActor(register Entity *self)
 {
-    return self->kind == 0 || fn_800B0C1C(self);
+    return self->kind == 0 || gameThing_IsPlayerChar(self);
 }
 
-int fn_800B0CC0(register Entity *self)
+int gameThing_IsProp(register Entity *self)
 {
     return self->kind == 2;
 }
 
 int fn_800B0CFC(register Entity *self)
 {
-    return self->kind == 16 || fn_800B0CC0(self);
+    return self->kind == 16 || gameThing_IsProp(self);
 }
 
-int fn_800B0D64(register Entity *self)
+int gameThing_IsRegion(register Entity *self)
 {
     return self->kind == 3;
 }
 
-int fn_800B0DA0(register Entity *self)
+int gameThing_IsProjectile(register Entity *self)
 {
     return self->kind == 4;
 }
@@ -1812,19 +1812,19 @@ int fn_800B0DDC(register Entity *self)
     return self->kind == 8;
 }
 
-int fn_800B0E18(register Entity *self)
+int gameThing_IsSensor(register Entity *self)
 {
     return self->kind == 12;
 }
 
-int fn_800B0E54(register Entity *self)
+int gameThing_IsActorK(register Entity *self)
 {
-    return self->kind == 15 || fn_800B0C58(self) || fn_800B0CC0(self) || fn_800B0DA0(self) || fn_800B0DDC(self) || fn_800B0E18(self);
+    return self->kind == 15 || gameThing_IsActor(self) || gameThing_IsProp(self) || gameThing_IsProjectile(self) || fn_800B0DDC(self) || gameThing_IsSensor(self);
 }
 
-int fn_800B0F0C(register Entity *self)
+int gameThing_HasModel(register Entity *self)
 {
-    return self->kind == 14 || fn_800B0E54(self) || fn_800B0D64(self);
+    return self->kind == 14 || gameThing_IsActorK(self) || gameThing_IsRegion(self);
 }
 
 int fn_800B0F88(register Entity *self)
@@ -1852,7 +1852,7 @@ int fn_800B1048(register Entity *self)
     return self->thingFlags & 0x4000;
 }
 
-int fn_800B1078(register Entity *self)
+int gameThing_IsRemoved(register Entity *self)
 {
     return self->thingFlags & 0x1000000;
 }
@@ -1872,7 +1872,7 @@ int fn_800B1108(register Entity *self)
     return self->thingFlags & 0x4000000;
 }
 
-int fn_800B1138(register Entity *self)
+int gameThing_IsDisabled(register Entity *self)
 {
     return self->thingFlags & 0x20000;
 }
@@ -1887,7 +1887,7 @@ int fn_800B1198(register Entity *self)
     return self->thingFlags & 0x80000;
 }
 
-int fn_800B11C8(register Entity *self)
+int gameThing_TracksSectors(register Entity *self)
 {
     return self->thingFlags & 0x800000;
 }
@@ -1937,7 +1937,7 @@ int fn_800B13A8(register Entity *self)
     return self->thingFlags & 0x200;
 }
 
-int fn_800B13D8(register Entity *self)
+int gameThing_GetHandle(register Entity *self)
 {
     if (self)
         return self->handle;
@@ -1957,22 +1957,22 @@ void fn_800B1458(register Entity *self)
 {
 }
 
-Prop *fn_800B1478(register Entity *self)
+Prop *gameThing_AsProp(register Entity *self)
 {
     return (Prop *)self;
 }
 
-Actor *fn_800B14A0(register Entity *self)
+Actor *gameThing_AsActor(register Entity *self)
 {
     return (Actor *)self;
 }
 
-Actor *fn_800B14C8(register Entity *self)
+Actor *gameThing_AsPlayerChar(register Entity *self)
 {
     return (Actor *)self;
 }
 
-Projectile *fn_800B14F0(register Entity *self)
+Projectile *gameThing_AsProjectile(register Entity *self)
 {
     return (Projectile *)self;
 }
@@ -1987,12 +1987,12 @@ void *fn_800B1540(register void *self)
     return self;
 }
 
-Model *fn_800B1568(register Entity *self)
+Model *gameThing_AsModel(register Entity *self)
 {
     return (Model *)self;
 }
 
-void *fn_800B1590(register void *self)
+void *gameThing_AsActorK(register void *self)
 {
     return self;
 }
@@ -2406,7 +2406,7 @@ void fn_800B2600(register Entity *self)
 {
 }
 
-float fn_800B2620(register Entity *self)
+float gameThing_GetHeight(register Entity *self)
 {
     if (self->height != 0.0f)
         return self->height;

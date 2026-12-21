@@ -140,3 +140,40 @@ fn_8042A744 RefBase_Init
 fn_8042A780 RefBase_Destroy
 fn_8042A350 RefBase_AddRef
 fn_8042A37C RefBase_Release
+
+# Entity base class (docs/entity.md sections 1 and 4); module from the DOL tag "gameThing"
+fn_800ACA9C gameThing_Init
+fn_800AC114 gameThing_CreateFromTemplate
+fn_800AC1AC gameThing_CreateFromProps
+fn_800AC37C gameThing_ApplyProp
+fn_800AE00C gameThing_NewByKind
+fn_800AD068 gameThing_Create
+fn_800AD0DC gameThing_SpawnAt
+fn_800AD1FC gameThing_SpawnFrom
+fn_800AE1E8 gameThing_Release
+fn_800AE398 gameThing_Remove
+fn_800B1078 gameThing_IsRemoved
+fn_800AFFD4 gameThing_Disable
+fn_800B01C8 gameThing_Enable
+fn_800B1138 gameThing_IsDisabled
+fn_800ACDE0 gameThing_AssignHandle
+fn_800B13D8 gameThing_GetHandle
+fn_800ACFA8 gameThing_FromHandle
+fn_800B11C8 gameThing_TracksSectors
+fn_800B2620 gameThing_GetHeight
+
+# Kind tests and casts; kind 7 is the plr_* templates of Global.not
+fn_800B0C58 gameThing_IsActor
+fn_800B0C1C gameThing_IsPlayerChar
+fn_800B0CC0 gameThing_IsProp
+fn_800B0D64 gameThing_IsRegion
+fn_800B0DA0 gameThing_IsProjectile
+fn_800B0E18 gameThing_IsSensor
+fn_800B0E54 gameThing_IsActorK
+fn_800B0F0C gameThing_HasModel
+fn_800B14A0 gameThing_AsActor
+fn_800B14C8 gameThing_AsPlayerChar
+fn_800B1478 gameThing_AsProp
+fn_800B14F0 gameThing_AsProjectile
+fn_800B1568 gameThing_AsModel
+fn_800B1590 gameThing_AsActorK

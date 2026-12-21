@@ -330,8 +330,8 @@ void fn_8042AC7C(void *text, unsigned int color);
 const char *fn_80462288(AIBehavior *b);
 Ent *fn_80134870(void *ai);
 PEnt *AI_GetEntity(void *ai);
-int fn_800B0C58(Ent *e);
-void *fn_800B14A0(Ent *e);
+int gameThing_IsActor(Ent *e);
+void *gameThing_AsActor(Ent *e);
 int fn_80085EEC(void *a);
 Vector *fn_800B1724(Ent &e);
 Vector &fn_800B1724R(Ent &e) __asm__("fn_800B1724");
@@ -379,7 +379,7 @@ Vector *fn_80444688(void *spot);
 void fn_8014B900(char *mover);
 int fn_8015F6CC(void *ai, Vector *out);
 void *fn_800CD9B0(Base &c);
-void *fn_800B1478(void *e);
+void *gameThing_AsProp(void *e);
 int fn_800A4130(void *e);
 int fn_8015ED50(void *ai, void *pos);
 void fn_801363A4(void *ai, int a);
@@ -394,7 +394,7 @@ float fn_8015F538(void *ai, Vector *p, Vector *out);
 int fn_801369B0(void *ai);
 float fn_8015E8A8(void *ai, Vector *p);
 int fn_804625A0(char *mover);
-int fn_800B13D8(Ent &e);
+int gameThing_GetHandle(Ent &e);
 void fn_8014B63C(char *mover, int id, int b);
 int fn_8015F07C(void *ai);
 int fn_8015EE34(void *ai, Ent *e);
@@ -414,7 +414,7 @@ int fn_8015EC80(float percent, float seconds);
 int fn_8015EC1C(float chance);
 void *AI_GetTargetList(void *ai);
 Ent *fn_804624EC(void *p);
-int fn_800B0CC0(void *e);
+int gameThing_IsProp(void *e);
 int fn_800A4538(void *p);
 int fn_800A3EE4(void *p);
 int fn_800A3F44(void *p);
@@ -435,7 +435,7 @@ float fn_80462AE0(void *ai);
 int fn_8015E97C(float f);
 void fn_80136214(void *ai, int a);
 Ent *AI_GetEventSource(void *ai);
-SCtl *fn_800B14A0S(Ent *e) __asm__("fn_800B14A0");
+SCtl *fn_800B14A0S(Ent *e) __asm__("gameThing_AsActor");
 int fn_8009B04C(Base &b);
 int fn_801603CC(void *ai, int axis);
 Vector *fn_800B17A8(Ent &e);
@@ -444,7 +444,7 @@ unsigned int fn_8015EA6C(int a, float *d);
 int fn_8008618C(void *e);
 float fn_80086730(void *e);
 int fn_800CD0EC(Base &c);
-void *fn_800ACFA8(int handle);
+void *gameThing_FromHandle(int handle);
 int fn_800860FC(void *e);
 Ent *fn_80462530(void *brain);
 int fn_8008615C(void *e);
@@ -481,7 +481,7 @@ float fn_80462A5C(void *ai);
 float fn_80462A88(void *ai);
 void fn_80461E58(void *ai, Vector *v);
 int fn_800CCC28(Base &c);
-int fn_800B0C1C(Ent *e);
+int gameThing_IsPlayerChar(Ent *e);
 int fn_801500C4(void *list);
 Ent *fn_801500F0(void *list, int i);
 int fn_800866C0(void *e);
@@ -816,7 +816,7 @@ extern "C" AIAction *fn_80138E10(void *ai, AIBehavior *rec)
     AIAction *h;
 
     if (t) {
-        if (fn_80134870(ai) && fn_800B0C58(fn_80134870(ai)) && fn_80085EEC(fn_800B14A0(fn_80134870(ai)))) {
+        if (fn_80134870(ai) && gameThing_IsActor(fn_80134870(ai)) && fn_80085EEC(gameThing_AsActor(fn_80134870(ai)))) {
             h = fn_80138738(0, 2000, 500);
             if (h) {
                 Vector v;
@@ -903,8 +903,8 @@ extern "C" AIAction *fn_80139284(void *ai, AIBehavior *rec)
         float toTarget = fn_8015E580(me, fn_800B1724(*t));
         float far = fn_800B1884(*AI_GetEntity(ai), 0xd4);
         float near = fn_800B1884(*AI_GetEntity(ai), 0xd3);
-        if (fn_800861EC(AI_GetEntity(ai)) && fn_800B0C58(t)) {
-            if (!fn_80085954(fn_800B14A0(t))->v42() && !fn_800CCBD8(*fn_80085954(fn_800B14A0(t)))) {
+        if (fn_800861EC(AI_GetEntity(ai)) && gameThing_IsActor(t)) {
+            if (!fn_80085954(gameThing_AsActor(t))->v42() && !fn_800CCBD8(*fn_80085954(gameThing_AsActor(t)))) {
             } else {
                 toTarget = near + 1.0f;
             }
@@ -1002,7 +1002,7 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
                 v.z = 0.0f;
                 Vector_Normalize(&v);
                 fn_80138AE0(h, 0, &v, 1.0f);
-                if (fn_800CD9B0(*AI_GetActor(ai)) && !fn_800A4130(fn_800B1478(fn_800CD9B0(*AI_GetActor(ai))))) {
+                if (fn_800CD9B0(*AI_GetActor(ai)) && !fn_800A4130(gameThing_AsProp(fn_800CD9B0(*AI_GetActor(ai))))) {
                     fn_80138A24(h, 10);
                 } else {
                     fn_80138A24(h, 6);
@@ -1101,7 +1101,7 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
         if (fn_8015E64C(ai) > fn_800B1884(*AI_GetEntity(ai), 0xd3) ||
             fn_8015E8A8(ai, fn_800B1724(*fn_80134870(ai))) > 5.0f) {
             if (!fn_804625A0(AI_GetMover(ai))) {
-                fn_8014B63C(AI_GetMover(ai), fn_800B13D8(*fn_80134870(ai)), 0);
+                fn_8014B63C(AI_GetMover(ai), gameThing_GetHandle(*fn_80134870(ai)), 0);
             }
         }
     }
@@ -1179,18 +1179,18 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
                 fn_80138A24(h, 0xd);
             }
             range = len;
-            if (fn_80134870(ai) && fn_800B0C58(fn_80134870(ai))) {
+            if (fn_80134870(ai) && gameThing_IsActor(fn_80134870(ai))) {
                 range = fn_8015E64C(ai);
             }
             if (!fn_800CCBD8(*AI_GetActor(ai)) && AI_TestCondition(ai, 0x33) && AI_TestCondition(ai, 0x14) &&
                 AI_TestCondition(ai, 0x18) && fn_8015EC80(fn_80461EE4(ai), 2.0f)) {
                 Ent *e = fn_804624EC(AI_GetTargetList(ai));
-                if (e && fn_800B0CC0(e) &&
-                    (fn_800A4538(fn_800B1478(e)) || !fn_800A3EE4(fn_800B1478(e)) || fn_800A3F44(fn_800B1478(e)) ||
-                     !fn_8015E764(ai, fn_800B1724(*e)) || fn_800A4130(fn_800B1478(e)))) {
+                if (e && gameThing_IsProp(e) &&
+                    (fn_800A4538(gameThing_AsProp(e)) || !fn_800A3EE4(gameThing_AsProp(e)) || fn_800A3F44(gameThing_AsProp(e)) ||
+                     !fn_8015E764(ai, fn_800B1724(*e)) || fn_800A4130(gameThing_AsProp(e)))) {
                 } else if (!AI_TestCondition(ai, 0x40)) {
                     fn_80138A24(h, 2);
-                    if (fn_800E5F04(*AI_GetActor(ai), fn_800B1478(e))) {
+                    if (fn_800E5F04(*AI_GetActor(ai), gameThing_AsProp(e))) {
                         fn_80138A24(h, 0x19);
                     }
                 }
@@ -1201,15 +1201,15 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
                     fn_80138A24(h, 9);
                 }
             } else if (fn_8008609C(AI_GetEntity(ai)) && range > fn_800B1884(*AI_GetEntity(ai), 0xd3) &&
-                       range < fn_800B1884(*AI_GetEntity(ai), 0xd4) && fn_80134870(ai) && fn_800B0C58(fn_80134870(ai)) &&
-                       AI_GetMoverDestThing(AI_GetMover(ai)) == fn_800B13D8(*fn_80134870(ai)) &&
+                       range < fn_800B1884(*AI_GetEntity(ai), 0xd4) && fn_80134870(ai) && gameThing_IsActor(fn_80134870(ai)) &&
+                       AI_GetMoverDestThing(AI_GetMover(ai)) == gameThing_GetHandle(*fn_80134870(ai)) &&
                        fn_8015EE34(ai, fn_80134870(ai))) {
                 fn_80138A24(h, 0xc);
                 fn_80138A24(h, 0x16);
                 fn_80138B7C(h, 1, 0x1f4, 0);
                 done = 1;
             } else if (!fn_80085D3C(AI_GetEntity(ai)) && !fn_800861EC(AI_GetEntity(ai)) && fn_80134870(ai) &&
-                       fn_800B0C58(fn_80134870(ai)) && !fn_800CCC28(*fn_80085954(fn_800B14A0(fn_80134870(ai)))) &&
+                       gameThing_IsActor(fn_80134870(ai)) && !fn_800CCC28(*fn_80085954(gameThing_AsActor(fn_80134870(ai)))) &&
                        len < 4.0f && fn_8015F07C(ai)) {
                 fn_80138A24(h, 0xb);
                 fn_80138B7C(h, 1, 0x1f4, 0);
@@ -1309,7 +1309,7 @@ extern "C" AIAction *fn_8013B0F4(void *ai, AIBehavior *rec)
         }
         if (BitSet_Test(AI_GetEvents(ai), 4)) {
             Ent *e = AI_GetEventSource(ai);
-            if (e && fn_800B0C58(e) && fn_8009B04C(*fn_800B14A0S(e)) == 0x2e) {
+            if (e && gameThing_IsActor(e) && fn_8009B04C(*fn_800B14A0S(e)) == 0x2e) {
                 float axes[3] = {1.0f, 1.0f, 1.0f};
                 if (!fn_801603CC(ai, 0)) {
                     axes[0] = 0.0f;
@@ -1913,7 +1913,7 @@ extern "C" AIAction *fn_8013E0C4(void *ai, AIBehavior *rec)
     if (fn_800CCC28(*AI_GetActor(ai))) {
         return 0;
     }
-    if ((!fn_8015F384(ai) && !AI_TestCondition(ai, 0x35) && fn_80134870(ai) && fn_800B0C1C(fn_80134870(ai))) ||
+    if ((!fn_8015F384(ai) && !AI_TestCondition(ai, 0x35) && fn_80134870(ai) && gameThing_IsPlayerChar(fn_80134870(ai))) ||
         AI_TestCondition(ai, 0x40)) {
         if (fn_8015E97C(5.0f) && fn_8015F07C(ai) &&
             ((!AI_TestCondition(ai, 5) && !AI_TestCondition(ai, 6)) || AI_TestCondition(ai, 0x40))) {
@@ -1933,12 +1933,12 @@ extern "C" AIAction *fn_8013E0C4(void *ai, AIBehavior *rec)
     }
     for (int i = 0; i < fn_801500C4(AI_GetTargetList(ai)); i++) {
         void *t = fn_801500F0(AI_GetTargetList(ai), i);
-        if (t && fn_800B0CC0(t) && fn_800A3F44(fn_800B1478(t))) {
+        if (t && gameThing_IsProp(t) && fn_800A3F44(gameThing_AsProp(t))) {
             return 0;
         }
     }
-    if (fn_80085D3C(AI_GetEntity(ai)) && fn_80134870(ai) && fn_800B0C58(fn_80134870(ai)) && !AI_TestCondition(ai, 0x28)) {
-        void *e = fn_800B14A0(fn_80134870(ai));
+    if (fn_80085D3C(AI_GetEntity(ai)) && fn_80134870(ai) && gameThing_IsActor(fn_80134870(ai)) && !AI_TestCondition(ai, 0x28)) {
+        void *e = gameThing_AsActor(fn_80134870(ai));
         if (fn_800866C0(e)) {
             AIAction *h = fn_80138738(8, 50, 500);
             fn_80138A24(h, 7);
@@ -1949,7 +1949,7 @@ extern "C" AIAction *fn_8013E0C4(void *ai, AIBehavior *rec)
             return h;
         }
     }
-    if (fn_80134870(ai) && fn_800B0C58(fn_80134870(ai)) && fn_800CD2E8(*fn_80085954(fn_800B14A0(fn_80134870(ai))))) {
+    if (fn_80134870(ai) && gameThing_IsActor(fn_80134870(ai)) && fn_800CD2E8(*fn_80085954(gameThing_AsActor(fn_80134870(ai))))) {
         fn_801362DC(ai, 8);
         fn_801363A4(ai, 2);
         AIAction *h = fn_80138738(8, 50, 20);
@@ -2333,7 +2333,7 @@ extern "C" AIAction *fn_801409D0(void *ai, AIBehavior *rec)
 {
     int grab = 0;
     Ent *t = fn_80134870(ai);
-    if (t && fn_800B0C58(t) && fn_80085D3C(AI_GetEntity(ai)) && !AI_TestCondition(ai, 0x28) && fn_800866C0(fn_800B14A0(t))) {
+    if (t && gameThing_IsActor(t) && fn_80085D3C(AI_GetEntity(ai)) && !AI_TestCondition(ai, 0x28) && fn_800866C0(gameThing_AsActor(t))) {
         grab = 1;
     }
     if (fn_800CD0EC(*AI_GetActor(ai)) || grab) {
@@ -2370,8 +2370,8 @@ extern "C" AIAction *fn_80140C10(void *ai, AIBehavior *rec)
             Vector_Copy(&v, fn_800B1750(*AI_GetEntity(ai)));
             int hit;
             if (fn_8015E2FC(ai, &v, 2.0f, &hit, 0.0f)) {
-                void *o = fn_800ACFA8(hit);
-                if (o && fn_800B0CC0(o) && fn_8008572C(AI_GetEntity(ai), fn_800B1478(o)) && !fn_800A4538(fn_800B1478(o))) {
+                void *o = gameThing_FromHandle(hit);
+                if (o && gameThing_IsProp(o) && fn_8008572C(AI_GetEntity(ai), gameThing_AsProp(o)) && !fn_800A4538(gameThing_AsProp(o))) {
                     fn_80138A24(h, 2);
                     fn_80138A24(h, 0x19);
                 } else {
@@ -2628,7 +2628,7 @@ extern "C" AIAction *fn_80141D78(void *ai, AIBehavior *rec)
         if (!r) {
             continue;
         }
-        if (r->owner != fn_800B13D8(*AI_GetEntity(ai))) {
+        if (r->owner != gameThing_GetHandle(*AI_GetEntity(ai))) {
             continue;
         }
         if (!fn_801464E4(r, &pos)) {
@@ -2792,10 +2792,10 @@ extern "C" AIAction *fn_801426A0(void *ai, AIBehavior *rec)
     Ent *o = fn_801526E4(ai, &v, &f);
     if (o) {
         int pri = 500;
-        if (fn_800B0CC0(o)) {
-            if (fn_800A4438(fn_800B1478(o))) {
+        if (gameThing_IsProp(o)) {
+            if (fn_800A4438(gameThing_AsProp(o))) {
                 pri = 3000;
-            } else if (fn_800A4408(fn_800B1478(o))) {
+            } else if (fn_800A4408(gameThing_AsProp(o))) {
                 pri = 1500;
             }
         }
@@ -2807,7 +2807,7 @@ extern "C" AIAction *fn_801426A0(void *ai, AIBehavior *rec)
         }
         fn_80138AE0(h, 0, &v, f);
         AI_SetActionWeight(h, 10.0f);
-        AI_SetAvoidObject(ai, fn_800B13D8(*o));
+        AI_SetAvoidObject(ai, gameThing_GetHandle(*o));
         return h;
     } else {
         AI_SetAvoidObject(ai, 0);
@@ -2879,7 +2879,7 @@ extern "C" AIAction *fn_80142F80(void *ai, AIBehavior *rec)
 {
     for (int i = 0; i < fn_801500C4(AI_GetTargetList(ai)); i++) {
         Ent *o = fn_801500F0P(AI_GetTargetList(ai), i);
-        int danger = o && fn_800B0CC0(o) && fn_800A3F44(fn_800B1478(o));
+        int danger = o && gameThing_IsProp(o) && fn_800A3F44(gameThing_AsProp(o));
         int targeted = 0;
         if (fn_80134870(ai) && AI_TestCondition(ai, 0x31)) {
             targeted = 1;
@@ -3477,7 +3477,7 @@ extern "C" AIAction *fn_80145200(void *ai, AIBehavior *rec)
             fn_80138AE0(h, 0, &d, 1.0f);
             Ent *o = fn_804624EC(AI_GetTargetList(ai));
             if (AI_TestCondition(ai, 0x14) && AI_TestCondition(ai, 0x18) && fn_8015EC1C(fn_80461EE4(ai))) {
-                if (o && fn_800B0CC0(o) && !fn_800A4538(fn_800B1478(o))) {
+                if (o && gameThing_IsProp(o) && !fn_800A4538(gameThing_AsProp(o))) {
                     fn_80138A24(h, 2);
                 }
             } else if (AI_TestCondition(ai, 0x35) && !fn_80462828(ai) && ta < fn_800B1884(*AI_GetEntity(ai), 0xd2)) {

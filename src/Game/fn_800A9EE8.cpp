@@ -60,8 +60,8 @@ void Vector_Copy(Vector *dst, Vector *src);
 int fn_8004A758(Vector *from, Vector *dir, float len, int mask, Placement *hit, void *body, int e, int f, int g);
 float fn_80434E0C(Placement *hit);
 Entity &fn_80048A74(Placement *hit);
-int fn_800B13D8(Entity *e);
-Entity *fn_800ACFA8(int handle);
+int gameThing_GetHandle(Entity *e);
+Entity *gameThing_FromHandle(int handle);
 void *fn_800531AC();
 int fn_80430024(void *mgr);
 void fn_8007E430(Sensor *self, Entity *other);
@@ -148,7 +148,7 @@ void fn_800A9FF4(register Sensor *self)
 
 void fn_800AA45C(register Sensor *self, Entity *entity)
 {
-    int handle = entity ? fn_800B13D8(entity) : 0;
+    int handle = entity ? gameThing_GetHandle(entity) : 0;
 
     if (handle == self->seen) {
         return;
@@ -181,7 +181,7 @@ int fn_800AA5BC(register Sensor *self)
 
 Entity *fn_800AA608(register Sensor *self)
 {
-    return fn_800ACFA8(self->seen);
+    return gameThing_FromHandle(self->seen);
 }
 
 Vector *fn_800AA64C(register Sensor *self)

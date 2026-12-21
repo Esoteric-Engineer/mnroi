@@ -146,7 +146,7 @@ int fn_800CE554(void *self);
 float fn_800CE584(void *self);
 int fn_800CDA20(void *self);
 void *fn_800CD9B0(void *self);
-void *fn_800B1478(void *a);
+void *gameThing_AsProp(void *a);
 int fn_800A4130(void *a);
 void *fn_8009AD80(void *a);
 unsigned char fn_8009AB64(void *a);
@@ -163,7 +163,7 @@ void *fn_800B1CC8(void *a);
 int fn_8004DCA0(void *a, Vector *b);
 void fn_8004E4B4(Query *q, Vector *pos, float r, void *world);
 void *fn_80434C2C(Slot *s);
-int fn_800B13D8(void *a);
+int gameThing_GetHandle(void *a);
 void fn_800E7A4C(void *self, void *a, Vector *b, Vector *c, int d, unsigned char e, int f, int g, int h, int i);
 void Vector_Copy(Vector *dst, Vector *src);
 unsigned int Clock_GetGameMs(void *g);
@@ -176,11 +176,11 @@ Placement *fn_804374E8(ObjEx *o);
 Body *fn_800690DC(void *a);
 void *fn_800B24AC(void *a);
 void fn_80437B60(void *body, ObjEx *o, int z);
-int fn_800B0F0C(void *a);
-void *fn_800B1568(void *a);
+int gameThing_HasModel(void *a);
+void *gameThing_AsModel(void *a);
 int fn_8009ABC0(void *a);
-int fn_800B0C58(void *a);
-void *fn_800B14A0(void *a);
+int gameThing_IsActor(void *a);
+void *gameThing_AsActor(void *a);
 void *fn_80085928(void *a);
 int fn_800CCC28(void *a);
 float fn_800B2670(void *a);
@@ -200,8 +200,8 @@ void *fn_80434ED0(Surface *s);
 int *fn_80434E7C(Placement *p);
 void fn_8008A624(void *a, int b, unsigned short *out);
 void fn_800A2F94(void *a, void *b, int c, int d, float e, Vector *f, Vector *g, float h, int i);
-int fn_800B1078(void *a);
-void *fn_800B1590(void *a);
+int gameThing_IsRemoved(void *a);
+void *gameThing_AsActorK(void *a);
 void fn_800F880C(void *a, void *b, int c, int d);
 
 int fn_800F4560(register Volume *self, int target)
@@ -235,8 +235,8 @@ int fn_800F46D8(register Volume *self)
     Vector from;
     Vector to;
     unsigned char tier = fn_800CE554(self->owner);
-    if (fn_800CDA20(self->owner) && fn_800A4130(fn_800B1478(fn_800CD9B0(self->owner)))) {
-        void *held = fn_800B1478(fn_800CD9B0(self->owner));
+    if (fn_800CDA20(self->owner) && fn_800A4130(gameThing_AsProp(fn_800CD9B0(self->owner)))) {
+        void *held = gameThing_AsProp(fn_800CD9B0(self->owner));
         if (!fn_801A5104(fn_8009AD80(held), self->fromKind, fn_8009AB64(held), &from, 0))
             return 0;
         if (!fn_801A5104(fn_8009AD80(held), self->toKind, fn_8009AB64(held), &to, 0))
@@ -272,10 +272,10 @@ int fn_800F46D8(register Volume *self)
             void *target = fn_80434C2C(&q.slot[i]);
             if (!target)
                 continue;
-            if (fn_800F4560(self, fn_800B13D8(target)))
+            if (fn_800F4560(self, gameThing_GetHandle(target)))
                 continue;
             fn_800E7A4C(self->owner, target, &mid, &dir, tier, 0, 1, self->fromKind, self->fromIndex, 0);
-            fn_800F45EC(self, fn_800B13D8(target));
+            fn_800F45EC(self, gameThing_GetHandle(target));
             hit = 1;
             continue;
         }
@@ -292,8 +292,8 @@ int fn_800F4B58(register Volume *self)
         tier = 0;
     Vector from;
     Vector to;
-    if (fn_800CDA20(self->owner) && fn_800CD9B0(self->owner) && fn_800A4130(fn_800B1478(fn_800CD9B0(self->owner)))) {
-        held = fn_800B1478(fn_800CD9B0(self->owner));
+    if (fn_800CDA20(self->owner) && fn_800CD9B0(self->owner) && fn_800A4130(gameThing_AsProp(fn_800CD9B0(self->owner)))) {
+        held = gameThing_AsProp(fn_800CD9B0(self->owner));
         if (!fn_801A5104(fn_8009AD80(held), self->fromKind, fn_8009AB64(held), &from, 0))
             return 0;
         if (!fn_801A5104(fn_8009AD80(held), self->toKind, fn_8009AB64(held), &to, 0))
@@ -344,7 +344,7 @@ int fn_800F4B58(register Volume *self)
                     continue;
             }
             if (target) {
-                if (fn_800F4560(self, fn_800B13D8(target)))
+                if (fn_800F4560(self, gameThing_GetHandle(target)))
                     continue;
                 body = fn_800690DC(target);
                 if (!body && !fn_800B24AC(target))
@@ -362,9 +362,9 @@ int fn_800F4B58(register Volume *self)
             }
             if (target && fn_804373A4(&res)) {
                 int data = 0;
-                if (fn_800B0F0C(target))
-                    data = fn_8009ABC0(fn_800B1568(target));
-                if (fn_800B0C58(target) && fn_800CCC28(fn_80085928(fn_800B14A0(target)))) {
+                if (gameThing_HasModel(target))
+                    data = fn_8009ABC0(gameThing_AsModel(target));
+                if (gameThing_IsActor(target) && fn_800CCC28(fn_80085928(gameThing_AsActor(target)))) {
                     Vector normal(0.0f, 0.0f, 1.0f, 1.0f);
                     Vector offset(0.0f, 0.0f, fn_800B2670(target), 1.0f);
                     Vector pos;
@@ -374,7 +374,7 @@ int fn_800F4B58(register Volume *self)
                 } else {
                     fn_800E7A4C(self->owner, target, fn_804471A8(fn_804374E8(&res)), fn_80437168(fn_804374E8(&res)), tier, 0, 1, self->fromKind, self->fromIndex, data);
                 }
-                fn_800F45EC(self, fn_800B13D8(target));
+                fn_800F45EC(self, gameThing_GetHandle(target));
                 hit = 1;
                 best = *fn_804374E8(&res);
                 continue;
@@ -397,9 +397,9 @@ int fn_800F4B58(register Volume *self)
                     }
                     if (target && fn_804373A4(&res)) {
                         int data = 0;
-                        if (fn_800B0F0C(target))
-                            data = fn_8009ABC0(fn_800B1568(target));
-                        if (fn_800B0C58(target) && fn_800CCC28(fn_80085928(fn_800B14A0(target)))) {
+                        if (gameThing_HasModel(target))
+                            data = fn_8009ABC0(gameThing_AsModel(target));
+                        if (gameThing_IsActor(target) && fn_800CCC28(fn_80085928(gameThing_AsActor(target)))) {
                             Vector normal(0.0f, 0.0f, 1.0f, 1.0f);
                             Vector offset(0.0f, 0.0f, fn_800B2670(target), 1.0f);
                             Vector pos;
@@ -409,7 +409,7 @@ int fn_800F4B58(register Volume *self)
                         } else {
                             fn_800E7A4C(self->owner, target, fn_804471A8(fn_804374E8(&res)), fn_80437168(fn_804374E8(&res)), tier, 0, fn_80437194(fn_804374E8(&res)), self->fromKind, self->fromIndex, data);
                         }
-                        fn_800F45EC(self, fn_800B13D8(target));
+                        fn_800F45EC(self, gameThing_GetHandle(target));
                         hit = 1;
                         best = *fn_804374E8(&res);
                         break;
@@ -449,8 +449,8 @@ int fn_800F4B58(register Volume *self)
     }
     if (hit && held) {
         fn_800A2F94(held, actor, 7, tier, fn_800CE584(self->owner), fn_804471A8(&best), fn_80437168(&best), 0.0f, 0);
-        if (fn_800B1078(held))
-            fn_800F880C(self->owner, fn_800B1590(held), 1, 0);
+        if (gameThing_IsRemoved(held))
+            fn_800F880C(self->owner, gameThing_AsActorK(held), 1, 0);
     }
     fn_800F4664(self, &from, &to);
     return hit;

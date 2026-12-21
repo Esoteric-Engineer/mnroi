@@ -51,8 +51,8 @@ void Vector_AddScaledTo(Vector *a, Vector *b, float t);
 void fn_800B16D8(void *node, Vector *out);
 void Vector_Sub(Vector *out, Vector *a, void *b);
 float Vector_NormalizeLen(Vector *v);
-int fn_800B0C58(void *node);
-void *fn_800B14A0(void *node);
+int gameThing_IsActor(void *node);
+void *gameThing_AsActor(void *node);
 void *fn_80085928(void *p);
 void fn_800B9CE8(void *a, int b, int c, void *d);
 void fn_8005A828(Ent &actor, Vector *p);
@@ -83,8 +83,8 @@ extern "C" int fn_800E339C(register Obj *self)
         v20.z = 0.0f;
         f30 = Vector_NormalizeLen(&v20);
         if (f34 < -2.0f && f30 > 2.0f) {
-            if (fn_800B0C58(node) && fn_80085928(fn_800B14A0(node))) {
-                fn_800B9CE8(fn_80085928(fn_800B14A0(node)), 4, 0, Entity_GetActor(self));
+            if (gameThing_IsActor(node) && fn_80085928(gameThing_AsActor(node))) {
+                fn_800B9CE8(fn_80085928(gameThing_AsActor(node)), 4, 0, Entity_GetActor(self));
             }
             fn_8005A828(*Entity_GetActor(self), &v10);
             Vector_Copy(&self->v430, &v10);

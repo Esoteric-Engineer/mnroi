@@ -94,13 +94,13 @@ void *fn_80085980(void *actor);
 int AI_IsBehaviorEnabled(void *o, unsigned int bit);
 int fn_800CCF60(void *self);
 int fn_800CC6DC(void *e);
-int fn_800B0CC0(Ent *a);
+int gameThing_IsProp(Ent *a);
 int fn_8008572C(void *a, void *b);
 int fn_8008615C(void *actor);
 int fn_800CCA88(void *self);
 int fn_800A4130(void *a);
 int fn_8009AC94(void *self);
-int fn_800B13D8(Ent &actor);
+int gameThing_GetHandle(Ent &actor);
 float fn_80433D20(void *record, int id, int slot);
 void fn_80086818(void *actor, float v);
 void fn_800CD894(void *self, int a, int b);
@@ -118,12 +118,12 @@ extern "C" int fn_800E5B2C(register Obj *self, Ent *other, int d, void *e, float
     if ((fn_800CC60C(self) && AI_IsBehaviorEnabled(fn_80085980(Entity_GetActor(self)), 7) && near && fn_800CCF60(self))
         || fn_800CC6DC(self) == 0x22) {
         Ent *x = other;
-        if (fn_800B0CC0(x)
+        if (gameThing_IsProp(x)
             && (fn_8008572C(Entity_GetActor(self), x) || (fn_8008615C(Entity_GetActor(self)) && fn_800CCA88(self)))
             && !fn_800A4130(x)) {
-            if (fn_8009AC94(x) != fn_800B13D8(*Entity_GetActor(self)))
+            if (fn_8009AC94(x) != gameThing_GetHandle(*Entity_GetActor(self)))
                 fn_80086818(Entity_GetActor(self), fn_80433D20(lbl_8066C6C8, 7, 0));
-            fn_800CD894(self, fn_800B13D8(*x), 0);
+            fn_800CD894(self, gameThing_GetHandle(*x), 0);
             fn_800F8190(self, x);
             self->s5(0x13);
             fn_80066604(*x);

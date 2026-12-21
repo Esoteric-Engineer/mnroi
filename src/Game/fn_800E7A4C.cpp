@@ -1,5 +1,5 @@
 // fn_800E7A4C lands a hit on an entity. With no attacker it only plays the hit sound and effect.
-// An attacker whose fn_800B0C1C holds is a multi-slot hit (fn_800E6D54); any other is a plain hit.
+// An attacker whose gameThing_IsPlayerChar holds is a multi-slot hit (fn_800E6D54); any other is a plain hit.
 
 class Vector
 {
@@ -56,8 +56,8 @@ int fn_80442624(void *slot);
 void Pad_Rumble(int id, float a, float b, int c, int d);
 PEnt *fn_80085954(void *p);
 void *fn_800CD9B0(Ent &e);
-int fn_800B0F0C(void *c);
-void *fn_800B1568(void *c);
+int gameThing_HasModel(void *c);
+void *gameThing_AsModel(void *c);
 int fn_8009ABEC(void *c);
 void fn_8010D050(void *actor, int event, int bank, int a2, int a3, void *target, int a5);
 void fn_800E673C(void *self, int a, void *b, void *c, void *d, void *e, unsigned char flags, unsigned char f2);
@@ -65,19 +65,19 @@ void *fn_800B24AC(void *self);
 void *fn_80318E84(void *p);
 void fn_80434BA4(Vector *out, void *v);
 void fn_8004BBA8(void *rope, Vector *v, void *b, float f, float g, int z, Vector *o1, Vector *o2);
-int fn_800B0C1C(void *c);
+int gameThing_IsPlayerChar(void *c);
 int fn_804476F0(void *slot);
-int fn_800B13D8(void *c);
+int gameThing_GetHandle(void *c);
 void fn_804477D8(void *slot, int x);
-void *fn_800B14A0(void *c);
+void *gameThing_AsActor(void *c);
 void *fn_800B1750(void *c);
 void fn_800E6D54(void *self, void *a, void *b, void *c, void *d, unsigned char e, int f, int g, int h);
 int fn_800CDA20(void *self);
-PEnt *fn_800B1478(void *c);
+PEnt *gameThing_AsProp(void *c);
 int fn_800A4130(void *p);
 unsigned int fn_8009ABECr(Ent &e) __asm__("fn_8009ABEC");
 int fn_800E82C0(void *self, int x);
-int fn_800B0CC0(void *c);
+int gameThing_IsProp(void *c);
 int fn_8009B04C(Ent &actor);
 int fn_800B0FB8(void *c);
 void fn_800A2F94(void *a, void *b, int c, void *d, float f, void *g, void *h, float k, int l);
@@ -110,8 +110,8 @@ extern "C" void fn_800E7A4C(register Self *self, void *a, void *b, void *c, void
     if (!a) {
         if (!e) {
             if (fn_800CD9B0(*fn_80085954(Entity_GetActor(self)))) {
-                if (fn_800B0F0C(fn_800CD9B0(*fn_80085954(Entity_GetActor(self)))))
-                    fn_8010D050(Entity_GetActor(self), 9, fn_8009ABEC(fn_800B1568(fn_800CD9B0(*fn_80085954(Entity_GetActor(self))))), 500, i, 0, 0);
+                if (gameThing_HasModel(fn_800CD9B0(*fn_80085954(Entity_GetActor(self)))))
+                    fn_8010D050(Entity_GetActor(self), 9, fn_8009ABEC(gameThing_AsModel(fn_800CD9B0(*fn_80085954(Entity_GetActor(self))))), 500, i, 0, 0);
                 else
                     fn_8010D050(Entity_GetActor(self), 9, 200, 500, i, 0, 0);
             } else
@@ -130,29 +130,29 @@ extern "C" void fn_800E7A4C(register Self *self, void *a, void *b, void *c, void
         memset(&v38, 0, sizeof(Vector));
         memset(&v48, 0, sizeof(Vector));
     }
-    if (fn_800B0C1C(a)) {
+    if (gameThing_IsPlayerChar(a)) {
         for (int k = 0; k < sizeof(self->slots) / sizeof(Slot); k++) {
             Slot *s = &self->slots[k];
             if (fn_804476F0(s) && k != h)
-                fn_804477D8(s, fn_800B13D8(a));
+                fn_804477D8(s, gameThing_GetHandle(a));
         }
-        fn_800E6D54(self, fn_800B14A0(a), b, fn_800B1750(self->fE4), d, e, f, g, h);
+        fn_800E6D54(self, gameThing_AsActor(a), b, fn_800B1750(self->fE4), d, e, f, g, h);
         self->f10 |= 0x8000;
         self->f3F4 &= ~0x8;
         return;
     }
     fn_800E673C(self, 1, d, a, b, c, fl, e);
     int id = 200;
-    if (fn_800CDA20(self) && fn_800CD9B0(*self) && fn_800A4130(fn_800B1478(fn_800CD9B0(*self))))
-        id = fn_8009ABECr(*fn_800B1478(fn_800CD9B0(*self)));
+    if (fn_800CDA20(self) && fn_800CD9B0(*self) && fn_800A4130(gameThing_AsProp(fn_800CD9B0(*self))))
+        id = fn_8009ABECr(*gameThing_AsProp(fn_800CD9B0(*self)));
     else if ((g == 0x28 || g == 0x2A) && (h == 1 || h == 2))
         id = 210;
     else if (self->f18 & 0x1000)
         id = 201;
     int x = fn_800E82C0(self, self->f3FC);
     fn_8010D050(Entity_GetActor(self), 9, id, x, i, a, 0);
-    if (fn_800B0CC0(a)) {
-        PEnt *node = fn_800B1478(a);
+    if (gameThing_IsProp(a)) {
+        PEnt *node = gameThing_AsProp(a);
         if (fn_8009B04C(*Entity_GetActor(self)) != 0x2B || (fn_8009B04C(*Entity_GetActor(self)) == 0x2B && fn_800B0FB8(node)))
             fn_800A2F94(node, Entity_GetActor(self), 1, d, self->f3F8, b, 0, 0.0f, 0);
         int r = 0;

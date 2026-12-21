@@ -27,8 +27,8 @@ extern int lbl_8066BD04;
 extern int lbl_8066BD14;
 extern int lbl_8066BD18;
 
-extern Actor *fn_800ACFA8(int handle);
-extern int fn_800B1078(Actor *actor);
+extern Actor *gameThing_FromHandle(int handle);
+extern int gameThing_IsRemoved(Actor *actor);
 extern void fn_80115154(int handle, int mode);
 extern int fn_804588AC(Actor *actor, int index);
 extern void *fn_804587DC(int handle, int index);
@@ -47,8 +47,8 @@ void fn_804500EC(void)
     void *owner;
     index = ((Cursor *)&lbl_80568DB0)->index;
     word = lbl_80567760[index].source;
-    actor = fn_800ACFA8(word);
-    if (lbl_80567760[index].state == 3 || actor == 0 || fn_800B1078(actor) != 0)
+    actor = gameThing_FromHandle(word);
+    if (lbl_80567760[index].state == 3 || actor == 0 || gameThing_IsRemoved(actor) != 0)
     {
         fn_8044FE74(index);
         fn_80115154(lbl_80567760[index].handle, 7);

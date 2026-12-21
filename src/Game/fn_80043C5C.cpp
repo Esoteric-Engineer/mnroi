@@ -18,13 +18,13 @@ struct Clock {
 extern "C" {
 int fn_800419E8(int a);
 int fn_80041ECC(void);
-int fn_800B0C1C(void *self);
+int gameThing_IsPlayerChar(void *self);
 int fn_800444B0(void *self, int a, int b);
 void fn_80043F60(void *self, void *list);
 void fn_80043EA4(void *move, void *self, int a);
 Scene &fn_80430050(void *p);
-int fn_800B13D8(void *self);
-void *fn_800B14C8(void *self);
+int gameThing_GetHandle(void *self);
+void *gameThing_AsPlayerChar(void *self);
 void *fn_80085954(void *actor);
 Node *fn_800CD9B0(void *ctrl);
 Node *fn_800B1AC4(Node *node);
@@ -45,7 +45,7 @@ extern "C" int fn_80043C5C(void *self, void *list)
 
     if (fn_800419E8(1) || fn_80041ECC())
         return 0;
-    if (!fn_800B0C1C(self))
+    if (!gameThing_IsPlayerChar(self))
         return 0;
     r = fn_800444B0(self, 1, 0x10);
     if (r) {
@@ -53,14 +53,14 @@ extern "C" int fn_80043C5C(void *self, void *list)
         fn_80043EA4(lbl_8066B74C, self, 1);
         lbl_8066B798->flags |= 0x40;
         for (node = fn_80430050(lbl_8052F060).head; node; node = next) {
-            if (!(node->flags & 2) && fn_800B0C1C(node) && node != self && lbl_8066B7B0 < 32) {
-                lbl_8053F0D8[lbl_8066B7B0++] = fn_800B13D8(node);
+            if (!(node->flags & 2) && gameThing_IsPlayerChar(node) && node != self && lbl_8066B7B0 < 32) {
+                lbl_8053F0D8[lbl_8066B7B0++] = gameThing_GetHandle(node);
                 node->flags |= 2;
-                ctrl = fn_80085954(fn_800B14C8(node));
+                ctrl = fn_80085954(gameThing_AsPlayerChar(node));
                 if (ctrl) {
                     held = fn_800CD9B0(ctrl);
                     if (held && lbl_8066B7B0 < 32) {
-                        lbl_8053F0D8[lbl_8066B7B0++] = fn_800B13D8(held);
+                        lbl_8053F0D8[lbl_8066B7B0++] = gameThing_GetHandle(held);
                         held->flags |= 2;
                     }
                 }

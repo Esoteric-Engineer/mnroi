@@ -131,7 +131,7 @@ PEnt *AI_GetEntity(void *ai);
 float fn_800B1884(Ent &e, int id);
 int fn_800B18EC(Ent &e, int id);
 char *AI_GetMover(void *ai);
-int fn_800B13D8(Ent &e);
+int gameThing_GetHandle(Ent &e);
 void fn_8014B63C(char *p, int a, int b);
 int BitSet_Test(void *set, int bit);
 void BitSet_Clear(void *set, int v);
@@ -153,7 +153,7 @@ void AI_SaveTaskBehaviors(void *task);
 void AI_RestoreTaskBehaviors(void *task);
 void *AI_GetActor(void *ai);
 void *fn_800E9AF8(void *actor, float a, float b, float c, int d, void *e);
-int fn_800B0C58(Ent &e);
+int gameThing_IsActor(Ent &e);
 void *AI_GetTargetList(void *ai);
 void fn_8014F7B0(void *rec, int v);
 void Vector_SubFrom(Vector *dst, void *src);
@@ -165,11 +165,11 @@ int fn_801600DC(void *ai, int kind, float f);
 void fn_8015105C(BrainSelf *brain, int id);
 int fn_8009B04C(Ent &e);
 void fn_80136214(void *ai, int bit);
-void *fn_800B14A0(Ent &e);
+void *gameThing_AsActor(Ent &e);
 Body *fn_80085954(void *p);
 int fn_800CCBD8(Base &b);
-int fn_800B0CC0(Ent &e);
-void *fn_800B1478(Ent &e);
+int gameThing_IsProp(Ent &e);
+void *gameThing_AsProp(Ent &e);
 float fn_800A4054(void *p);
 float fn_80086614(void *p);
 float fn_8015E64C(void *ai);
@@ -379,7 +379,7 @@ extern "C" int fn_80160950(register TaskSelf *self)
                     AI_EnableBehavior(self->ai, 1);
                     AI_DisableBehavior(self->ai, 2);
                     if (fn_80134870(self->ai))
-                        fn_8014B63C(AI_GetMover(self->ai), fn_800B13D8(*fn_80134870(self->ai)), 0);
+                        fn_8014B63C(AI_GetMover(self->ai), gameThing_GetHandle(*fn_80134870(self->ai)), 0);
                     return 0;
                 }
             }
@@ -588,9 +588,9 @@ extern "C" int fn_8016157C(register TaskSelf *self)
     fn_801513D8(self->brain, fn_800B18EC(*AI_GetEntity(self->ai), 0xB9));
     fn_800E9AF8(AI_GetActor(self->ai), 15.0f, 4.0f, 0.5f, 0, 0);
     if (fn_80134870(self->ai)) {
-        if (!fn_800B0C58(*fn_80134870(self->ai)))
+        if (!gameThing_IsActor(*fn_80134870(self->ai)))
             fn_8014F7B0(AI_GetTargetList(self->ai), 0);
-        fn_8014B63C(AI_GetMover(self->ai), fn_800B13D8(*fn_80134870(self->ai)), 0);
+        fn_8014B63C(AI_GetMover(self->ai), gameThing_GetHandle(*fn_80134870(self->ai)), 0);
     }
     return 1;
 }
@@ -615,7 +615,7 @@ extern "C" int fn_80161754(register TaskSelf *self)
         float d2 = fn_8015E580(fn_800B1724(*AI_GetEntity(self->ai)), AI_GetMoverMoveDest(AI_GetMover(self->ai)));
         if (!(dist > fn_800B1884(*AI_GetEntity(self->ai), 0xD4)) && !(dist < fn_800B1884(*AI_GetEntity(self->ai), 0xD2))) {
         } else {
-            fn_8014B63C(AI_GetMover(self->ai), fn_800B13D8(*t), 0);
+            fn_8014B63C(AI_GetMover(self->ai), gameThing_GetHandle(*t), 0);
         }
         if (!fn_80151430(self->brain)) {
             float dot = Vector_Dot(&v, fn_800B1750(*AI_GetEntity(self->ai)));
@@ -641,7 +641,7 @@ extern "C" int fn_80161BDC(register TaskSelf *self)
     AI_EnableBehavior(self->ai, 0x18);
     Ent *t = fn_80134870(self->ai);
     if (t)
-        fn_8014B63C(AI_GetMover(self->ai), fn_800B13D8(*t), 0);
+        fn_8014B63C(AI_GetMover(self->ai), gameThing_GetHandle(*t), 0);
     fn_801513D8(self->brain, fn_800B18EC(*AI_GetEntity(self->ai), 0xB8));
     BitSet_Set(fn_80151C8C(self->brain), 1);
     AI_EnableBehavior(self->ai, 9);
@@ -678,15 +678,15 @@ extern "C" int fn_80161D18(register TaskSelf *self)
         fn_801513D8(self->brain, fn_800B18EC(*AI_GetEntity(self->ai), 0xB8));
         BitSet_Set(fn_80151C8C(self->brain), 1);
     }
-    if (fn_800B0C58(*t) && (fn_80085954(fn_800B14A0(*t))->v42() || fn_800CCBD8(*fn_80085954(fn_800B14A0(*t)))))
+    if (gameThing_IsActor(*t) && (fn_80085954(gameThing_AsActor(*t))->v42() || fn_800CCBD8(*fn_80085954(gameThing_AsActor(*t)))))
         AI_DisableBehavior(self->ai, 0x28);
     else
         AI_EnableBehavior(self->ai, 0x28);
     int done = 0;
-    if (fn_800B0CC0(*t))
-        done = fn_800A4054(fn_800B1478(*t)) < 0.1f;
-    else if (fn_800B0C58(*t))
-        done = fn_80086614(fn_800B14A0(*t)) < 0.1f;
+    if (gameThing_IsProp(*t))
+        done = fn_800A4054(gameThing_AsProp(*t)) < 0.1f;
+    else if (gameThing_IsActor(*t))
+        done = fn_80086614(gameThing_AsActor(*t)) < 0.1f;
     if (done) {
         AI_SetTaskDone(self, 1);
         return 1;
@@ -735,10 +735,10 @@ extern "C" int fn_801622DC(register TaskSelf *self)
     Ent *t = fn_80134870(self->ai);
     if (t) {
         int done = 0;
-        if (fn_800B0CC0(*t))
-            done = fn_800A4054(fn_800B1478(*t)) < 0.1f;
-        else if (fn_800B0C58(*t))
-            done = fn_80086614(fn_800B14A0(*t)) < 0.1f;
+        if (gameThing_IsProp(*t))
+            done = fn_800A4054(gameThing_AsProp(*t)) < 0.1f;
+        else if (gameThing_IsActor(*t))
+            done = fn_80086614(gameThing_AsActor(*t)) < 0.1f;
         if (done) {
             AI_SetTaskDone(self, 1);
             return 1;
@@ -750,7 +750,7 @@ extern "C" int fn_801622DC(register TaskSelf *self)
         float dist = Vector_NormalizeLen(&v);
         if (!(dist > fn_800B1884(*AI_GetEntity(self->ai), 0xD4)) && !(dist < fn_800B1884(*AI_GetEntity(self->ai), 0xD2))) {
         } else {
-            fn_8014B63C(AI_GetMover(self->ai), fn_800B13D8(*t), 0);
+            fn_8014B63C(AI_GetMover(self->ai), gameThing_GetHandle(*t), 0);
         }
         if (!fn_80151430(self->brain)) {
             float dot = Vector_Dot(&v, fn_800B1750(*AI_GetEntity(self->ai)));
@@ -996,7 +996,7 @@ extern "C" int fn_80162F80(register TaskSelf *self)
                     AI_EnableBehavior(self->ai, 1);
                     AI_DisableBehavior(self->ai, 2);
                     if (!AI_HasMoverPath(AI_GetMover(self->ai)) && fn_80134870(self->ai))
-                        fn_8014B63C(AI_GetMover(self->ai), fn_800B13D8(*fn_80134870(self->ai)), 0);
+                        fn_8014B63C(AI_GetMover(self->ai), gameThing_GetHandle(*fn_80134870(self->ai)), 0);
                 }
             }
             if (BitSet_Test(fn_80151C8C(self->brain), 1)) {
@@ -1076,8 +1076,8 @@ extern "C" int fn_80162F80(register TaskSelf *self)
                     int clear = !fn_8004A9CC(&from, &dir, len, 0x8000, 0, fn_800B24AC(*AI_GetEntity(self->ai)),
                                              fn_800B1CC8(*AI_GetEntity(self->ai)), 0, 3);
                     int hidden = 0;
-                    if (fn_800B0C58(*fn_80134870(self->ai))
-                        && fn_800CCA08(*fn_80085954(fn_800B14A0(*fn_80134870(self->ai)))))
+                    if (gameThing_IsActor(*fn_80134870(self->ai))
+                        && fn_800CCA08(*fn_80085954(gameThing_AsActor(*fn_80134870(self->ai)))))
                         hidden = 1;
                     if (clear && !hidden)
                         AI_EnableBehavior(self->ai, 9);

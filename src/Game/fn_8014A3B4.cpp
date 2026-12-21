@@ -32,9 +32,9 @@ void Vector_AddScaledTo(Vector *v, Vector *dir, float s);
 void fn_80433FFC(Vector *v);
 float fn_800B2670(Ent &actor);
 float fn_800B1884(Ent &actor, int id);
-int fn_800B0C1C(Ent &c);
-int fn_800B0C58(Ent &c);
-Sub *fn_800B14C8(Ent &c);
+int gameThing_IsPlayerChar(Ent &c);
+int gameThing_IsActor(Ent &c);
+Sub *gameThing_AsPlayerChar(Ent &c);
 int fn_80095608(Ent &a);
 int fn_80085D3C(Ent &a);
 void *fn_80085980(Ent &a);
@@ -143,13 +143,13 @@ extern "C" void fn_8014A574(Ent *self, Ent *target, Vector *out)
     b.z = 0.0f;
     Vector_Normalize(&b);
     d = fn_800B2670(*self) + fn_800B2670(*target);
-    if (fn_800B0C1C(*target) && fn_80095608(*fn_800B14C8(*target)) && !fn_80085D3C(*self))
+    if (gameThing_IsPlayerChar(*target) && fn_80095608(*gameThing_AsPlayerChar(*target)) && !fn_80085D3C(*self))
         d = fn_800B1884(*self, 211);
     else
         d = fn_800B1884(*self, 209);
     Vector_Copy(&a, fn_800B1724(*target));
     Vector_AddScaledTo(&a, &b, d);
-    if (!fn_800B0C58(*target)) {
+    if (!gameThing_IsActor(*target)) {
         if (fn_80134870(fn_80085980(*self))) {
             Vector_Copy(&b, fn_800B1724(*fn_80134870(fn_80085980(*self))));
             Vector_SubFrom(&b, fn_800B1724(*target));
@@ -280,7 +280,7 @@ public:
 };
 
 extern "C" {
-Ent *fn_800ACFA8(int h);
+Ent *gameThing_FromHandle(int h);
 int AI_IsMoverAboveTarget(Mover *self);
 int fn_801368B8(void *ai);
 NavFlags *AI_GetPath(Mover *self);
@@ -312,7 +312,7 @@ AIActor *fn_800CDA94(Ent &e);
 // Per-frame update: refresh the path, then steer and track the stuck time at +0x278.
 extern "C" void fn_8014ADB0(register Mover *self)
 {
-    Ent *t = fn_800ACFA8(self->f8);
+    Ent *t = gameThing_FromHandle(self->f8);
 
     if (!t)
         self->f8 = 0;
@@ -429,7 +429,7 @@ extern "C" int fn_8014B63C(register Mover *self, int id, int force)
     if (self->f8 == id && !force && Clock_GetGameMs(lbl_80593BE8) < (unsigned int)(self->fC + self->f10))
         return 1;
     self->f8 = id;
-    Ent *t = fn_800ACFA8(id);
+    Ent *t = gameThing_FromHandle(id);
     if (!t)
         return 0;
     Vector dest;

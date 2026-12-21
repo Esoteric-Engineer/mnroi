@@ -115,9 +115,9 @@ PEnt *AI_GetEntity(void *a);
 void *AI_GetActor(void *a);
 void *fn_800B1724(Ent &node);
 Vector *fn_800B1750(Ent &actor);
-Ent *fn_800B1590(Ent &a);
-Ent *fn_800ACFA8(int handle);
-int fn_800B13D8(Ent &actor);
+Ent *gameThing_AsActorK(Ent &a);
+Ent *gameThing_FromHandle(int handle);
+int gameThing_GetHandle(Ent &actor);
 float fn_800B1884(Ent &actor, int id);
 float fn_8015E8A8(void *a, void *b);
 int fn_8015F6CC(void *a, Vector *out);
@@ -138,8 +138,8 @@ void *fn_80147ACC(void *reg, PEnt *e);
 int fn_801464E4(void *rec, void *pos);
 float Vector_Distance(void *a, void *b);
 int fn_80463994(void *ai, int bit);
-int fn_800B0C58(Ent &e);
-void *fn_800B14A0(Ent &e);
+int gameThing_IsActor(Ent &e);
+void *gameThing_AsActor(Ent &e);
 Ctrl *fn_80085954(void *e);
 int fn_800CC9D8(Ent &e);
 int fn_800CCA58(Ent &e);
@@ -167,8 +167,8 @@ int fn_8015E2FC(void *ai, Vector *to, float r, int *hit, float height);
 void BitSet_Set(void *set, int bit);
 int BitSet_Test(void *set, int bit);
 int fn_800B1258(Ent &e);
-int fn_800B0CC0(Ent &e);
-void *fn_800B1478(Ent &e);
+int gameThing_IsProp(Ent &e);
+void *gameThing_AsProp(Ent &e);
 int fn_800A4538(void *p);
 void *AI_GetMover(void *ai);
 float AI_GetMoverStuckTime(void *m);
@@ -181,7 +181,7 @@ int fn_800CDA20(Ent &e);
 Ent *fn_800CD9B0(Ent &e);
 int fn_800A4130(void *p);
 int fn_8013338C(void *e);
-int fn_800B0C1C(Ent &e);
+int gameThing_IsPlayerChar(Ent &e);
 int AI_GetBrain(void *ai);
 int fn_80151AF8(int brain, int id);
 int fn_800CCF60(Ent &e);
@@ -202,7 +202,7 @@ void fn_80434D18(Query *q, void *ignore);
 void fn_8004E4B4(Query *q, void *pos, float r, void *world);
 void fn_8004E430(Query *q);
 void fn_800B16D8(Ent &actor, Vector *out);
-float fn_800B2620(Ent &actor);
+float gameThing_GetHeight(Ent &actor);
 Ent *fn_80434C2C(Slot *s);
 Act *fn_80434C2C_A(Slot *s) __asm__("fn_80434C2C");
 void *fn_800B1CC8(Ent &actor);
@@ -274,7 +274,7 @@ extern "C" void fn_8014E0B8(register Self *self)
     if (Clock_GetGameMs(lbl_80593BE8) > self->f120) {
         Ent *p = fn_8014F8BC(self);
         if (p)
-            self->fCC = fn_800B13D8(*p);
+            self->fCC = gameThing_GetHandle(*p);
         else
             self->fCC = 0;
         self->f120 = Clock_GetGameMs(lbl_80593BE8) + 1000;
@@ -316,13 +316,13 @@ extern "C" void fn_8014E288(register Self *self)
             Vector_Copy(&v, fn_800B1750(*AI_GetEntity(self->f0)));
         PEnt *p = fn_8015F7A4(AI_GetEntity(self->f0), hi, 2, &v, lo);
         if (p)
-            self->fE8 = fn_800B13D8(*p);
+            self->fE8 = gameThing_GetHandle(*p);
         self->f114 = Clock_GetGameMs(lbl_80593BE8) + 3000;
     }
     PEnt *a = AI_GetEntity(self->f0);
     void *b = AI_GetActor(self->f0);
     if (self->fE8) {
-        Ent *c = fn_800B1590(*fn_800ACFA8(self->fE8));
+        Ent *c = gameThing_AsActorK(*gameThing_FromHandle(self->fE8));
         if (c) {
             Vector v;
             Vector_Sub(&v, fn_800B1724(*c), fn_800B1724(*a));
@@ -345,7 +345,7 @@ extern "C" void fn_8014E4FC(register Self *self)
         float lo = 0.5f;
         PEnt *p = fn_8015F7A4(AI_GetEntity(self->f0), hi, 1, &v, lo);
         if (p)
-            self->fEC = fn_800B13D8(*p);
+            self->fEC = gameThing_GetHandle(*p);
         self->f118 = Clock_GetGameMs(lbl_80593BE8) + 3000;
     }
     PEnt *a = AI_GetEntity(self->f0);
@@ -388,8 +388,8 @@ extern "C" void fn_8014E648(register Self *self)
                 AI_SetCondition(self->f0, 5);
         }
         if (fn_80463994(self->f0, 5)) {
-            if (fn_800B0C58(*target)) {
-                Ctrl *ctrl = fn_80085954(fn_800B14A0(*target));
+            if (gameThing_IsActor(*target)) {
+                Ctrl *ctrl = fn_80085954(gameThing_AsActor(*target));
                 if (ctrl) {
                     if (ctrl->s42())
                         AI_SetCondition(self->f0, 0x25);
@@ -407,12 +407,12 @@ extern "C" void fn_8014E648(register Self *self)
                         AI_SetCondition(self->f0, 0x2C);
                     if (fn_800CD014(*ctrl))
                         AI_SetCondition(self->f0, 0x2D);
-                    if (fn_80086B6C(fn_800B14A0(*target)))
+                    if (fn_80086B6C(gameThing_AsActor(*target)))
                         AI_SetCondition(self->f0, 0x30);
-                    if (self->f104 != fn_800B13D8(*target)) {
-                        self->f104 = fn_800B13D8(*target);
+                    if (self->f104 != gameThing_GetHandle(*target)) {
+                        self->f104 = gameThing_GetHandle(*target);
                         self->f108 = 0;
-                        self->f110 = fn_80086B6C(fn_800B14A0(*target));
+                        self->f110 = fn_80086B6C(gameThing_AsActor(*target));
                     }
                     if (self->f108) {
                         if (self->f108 < fn_804324EC(lbl_80593BE8))
@@ -421,7 +421,7 @@ extern "C" void fn_8014E648(register Self *self)
                             self->f108 -= fn_804324EC(lbl_80593BE8);
                     }
                     self->f10C = self->f110;
-                    if (fn_80086B6C(fn_800B14A0(*target)))
+                    if (fn_80086B6C(gameThing_AsActor(*target)))
                         self->f110 = 1;
                     else
                         self->f110 = 0;
@@ -502,24 +502,24 @@ extern "C" void fn_8014E648(register Self *self)
         Ent *e;
         if (fn_8015E2FC(self->f0, pos, d, &hit, 0.0f)) {
             BitSet_Set(self->fFC, 0x14);
-            e = fn_800ACFA8(hit);
-            if (e && fn_800B1258(*e) && fn_800B0CC0(*e) && !fn_800A4538(fn_800B1478(*e))) {
+            e = gameThing_FromHandle(hit);
+            if (e && fn_800B1258(*e) && gameThing_IsProp(*e) && !fn_800A4538(gameThing_AsProp(*e))) {
                 BitSet_Set(self->fFC, 0x18);
                 self->fF0 = hit;
             }
         }
         if (fn_8015E2FC(self->f0, top, d, &hit, 0.0f)) {
             BitSet_Set(self->fFC, 0x13);
-            e = fn_800ACFA8(hit);
-            if (e && fn_800B1258(*e) && fn_800B0CC0(*e) && !fn_800A4538(fn_800B1478(*e))) {
+            e = gameThing_FromHandle(hit);
+            if (e && fn_800B1258(*e) && gameThing_IsProp(*e) && !fn_800A4538(gameThing_AsProp(*e))) {
                 BitSet_Set(self->fFC, 0x17);
                 self->fF4 = hit;
             }
         }
         if (fn_8015E2FC(self->f0, &v, d, &hit, 0.0f)) {
             BitSet_Set(self->fFC, 0x12);
-            e = fn_800ACFA8(hit);
-            if (e && fn_800B1258(*e) && fn_800B0CC0(*e) && !fn_800A4538(fn_800B1478(*e))) {
+            e = gameThing_FromHandle(hit);
+            if (e && fn_800B1258(*e) && gameThing_IsProp(*e) && !fn_800A4538(gameThing_AsProp(*e))) {
                 BitSet_Set(self->fFC, 0x16);
                 self->fF8 = hit;
             }
@@ -559,14 +559,14 @@ extern "C" void fn_8014E648(register Self *self)
         || (BitSet_Test(AI_GetEvents(self->f0), 7) && BitSet_Test(AI_GetEvents(self->f0), 8)))
         AI_SetCondition(self->f0, 0x1F);
     if (fn_800CDA20(*fn_8044203C_S(self->f0))) {
-        if (fn_800A4130(fn_800B1478(*fn_800CD9B0(*fn_8044203C_S(self->f0)))))
+        if (fn_800A4130(gameThing_AsProp(*fn_800CD9B0(*fn_8044203C_S(self->f0)))))
             AI_SetCondition(self->f0, 0xE);
         else
             AI_SetCondition(self->f0, 0xC);
     }
     if (fn_80463994(self->f0, 6))
         fn_8014E044(self);
-    if (fn_8013338C(AI_GetEntity(self->f0)) || (fn_80134870(self->f0) && !fn_800B0C1C(*fn_80134870(self->f0))))
+    if (fn_8013338C(AI_GetEntity(self->f0)) || (fn_80134870(self->f0) && !gameThing_IsPlayerChar(*fn_80134870(self->f0))))
         AI_SetCondition(self->f0, 0x35);
     if (fn_80151AF8(AI_GetBrain(self->f0), 6))
         AI_SetCondition(self->f0, 0x37);
@@ -593,7 +593,7 @@ extern "C" void fn_8014F7B0(register Self *self, int mode)
     case 0: {
         Ent *best = fn_8014F8BC(self);
         if (best)
-            self->fCC = fn_800B13D8(*best);
+            self->fCC = gameThing_GetHandle(*best);
         else
             self->fCC = 0;
         e = fn_80462530(self);
@@ -632,7 +632,7 @@ extern "C" Ent *fn_8014F8BC(register Self *self)
         e = fn_80434C2C(s);
         if (e == 0)
             continue;
-        if (fn_800B0C58(*e) && fn_80085EEC(fn_800B14A0(*e)))
+        if (gameThing_IsActor(*e) && fn_80085EEC(gameThing_AsActor(*e)))
             continue;
         if (fn_8015F278(AI_GetEntity(self->f0), e))
             continue;
@@ -644,9 +644,9 @@ extern "C" Ent *fn_8014F8BC(register Self *self)
     }
     if (best == 0)
         return 0;
-    if (!fn_800B0C58(*best))
+    if (!gameThing_IsActor(*best))
         return 0;
-    return (Ent *)fn_800B14A0(*best);
+    return (Ent *)gameThing_AsActor(*best);
 }
 
 // 0x8049B550-0x8049B560: a dead-stripped function's pool.
@@ -671,16 +671,16 @@ extern "C" void fn_8014FAF4(register Self *self)
     unsigned int i;
     void *p;
     fn_800B16D8(*a, &v);
-    v.z += fn_800B2620(*a) / 2.0f;
+    v.z += gameThing_GetHeight(*a) / 2.0f;
     for (i = 0; i < q.count; i++) {
         if (i <= 15) {
             s = &q.slot[i];
             e = fn_80434C2C(s);
             if (e == 0)
                 continue;
-            if (fn_800B0C58(*e)) {
-                p = fn_800B14A0(*e);
-                self->f8[self->f4++] = fn_800B13D8(*(Ent *)p);
+            if (gameThing_IsActor(*e)) {
+                p = gameThing_AsActor(*e);
+                self->f8[self->f4++] = gameThing_GetHandle(*(Ent *)p);
             }
         }
     }
@@ -698,9 +698,9 @@ extern "C" void *fn_8014FCD8(register Self *self, int i)
     int h = self->f8[i];
     if (h == 0)
         return 0;
-    Ent *e = fn_800ACFA8(h);
+    Ent *e = gameThing_FromHandle(h);
     if (e)
-        return fn_800B14A0(*e);
+        return gameThing_AsActor(*e);
     return 0;
 }
 
@@ -720,14 +720,14 @@ extern "C" void fn_8014FD94(register Self *self)
     Vector v;
     unsigned int i;
     fn_800B16D8(*a, &v);
-    v.z += fn_800B2620(*a) / 2.0f;
+    v.z += gameThing_GetHeight(*a) / 2.0f;
     for (i = 0; i < q.count; i++) {
         if (i <= 15) {
             s = &q.slot[i];
             e = fn_80434C2C_A(s);
             if (e == 0)
                 continue;
-            if (!fn_800B0CC0(*e))
+            if (!gameThing_IsProp(*e))
                 continue;
             if (fn_800B244C(*e))
                 continue;
@@ -750,7 +750,7 @@ extern "C" void fn_8014FD94(register Self *self)
             if (!fn_8015ED50(self->f0, fn_800B1724(*e)) && !fn_8015ED50(self->f0, &lo)
                 && !fn_8015ED50(self->f0, &hi))
                 continue;
-            self->f4C[self->f48] = fn_800B13D8(*e);
+            self->f4C[self->f48] = gameThing_GetHandle(*e);
             self->f8C[self->f48] = s->f20;
             self->f48++;
         }

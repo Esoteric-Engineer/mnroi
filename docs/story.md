@@ -112,12 +112,12 @@ Script command file     helpers the classes call, the AI script API (ai.md)
   |---|---|
   | +0x0 | class entry (section 4.2) |
   | +0x4 | instance ID, from the counter `lbl_8066D61C` (starts at 1) |
-  | +0x8 | the owner that `fn_80078FDC` was given, which `Script_GetOwner` returns: the handle of the entity whose `SCRIPT` property made it (`fn_800AD9A4` starts those with `fn_800B13D8(entity)`), and 0 for one `Script_Create` starts itself |
+  | +0x8 | the owner that `fn_80078FDC` was given, which `Script_GetOwner` returns: the handle of the entity whose `SCRIPT` property made it (`fn_800AD9A4` starts those with `gameThing_GetHandle(entity)`), and 0 for one `Script_Create` starts itself |
   | +0xC, +0x10 | parameter count (unsigned) and array of 8-byte `{type, value}` |
   | +0x14 | messages queued for this script (`fn_8007D594` increments, delivery decrements) |
 | +0x18, +0x1C | count and list of the entity links this script owns (`ScriptNode`, below) |
 | +0x20 | flags; bit 0: gets slot 63 every frame (`fn_8007DFC4`) |
-- **Parameters.** Types: 1 int, 2 float, 7-9 string (owned, freed on destroy), 3, 5 and 10-13 a scene index that `fn_80078E28` turns into a handle (`fn_800B13D8`; -1 and -2 become 0). Readers `(this, i)`: `Script_GetParamInt` int, `Script_GetParamUInt` unsigned, `Script_GetParamFloat` float, `Script_GetParamString` string (numbers printed into the shared buffer `lbl_8054DD54`). Past the count they return 0, 0.0f or `"Invalid Param"`.
+- **Parameters.** Types: 1 int, 2 float, 7-9 string (owned, freed on destroy), 3, 5 and 10-13 a scene index that `fn_80078E28` turns into a handle (`gameThing_GetHandle`; -1 and -2 become 0). Readers `(this, i)`: `Script_GetParamInt` int, `Script_GetParamUInt` unsigned, `Script_GetParamFloat` float, `Script_GetParamString` string (numbers printed into the shared buffer `lbl_8054DD54`). Past the count they return 0, 0.0f or `"Invalid Param"`.
 - **Vtable.** 0x208 bytes: an 8-byte header, then 64 entries of 8 bytes, so slot `n` is the entry at `vt + 8n`; slot 64 is null. Slot 2's base is `fn_80078DD4`; slots 1 and 3-63 are 0x8007975C-0x8007A2A0 in slot order, all stubs but the destructor (plus `Script_GetOwner` after slot 3, not virtual).
 - **Known slots.** The callers are in `Game/fn_8007DC60.cpp` unless a row names another. "Hook" means the call goes to the entity's own script with value 0, then to each linked script with its link value. `h` is an entity handle.
 

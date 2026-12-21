@@ -121,10 +121,10 @@ void *fn_804326B4(void *list);
 int fn_80433E08(void *p);
 Scene *fn_80430050(void *p);
 Ent *fn_800B1AC4(Ent *e);
-int fn_800B0C58(Ent *e);
-int fn_800B13D8(Ent *e);
-int fn_800B1138(Ent *e);
-void fn_800AFFD4(Ent *e, int on);
+int gameThing_IsActor(Ent *e);
+int gameThing_GetHandle(Ent *e);
+int gameThing_IsDisabled(Ent *e);
+void gameThing_Disable(Ent *e, int on);
 void fn_8042D7B0(void *p);
 SCtl *fn_80085928(void *p);
 void *fn_800B1724(int h);
@@ -397,14 +397,14 @@ void fn_801F6FB8(register cCutscenePlay *self)
     for (e = scene->first; e; e = next) {
         found = 0;
         next = fn_800B1AC4(e);
-        if (!fn_800B0C58(e))
+        if (!gameThing_IsActor(e))
             continue;
         for (i = 0; i < self->nLinked; i++)
-            if (fn_800B13D8(e) == self->linked[i])
+            if (gameThing_GetHandle(e) == self->linked[i])
                 found = 1;
-        if (!found && !fn_800B1138(e)) {
-            self->hidden[self->nHidden++] = fn_800B13D8(e);
-            fn_800AFFD4(e, 1);
+        if (!found && !gameThing_IsDisabled(e)) {
+            self->hidden[self->nHidden++] = gameThing_GetHandle(e);
+            gameThing_Disable(e, 1);
         }
     }
 }

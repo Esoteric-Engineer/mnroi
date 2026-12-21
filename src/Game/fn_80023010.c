@@ -41,7 +41,7 @@ typedef struct GameState
 } GameState;
 
 extern int fn_80020E60(void *actor);
-extern float fn_800B2620(void *actor);
+extern float gameThing_GetHeight(void *actor);
 extern void *fn_8042FF2C(Slot *slot);
 extern Color4 *Float4_Init(Color4 *c, float r, float g, float b, float a);
 extern EffectManager *fn_80022EC8(void);
@@ -232,7 +232,7 @@ void fn_80023010(void)
                 if (lbl_805200A0[aura] != -1) {
                     Color4 color;
 
-                    Float4_Init(&color, 0.0f, 0.0f, fn_800B2620(actor) * 0.5f, 1.0f);
+                    Float4_Init(&color, 0.0f, 0.0f, gameThing_GetHeight(actor) * 0.5f, 1.0f);
                     fn_8002298C(fn_80022EC8(), lbl_805200A0[aura], lbl_805200EC[aura], &color, 1, actor, 0.0f, 0.0f);
                 }
             }

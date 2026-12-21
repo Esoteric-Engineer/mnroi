@@ -8,7 +8,7 @@ typedef struct Pair
 } Pair;
 
 extern int lbl_8066B838;
-extern int fn_800B13D8(void *p);
+extern int gameThing_GetHandle(void *p);
 extern void fn_8043D8A0(Pair *out, int a);
 extern void fn_8032A318(void *self, int a, Pair v);
 extern int fn_80436754(int a);
@@ -24,7 +24,7 @@ void fn_8043E254(register void *self, register void *p)
 {
     Pair tmp;
 
-    fn_8043D8A0(&tmp, p ? fn_800B13D8(p) : 0);
+    fn_8043D8A0(&tmp, p ? gameThing_GetHandle(p) : 0);
     fn_8032A318(self, 0, tmp);
 }
 

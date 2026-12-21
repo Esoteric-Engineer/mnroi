@@ -45,9 +45,9 @@ struct Task28 {
 struct AITask;
 struct BrainSelf;
 extern "C" {
-Ent *fn_800ACFA8(int handle);
-void *fn_800B14A0(Ent *node);
-int fn_800B13D8(Ent *actor);
+Ent *gameThing_FromHandle(int handle);
+void *gameThing_AsActor(Ent *node);
+int gameThing_GetHandle(Ent *actor);
 Vector *fn_80444688(void *a);
 void Vector_Copy(Vector *dst, Vector *src);
 void *fn_800B1724(Ent &node);
@@ -88,9 +88,9 @@ extern "C" void *fn_801500F0(register Finder *self, int i)
     int h = self->handles[i];
     if (!h)
         return 0;
-    Ent *e = fn_800ACFA8(h);
+    Ent *e = gameThing_FromHandle(h);
     if (e)
-        return fn_800B14A0(e);
+        return gameThing_AsActor(e);
     return 0;
 }
 
@@ -98,21 +98,21 @@ extern "C" void fn_801501AC(register Finder *self, Ent *actor)
 {
     if (!actor)
         return;
-    self->handle = fn_800B13D8(actor);
+    self->handle = gameThing_GetHandle(actor);
 }
 
 extern "C" Ent *fn_80150200(register Finder *self)
 {
     if (!self->handle)
         return 0;
-    return fn_800ACFA8(self->handle);
+    return gameThing_FromHandle(self->handle);
 }
 
 extern "C" int fn_80150258(register Finder *self)
 {
     if (!self->handle)
         return 0;
-    if (fn_800ACFA8(self->handle)) {
+    if (gameThing_FromHandle(self->handle)) {
         return 1;
     } else {
         self->handle = 0;
@@ -966,7 +966,7 @@ extern "C" int fn_8015243C(Ent *a, Obstacle *b, Vector *out)
 
 extern "C" {
 void *AI_GetAvoidObject(void *ai);
-int fn_800B0CC0(Ent *e);
+int gameThing_IsProp(Ent *e);
 int AI_GetMoverDestThing(void *a);
 void AI_SetAvoidObject(void *ai, int a);
 }
@@ -982,7 +982,7 @@ extern "C" Ent *fn_801526E4(void *ai, Vector *out, float *weight)
         return 0;
     Ent *e;
     if (AI_GetAvoidObject(ai)) {
-        e = fn_800ACFA8((int)AI_GetAvoidObject(ai));
+        e = gameThing_FromHandle((int)AI_GetAvoidObject(ai));
         if (e) {
             Vector v;
             int r = fn_8015243C(self, (Obstacle *)e, &v);
@@ -999,9 +999,9 @@ extern "C" Ent *fn_801526E4(void *ai, Vector *out, float *weight)
         e = (Ent *)fn_801500F0((Finder *)AI_GetTargetList(ai), i);
         if (!e)
             continue;
-        if (!fn_800B0CC0(e))
+        if (!gameThing_IsProp(e))
             continue;
-        if (fn_800B13D8(e) == AI_GetMoverDestThing(AI_GetMover(ai)))
+        if (gameThing_GetHandle(e) == AI_GetMoverDestThing(AI_GetMover(ai)))
             continue;
         if (e == fn_80134870(ai))
             continue;
@@ -1046,7 +1046,7 @@ extern "C" void fn_80152A10(register TaskData *self)
 {
     Ent *t = fn_80134870(self->ai);
     if (t)
-        self->target = fn_800B13D8(t);
+        self->target = gameThing_GetHandle(t);
     else
         self->target = 0;
 }
@@ -1054,7 +1054,7 @@ extern "C" void fn_80152A10(register TaskData *self)
 extern "C" void fn_80152A78(register TaskData *self)
 {
     if (self->target) {
-        Ent *t = fn_800ACFA8(self->target);
+        Ent *t = gameThing_FromHandle(self->target);
         if (t)
             fn_801501AC((Finder *)AI_GetTargetList(self->ai), t);
     }

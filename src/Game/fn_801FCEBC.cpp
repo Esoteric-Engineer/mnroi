@@ -413,7 +413,7 @@ void fn_8020105C(cTriggerOnAction *self, int h);
 void fn_802012CC(cTriggerOnAction *self);
 int fn_800809CC(void *ev);
 SActor *fn_800809CCS(void *ev) __asm__("fn_800809CC");
-void *fn_800B14A0R(SObj &o) __asm__("fn_800B14A0");
+void *fn_800B14A0R(SObj &o) __asm__("gameThing_AsActor");
 float fn_80086730(void *actor);
 void fn_8046B5F0(void *ev, int x);
 int fn_80080EFC(void *ev);
@@ -518,7 +518,7 @@ int fn_8020AFB8(cPropRespawn *self);
 int fn_8020B010(cPropRespawn *self);
 int fn_80205B98(cPropRespawn *self, int force);
 SActor *fn_80080EFCS(void *ev) __asm__("fn_80080EFC");
-int fn_800B1138R(SObj &a) __asm__("fn_800B1138");
+int fn_800B1138R(SObj &a) __asm__("gameThing_IsDisabled");
 float fn_800A4080(int actor);
 void fn_800806E0(void *ev, char *name, int a, float f, float g, float h, int b);
 void fn_8006645CR(SObj &a, int b) __asm__("fn_8006645C");
@@ -527,10 +527,10 @@ void fn_80066794R(SObj &a, int on) __asm__("fn_80066794");
 extern char lbl_8052F060[];
 SObjList &fn_80430050(void *w);
 SObj *fn_800B1AC4(SObj *o);
-int fn_800B13D8(SObj *o);
+int gameThing_GetHandle(SObj *o);
 int fn_8009AC94P(SObj *o) __asm__("fn_8009AC94");
-int fn_800B0CC0(SObj *o);
-void *fn_800B1478(SObj *o);
+int gameThing_IsProp(SObj *o);
+void *gameThing_AsProp(SObj *o);
 int fn_800A46E8(void *b);
 int fn_800489BC(Placement *p);
 unsigned int fn_8020B0BC(cRemoveObjects *self);
@@ -2240,9 +2240,9 @@ int fn_80205B98(register cPropRespawn *self, int force)
             p = fn_80430050(lbl_8052F060).first;
             while (p) {
                 next = fn_800B1AC4(p);
-                fn_8046B710((Ref8 *)e2, fn_800B13D8(p));
+                fn_8046B710((Ref8 *)e2, gameThing_GetHandle(p));
                 SObj *a = fn_80080300P(e2);
-                if (a && (fn_8009AC94P(a) == Script_GetOwner(self) || (fn_800B0CC0(a) && fn_800A46E8(fn_800B1478(a)) == Script_GetOwner(self)))) {
+                if (a && (fn_8009AC94P(a) == Script_GetOwner(self) || (gameThing_IsProp(a) && fn_800A46E8(gameThing_AsProp(a)) == Script_GetOwner(self)))) {
                     p->v1();
                     found = 1;
                 }
@@ -2258,7 +2258,7 @@ int fn_80205B98(register cPropRespawn *self, int force)
             char e2[8];
             fn_8046B680(e2, fn_800489BC(&at));
             SObj *a = fn_80080300P(e2);
-            if (a && (fn_8009AC94P(a) == Script_GetOwner(self) || (fn_800B0CC0(a) && fn_800A46E8(fn_800B1478(a)) == Script_GetOwner(self))))
+            if (a && (fn_8009AC94P(a) == Script_GetOwner(self) || (gameThing_IsProp(a) && fn_800A46E8(gameThing_AsProp(a)) == Script_GetOwner(self))))
                 fn_80082124(e2);
             Script_QueueMessage(self, 0.5f, 10, 0.0f, 0.0f, 0.0f, 0.0f, 0);
             return 0;

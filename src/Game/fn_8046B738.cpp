@@ -192,9 +192,9 @@ Ref8 *fn_8046B680(Ref8 *self, int value);
 void fn_8046C230(Ref8 *self, int value);
 Entity *fn_80081E6C(cScript *self);
 Entity *fn_8007C034(cScript *self);
-int fn_800B0C58(Entity *e);
-int fn_800B0C1C(Entity *e);
-int fn_800B1138(Entity *e);
+int gameThing_IsActor(Entity *e);
+int gameThing_IsPlayerChar(Entity *e);
+int gameThing_IsDisabled(Entity *e);
 void *fn_800B1CC8(Entity *e);
 int fn_8042F050(void *p);
 int fn_80085D3C(Entity *e);
@@ -334,7 +334,7 @@ void fn_8046BCF0(register cDailyBugle_DaredevilBoss *self, register int inChrg)
 int fn_8046BD30(register cScript *self)
 {
     Entity *e = fn_80081E6C(self);
-    return e && fn_800B0C58(e);
+    return e && gameThing_IsActor(e);
 }
 
 void fn_8046BDA0(register cGrandCentral_VenomBoss *self, register int inChrg)
@@ -563,7 +563,7 @@ void *fn_8046C898(register cScript *self)
 int fn_8046C8FC(register cScript *self)
 {
     Entity *e = fn_80081E6C(self);
-    return e && fn_800B1138(e);
+    return e && gameThing_IsDisabled(e);
 }
 
 int fn_8046C96C(register cScript *self)
@@ -615,7 +615,7 @@ void fn_8046CB78(register cCrystalDetonate *self, register int inChrg)
 int fn_8046CBB8(register cScript *self)
 {
     Entity *e = fn_80081E6C(self);
-    return e && fn_800B0C1C(e);
+    return e && gameThing_IsPlayerChar(e);
 }
 
 int fn_8046CC28(register cScript *self)

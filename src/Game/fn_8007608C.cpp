@@ -1051,7 +1051,7 @@ void fn_8007D8B0(cScript *self);
 ScriptClass *fn_8007A2C4(cScript *self);
 void fn_8007A2F0(cScript *self, ScriptClass *entry);
 void fn_80078FDC(cScript *self, cScript *owner);
-int fn_800B13D8(cScript *actor);
+int gameThing_GetHandle(cScript *actor);
 int atoi(const char *s);
 double atof(const char *s);
 int sprintf(char *buf, const char *fmt, ...);
@@ -1195,7 +1195,7 @@ void fn_80078E28(register cScript *self, ScriptSource *src, cScript **map)
             default:
                 t = map[list->links[i].v];
                 if (t != 0)
-                    list->links[i].v = fn_800B13D8(t);
+                    list->links[i].v = gameThing_GetHandle(t);
             }
             break;
         }

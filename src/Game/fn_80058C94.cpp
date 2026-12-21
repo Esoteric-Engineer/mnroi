@@ -87,29 +87,29 @@ extern State lbl_80552110; // the game-state object G
 extern int lbl_8066F05C;
 
 extern "C" {
-Ent *fn_800ACFA8(int handle);
-int fn_800B0C1C(void *e);
-Act *fn_800B14C8(void *e);
+Ent *gameThing_FromHandle(int handle);
+int gameThing_IsPlayerChar(void *e);
+Act *gameThing_AsPlayerChar(void *e);
 Obj *fn_80085954(void *p);
 int fn_800CD7D4(void *c);
 int fn_800E1788(void *c, Src *from, int type, unsigned int value, int extra);
 int fn_800B0DDC(void *e);
 void *fn_800B1540(void *e);
 void fn_800A3488(void *p, Src *from, int type, unsigned int value);
-int fn_800B0C58(void *e);
+int gameThing_IsActor(void *e);
 int fn_8043B1CC(void *p);
-void *fn_800B1568(void *e);
+void *gameThing_AsModel(void *e);
 void fn_8003E3AC(void *p, Src *to, Src *from, int type, float f, unsigned int value, int extra);
 void fn_8003372C(void *e, int v);
-int fn_800B0F0C(void *e);
+int gameThing_HasModel(void *e);
 void fn_8010E304(void *e, int v);
 void *fn_80085928(void *e);
 int fn_800CC96C(void *p);
 unsigned int fn_80086EDC(void *e);
 void fn_801118A4(int id, void *e, int *a, int *b, int *c);
 void fn_8010CDCC(void *p, int id, void *e, int a, int b, int c, int d);
-int fn_800B0DA0(void *e);
-void *fn_800B14F0(void *e);
+int gameThing_IsProjectile(void *e);
+void *gameThing_AsProjectile(void *e);
 int fn_800A0E64(void *p);
 void fn_8009F010(void *p, int v);
 int fn_8005A534(unsigned int v);
@@ -135,7 +135,7 @@ int fn_80048EBC(void *a, Vector *v, int b, int c, int d, float f, int e);
 void fn_800C7FF4(EObj &c, Vector *v, float f);
 void fn_8005A828(Ent &e, Vector *p);
 void Vector_Copy(Vector *dst, Vector *src);
-void *fn_800B14A0(void *e);
+void *gameThing_AsActor(void *e);
 int fn_800CD0EC(EObj &c);
 void fn_80030930(void *a, int b, int c, int d, float f1, int e, int f, int g, int h, float f2);
 void *fn_80085AF0(void *e);
@@ -156,11 +156,11 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
     Ent *f20;
     Ent *f24 = 0;
     int f28;
-    f20 = fn_800ACFA8(to->f214);
+    f20 = gameThing_FromHandle(to->f214);
     if (!f20)
         return;
-    if (fn_800B0C1C(f20) && fn_800B14C8(f20)->f3DC) {
-        Obj *f2C = fn_80085954(fn_800B14C8(f20));
+    if (gameThing_IsPlayerChar(f20) && gameThing_AsPlayerChar(f20)->f3DC) {
+        Obj *f2C = fn_80085954(gameThing_AsPlayerChar(f20));
         if (fn_800CD7D4(f2C))
             fn_800E1788(f2C, from, type, value, extra);
         else
@@ -168,7 +168,7 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
     }
     if (fn_800B0DDC(f20))
         fn_800A3488(fn_800B1540(f20), from, type, value);
-    if (fn_800B0C58(f20))
+    if (gameThing_IsActor(f20))
         f24 = f20;
     if (from == to && fn_8043B1CC(to->f2C)) {
         switch (type) {
@@ -196,7 +196,7 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
     case 0x6F:
     case 0x70:
     case 0x71:
-        fn_8003E3AC(fn_800B1568(f20), from, to, type, f, value, extra);
+        fn_8003E3AC(gameThing_AsModel(f20), from, to, type, f, value, extra);
         break;
     case 0x29:
     case 0x2A:
@@ -238,7 +238,7 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
             fn_8003372C(f24, 0x10);
         break;
     case 0x17:
-        if (fn_800B0F0C(f20)) {
+        if (gameThing_HasModel(f20)) {
             int f2C = value;
             if (f2C == 0x10) {
                 if (f24)
@@ -255,12 +255,12 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
             int f30 = 0x1F4;
             int f34 = extra;
             fn_801118A4(f2C, f20, &f28, &f30, &f34);
-            fn_8010CDCC(fn_800B1568(f20), f2C, f20, f28, f30, f34, 0);
+            fn_8010CDCC(gameThing_AsModel(f20), f2C, f20, f28, f30, f34, 0);
         }
         break;
     case 5:
-        if (fn_800B0DA0(f20) && fn_800A0E64(fn_800B14F0(f20)))
-            fn_8009F010(fn_800B14F0(f20), 0);
+        if (gameThing_IsProjectile(f20) && fn_800A0E64(gameThing_AsProjectile(f20)))
+            fn_8009F010(gameThing_AsProjectile(f20), 0);
         break;
     case 0x66:
         if (value)
@@ -282,13 +282,13 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
     }
     case 0x5D:
     case 0x5E: {
-        if (!fn_800B0C1C(f20) || !fn_80085954(fn_800B14C8(f20)) || !fn_800B1858(f20))
+        if (!gameThing_IsPlayerChar(f20) || !fn_80085954(gameThing_AsPlayerChar(f20)) || !fn_800B1858(f20))
             break;
         Handle *f34;
-        Ent *f30 = fn_800C9FD0(fn_80085954(fn_800B14C8(f20)));
+        Ent *f30 = fn_800C9FD0(fn_80085954(gameThing_AsPlayerChar(f20)));
         if (!f30) {
             Mgr *f2C = fn_800531AC();
-            if (fn_80426AB0(&lbl_80552110) && fn_8008582C(fn_800B14C8(f20)) && f2C && f2C->f78)
+            if (fn_80426AB0(&lbl_80552110) && fn_8008582C(gameThing_AsPlayerChar(f20)) && f2C && f2C->f78)
                 f30 = (Ent *)fn_80432924(&lbl_80552110);
         }
         if (!f30)
@@ -306,10 +306,10 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
     }
     case 0x61:
     case 0x62: {
-        if (!fn_800B0C1C(f20) || !fn_80085954(fn_800B14C8(f20)) || !fn_800B1858(f20))
+        if (!gameThing_IsPlayerChar(f20) || !fn_80085954(gameThing_AsPlayerChar(f20)) || !fn_800B1858(f20))
             break;
         Handle *f34;
-        Ent *f30 = fn_800C9FD0(fn_80085954(fn_800B14C8(f20)));
+        Ent *f30 = fn_800C9FD0(fn_80085954(gameThing_AsPlayerChar(f20)));
         if (!f30 || !fn_800B1858(f30))
             break;
         if (type == 0x61) {
@@ -324,8 +324,8 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
         break;
     }
     case 0x54:
-        if (fn_800B0C1C(f20) && fn_80085954(fn_800B14C8(f20)))
-            fn_800CD364(*fn_80085954(fn_800B14C8(f20)), 1);
+        if (gameThing_IsPlayerChar(f20) && fn_80085954(gameThing_AsPlayerChar(f20)))
+            fn_800CD364(*fn_80085954(gameThing_AsPlayerChar(f20)), 1);
         break;
     case 0xD:
     case 0xE:
@@ -349,12 +349,12 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
     case 0x5B: {
         Vector v38;
         Vector v48;
-        if (!fn_800B0C1C(f20) || !fn_80085954(fn_800B14C8(f20)))
+        if (!gameThing_IsPlayerChar(f20) || !fn_80085954(gameThing_AsPlayerChar(f20)))
             break;
-        Ent *f34 = fn_800C9FD0(fn_80085954(fn_800B14C8(f20)));
+        Ent *f34 = fn_800C9FD0(fn_80085954(gameThing_AsPlayerChar(f20)));
         if (!f34)
             break;
-        if (!fn_800B0C58(f34))
+        if (!gameThing_IsActor(f34))
             break;
         Vector_Sub(&v38, fn_800B1724(*f34), fn_800B1724(*f20));
         v38.z = 0.0f;
@@ -366,19 +366,19 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
         Vector v58;
         Vector_AddScaled(&v58, fn_800B1724(*f34), &v38, -((float)value * 0.005f));
         v58.z += (float)extra * 0.005f;
-        if (fn_80048EBC(fn_80085954(fn_800B14C8(f20))->s22(), &v58, 0, fn_800B24AC(*f34), fn_800B14C8(f20)->s21(), -0.11f, 0))
+        if (fn_80048EBC(fn_80085954(gameThing_AsPlayerChar(f20))->s22(), &v58, 0, fn_800B24AC(*f34), gameThing_AsPlayerChar(f20)->s21(), -0.11f, 0))
             break;
-        if (fn_80048EBC(fn_80085954(fn_800B14C8(f20))->s22(), &v48, 0, fn_800B24AC(*f34), fn_800B14C8(f20)->s21(), -0.11f, 0))
+        if (fn_80048EBC(fn_80085954(gameThing_AsPlayerChar(f20))->s22(), &v48, 0, fn_800B24AC(*f34), gameThing_AsPlayerChar(f20)->s21(), -0.11f, 0))
             break;
-        fn_800C7FF4(*fn_80085954(fn_800B14C8(f20)), &v48, 0.1f);
+        fn_800C7FF4(*fn_80085954(gameThing_AsPlayerChar(f20)), &v48, 0.1f);
         break;
     }
     case 0x5F: {
         Vector v38;
         Vector v48;
-        if (!fn_800B0C1C(f20) || !fn_80085954(fn_800B14C8(f20)))
+        if (!gameThing_IsPlayerChar(f20) || !fn_80085954(gameThing_AsPlayerChar(f20)))
             break;
-        Ent *f34 = fn_800C9FD0(fn_80085954(fn_800B14C8(f20)));
+        Ent *f34 = fn_800C9FD0(fn_80085954(gameThing_AsPlayerChar(f20)));
         if (!f34)
             break;
         fn_8005A828(*f20, fn_800B1724(*f34));
@@ -386,35 +386,35 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
     }
     case 0x5C: {
         Vector v38;
-        if (!fn_800B0C1C(f20) || !fn_80085954(fn_800B14C8(f20)))
+        if (!gameThing_IsPlayerChar(f20) || !fn_80085954(gameThing_AsPlayerChar(f20)))
             break;
-        Ent *f34 = fn_800C9FD0(fn_80085954(fn_800B14C8(f20)));
+        Ent *f34 = fn_800C9FD0(fn_80085954(gameThing_AsPlayerChar(f20)));
         if (!f34)
             break;
         Vector_Copy(&v38, fn_800B1724(*f20));
         v38.z = fn_800B1724(*f34)->z + (float)value * 0.001f;
         if (Vector_Distance(&v38, fn_800B1724(*f20)) > 1.0f)
             break;
-        if (fn_80048EBC(fn_80085954(fn_800B14C8(f20))->s22(), &v38, 0, fn_800B24AC(*f34), fn_800B14C8(f20)->s21(), -0.11f, 0))
+        if (fn_80048EBC(fn_80085954(gameThing_AsPlayerChar(f20))->s22(), &v38, 0, fn_800B24AC(*f34), gameThing_AsPlayerChar(f20)->s21(), -0.11f, 0))
             break;
-        fn_800C7FF4(*fn_80085954(fn_800B14C8(f20)), &v38, 0.1f);
+        fn_800C7FF4(*fn_80085954(gameThing_AsPlayerChar(f20)), &v38, 0.1f);
         break;
     }
     case 0x68:
-        if (f20 && fn_800B0C58(f20)) {
-            if (fn_80085954(fn_800B14A0(f20)) && fn_800CD0EC(*fn_80085954(fn_800B14A0(f20))))
-                fn_80085954(fn_800B14A0(f20))->s5(2);
-            fn_80030930(fn_800B14A0(f20), 0, 0, 0, 0.0f, 0, 0, 0, 1, 0.0f);
+        if (f20 && gameThing_IsActor(f20)) {
+            if (fn_80085954(gameThing_AsActor(f20)) && fn_800CD0EC(*fn_80085954(gameThing_AsActor(f20))))
+                fn_80085954(gameThing_AsActor(f20))->s5(2);
+            fn_80030930(gameThing_AsActor(f20), 0, 0, 0, 0.0f, 0, 0, 0, 1, 0.0f);
         }
         break;
     case 0x69:
-        if (f20 && fn_800B0C1C(f20) && fn_80085AF0(fn_800B14C8(f20)) && fn_8043B2C8(fn_80085AF0(fn_800B14C8(f20))))
-            Pad_Rumble((unsigned short)fn_8043B31C(fn_80085AF0(fn_800B14C8(f20))),
+        if (f20 && gameThing_IsPlayerChar(f20) && fn_80085AF0(gameThing_AsPlayerChar(f20)) && fn_8043B2C8(fn_80085AF0(gameThing_AsPlayerChar(f20))))
+            Pad_Rumble((unsigned short)fn_8043B31C(fn_80085AF0(gameThing_AsPlayerChar(f20))),
                         (float)value / 100.0f < 1.0f ? (float)value / 100.0f : 1.0f, 0.0f, extra, 0);
         break;
     case 0x6A:
-        if (f20 && fn_800B0C1C(f20) && fn_80085AF0(fn_800B14C8(f20)) && fn_8043B2C8(fn_80085AF0(fn_800B14C8(f20))))
-            Pad_Rumble((unsigned short)fn_8043B31C(fn_80085AF0(fn_800B14C8(f20))), 0.0f,
+        if (f20 && gameThing_IsPlayerChar(f20) && fn_80085AF0(gameThing_AsPlayerChar(f20)) && fn_8043B2C8(fn_80085AF0(gameThing_AsPlayerChar(f20))))
+            Pad_Rumble((unsigned short)fn_8043B31C(fn_80085AF0(gameThing_AsPlayerChar(f20))), 0.0f,
                         (float)value / 100.0f < 1.0f ? (float)value / 100.0f : 1.0f, extra, 0);
         break;
     case 0x6B:
@@ -422,20 +422,20 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
             fn_8003DBF0(fn_8043289C(&lbl_80552110), extra, (float)value / 100.0f, 0);
         break;
     case 0x72:
-        if (fn_800B0C1C(f20)) {
+        if (gameThing_IsPlayerChar(f20)) {
             if (value)
-                fn_80086410(fn_800B14C8(f20));
+                fn_80086410(gameThing_AsPlayerChar(f20));
             else
-                fn_8008643C(fn_800B14C8(f20));
+                fn_8008643C(gameThing_AsPlayerChar(f20));
         }
         break;
     case 0x6C:
-        if (f20 && fn_800B0F0C(f20) && fn_8009AD80(fn_800B1568(f20)))
-            fn_8043B244(fn_8009AD80(fn_800B1568(f20)), value);
+        if (f20 && gameThing_HasModel(f20) && fn_8009AD80(gameThing_AsModel(f20)))
+            fn_8043B244(fn_8009AD80(gameThing_AsModel(f20)), value);
         break;
     case 0x6D:
-        if (f20 && fn_800B0F0C(f20) && fn_8009AD80(fn_800B1568(f20)))
-            fn_8043B284(fn_8009AD80(fn_800B1568(f20)), value);
+        if (f20 && gameThing_HasModel(f20) && fn_8009AD80(gameThing_AsModel(f20)))
+            fn_8043B284(fn_8009AD80(gameThing_AsModel(f20)), value);
         break;
     default:
         break;

@@ -128,8 +128,8 @@ float Vector_Distance(Vector *a, Vector *b);
 float fn_801BB7EC(Vector *a, Vector *b, Vector *c, Vector *d, Vector *hit, int e);
 void fn_80447C38(Vector *v);
 void Vector_AddScaledTo(Vector *v, Vector *dir, float t);
-Ent *fn_800ACFA8(int handle);
-int fn_800B0D64(Ent *e);
+Ent *gameThing_FromHandle(int handle);
+int gameThing_IsRegion(Ent *e);
 Shape *fn_8009AD80(Ent &e);
 int fn_801BBCBC(Vector *a, Vector *b, Vector *point, Vector *dir);
 void fn_80433FFC(Vector *v);
@@ -153,7 +153,7 @@ int List_Remove(void *list, void *e);
 void fn_8009B994(Volume *v, int on);
 int AI_GetDefendRegionCount(Registry *self);
 DefendVolume *AI_GetDefendRegion(Registry *self, int i);
-int fn_800B13D8(Ent *e);
+int gameThing_GetHandle(Ent *e);
 void Vector_AddScaled(Vector *out, Vector *a, Vector *dir, float t);
 extern Colors lbl_8049B0BC; // 0xFFFF0000, 0xFF00FF00, 0xFF0000FF, 0xFF00FFFF, 0xFFFF00FF, 0xFFFFFF00
 void fn_8014601C(Registry *self);
@@ -454,8 +454,8 @@ void fn_80146ED0(Volume *vol)
     if (!vol) {
         return;
     }
-    Ent *e = fn_800ACFA8(vol->handle);
-    if (!e || !fn_800B0D64(e)) {
+    Ent *e = gameThing_FromHandle(vol->handle);
+    if (!e || !gameThing_IsRegion(e)) {
         return;
     }
     Ent *o = e;
@@ -554,8 +554,8 @@ int fn_801475D8(register Registry *self, void *ai, Vector *pos)
     for (int i = 0; i < AI_GetRingOutCount(self); i++) {
         Volume *v = AI_GetRingOut(self, i);
         if (v) {
-            Ent &e = *fn_800ACFA8(v->handle);
-            if (&e && fn_800B0D64(&e)) {
+            Ent &e = *gameThing_FromHandle(v->handle);
+            if (&e && gameThing_IsRegion(&e)) {
                 void *level = fn_80430050(lbl_8052F060);
                 Mat4 inv;
                 fn_8042D7B0(&inv);
@@ -580,7 +580,7 @@ int fn_801475D8(register Registry *self, void *ai, Vector *pos)
 
 void fn_801477B0(register Registry *self, int handle, int owner)
 {
-    if (fn_800ACFA8(handle)) {
+    if (gameThing_FromHandle(handle)) {
         int idx = List_Find(self->lists[0], handle, fn_80145CB0);
         if (idx == -1) {
             DamageVolume *v = new DamageVolume;
@@ -601,8 +601,8 @@ void fn_80147884(register Registry *self, int handle)
         if (!v) {
             return;
         }
-        Ent &e = *fn_800ACFA8(handle);
-        if (&e && fn_800B0D64(&e)) {
+        Ent &e = *gameThing_FromHandle(handle);
+        if (&e && gameThing_IsRegion(&e)) {
             fn_8009B994(v, 1);
         }
         idx = List_Remove(self->lists[0], v);
@@ -612,7 +612,7 @@ void fn_80147884(register Registry *self, int handle)
 
 void fn_80147968(register Registry *self, int owner, int handle)
 {
-    if (fn_800ACFA8(handle)) {
+    if (gameThing_FromHandle(handle)) {
         int idx = List_Find(self->lists[1], handle, fn_80145CB0);
         DefendVolume *v = new DefendVolume;
         v->handle = handle;
@@ -643,7 +643,7 @@ DefendVolume *fn_80147ACC(register Registry *self, Ent *actor)
         if (!v) {
             continue;
         }
-        if (v->owner == fn_800B13D8(actor)) {
+        if (v->owner == gameThing_GetHandle(actor)) {
             return v;
         }
     }
@@ -652,7 +652,7 @@ DefendVolume *fn_80147ACC(register Registry *self, Ent *actor)
 
 void fn_80147B88(register Registry *self, int handle)
 {
-    if (fn_800ACFA8(handle)) {
+    if (gameThing_FromHandle(handle)) {
         int idx = List_Find(self->lists[2], handle, fn_80145CB0);
         if (idx == -1) {
             RingOutVolume *v = new RingOutVolume;
@@ -665,7 +665,7 @@ void fn_80147B88(register Registry *self, int handle)
 
 void fn_80147C40(register Registry *self, int handle)
 {
-    if (fn_800ACFA8(handle)) {
+    if (gameThing_FromHandle(handle)) {
         int idx = List_Find(self->lists[3], handle, fn_80145CB0);
         if (idx == -1) {
             RooftopVolume *v = new RooftopVolume;
@@ -682,7 +682,7 @@ void fn_80147CF8(register Registry *self, int handle)
     if (!handle) {
         return;
     }
-    void *e = fn_800ACFA8(handle);
+    void *e = gameThing_FromHandle(handle);
     if (!e) {
         return;
     }

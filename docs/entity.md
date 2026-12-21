@@ -8,18 +8,18 @@ See also:
 - The scripts and messages attached to an entity: [`story.md`](story.md) sections 2 and 4.
 - Virtual inlines after a file's static initializer, and what closes a file's `.rodata`: [`prodg.md`](prodg.md#inline-functions-and-the-tail-of-text).
 
-**This is a reference, not a narrative: read the section you need.** `configure.py` is the authority on which units are matched, and a matched function's source is the authority on what it does; this file records what the source can't say. **Names:** the DOL calls the registry `"gameThing"` and the properties `THINGFLAGS`, `THING_FARZDIST`, so the class is probably `gameThing`; "entity" is this project's word for it.
+**This is a reference, not a narrative: read the section you need.** `configure.py` is the authority on which units are matched, and a matched function's source is the authority on what it does; this file records what the source can't say. **Names:** the DOL calls the registry `"gameThing"` and the properties `THINGFLAGS`, `THING_FARZDIST`, so the class is probably `gameThing`; "entity" is this project's word for it. The `gameThing_*` function names are guesses too (`config/GVLE69/renames.txt`).
 
 ---
 
 ## 1. Entry Points
 
-- **Create.** `fn_800AD1FC` and `fn_800AD0DC` spawn an entity at run time. Among their callers are the script commands and the projectile release. They reach `fn_800AD068`, then `fn_800AC114`, `fn_800AC1AC` (finds the template) and the factory `fn_800AE00C(kind)` (section 4.1), and the properties are applied one by one through `fn_800AC37C` ([`characters.md`](characters.md) section 3).
-- **Handles.** `fn_800B13D8(entity)` gives an entity's handle and `fn_800ACFA8(handle)` the entity, or 0 (180 calling functions). Section 4.3.
-- **Remove.** `fn_800AE398(entity, int, int)` (16 calling functions) sets thing flag 0x1000000, which `fn_800B1078` tests, and takes the entity off `lbl_805528F0`; the virtual release `fn_800AE1E8` (slot `+0x10`) does the teardown.
-- **Disable.** `fn_800AFFD4(entity, int)` asks its scripts, then sets render flag 0x2 (hidden, a guess) and thing flag 0x20000 (`fn_800B1138`); `fn_800B01C8` undoes it.
-- **Kind tests.** `fn_800B0C58` actor (191), `fn_800B0CC0` prop (114), `fn_800B0F0C` has a model (80). Section 4.1.
-- **Init.** `fn_800ACA9C` creates the registry, called by `fn_8008A7EC` at startup.
+- **Create.** `gameThing_SpawnFrom` and `gameThing_SpawnAt` spawn an entity at run time. Among their callers are the script commands and the projectile release. They reach `gameThing_Create`, then `gameThing_CreateFromTemplate`, `gameThing_CreateFromProps` (finds the template) and the factory `gameThing_NewByKind(kind)` (section 4.1), and the properties are applied one by one through `gameThing_ApplyProp` ([`characters.md`](characters.md) section 3).
+- **Handles.** `gameThing_GetHandle(entity)` gives an entity's handle and `gameThing_FromHandle(handle)` the entity, or 0 (180 calling functions). Section 4.3.
+- **Remove.** `gameThing_Remove(entity, int, int)` (16 calling functions) sets thing flag 0x1000000, which `gameThing_IsRemoved` tests, and takes the entity off `lbl_805528F0`; the virtual release `gameThing_Release` (slot `+0x10`) does the teardown.
+- **Disable.** `gameThing_Disable(entity, int)` asks its scripts, then sets render flag 0x2 (hidden, a guess) and thing flag 0x20000 (`gameThing_IsDisabled`); `gameThing_Enable` undoes it.
+- **Kind tests.** `gameThing_IsActor` actor (191), `gameThing_IsProp` prop (114), `gameThing_HasModel` has a model (80). Section 4.1.
+- **Init.** `gameThing_Init` creates the registry, called by `fn_8008A7EC` at startup.
 
 Counts are calling functions, not call sites.
 
@@ -34,8 +34,8 @@ All of it is `-O0` game code. The range follows the scene reader's `_GLOBAL_.I` 
 | 0x800A90F4-0x800A9EE8 | **Scene sectors** (16 functions): sector methods, the `qsort` comparator `fn_800A9454`, the visible-sector list and its portal walk (`fn_800A98CC`, `fn_800A99EC`, recursive). `.rodata` is one string, 0x8048B688 (`"Game:Scene:Objects"`); the three words before it are `fn_80445590`'s pool, the scene reader's tail | 4 |
 | 0x800A9EE8-0x800AA678 | **The sensor class** (9 functions, vtable `lbl_804F5170`). `.rodata` 0x8048B69C (0.5f), then the unread pools of the two float-reading inlines it calls, `__6Vector` (1.0f) and `Vector_NormalizeLen` (0.0f, 1.0f). Those close a file, so **0x800AA678 is an edge**. That 0x800A9EE8 is one is a guess: the class is its own subject, but nothing in the code or `.rodata` decides it | 4 |
 | 0x800AA678-0x800AC114 | **Portal clippers** (5 functions): the same visibility test and clip for a portal (`fn_800AA678`, `fn_800AACC0`) and for a second class with its corners at `+0x0` and normal at `+0x40` (`fn_800AA99C`, `fn_800AB5BC`; a mirror, a guess). `.rodata` 0x8048B6B0-0x8048B718; the unread 1.0, -1.0, 0.01 and `double` 0.0 from 0x8048B700 close it (a header's constants, a guess) | 4 |
-| 0x800AC114-0x800AC7F8 | **Template to entity**: spawn (`fn_800AC114`, `fn_800AC1AC`), the property dispatcher `fn_800AC37C`, the property-list loop `fn_800AC6A8`, the `CASTID` handler. A file of its own: its `.rodata` is only the font-name block at 0x8048B718, which opens a file and comes again at 0x8048B7A8 for the entity file. Both edges are placed by subject, since none of the code around them reads `.rodata` | 5 |
-| 0x800AC7F8-0x800B271C | **The entity class**, one file: constructor, registry, handles, factory, update, world and sector lists, then the static initializer `fn_800B0B6C` (`List_Init` on `lbl_805528F0`, `.bss`, 0x30 with padding), the accessors and virtuals 0x800B0BEC-0x800B26A4, and `_GLOBAL_.I`/`.D` 0x800B26A4/0x800B26E0 (`.ctors` 0x80482620, `.dtors` 0x80482880). `.rodata` runs in `.text` order from the constructor's 0.0f at 0x8048B9E8 to `fn_800B2620`'s at 0x8048BA78. The font names, `"invalid"` and debris names from 0x8048B7A8 open it (the same three open a file elsewhere); the static block at 0x8048BA8C (1.2, 0.8, 2.0...) starts its tail | 2, 3 |
+| 0x800AC114-0x800AC7F8 | **Template to entity**: spawn (`gameThing_CreateFromTemplate`, `gameThing_CreateFromProps`), the property dispatcher `gameThing_ApplyProp`, the property-list loop `fn_800AC6A8`, the `CASTID` handler. A file of its own: its `.rodata` is only the font-name block at 0x8048B718, which opens a file and comes again at 0x8048B7A8 for the entity file. Both edges are placed by subject, since none of the code around them reads `.rodata` | 5 |
+| 0x800AC7F8-0x800B271C | **The entity class**, one file: constructor, registry, handles, factory, update, world and sector lists, then the static initializer `fn_800B0B6C` (`List_Init` on `lbl_805528F0`, `.bss`, 0x30 with padding), the accessors and virtuals 0x800B0BEC-0x800B26A4, and `_GLOBAL_.I`/`.D` 0x800B26A4/0x800B26E0 (`.ctors` 0x80482620, `.dtors` 0x80482880). `.rodata` runs in `.text` order from the constructor's 0.0f at 0x8048B9E8 to `gameThing_GetHeight`'s at 0x8048BA78. The font names, `"invalid"` and debris names from 0x8048B7A8 open it (the same three open a file elsewhere); the static block at 0x8048BA8C (1.2, 0.8, 2.0...) starts its tail | 2, 3 |
 
 The function-end pair marks no edge in the first three rows: the `goto` label in `fn_800A9524` brings it back, and `fn_8042EA08`, first used in `fn_800A99EC`, would drop it if it is a class template's constructor (a guess; see [`prodg.md`](prodg.md#the-function-end-branch-pair)).
 
@@ -61,20 +61,20 @@ World                                 three entity lists; fn_80430BA0(sector) re
 
 ### 4.1 Kinds (`u8` at `+0x0`)
 
-`fn_800AE00C(kind)` allocates and constructs; the kinds not listed give 0.
+`gameThing_NewByKind(kind)` allocates and constructs; the kinds not listed give 0.
 
 | Kind | Class | Size | Constructor | Test |
 |---|---|---|---|---|
-| 0, 7 | Actor (vtable `lbl_804F4A18`) | 0x400 | `fn_800840F8` | `fn_800B0C58` either, `fn_800B0C1C` 7 only |
-| 2 | Prop (vtable 0x804F4F88) | 0x2F0 | `fn_800A1170` | `fn_800B0CC0`; `fn_800B0CFC` adds kind 0x10 |
+| 0, 7 | Actor (vtable `lbl_804F4A18`) | 0x400 | `fn_800840F8` | `gameThing_IsActor` either, `gameThing_IsPlayerChar` 7 only: the `TYPE` of the playable templates (`plr_*`) in `Global.not` |
+| 2 | Prop (vtable 0x804F4F88) | 0x2F0 | `fn_800A1170` | `gameThing_IsProp`; `fn_800B0CFC` adds kind 0x10 |
 | 8 | The prop class again; takes `DROPITEM`, as actors do | 0x2F0 | `fn_800A1170` | `fn_800B0DDC` |
-| 3 | Region (`REGION_*`; vtable `lbl_804F5080`) | 0x290 | `fn_800A473C` | `fn_800B0D64` |
-| 4 | Projectile (`PROJECT_*`, `WALLMARK`; vtable 0x804F4E90) | 0x300 | `fn_8009E818` | `fn_800B0DA0` |
-| 0xC | Sensor (vtable `lbl_804F5170`) | 0x2B0 | `fn_800A9EE8` | `fn_800B0E18` |
+| 3 | Region (`REGION_*`; vtable `lbl_804F5080`) | 0x290 | `fn_800A473C` | `gameThing_IsRegion` |
+| 4 | Projectile (`PROJECT_*`, `WALLMARK`; vtable 0x804F4E90) | 0x300 | `fn_8009E818` | `gameThing_IsProjectile` |
+| 0xC | Sensor (vtable `lbl_804F5170`) | 0x2B0 | `fn_800A9EE8` | `gameThing_IsSensor` |
 | 0xD | the base constructor's value (vtable `lbl_804F5268`) | | `fn_800AC7F8` | |
-| 0xE, 0xF | Model, ActorK (vtable `lbl_804F4CA8`): bases, never built by the factory | | `__5Actor`, `__6ActorK` | `fn_800B0F0C` any with a model, `fn_800B0E54` any `ActorK` |
+| 0xE, 0xF | Model, ActorK (vtable `lbl_804F4CA8`): bases, never built by the factory | | `__5Actor`, `__6ActorK` | `gameThing_HasModel` any with a model, `gameThing_IsActorK` any `ActorK` |
 
-The casts 0x800B1478-0x800B15E0 are identity functions, one per class: `fn_800B1478` prop, `fn_800B14A0` actor, `fn_800B1518` sensor, `fn_800B1568` model.
+The casts 0x800B1478-0x800B15E0 are identity functions, one per test: the `gameThing_As*` names, `fn_800B1518` sensor, `fn_800B1540` kind 8, `fn_800B15B8` region.
 
 ### 4.2 The entity record
 
@@ -94,7 +94,7 @@ The casts 0x800B1478-0x800B15E0 are identity functions, one per class: `fn_800B1
 | +0x28 | timer: the `Clock_GetGameMs` tick it ends at, 0 when off (`TIMER`) |
 | +0x2C, +0x30 | `THINGFLAGS`, `RENDERFLAGS`: one accessor per bit, 0x800B0F88-0x800B12E8, 0x800B13A8 and 0x800B1978-0x800B1A68. Thing flags without one: 0x20 set up (`fn_800AD480`), 0x10000000 started (`fn_800AD9A4`), so neither runs twice |
 | +0x40 | `COLLIDETYPE`, 0-11 |
-| +0x44, +0x48, +0x4C | `float` `RADIUS`, `PROXRADIUS`, `HEIGHT`; `fn_800B2620` returns the height, or the radius when it is 0 |
+| +0x44, +0x48, +0x4C | `float` `RADIUS`, `PROXRADIUS`, `HEIGHT`; `gameThing_GetHeight` returns the height, or the radius when it is 0 |
 | +0x50, +0x60 | bounds, min and max, copied from the model's (`+0xB0` of its resource) and then moved by the matrix |
 | +0x70, +0x74 | a list whose `int` array at `+0x194` refers to this entity, and the index there; `fn_800AE46C` zeroes that entry |
 | +0x78 | 4x4 matrix: axes `+0x78`, `+0x88`, `+0x98`, position `+0xA8` |
@@ -106,7 +106,7 @@ The casts 0x800B1478-0x800B15E0 are identity functions, one per class: `fn_800B1
 | +0x144, +0x148 | count and array of the scene's `tThingFrame`s, 0x30 bytes each, position at `+0x10`; a sensor aims at the second |
 | +0x14C | script (`SCRIPT`), started by `fn_800AD9A4` |
 | +0x154 | head of its effects (a guess), linked at `+0x78`, vptr at `+0xC8` |
-| +0x15C, +0x160 | `u8 *` to the indices of the sectors it touches, at most 15, and their `u8` count (`fn_800AF0C4`); only with thing flag 0x800000 (`fn_800B11C8`). While the count is not 0 the entity is on the list `lbl_805528F0` |
+| +0x15C, +0x160 | `u8 *` to the indices of the sectors it touches, at most 15, and their `u8` count (`fn_800AF0C4`); only with thing flag 0x800000 (`gameThing_TracksSectors`). While the count is not 0 the entity is on the list `lbl_805528F0` |
 | +0x164 | `float` `THING_FARZDIST`, 30 at construction |
 | +0x16C, +0x170 | tuning record and slot ([`characters.md`](characters.md), "Tuning records") |
 | +0x174 | `PHYSMODEL` |
@@ -115,7 +115,7 @@ The casts 0x800B1478-0x800B15E0 are identity functions, one per class: `fn_800B1
 
 ### 4.3 Handles
 
-`fn_800ACDE0` gives an entity the next free id from the counter `lbl_8066B9FC` (0 is skipped on wrap) and enters it in the registry `lbl_8066B9F8` (an int-keyed `Game:Hashtables` table, size hint 0x400). `fn_800ACFA8` tries the actor `fn_80432924` returns (the player, a guess) first, then the table. `lbl_8066BA00` counts live entities.
+`gameThing_AssignHandle` gives an entity the next free id from the counter `lbl_8066B9FC` (0 is skipped on wrap) and enters it in the registry `lbl_8066B9F8` (an int-keyed `Game:Hashtables` table, size hint 0x400). `gameThing_FromHandle` tries the actor `fn_80432924` returns (the player, a guess) first, then the table. `lbl_8066BA00` counts live entities.
 
 ### 4.4 World and sector
 
@@ -165,7 +165,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 4 | Scene sectors, sensor and portal clippers | 0x800A90F4-0x800AC114 | `Game/fn_800A90F4.cpp`, `Game/fn_800A9EE8.cpp`, `Game/fn_800AA678.cpp` | Done |
 | 5 | Template to entity | 0x800AC114-0x800AC7F8 | `Game/fn_800AC114.cpp` | Done |
 | 6 | Last tail inline | `fn_80430858`, 0x80430858-0x804308AC | `Game/fn_804306D8.c` | Done |
-| 7 | Rename pass | the functions sections 1 and 4 describe | | Open: through `tools/rename.py`, by [`core.md`](core.md) row 20's rules |
+| 7 | Rename pass | the functions sections 1 and 4 describe | | Done for section 1's entry points and every described function of this range with 5 or more calling functions, except `fn_800B0DDC` (what sets kind 8 apart is unknown), by [`core.md`](core.md) row 20's rules; the rest keeps `fn_` |
 
 Out of scope: the derived classes above, the `Game:World` file from 0x800B271C, the actor controller and its states to 0x800D0084, and the physics part's own code (0x800634C0).
 

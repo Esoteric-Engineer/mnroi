@@ -173,18 +173,18 @@ extern Clock *lbl_8066B798;
 
 extern "C" {
 void fn_80046A2C(Node *node, Rec *rec);
-int fn_800B0CC0(int actor);
-Body *fn_800B1478(int actor);
+int gameThing_IsProp(int actor);
+Body *gameThing_AsProp(int actor);
 void fn_800A2B3C(Body *b, int a, int c, int d, int e);
-int fn_800ACFA8(int handle);
+int gameThing_FromHandle(int handle);
 void fn_800A3588(Body *b, int other, float f, void *a, void *v, float g);
-int fn_800B1138(int actor);
-void fn_800B01C8(int actor, int a);
+int gameThing_IsDisabled(int actor);
+void gameThing_Enable(int actor, int a);
 void fn_80075774(int actor, Vec4 *v);
 void fn_80065F28(int actor, Vec4 *v);
 void fn_8039F4D8(char *tbl, int a, int n, Vec4 *d, void *e, int one, float f1, float f2, int z1, int z2, float f3);
-int fn_800B0C58(int actor);
-Actor *fn_800B14A0(int actor);
+int gameThing_IsActor(int actor);
+Actor *gameThing_AsActor(int actor);
 void fn_80066A48(Actor *a, int b);
 void fn_8006683C(Actor *a, int b);
 void fn_804354B8(void *dst, void *src);
@@ -193,8 +193,8 @@ void Vector_ToPoint4(Vec4 *out, void *in);
 void fn_80070228(Actor *a, int b, float f, void *c, void *d, Vec4 *q);
 int fn_80085EBC(Actor *a);
 Fx *fn_800707CC(Actor *a);
-int fn_800B0C1C(int actor);
-int fn_800B0F0C(int actor);
+int gameThing_IsPlayerChar(int actor);
+int gameThing_HasModel(int actor);
 int fn_800B1CC8(int actor);
 void fn_8005A9B8(int actor, Vec4 *v);
 void fn_80065CB0(int actor, Vec4 *v);
@@ -216,14 +216,14 @@ void fn_80046B4C(int actor, Node *node, Rec *rec, int kind)
 {
     if (node->flags & 0x40) {
         fn_80046A2C(node, rec);
-    } else if ((node->flags & 4) && fn_800B0CC0(actor)) {
-        Body *b = fn_800B1478(actor);
+    } else if ((node->flags & 4) && gameThing_IsProp(actor)) {
+        Body *b = gameThing_AsProp(actor);
         Hit &h = node->hit;
         b->f298 = h.f0;
         fn_800A2B3C(b, h.f4, h.f8, h.fC, 0);
-    } else if ((node->flags & 0x200) && fn_800B0CC0(actor)) {
-        Body *b = fn_800B1478(actor);
-        int other = fn_800ACFA8(node->evt.a);
+    } else if ((node->flags & 0x200) && gameThing_IsProp(actor)) {
+        Body *b = gameThing_AsProp(actor);
+        int other = gameThing_FromHandle(node->evt.a);
         void *a = 0;
         if (node->evt.d.i)
             a = &node->v10;
@@ -234,8 +234,8 @@ void fn_80046B4C(int actor, Node *node, Rec *rec, int kind)
             fn_800A3588(b, other, node->evt.b.f, a, v, node->evt.c.f);
     } else if (node->flags & 0x100) {
         if ((node->flags & 0x20) && (kind & 0x10)) {
-            if (fn_800B1138(actor))
-                fn_800B01C8(actor, 1);
+            if (gameThing_IsDisabled(actor))
+                gameThing_Enable(actor, 1);
             fn_80075774(actor, &node->v10);
             fn_80065F28(actor, &node->v10);
             ((Actor *)actor)->f2C &= ~0x01000000;
@@ -245,20 +245,20 @@ void fn_80046B4C(int actor, Node *node, Rec *rec, int kind)
         void *v = 0;
         if (node->evt.d.i)
             v = &node->v10;
-        fn_8039F4D8(lbl_8064AA80, node->evt.a, fn_800ACFA8(node->evt.c.i), &node->v40, v, node->evt.b.i, 0.0f, -99999.0f, 0, 0, 0.0f);
+        fn_8039F4D8(lbl_8064AA80, node->evt.a, gameThing_FromHandle(node->evt.c.i), &node->v40, v, node->evt.b.i, 0.0f, -99999.0f, 0, 0, 0.0f);
     } else if (node->flags & 0x400) {
-        int a = fn_800ACFA8(node->evt.a);
-        int b = fn_800ACFA8(node->evt.b.i);
-        if (a && fn_800B0C58(a) && b) {
-            Actor *c = fn_800B14A0(a);
+        int a = gameThing_FromHandle(node->evt.a);
+        int b = gameThing_FromHandle(node->evt.b.i);
+        if (a && gameThing_IsActor(a) && b) {
+            Actor *c = gameThing_AsActor(a);
             if (node->evt.c.i)
                 fn_80066A48(c, b);
             else
                 fn_8006683C(c, b);
         }
-    } else if ((node->flags & 0x1000) && fn_800B0C58(actor)) {
-        Actor *a = fn_800B14A0(actor);
-        int b = fn_800ACFA8(node->emit.id);
+    } else if ((node->flags & 0x1000) && gameThing_IsActor(actor)) {
+        Actor *a = gameThing_AsActor(actor);
+        int b = gameThing_FromHandle(node->emit.id);
         Vector v1;
         Vector v2;
         void *p1 = 0;
@@ -276,8 +276,8 @@ void fn_80046B4C(int actor, Node *node, Rec *rec, int kind)
             Vector_ToPoint4(&q, &node->emit.q);
             fn_80070228(a, b, node->emit.f, p1, p2, &q);
         }
-    } else if ((node->flags & 0x2000) && fn_800B0C58(actor)) {
-        Actor *a = fn_800B14A0(actor);
+    } else if ((node->flags & 0x2000) && gameThing_IsActor(actor)) {
+        Actor *a = gameThing_AsActor(actor);
         if (a && fn_80085EBC(a)) {
             Fx *fx = fn_800707CC(a);
             if (fx) {
@@ -286,15 +286,15 @@ void fn_80046B4C(int actor, Node *node, Rec *rec, int kind)
                 fx->s5(&v, 1, 0);
             }
         }
-    } else if ((node->flags & 0x8000) && fn_800B0C1C(actor)) {
+    } else if ((node->flags & 0x8000) && gameThing_IsPlayerChar(actor)) {
         rec->flags |= 0x80;
         fn_804354B8(&rec->pos, &node->v70);
         rec->radius = node->evt.d.f;
     } else {
         rec->flags &= ~0x80;
-        if (fn_800B1138(actor))
-            fn_800B01C8(actor, 1);
-        if (fn_800B0F0C(actor)) {
+        if (gameThing_IsDisabled(actor))
+            gameThing_Enable(actor, 1);
+        if (gameThing_HasModel(actor)) {
             int a = actor;
             if (fn_800B1CC8(a)) {
                 if (kind & 1) {
@@ -315,8 +315,8 @@ void fn_80046B4C(int actor, Node *node, Rec *rec, int kind)
                 fn_80042158(node, rec->handle);
             node->dur = 0;
         }
-        if (fn_800B0C58(actor)) {
-            Actor *a = fn_800B14A0(actor);
+        if (gameThing_IsActor(actor)) {
+            Actor *a = gameThing_AsActor(actor);
             Snap &s = node->snap;
             a->f30 = s.f4C;
             if (node->flags & 1) {
@@ -366,7 +366,7 @@ void fn_80046B4C(int actor, Node *node, Rec *rec, int kind)
             }
             a->f31C = node->snap.f48;
         }
-        if (fn_800B0C58(actor))
+        if (gameThing_IsActor(actor))
             fn_80048274(actor, 0xFF00FF00, 1.1f, 1);
     }
     unsigned int end = node->time + node->dur + lbl_8066B798->offset;

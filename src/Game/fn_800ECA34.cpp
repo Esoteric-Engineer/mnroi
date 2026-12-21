@@ -45,9 +45,9 @@ extern void *lbl_8066C6C8; // the GLOBALS record
 
 extern "C" {
 PEnt *Entity_GetActor(void *self);
-PEnt &fn_800ACFA8(int handle);
+PEnt &gameThing_FromHandle(int handle);
 void fn_803A0760(void *list, void *actor);
-int fn_800B0C58(void *actor);
+int gameThing_IsActor(void *actor);
 int fn_80085928(void *actor);
 Obj *fn_80085954(void *actor);
 float fn_80433D20(void *record, int id, int slot);
@@ -65,11 +65,11 @@ void fn_800CBE1C(void *self, void *node);
 
 extern "C" void fn_800ECA34(register Base *self)
 {
-    PEnt &held = fn_800ACFA8(self->hD0);
+    PEnt &held = gameThing_FromHandle(self->hD0);
     Vector v10;
     int f20 = 0;
     fn_803A0760(lbl_8064AA80, Entity_GetActor(self));
-    if (&held && fn_800B0C58(&held) && fn_80085928(&held)) {
+    if (&held && gameThing_IsActor(&held) && fn_80085928(&held)) {
         if (fn_80085954(&held)->flags & 0x2000)
             f20 = 1;
         fn_80085954(&held)->m5A4(0);

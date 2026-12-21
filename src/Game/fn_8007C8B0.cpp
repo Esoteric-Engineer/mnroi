@@ -210,7 +210,7 @@ void fn_8007D34C(ScriptNode *self);
 void fn_8007D280(ScriptNode *self, NodeScript *script, NodeEnt *ent, int value);
 int fn_8007CF94(NodeScript *script, NodeEnt *ent, int value);
 int fn_8007D0FC(NodeScript *script, NodeEnt *ent);
-NodeEnt *fn_800ACFA8(int handle);
+NodeEnt *gameThing_FromHandle(int handle);
 
 void fn_8007CE84(NodeEnt *ent)
 {
@@ -227,7 +227,7 @@ int Script_LinkEntity(register NodeScript *script, int handle, int value)
 {
     if (handle == 0)
         return 0;
-    NodeEnt *ent = fn_800ACFA8(handle);
+    NodeEnt *ent = gameThing_FromHandle(handle);
     if (ent == 0)
         return 0;
     return fn_8007CF94(script, ent, value);
@@ -254,7 +254,7 @@ int Script_UnlinkEntity(register NodeScript *script, int handle)
 {
     if (handle == 0)
         return 0;
-    NodeEnt *ent = fn_800ACFA8(handle);
+    NodeEnt *ent = gameThing_FromHandle(handle);
     if (ent == 0)
         return 0;
     return fn_8007D0FC(script, ent);

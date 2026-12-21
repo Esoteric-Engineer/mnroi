@@ -85,7 +85,7 @@ int fn_8039A660(Constraint *self, Matrix *m, unsigned char kind, unsigned char i
 void fn_80435754(Vector *v, Matrix *m);
 void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
 void fn_80393698(Owner *owner, Constraint *self);
-void *fn_800ACFA8(int id);
+void *gameThing_FromHandle(int id);
 void fn_80393938(void *actor, Constraint *self, int a);
 int fn_8039D148(Constraint *self);
 void fn_8039D820(Constraint *self, int a);
@@ -130,7 +130,7 @@ void fn_803BE5B8(register Constraint *self)
     if (self->target) {
         if (self->owner)
             fn_80393698(self->owner, self);
-        void *actor = fn_800ACFA8(self->target);
+        void *actor = gameThing_FromHandle(self->target);
         if (actor) {
             self->marker = self->endmarker;
             self->marker_id = self->endmarker_id;

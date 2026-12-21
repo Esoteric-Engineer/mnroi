@@ -226,7 +226,7 @@ void fn_80082BB0(void *ev, char *name, int h);
 void fn_80082E24(void *ev, char *name);
 void fn_80083428(void *ev, char *name);
 ScriptObj *fn_80085954(int actor);
-int fn_800B13D8(int e);
+int gameThing_GetHandle(int e);
 int fn_80171F8C();
 void fn_80393938(SObj *o, Arc *a, int flag);
 Arc *fn_80393A60(SObj *o, char *name, int a);
@@ -1746,7 +1746,7 @@ int fn_801E37AC(register cPowerPlant_CoilArc *self, int h)
     if (!s || !fn_8043536C(s))
         return 0;
     e = fn_80434C2C(s);
-    return fn_800B13D8(e);
+    return gameThing_GetHandle(e);
 }
 
 void fn_801E3A24(register cPowerPlant_CoilArc *self, int h)

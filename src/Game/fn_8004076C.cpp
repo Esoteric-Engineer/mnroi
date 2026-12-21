@@ -32,9 +32,9 @@ Node *fn_80045BA4(void);
 void fn_800B1624(void *actor, void *out);
 int fn_80067050(void *actor, void *out);
 int fn_80067148(void *actor, void *out);
-int fn_800B13D8(void *actor);
-int fn_800B0CC0(void *actor);
-Body &fn_800B1478(void *actor);
+int gameThing_GetHandle(void *actor);
+int gameThing_IsProp(void *actor);
+Body &gameThing_AsProp(void *actor);
 void fn_80045C28(Record *rec, Node *node);
 
 extern int lbl_8066B784;
@@ -67,11 +67,11 @@ void fn_8004076C(void *owner, void *actor, int c, int d)
     fn_80067148(actor, node->vec60);
     node->flags |= 8;
     if (owner)
-        node->owner = fn_800B13D8(owner);
+        node->owner = gameThing_GetHandle(owner);
     else
         node->owner = 0;
-    if (fn_800B0CC0(actor))
-        node->f70 = fn_800B1478(actor).f298;
+    if (gameThing_IsProp(actor))
+        node->f70 = gameThing_AsProp(actor).f298;
     else
         node->f70 = 0.0f;
     fn_80045C28(rec, node);

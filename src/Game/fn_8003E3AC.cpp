@@ -18,7 +18,7 @@ extern State lbl_80552110; // the game-state object G
 
 extern "C" {
 int fn_80435878(State *g);
-int fn_800B13D8(void *e);
+int gameThing_GetHandle(void *e);
 int fn_80042378(void *p, int a, unsigned int value, int extra);
 int fn_800419AC(void);
 Rec *fn_80047B5C(int id);
@@ -39,13 +39,13 @@ extern "C" void fn_8003E3AC(void *p, Src *from, Src *to, int type, float f, unsi
     int f24 = 0;
     int id = 0;
     if (p)
-        id = fn_800B13D8(p);
+        id = gameThing_GetHandle(p);
     switch (type) {
     case 0x44: {
         int ok = fn_80042378(p, from->f1C, value, extra);
         if (extra == 2 && fn_800419AC()) {
             if (ok) {
-                Rec *r = fn_80047B5C(fn_800B13D8(p));
+                Rec *r = fn_80047B5C(gameThing_GetHandle(p));
                 if (r)
                     r->flags |= 0x80;
             } else {

@@ -69,7 +69,7 @@ extern char lbl_8049A52C[]; // ""
 extern int lbl_8066B59C;
 
 extern int fn_80130A1C(void);
-extern void *fn_800ACFA8(int handle);
+extern void *gameThing_FromHandle(int handle);
 extern char *fn_800FC3DC(char *name);
 
 const char *fn_80131294(void)
@@ -80,7 +80,7 @@ const char *fn_80131294(void)
     if (!fn_80130A1C()) {
         return lbl_8049A52C;
     }
-    tmp = fn_800ACFA8(lbl_8066B59C);
+    tmp = gameThing_FromHandle(lbl_8066B59C);
     actor = tmp;
     return fn_800FC3DC(actor + 0xFC); // +0xFC, the entity name
 }

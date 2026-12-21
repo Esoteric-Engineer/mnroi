@@ -48,7 +48,7 @@ Vector *fn_80437168(Placement *p);
 float Vector_Dot(Vector *a, Vector *b);
 Ent *fn_80134870(void *ai);
 int fn_800489BC(Placement *p);
-int fn_800B13D8(Ent *e);
+int gameThing_GetHandle(Ent *e);
 float Vector_Distance(Vector *a, Vector *b);
 float *fn_8042FB28(Vector *v);
 void Vector_Sub(Vector *out, Vector *a, Vector *b);
@@ -61,8 +61,8 @@ unsigned int fn_80435904(void);
 unsigned int fn_80171F8C(void);
 float fn_800B1884(void *e, int id);
 void fn_8043CEE4(Vector *out, Vector *v);
-int fn_800B0C1C(void *e);
-void *fn_800B14C8(void *e);
+int gameThing_IsPlayerChar(void *e);
+void *gameThing_AsPlayerChar(void *e);
 int fn_8008582C(void *e);
 int fn_8015F2D0(void *a, void *b);
 void *AI_GetBrain(void *ai);
@@ -81,8 +81,8 @@ Ent *fn_80434C2C(Slot *s);
 void *fn_800B1CC8(void *e);
 int fn_800860FC(void *e);
 void *fn_80085980(void *e);
-int fn_800B0CC0(void *e);
-void *fn_800B1478(void *e);
+int gameThing_IsProp(void *e);
+void *gameThing_AsProp(void *e);
 int fn_800A4538(void *p);
 int fn_800B11F8(void *e);
 int fn_800B1D48(void *e);
@@ -128,7 +128,7 @@ int fn_8015E2FC(void *ai, Vector *to, float r, int *hit, float height)
         float d = Vector_Dot(fn_80437168(&p), &lbl_80593DE0);
         if (d > 0.8f)
             found = 0;
-        if (fn_80134870(ai) && fn_800489BC(&p) == fn_800B13D8(fn_80134870(ai))) {
+        if (fn_80134870(ai) && fn_800489BC(&p) == gameThing_GetHandle(fn_80134870(ai))) {
             *hit = 0;
             found = 0;
         } else {
@@ -349,9 +349,9 @@ int fn_8015F278(void *a, void *b)
 
 int fn_8015F2D0(void *a, void *b)
 {
-    if (fn_800B0C1C(a) && fn_800B0C1C(b)) {
-        int ka = fn_8008582C(fn_800B14C8(a));
-        int kb = fn_8008582C(fn_800B14C8(b));
+    if (gameThing_IsPlayerChar(a) && gameThing_IsPlayerChar(b)) {
+        int ka = fn_8008582C(gameThing_AsPlayerChar(a));
+        int kb = fn_8008582C(gameThing_AsPlayerChar(b));
         if (ka != kb)
             return 1;
     }
@@ -439,9 +439,9 @@ void *fn_8015F7A4(Ent *actor, float range, int mode, Vector *dir, float cosmin)
             continue;
         if (!fn_800860FC(actor) && !fn_8015EE34(fn_80085980(actor), e))
             continue;
-        if (!fn_800B0CC0(e))
+        if (!gameThing_IsProp(e))
             continue;
-        if (fn_800A4538(fn_800B1478(e)))
+        if (fn_800A4538(gameThing_AsProp(e)))
             continue;
         if (fn_800B11F8(e))
             continue;
@@ -450,42 +450,42 @@ void *fn_8015F7A4(Ent *actor, float range, int mode, Vector *dir, float cosmin)
         int unused = 0;
         switch (mode) {
         case 0:
-            if (fn_800B0CC0(e) && fn_800A4054(fn_800B1478(e)) > 0.0f) {
+            if (gameThing_IsProp(e) && fn_800A4054(gameThing_AsProp(e)) > 0.0f) {
                 Vector d;
                 Vector_Sub(&d, fn_800B1724(*e), fn_800B1724(*actor));
                 float dist = Vector_NormalizeLen(&d);
                 if (dir && Vector_Dot(&d, dir) < cosmin)
                     dist += range;
                 if (dist < bestDist) {
-                    best = fn_800B1478(e);
+                    best = gameThing_AsProp(e);
                     bestDist = dist;
                 }
             }
             break;
         case 1:
-            if (fn_800B0CC0(e) && fn_800A4130(fn_800B1478(e)) && fn_800F5CC8(fn_80085954(actor), fn_800B1478(e), 1)
-                && fn_8008572C(actor, fn_800B1478(e))) {
+            if (gameThing_IsProp(e) && fn_800A4130(gameThing_AsProp(e)) && fn_800F5CC8(fn_80085954(actor), gameThing_AsProp(e), 1)
+                && fn_8008572C(actor, gameThing_AsProp(e))) {
                 Vector d;
                 Vector_Sub(&d, fn_800B1724(*e), fn_800B1724(*actor));
                 float dist = Vector_NormalizeLen(&d);
                 if (dir && Vector_Dot(&d, dir) < cosmin)
                     dist += range;
                 if (dist < bestDist) {
-                    best = fn_800B1478(e);
+                    best = gameThing_AsProp(e);
                     bestDist = dist;
                 }
             }
             break;
         case 2:
-            if (fn_800B0CC0(e) && !fn_800A4130(fn_800B1478(e)) && fn_800F5CC8(fn_80085954(actor), fn_800B1478(e), 1)
-                && fn_8008572C(actor, fn_800B1478(e))) {
+            if (gameThing_IsProp(e) && !fn_800A4130(gameThing_AsProp(e)) && fn_800F5CC8(fn_80085954(actor), gameThing_AsProp(e), 1)
+                && fn_8008572C(actor, gameThing_AsProp(e))) {
                 Vector d;
                 Vector_Sub(&d, fn_800B1724(*e), fn_800B1724(*actor));
                 float dist = Vector_NormalizeLen(&d);
                 if (dir && Vector_Dot(&d, dir) < cosmin)
                     dist += range;
                 if (dist < bestDist) {
-                    best = fn_800B1478(e);
+                    best = gameThing_AsProp(e);
                     bestDist = dist;
                 }
             }

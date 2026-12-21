@@ -64,24 +64,24 @@ int fn_8008582C(void *actor);
 float fn_800B1884(Ent &actor, int id);
 void *fn_800B1CC8(Ent &actor);
 int fn_80434C2CT(Slot *s) __asm__("fn_80434C2C");
-int fn_800B0F0C(void *c);
+int gameThing_HasModel(void *c);
 void *fn_800CD9F4(void *self);
-int fn_800B13D8(void *c);
+int gameThing_GetHandle(void *c);
 void Vector_Sub(Vector *out, Vector *a, Vector *b);
 float Vector_NormalizeLen(Vector *v);
 Vector *fn_800B1750(Ent &actor);
 float Vector_Dot(Vector *a, Vector *b);
-int fn_800B0CC0(void *c);
-void *fn_800B1478(void *c);
-PEnt *fn_800B1478P(void *c) __asm__("fn_800B1478");
+int gameThing_IsProp(void *c);
+void *gameThing_AsProp(void *c);
+PEnt *fn_800B1478P(void *c) __asm__("gameThing_AsProp");
 int fn_800B11F8(Ent &e);
 int fn_800B1258(void *c);
 int fn_80085D3C(void *c);
 void Vector_Copy(Vector *dst, Vector *src);
 void *fn_80434C2CV(Slot *s) __asm__("fn_80434C2C");
-void *fn_800B14A0(void *c);
+void *gameThing_AsActor(void *c);
 int fn_800B0FB8(void *c);
-int fn_800B0C58(void *c);
+int gameThing_IsActor(void *c);
 int fn_80085EEC(void *c);
 int fn_80085D9C(void *c);
 void *fn_80085928(void *c);
@@ -126,11 +126,11 @@ extern "C" Target *fn_800E89B0(register void *self, float minDot, float radius, 
     float dz = 0.0f;
     for (unsigned int i = 0; i < q.count; i++) {
         cand = (Target *)(TSub *)fn_80434C2CT(&q.slot[i]);
-        if (!cand || !fn_800B0F0C(cand))
+        if (!cand || !gameThing_HasModel(cand))
             continue;
-        if (fn_800CD9F4(self) == (void *)fn_800B13D8(cand))
+        if (fn_800CD9F4(self) == (void *)gameThing_GetHandle(cand))
             continue;
-        if (fn_800B0CC0(cand) && fn_800B11F8(*fn_800B1478P(cand)))
+        if (gameThing_IsProp(cand) && fn_800B11F8(*fn_800B1478P(cand)))
             continue;
         cand->s5(&v2, 0);
         Vector_Sub(&v1, &v2, &pos);
@@ -147,14 +147,14 @@ extern "C" Target *fn_800E89B0(register void *self, float minDot, float radius, 
         if (dz > 2.0f)
             score = score + 30.0f;
         if ((void *)cand == owner) {
-            if (fn_800B0C58(cand) && !fn_80085D3C(fn_800B14A0(cand)))
+            if (gameThing_IsActor(cand) && !fn_80085D3C(gameThing_AsActor(cand)))
                 score = score - 10.0f;
             else
                 score = score - 20.0f;
         }
         void *node;
-        if (fn_800B0CC0(fn_80434C2CV(&q.slot[i]))) {
-            node = fn_800B1478(fn_80434C2CV(&q.slot[i]));
+        if (gameThing_IsProp(fn_80434C2CV(&q.slot[i]))) {
+            node = gameThing_AsProp(fn_80434C2CV(&q.slot[i]));
             if (fn_8008582C(Entity_GetActor(self)) || !fn_800B1258(node))
                 continue;
             if (!fn_800B0FB8(node) && (dot < 0.8f || dist > 1.0f)) {
@@ -163,7 +163,7 @@ extern "C" Target *fn_800E89B0(register void *self, float minDot, float radius, 
             }
         } else {
             node = (Target *)(TSub *)fn_80434C2CT(&q.slot[i]);
-            if (!fn_800B0C58(node) || fn_80085EEC(node) || fn_80085D9C(node))
+            if (!gameThing_IsActor(node) || fn_80085EEC(node) || fn_80085D9C(node))
                 continue;
             if (fn_8008582C(node) && fn_800CCC28(fn_80085928(node)))
                 score = score + 10.0f;
@@ -219,9 +219,9 @@ extern "C" void *fn_800E906C(register void *self, int a, int b)
     fn_8004E4B4(&q, &v3, fn_800B1884(*Entity_GetActor(self), 2), fn_800B1CC8(*Entity_GetActor(self)));
     for (i = 0; i < q.count; i++) {
         cand = (Target *)(TSub *)fn_80434C2CT(&q.slot[i]);
-        if (!cand || !fn_800B0F0C(cand))
+        if (!cand || !gameThing_HasModel(cand))
             continue;
-        if (fn_800CD9F4(self) == (void *)fn_800B13D8(cand))
+        if (fn_800CD9F4(self) == (void *)gameThing_GetHandle(cand))
             continue;
         cand->s5(&v2, 0);
         Vector_Sub(&v1, &v2, &v3);
@@ -237,15 +237,15 @@ extern "C" void *fn_800E906C(register void *self, int a, int b)
             continue;
         score = f1890 * 10.0f;
         score = score - f1894 * 100.0f;
-        if (fn_800B0CC0(cand)) {
-            node = fn_800B1478(cand);
+        if (gameThing_IsProp(cand)) {
+            node = gameThing_AsProp(cand);
             if (fn_8008582C(Entity_GetActor(self)))
                 continue;
             if (!fn_800B0FB8(node))
                 score = score + 200.0f;
         } else {
-            node = fn_800B14A0(cand);
-            if (!fn_800B0C58(node) || fn_80085EEC(node) || fn_80085D9C(node))
+            node = gameThing_AsActor(cand);
+            if (!gameThing_IsActor(node) || fn_80085EEC(node) || fn_80085D9C(node))
                 continue;
             if (fn_8008582C(node) && fn_800CCC28(fn_80085928(node)))
                 score = score + 10.0f;

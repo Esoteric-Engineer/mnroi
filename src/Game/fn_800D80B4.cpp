@@ -143,7 +143,7 @@ void fn_800C85C8(void *self, int a, int b);
 void fn_800C9208(void *self);
 int fn_800ACD20(Ent &actor, int id);
 Handle *fn_80393D0C(Ent &actor, int id, int a, int b);
-int fn_800B13D8(Ent &actor);
+int gameThing_GetHandle(Ent &actor);
 void *fn_80114950(int a, int id);
 char *fn_8009AF80(Ent &actor);
 void *fn_8009AE00(Ent &actor);
@@ -177,7 +177,7 @@ extern "C" int fn_800D7CDC(register Obj *self, int unused)
     self->h = fn_80393D0C(*Entity_GetActor(self), fn_800ACD20(*Entity_GetActor(self), 0x65), 0xFF, 0xFF);
     if (self->h)
         self->h->s56();
-    self->p534 = fn_80114950(fn_800B13D8(*Entity_GetActor(self)), 0x34);
+    self->p534 = fn_80114950(gameThing_GetHandle(*Entity_GetActor(self)), 0x34);
     fn_80393D0C(*Entity_GetActor(self), fn_800ACD20(*Entity_GetActor(self), 0x66), 0xFF, 0xFF);
     fn_804470BC(fn_8009AF80(*Entity_GetActor(self)) + 0x104, fn_8008FCEC(fn_8009AE00(*Entity_GetActor(self)), 0x132, 0, -1.0f),
                 fn_8008FCEC(fn_8009AE00(*Entity_GetActor(self)), 0x133, 0, -1.0f), 0.0f, 0.0f, 0);

@@ -52,8 +52,8 @@ void fn_80098710(void *self, void *other, float f, void *a, void *v);
 int fn_80097CE8(void *self, int motion, int a, float speed, int c, float blend, float e);
 void fn_8009A778(void *self);
 int fn_800B10D8(void *self);
-void fn_800AFFD4(void *self, int on);
-void fn_800AE398(void *self, int a, int b);
+void gameThing_Disable(void *self, int on);
+void gameThing_Remove(void *self, int a, int b);
 void HandleList_Invoke(void *x, int on);
 void fn_8007E9F4(void *self, void *other, int a, int b, float f);
 
@@ -82,16 +82,16 @@ int fn_800A3588(register Actor *self, void *other, float f, void *a, void *v, fl
             self->f1A4 = 0;
         } else if (fn_800B10D8(self)) {
             fn_8009A778(self);
-            fn_800AFFD4(self, 1);
+            gameThing_Disable(self, 1);
         } else {
-            fn_800AE398(self, 0, 0);
+            gameThing_Remove(self, 0, 0);
         }
     } else if (fn_800A3FA4(self)) {
         if (fn_800B10D8(self)) {
             fn_8009A778(self);
-            fn_800AFFD4(self, 1);
+            gameThing_Disable(self, 1);
         } else {
-            fn_800AE398(self, 0, 0);
+            gameThing_Remove(self, 0, 0);
         }
     } else {
         fn_80097CE8(self, 0xC0, 0, 30.0f, 0, 7.5f, -1.0f);
@@ -110,11 +110,11 @@ int fn_800A3588(register Actor *self, void *other, float f, void *a, void *v, fl
 
 void fn_8003FE44(void *self, int a, int b);
 void fn_80041FBC(int h, int other, float f, void *a, void *b);
-int fn_800B13D8(void *self);
+int gameThing_GetHandle(void *self);
 void *fn_803A20D8(char *tbl, int a, void *self, int b, int c, int d, int e, float f);
 void fn_80393938(void *self, void *c, int flag);
 int fn_8009AC94(void *self);
-void *fn_800ACFA8(int handle);
+void *gameThing_FromHandle(int handle);
 }
 
 extern char lbl_8064AA80[];
@@ -174,7 +174,7 @@ extern "C" int fn_800A3810(register Actor *self, int other, float f, void *a, vo
 
     fn_8003FE44(self, 0, 0);
     if (c) {
-        fn_80041FBC(fn_800B13D8(self), other, f, a, b);
+        fn_80041FBC(gameThing_GetHandle(self), other, f, a, b);
     }
 
     if (self->f1A4) {
@@ -184,7 +184,7 @@ extern "C" int fn_800A3810(register Actor *self, int other, float f, void *a, vo
         }
         int h = fn_8009AC94(self);
         if (!h) {
-            h = fn_800B13D8(self);
+            h = gameThing_GetHandle(self);
         }
         ((EffectV *)fx)->v41(h);
     }
@@ -194,11 +194,11 @@ extern "C" int fn_800A3810(register Actor *self, int other, float f, void *a, vo
     }
 
     if (!fn_800A3F74(self)) {
-        fn_8007E9F4(self, fn_800ACFA8(other), 0, 0, f);
+        fn_8007E9F4(self, gameThing_FromHandle(other), 0, 0, f);
     }
 
     fn_8009A778(self);
-    fn_800AFFD4(self, 1);
+    gameThing_Disable(self, 1);
     return 1;
 }
 

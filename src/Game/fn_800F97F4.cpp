@@ -67,8 +67,8 @@ extern "C" {
 PEnt *Entity_GetActor(void *self);
 int fn_800CDA20(void *self);
 Ent *fn_800CD9B0(void *self);
-int fn_800B0CC0(Ent *c);
-Ent *fn_800B1478(Ent *c);
+int gameThing_IsProp(Ent *c);
+Ent *gameThing_AsProp(Ent *c);
 int fn_800A4468(Ent *p);
 int fn_800CCA88(void *self);
 float fn_800B1884(Ent &actor, int id);
@@ -76,7 +76,7 @@ void fn_800A4678(Ent *c, int v);
 Target *fn_800E9630(void *self, float f, Vector *v, void *a, void *b);
 void fn_8006645C(void *self, int v);
 void fn_800B0738(Ent *c);
-int fn_800B13D8(Ent &actor);
+int gameThing_GetHandle(Ent &actor);
 void fn_8009AD04(Ent *c, int v);
 void fn_8009AD58(Ent *c, int v);
 int fn_800B1668(Ent &c);
@@ -94,8 +94,8 @@ float *fn_8042FB28(void *p);
 float Vector_Heading(Vector *v);
 void fn_801BEBBC(Vector *out, void *m, Vector *in);
 void fn_80435530(Vector *v, float s);
-int fn_800B0C58(void *node);
-void *fn_800B14A0(void *node);
+int gameThing_IsActor(void *node);
+void *gameThing_AsActor(void *node);
 void *fn_80085928(void *p);
 void fn_800B9CE8(void *a, int b, void *c, void *d);
 Vector *fn_800B1750(Ent &actor);
@@ -113,10 +113,10 @@ extern "C" int fn_800F97F4(register void *self, int a4, int kind, int a6, int a7
 {
     switch (kind) {
     case 4: {
-        if (!fn_800CDA20(self) || !fn_800B0CC0(fn_800CD9B0(self)))
+        if (!fn_800CDA20(self) || !gameThing_IsProp(fn_800CD9B0(self)))
             return 0;
         Ent &c = *fn_800CD9B0(self);
-        int base = fn_800B0CC0(&c) ? fn_800A4468(fn_800B1478(&c)) : 0;
+        int base = gameThing_IsProp(&c) ? fn_800A4468(gameThing_AsProp(&c)) : 0;
         Vector v20;
         Vector v30;
         float f40;
@@ -133,8 +133,8 @@ extern "C" int fn_800F97F4(register void *self, int a4, int kind, int a6, int a7
         p = fn_800E9630(self, f40, 0, 0, 0);
         fn_8006645C(&c, 0);
         fn_800B0738(&c);
-        fn_8009AD04(&c, fn_800B13D8(*Entity_GetActor(self)));
-        fn_8009AD58(&c, fn_800B13D8(*Entity_GetActor(self)));
+        fn_8009AD04(&c, gameThing_GetHandle(*Entity_GetActor(self)));
+        fn_8009AD58(&c, gameThing_GetHandle(*Entity_GetActor(self)));
         c.f2C = c.f2C & 0x7FFFFFFF;
         c.s28(0);
         fn_80065F28(&c, fn_800B1668(c));
@@ -142,7 +142,7 @@ extern "C" int fn_800F97F4(register void *self, int a4, int kind, int a6, int a7
         Vector v50;
         {
             Vector v60;
-            unsigned short s70 = fn_800B0CC0(&c) ? fn_800A4468(fn_800B1478(&c)) : 0;
+            unsigned short s70 = gameThing_IsProp(&c) ? fn_800A4468(gameThing_AsProp(&c)) : 0;
             fn_801A5104(fn_8009AD80(*Entity_GetActor(self)), 0x24, s70, &v60, fn_800B1668(*Entity_GetActor(self)));
             f4c = fn_800F92DC(self, &c, &v60, &v50);
         }
@@ -169,8 +169,8 @@ extern "C" int fn_800F97F4(register void *self, int a4, int kind, int a6, int a7
                 fn_8042FB28(&v98)[1] = 0.0f;
                 fn_801BEBBC(&v30, lbl_80593DD0, &v98);
                 fn_80435530(&v30, f48);
-                if (fn_800B0C58(p) && fn_80085928(fn_800B14A0(p)))
-                    fn_800B9CE8(fn_80085928(fn_800B14A0(p)), 2, &c, Entity_GetActor(self));
+                if (gameThing_IsActor(p) && fn_80085928(gameThing_AsActor(p)))
+                    fn_800B9CE8(fn_80085928(gameThing_AsActor(p)), 2, &c, Entity_GetActor(self));
             }
         } else {
         steer:
@@ -186,7 +186,7 @@ extern "C" int fn_800F97F4(register void *self, int a4, int kind, int a6, int a7
                 Vector_Set(&v30, 0.0f, 0.0f, 5.0f);
         }
         fn_80065CB0(&c, &v30);
-        fn_800CDD84(self, fn_800B13D8(c), 1000);
+        fn_800CDD84(self, gameThing_GetHandle(c), 1000);
         fn_8010CDCC(*Entity_GetActor(self), 0x22, &c, 0, 0, 0, 0);
         break;
     }

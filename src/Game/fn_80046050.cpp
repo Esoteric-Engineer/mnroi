@@ -40,22 +40,22 @@ extern int lbl_8066B7A0;
 
 extern "C" {
 int Clock_GetGameMs(void *p);
-void *fn_800ACFA8(int handle);
-int fn_800B0C58(void *actor);
+void *gameThing_FromHandle(int handle);
+int gameThing_IsActor(void *actor);
 void fn_800465FC(Rec *rec);
 void fn_800468B8(Rec *rec);
 void fn_80046B4C(void *actor, Node *node, Rec *rec, int kind);
-int fn_800B0CC0(void *actor);
+int gameThing_IsProp(void *actor);
 int fn_80047988(void);
 
 int fn_80046050(Rec *rec)
 {
     int now = Clock_GetGameMs(lbl_80593BE8);
-    void *actor = fn_800ACFA8(rec->handle);
+    void *actor = gameThing_FromHandle(rec->handle);
     if (!actor) {
         if (rec->flags & 0x40) {
             rec->flags &= ~0x40;
-            if (fn_800B0C58(actor))
+            if (gameThing_IsActor(actor))
                 lbl_8066B78C--;
             else
                 lbl_8066B788--;
@@ -87,10 +87,10 @@ int fn_80046050(Rec *rec)
         }
         rec->last = now;
     } else if (lbl_8066B798->flags & 4) {
-        if (fn_800B0C58(actor)) {
+        if (gameThing_IsActor(actor)) {
             if (rec->f3C)
                 fn_80046B4C(actor, rec->f3C, rec, 7);
-        } else if (fn_800B0CC0(actor) && fn_80047988()) {
+        } else if (gameThing_IsProp(actor) && fn_80047988()) {
             fn_80046B4C(actor, rec->f38, rec, 3);
             if (rec->flags & 0x40) {
                 rec->flags &= ~0x40;

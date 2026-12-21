@@ -77,7 +77,7 @@ The MWCC notes from the SDK decomp (Dolphin SDK source shapes, MWCC data placeme
   bare `mr r0, r3` with no `extsb`/`extsh`, while an `int`- or pointer-returning one stores `r3`
   straight to the slot. The roster stat accessors are declared `char` for this reason, and their
   caller only matched once they were (`Game/handlers/characterselect.cpp`). That applies to a value
-  stored into an argument temp; a plain assignment to a local (`info = fn_800B14A0(actor);`) copies
+  stored into an argument temp; a plain assignment to a local (`info = gameThing_AsActor(actor);`) copies
   through `r0` whatever the return type is (`Game/fn_80020E60.c`) **unless the assignment converts
   the pointer type**, which stores `r3` straight to the slot instead: `const char *key = f();` off a
   `char *`-returning `f` is direct, `char *key = f();` goes through `r0`, and so does a `void *`

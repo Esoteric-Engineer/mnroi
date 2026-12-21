@@ -65,11 +65,11 @@ Ent *fn_8008588C(void *actor);
 int fn_800CE0FC(void *self);
 int fn_800CDA20(void *self);
 int fn_800CC60C(void *self);
-int fn_800B0CC0(void *c);
-int fn_800B0E54(void *c);
-void *fn_800B1590(void *c);
+int gameThing_IsProp(void *c);
+int gameThing_IsActorK(void *c);
+void *gameThing_AsActorK(void *c);
 int fn_800F5CC8(void *self, void *c, int a);
-Ent *fn_800B1478(void *c);
+Ent *gameThing_AsProp(void *c);
 int fn_800A4130(void *p);
 int fn_8008572C(void *a, void *b);
 int fn_8008615C(void *actor);
@@ -77,14 +77,14 @@ Vector *fn_800B1724(Ent &actor);
 Vector *fn_800B1750(Ent &actor);
 void *fn_800B1CC8(Ent &actor);
 float fn_800B1884(Ent &actor, int id);
-int fn_800B13D8(Ent &actor);
+int gameThing_GetHandle(Ent &actor);
 void Vector_Copy(Vector *dst, Vector *src);
 int fn_8004AC84(Vector *a, Vector *b, int c, int d, int e);
 int fn_800CC6DC(void *self);
 void *fn_800B1668(void *p);
 void fn_80447218(void *a, void *b, int x, int y, int z, float *lo, float *hi);
 int fn_800664C0(Ent &actor);
-float fn_800B2620(Ent &actor);
+float gameThing_GetHeight(Ent &actor);
 void Vector_Sub(Vector *out, Vector *a, Vector *b);
 void Vector_Normalize(Vector *v);
 float Vector_Dot(Vector *a, Vector *b);
@@ -113,12 +113,12 @@ extern "C" int fn_800D5FEC(register Obj *self, int mode)
     if (mode) {
         if (fn_800CC60C(self)) {
             Ent *f1880 = fn_8008588C(Entity_GetActor(self));
-            if (!f1880 || !fn_800B0CC0(f1880))
+            if (!f1880 || !gameThing_IsProp(f1880))
                 return 0;
             f1878 = f1880;
         } else {
             f1878 = (Ent *)(PEnt *)fn_800CE0FC(self);
-            if (!f1878 || !fn_800B0CC0(f1878))
+            if (!f1878 || !gameThing_IsProp(f1878))
                 return 0;
         }
     } else {
@@ -130,13 +130,13 @@ extern "C" int fn_800D5FEC(register Obj *self, int mode)
             cand = fn_80434C2C(e);
             if (!cand)
                 continue;
-            if (!fn_800B0CC0(cand) || !fn_800B0E54(cand) || !fn_800F5CC8(self, fn_800B1590(cand), 1))
+            if (!gameThing_IsProp(cand) || !gameThing_IsActorK(cand) || !fn_800F5CC8(self, gameThing_AsActorK(cand), 1))
                 continue;
-            if (fn_800A4130(fn_800B1478(cand)))
+            if (fn_800A4130(gameThing_AsProp(cand)))
                 continue;
-            if (!fn_800F5CC8(self, fn_800B1590(cand), 1))
+            if (!fn_800F5CC8(self, gameThing_AsActorK(cand), 1))
                 continue;
-            if (!fn_8008572C(Entity_GetActor(self), fn_800B1478(cand)) && !fn_8008615C(Entity_GetActor(self)))
+            if (!fn_8008572C(Entity_GetActor(self), gameThing_AsProp(cand)) && !fn_8008615C(Entity_GetActor(self)))
                 continue;
             if (cand == &me)
                 continue;
@@ -146,7 +146,7 @@ extern "C" int fn_800D5FEC(register Obj *self, int mode)
             Vector_Copy(&v1898, fn_800B1724(*cand));
             v1888.z += 0.5f;
             v1898.z += 0.2f;
-            if (fn_8004AC84(&v1888, &v1898, 0, fn_800B13D8(*cand), 0x55))
+            if (fn_8004AC84(&v1888, &v1898, 0, gameThing_GetHandle(*cand), 0x55))
                 continue;
             if (fn_800CC6DC(self) != 0x17) {
                 float f18a8 = 3.4028235e38f;
@@ -162,7 +162,7 @@ extern "C" int fn_800D5FEC(register Obj *self, int mode)
                 float f18b0 = (f18ac - f18a8) * 0.3f;
                 f18b0 = f18b0 > 0.3f ? f18b0 : 0.3f;
                 float f18b4 = f18a8 + f18b0;
-                float f18b8 = fn_800664C0(*cand) ? f18a8 - fn_800B2620(*Entity_GetActor(self)) * 0.5f : f18a8 - f18b0;
+                float f18b8 = fn_800664C0(*cand) ? f18a8 - gameThing_GetHeight(*Entity_GetActor(self)) * 0.5f : f18a8 - f18b0;
                 float f18bc = fn_800B1724(*Entity_GetActor(self))->z;
                 if (!(f18bc >= f18b8 ? f18bc <= f18b4 : 0))
                     continue;
@@ -171,7 +171,7 @@ extern "C" int fn_800D5FEC(register Obj *self, int mode)
             Vector_Normalize(&v1868);
             if (Vector_Dot(&v1868, fn_800B1750(*Entity_GetActor(self))) < fn_800B1884(*Entity_GetActor(self), 0xEF))
                 continue;
-            f1878 = fn_800B1478(cand);
+            f1878 = gameThing_AsProp(cand);
             break;
         }
         if (!f1878)

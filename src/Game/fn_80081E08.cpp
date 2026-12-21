@@ -120,7 +120,7 @@ struct SLevel {
     SActor *head;         // +0x130
 };
 
-SActor *fn_800ACFA8(int handle);
+SActor *gameThing_FromHandle(int handle);
 int fn_804425F8(int handle);
 
 void fn_80081E08(int a)
@@ -138,7 +138,7 @@ void fn_80081E4C(int a)
 
 SActor *fn_80081E6C(register int handle)
 {
-    SActor *a = fn_800ACFA8(fn_804425F8(handle));
+    SActor *a = gameThing_FromHandle(fn_804425F8(handle));
     return a;
 }
 
@@ -180,10 +180,10 @@ int fn_80082014(register int handle, unsigned int bits)
 
 void fn_800B0738(SActor *a);
 void fn_800B07DC(SActor *a, int v);
-void fn_800AE398(SActor *a, int b, int c);
+void gameThing_Remove(SActor *a, int b, int c);
 void *fn_800FD5FC(void *name, int flag);
-void *fn_800AD1FC(SActor *a, void *tmpl, int b, int c);
-int fn_800B13D8(void *e);
+void *gameThing_SpawnFrom(SActor *a, void *tmpl, int b, int c);
+int gameThing_GetHandle(void *e);
 
 int fn_800820A0(register int handle, int on)
 {
@@ -202,7 +202,7 @@ int fn_80082124(register int handle)
     SActor *a = fn_80081E6C(handle);
     if (a == 0)
         return 0;
-    fn_800AE398(a, 0, 0);
+    gameThing_Remove(a, 0, 0);
     return 1;
 }
 
@@ -214,10 +214,10 @@ int fn_80082190(register int handle, void *name)
     void *t = fn_800FD5FC(name, 0);
     if (t == 0)
         return 0;
-    void *e = fn_800AD1FC(a, t, 1, 0);
+    void *e = gameThing_SpawnFrom(a, t, 1, 0);
     if (e == 0)
         return 0;
-    return fn_800B13D8(e);
+    return gameThing_GetHandle(e);
 }
 
 }
@@ -241,7 +241,7 @@ void *fn_8004DCA0(void *p, float *pos);
 SLevel *fn_80430050(void *level);
 void *fn_8004DD38(void *level, float *pos);
 int fn_80430BA0(void *p);
-void *fn_800AD0DC(void *tmpl, int a, void *p, SMat4 *m, int b);
+void *gameThing_SpawnAt(void *tmpl, int a, void *p, SMat4 *m, int b);
 extern char lbl_8052F060[];
 
 int fn_800822D8(void *name, SMat4 *m, int handle);
@@ -267,10 +267,10 @@ int fn_800822D8(void *name, SMat4 *m, int handle)
         p = fn_8004DD38(fn_80430050(lbl_8052F060), m->m[3]);
     if (p == 0)
         return 0;
-    void *e = fn_800AD0DC(t, fn_80430BA0(p), p, m, 0);
+    void *e = gameThing_SpawnAt(t, fn_80430BA0(p), p, m, 0);
     if (e == 0)
         return 0;
-    return fn_800B13D8(e);
+    return gameThing_GetHandle(e);
 }
 
 void fn_800B16D8(SActor *a, void *out);
@@ -327,14 +327,14 @@ int fn_800826A8(register int handle, SMat4 *out)
 }
 
 void fn_8005A828(SActor *a, SVector *pos);
-int fn_800B0D64(SActor *a);
+int gameThing_IsRegion(SActor *a);
 
 int fn_80082720(register int handle, int target)
 {
     SActor *a = fn_80081E6C(handle);
     if (a == 0)
         return 0;
-    SActor *t = fn_800ACFA8(target);
+    SActor *t = gameThing_FromHandle(target);
     if (t == 0)
         return 0;
     SVector pos;
@@ -348,8 +348,8 @@ unsigned int fn_800827D0(register int handle, int target)
     SActor *a = fn_80081E6C(handle);
     if (!a || !fn_800B1CC8(a))
         return 0;
-    SActor &t = *fn_800ACFA8(target);
-    if (!&t || !fn_800B0D64(&t))
+    SActor &t = *gameThing_FromHandle(target);
+    if (!&t || !gameThing_IsRegion(&t))
         return 0;
     SModel *m = fn_800B1CC8(a);
     for (unsigned short i = 0; i < m->n12; i++) {
@@ -410,7 +410,7 @@ int fn_80082BB0(register int handle, char *name, int target)
     SActor *a = fn_80081E6C(handle);
     if (a == 0)
         return 0;
-    SActor *t = fn_800ACFA8(target);
+    SActor *t = gameThing_FromHandle(target);
     if (t == 0)
         return 0;
     for (SComp *c = a->comps; c; c = c->next) {
@@ -441,8 +441,8 @@ char *fn_80082CC8(register int handle, int n)
 SComp *fn_80393A60(SActor *a, char *name, int b);
 int fn_80393D0C(SActor *a, char *name, unsigned char b, unsigned char c);
 void fn_80393C0C(SActor *a, char *name, unsigned char b, unsigned char c);
-int fn_800AFFD4(SActor *a, int b);
-int fn_800B01C8(SActor *a, int b);
+int gameThing_Disable(SActor *a, int b);
+int gameThing_Enable(SActor *a, int b);
 int fn_80082E90(register int handle, char *name, unsigned char b, unsigned char c);
 int fn_800830A0(register int handle, char *name);
 
@@ -476,7 +476,7 @@ int fn_80082E90(register int handle, char *name, unsigned char b, unsigned char 
 int fn_80082F30(register int handle)
 {
     SActor *a = fn_80081E6C(handle);
-    if (a && fn_800AFFD4(a, 1))
+    if (a && gameThing_Disable(a, 1))
         return 1;
     return 0;
 }
@@ -484,7 +484,7 @@ int fn_80082F30(register int handle)
 int fn_80082FA4(register int handle)
 {
     SActor *a = fn_80081E6C(handle);
-    if (a && fn_800B01C8(a, 1))
+    if (a && gameThing_Enable(a, 1))
         return 1;
     return 0;
 }
@@ -599,7 +599,7 @@ int fn_80083734(int id)
     void *e = fn_80048628(id);
     if (e == 0)
         return 0;
-    return fn_800B13D8(e);
+    return gameThing_GetHandle(e);
 }
 
 void *memset(void *dst, int c, unsigned long n);
@@ -669,8 +669,8 @@ int fn_800839B0(int id)
 }
 
 SLevel &fn_80430050R(void *level) __asm__("fn_80430050");
-int fn_800B0C58(SActor *a);
-void *fn_800B14A0(SActor *a);
+int gameThing_IsActor(SActor *a);
+void *gameThing_AsActor(SActor *a);
 int fn_8008582C(void *p);
 void fn_80030930(void *a, int b, int c, int d, float f1, int e, int f, int g, int h, float f2);
 SActor *fn_800B1AC4(SActor *a);
@@ -679,11 +679,11 @@ void fn_80083A90()
 {
     SActor *e;
     for (e = fn_80430050R(lbl_8052F060).head; e; e = fn_800B1AC4(e)) {
-        if (!fn_800B0C58(e))
+        if (!gameThing_IsActor(e))
             continue;
-        if (!fn_8008582C(fn_800B14A0(e)))
+        if (!fn_8008582C(gameThing_AsActor(e)))
             continue;
-        fn_80030930(fn_800B14A0(e), 0, 0, 0, 0.0f, 0, 0, 0, 1, 0.0f);
+        fn_80030930(gameThing_AsActor(e), 0, 0, 0, 0.0f, 0, 0, 0, 1, 0.0f);
     }
 }
 
@@ -692,10 +692,10 @@ void fn_804426D4(SLink *l);
 
 int fn_80083B74(int h1, int h2, int on)
 {
-    SActor *a = fn_800ACFA8(h1);
+    SActor *a = gameThing_FromHandle(h1);
     if (!a || !fn_800B1CC8(a))
         return 0;
-    SActor *b = fn_800ACFA8(h2);
+    SActor *b = gameThing_FromHandle(h2);
     if (!b || !fn_800B1CC8(b))
         return 0;
     int found = 0;

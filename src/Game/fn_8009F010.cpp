@@ -44,13 +44,13 @@ void fn_80434BA4(void *out, void *v);
 void *fn_800B1A98(void *self);
 void *fn_800B1CC8(void *self);
 int fn_8009AC94(void *self);
-void *fn_800AD0DC(void *tmpl, void *a, void *b, void *pose, int c);
+void *gameThing_SpawnAt(void *tmpl, void *a, void *b, void *pose, int c);
 void fn_800B0690(void *obj, void *v);
 Handle *fn_803A20D8(char *tbl, char *name, void *self, int a, int b, int c, int d, float f);
 void fn_8039D820(Handle *h, int v);
 void fn_80393938(void *self, Handle *h, int v);
 int fn_800A0E64(void *self);
-void fn_800AE398(void *self, int a, int b);
+void gameThing_Remove(void *self, int a, int b);
 }
 
 extern "C" void fn_8009F010(register Obj *self, void *v)
@@ -66,7 +66,7 @@ extern "C" void fn_8009F010(register Obj *self, void *v)
             Matrix_Copy(&m, self->f78);
             if (fn_800A1014(self) && fn_800B24AC(self))
                 fn_80434BA4(m.pos, fn_80318E84(fn_800B24AC(self)));
-            void *obj = fn_800AD0DC(tmpl, fn_800B1A98(self), fn_800B1CC8(self), self->f78, fn_8009AC94(self));
+            void *obj = gameThing_SpawnAt(tmpl, fn_800B1A98(self), fn_800B1CC8(self), self->f78, fn_8009AC94(self));
             if (obj)
                 fn_800B0690(obj, v);
         } else {
@@ -79,5 +79,5 @@ extern "C" void fn_8009F010(register Obj *self, void *v)
         }
     }
     if (!fn_800A0E64(self))
-        fn_800AE398(self, 0, 0);
+        gameThing_Remove(self, 0, 0);
 }

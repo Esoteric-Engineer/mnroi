@@ -126,7 +126,7 @@ int fn_804439A4(void *p);
 int fn_80094BD0(void *p);
 int fn_80094C64(void *p);
 void *fn_8043492C(void *p);
-void *fn_800B14A0(void *p);
+void *gameThing_AsActor(void *p);
 int fn_80132E30(void *p);
 void *fn_80132F00(void *p);
 int fn_80132FE4(void *p);
@@ -140,7 +140,7 @@ void fn_80101188(void *text, float height);
 void fn_80100C50(void *text, int a);
 void fn_8042AC7C(void *text, unsigned int color);
 PlayerEnt *AI_GetEntity(void *a);
-int fn_800B13D8(Ent &actor);
+int gameThing_GetHandle(Ent &actor);
 int fn_800B92DC(void **text, const char *s, float x, float y);
 void *fn_80133A30(void);
 int fn_80461EB8(void *e);
@@ -226,8 +226,8 @@ extern "C" void fn_80132600(void)
         do {
             void *e = fn_8043492C(lbl_80552110);
             if (e) {
-                if (!fn_80132E30(fn_800B14A0(e))) {
-                    if (!fn_80132FE4(fn_800B14A0(e))) {
+                if (!fn_80132E30(gameThing_AsActor(e))) {
+                    if (!fn_80132FE4(gameThing_AsActor(e))) {
                     } else {
                     }
                 }
@@ -276,7 +276,7 @@ extern "C" void fn_80132838(void)
         fn_80101188(lbl_8066D6DC, 13.0f);
         fn_80100C50(lbl_8066D6DC, 0);
         fn_8042AC7C(lbl_8066D6DC, 0xFFB0B000);
-        sprintf(buf, "%s-%#.4d", (char *)AI_GetEntity(ai) + 0xfc, fn_800B13D8(*AI_GetEntity(ai)));
+        sprintf(buf, "%s-%#.4d", (char *)AI_GetEntity(ai) + 0xfc, gameThing_GetHandle(*AI_GetEntity(ai)));
         fn_800B92DC(&lbl_8066D6DC, buf, x, y);
         y = y + 13.0f;
     }
@@ -382,7 +382,7 @@ extern "C" int fn_80132E30(void *p)
     if (!p) {
         return 0;
     }
-    id = fn_800B13D8(*(Ent *)p);
+    id = gameThing_GetHandle(*(Ent *)p);
     if (!id) {
         return 0;
     }
@@ -402,7 +402,7 @@ extern "C" void *fn_80132F00(void *p)
     if (!p) {
         return 0;
     }
-    id = fn_800B13D8(*(Ent *)p);
+    id = gameThing_GetHandle(*(Ent *)p);
     if (!id) {
         return 0;
     }
@@ -433,7 +433,7 @@ extern "C" int fn_80133078(void *p)
     if (!p) {
         return 0;
     }
-    id = fn_800B13D8(*(Ent *)p);
+    id = gameThing_GetHandle(*(Ent *)p);
     if (!id) {
         return 0;
     }
@@ -461,7 +461,7 @@ extern "C" int fn_80133208(void *p)
         return 0;
     }
     for (i = 0; i < lbl_8066F1A8; i++) {
-        if (fn_80147FA4(&lbl_8056996C[i], fn_800B13D8(*(Ent *)p))) {
+        if (fn_80147FA4(&lbl_8056996C[i], gameThing_GetHandle(*(Ent *)p))) {
             return 1;
         }
     }
@@ -476,7 +476,7 @@ extern "C" void *fn_801332C0(void *p)
         return 0;
     }
     for (i = 0; i < lbl_8066F1A8; i++) {
-        if (fn_80147FA4(&lbl_8056996C[i], fn_800B13D8(*(Ent *)p))) {
+        if (fn_80147FA4(&lbl_8056996C[i], gameThing_GetHandle(*(Ent *)p))) {
             return &lbl_8056996C[i];
         }
     }
@@ -491,7 +491,7 @@ extern "C" int fn_8013338C(void *p)
         return 0;
     }
     for (i = 0; i < lbl_8066F1A8; i++) {
-        if (fn_80148050(&lbl_8056996C[i], fn_800B13D8(*(Ent *)p))) {
+        if (fn_80148050(&lbl_8056996C[i], gameThing_GetHandle(*(Ent *)p))) {
             return 1;
         }
     }
@@ -1149,7 +1149,7 @@ unsigned int fn_801370B0(AIObject *ai);
 void *fn_8009C55C(Vector *pos, int n, unsigned int mask, float r, SpotTest test, void *b, int c);
 int fn_800CDA20(Ent &actor);
 Ent *fn_800CD9B0(Ent &actor);
-Ent *fn_800B1590(Ent &actor);
+Ent *gameThing_AsActorK(Ent &actor);
 void fn_800F880C(Ent &actor, Ent *other, int a, int b);
 int fn_80393D0C(Ent &actor, const char *name, int a, int b);
 void Matrix_Identity(Matrix *m);
@@ -1182,7 +1182,7 @@ extern "C" int fn_80134D64(register AIObject *self)
     lbl_8066BF54 = 0;
     if (spot) {
         if (fn_800CDA20(*AI_GetActor(self))) {
-            fn_800F880C(*AI_GetActor(self), fn_800B1590(*fn_800CD9B0(*AI_GetActor(self))), 0, 0);
+            fn_800F880C(*AI_GetActor(self), gameThing_AsActorK(*fn_800CD9B0(*AI_GetActor(self))), 0, 0);
             return 0;
         }
         self->f550 = fn_80393D0C(*AI_GetEntity(self), "peonTeleQuick", 0xff, 0xff);
@@ -1665,8 +1665,8 @@ int fn_8009B04C(Ent &actor);
 extern "C" void fn_8013646C(register AIObject *self, unsigned int event, Ent *src, Ent *other)
 {
     BitSet_Set(self->f14, event);
-    if (src && fn_800B13D8(*src)) {
-        self->f1C = fn_800B13D8(*src);
+    if (src && gameThing_GetHandle(*src)) {
+        self->f1C = gameThing_GetHandle(*src);
     } else {
         self->f1C = 0;
     }
@@ -1676,14 +1676,14 @@ extern "C" void fn_8013646C(register AIObject *self, unsigned int event, Ent *sr
         break;
     case 6:
         self->f30 = Clock_GetGameMs(lbl_80593BE8);
-        if (other && fn_800B13D8(*other)) {
-            self->f24 = fn_800B13D8(*other);
+        if (other && gameThing_GetHandle(*other)) {
+            self->f24 = gameThing_GetHandle(*other);
         }
         break;
     case 2:
         self->f38 = Clock_GetGameMs(lbl_80593BE8);
-        if (other && fn_800B13D8(*other)) {
-            self->f20 = fn_800B13D8(*other);
+        if (other && gameThing_GetHandle(*other)) {
+            self->f20 = gameThing_GetHandle(*other);
         }
         break;
     case 3:
@@ -2046,7 +2046,7 @@ void *fn_80151C50(void *brain, int i);
 int AI_HasMoverWaypoint(void *mover);
 int AI_HasMoverDestThing(void *mover);
 void *AI_GetMoverDestThing(void *mover);
-void *fn_800ACFA8(void *handle);
+void *gameThing_FromHandle(void *handle);
 char *fn_800AFF88(void *thing);
 int AI_HasMoverMoveDest(void *mover);
 int AI_HasMoverPath(void *mover);
@@ -2054,7 +2054,7 @@ int fn_80461E00(AIObject *ai);
 float fn_80138868(AIObject *ai, float x, float y);
 char *fn_80462288(AIBehavior *b);
 void fn_800B16D8(Ent &actor, Vector *pos);
-float fn_800B2620(Ent &actor);
+float gameThing_GetHeight(Ent &actor);
 ViewOwner *fn_80094630(void *g);
 void Vector_TransformPoint4(ScreenPos *out, Vector *pos, void *view);
 void fn_804615A4(ViewObj *view, ScreenPos *pos, int a);
@@ -2085,7 +2085,7 @@ extern "C" void fn_80137494(register AIObject *self, float x, float y)
     int tid = 0;
     if (fn_80134870(self)) {
         tname = fn_80134870T(self)->name;
-        tid = fn_800B13D8(*fn_80134870(self));
+        tid = gameThing_GetHandle(*fn_80134870(self));
     }
     sprintf(buf, "Target:'%s' (%d) ", tname, tid);
     fn_800B92DC(&lbl_8066D6DC, buf, x + dx, y + dy);
@@ -2097,7 +2097,7 @@ extern "C" void fn_80137494(register AIObject *self, float x, float y)
     } else if (AI_HasMoverDestThing(AI_GetMover(self))) {
         mover = "DEST_THING";
         void *handle = AI_GetMoverDestThing(AI_GetMover(self));
-        void *dest = fn_800ACFA8(handle);
+        void *dest = gameThing_FromHandle(handle);
         if (dest) {
             sprintf(thing, "%s (%s)", mover, fn_800AFF88(dest));
             mover = thing;
@@ -2162,7 +2162,7 @@ extern "C" void fn_80137494(register AIObject *self, float x, float y)
         Vector pos;
         ScreenPos scr;
         fn_800B16D8(*AI_GetEntity(self), &pos);
-        fn_8042FB28(&pos)->z += fn_800B2620(*AI_GetEntity(self));
+        fn_8042FB28(&pos)->z += gameThing_GetHeight(*AI_GetEntity(self));
         Vector_TransformPoint4(&scr, &pos, fn_80094630(lbl_80552110)->f3A0->fC0);
         fn_804615A4(fn_80094630(lbl_80552110)->f3A0, &scr, 1);
         if (scr.z < 0.0f) {

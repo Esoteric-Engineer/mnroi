@@ -45,13 +45,13 @@ void *fn_800B1724(void *self);
 void *fn_800B1750(void *self);
 void fn_8009F010(void *self, void *v);
 int fn_8009FF54(void *self, void *p, int type, int b, void *a, void *c, void *d, float f1, int two, float f2, int e, int f, int g, int h, int i, int *out);
-int fn_800B0C58(void *a);
-void *fn_800B14A0(void *a);
+int gameThing_IsActor(void *a);
+void *gameThing_AsActor(void *a);
 void *fn_80085954(void *p);
 int fn_800CCA08(void *p);
 void Vector_Copy(void *dst, void *src);
 void Vector_Sub(void *out, void *a, void *b);
-int fn_800B13D8(void *a);
+int gameThing_GetHandle(void *a);
 void fn_8009AD04(void *self, int v);
 }
 
@@ -92,8 +92,8 @@ extern "C" int fn_8009EA20(register Obj *self, Obj *a, int b, int c)
                          self->f29C, self->f2A0, b, c, 0, &out);
 
     if (out != 0) {
-        if (fn_800B0C58(a) != 0 && fn_80085954(fn_800B14A0(a)) != 0 &&
-            (t = fn_80085954(fn_800B14A0(a)), fn_800CCA08(t) != 0)) {
+        if (gameThing_IsActor(a) != 0 && fn_80085954(gameThing_AsActor(a)) != 0 &&
+            (t = fn_80085954(gameThing_AsActor(a)), fn_800CCA08(t) != 0)) {
             if (fn_8009ACC0(self) != 0) {
                 Vector v40;
                 Vector v50;
@@ -108,7 +108,7 @@ extern "C" int fn_8009EA20(register Obj *self, Obj *a, int b, int c)
         } else {
             self->flags |= 0x8000000;
         }
-        fn_8009AD04(self, fn_800B13D8(a));
+        fn_8009AD04(self, gameThing_GetHandle(a));
         result = 0;
     } else {
     }

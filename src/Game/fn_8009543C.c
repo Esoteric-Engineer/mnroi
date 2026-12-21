@@ -22,13 +22,13 @@ typedef struct Frame
 extern GameState lbl_80552110;
 extern char lbl_8052F060[]; // level object
 extern Frame *fn_80430050(void *level);
-extern int fn_800B13D8(void *actor);
-extern void fn_800ACDE0(void *actor);
+extern int gameThing_GetHandle(void *actor);
+extern void gameThing_AssignHandle(void *actor);
 extern void *fn_800B1AC4(void *actor);
-extern int fn_800B0C58(void *actor);
-extern void *fn_800B14A0(void *actor);
+extern int gameThing_IsActor(void *actor);
+extern void *gameThing_AsActor(void *actor);
 extern int fn_80085AF0(void *x);
-extern void fn_800AE398(void *actor, int a, int b);
+extern void gameThing_Remove(void *actor, int a, int b);
 extern int fn_80432870(GameState *g);
 extern void fn_80443CCC(void *g, int player, int value);
 extern int fn_801318A0(void);
@@ -46,11 +46,11 @@ void fn_80095304(register GameState *g)
 
         actor = frame->list;
         while (actor != 0) {
-            if (fn_800B13D8(actor) == 0)
-                fn_800ACDE0(actor);
+            if (gameThing_GetHandle(actor) == 0)
+                gameThing_AssignHandle(actor);
             next = fn_800B1AC4(actor);
-            if (fn_800B0C58(actor) != 0 && fn_80085AF0(fn_800B14A0(actor)) == 0)
-                fn_800AE398(actor, 0, 0);
+            if (gameThing_IsActor(actor) != 0 && fn_80085AF0(gameThing_AsActor(actor)) == 0)
+                gameThing_Remove(actor, 0, 0);
             actor = next;
         }
     }

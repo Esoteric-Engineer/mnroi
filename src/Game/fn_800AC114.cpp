@@ -46,33 +46,33 @@ char *strlwr(char *s);
 void Matrix_Copy(Row *dst, Row *src);
 int fn_800FD7E4(Property *props, Property **list, int count, int a);
 Property *fn_800FD698(int id, Property **list, int count);
-Entity *fn_800AE00C(int kind);
+Entity *gameThing_NewByKind(int kind);
 int fn_800AE534(Entity *self, Property *prop, World *world);
 int fn_8007CA10(Entity *self, Property *prop, World *world);
-int fn_800B0C58(Entity *self);
+int gameThing_IsActor(Entity *self);
 int fn_80084498(Entity *self, Property *prop, World *world);
 int fn_80067248(Entity *self, Property *prop, World *world);
-int fn_800B0DA0(Entity *self);
+int gameThing_IsProjectile(Entity *self);
 int fn_8009E6AC(Entity *self, Property *prop, World *world);
-int fn_800B0CC0(Entity *self);
-Entity *fn_800B1478(Entity *self);
+int gameThing_IsProp(Entity *self);
+Entity *gameThing_AsProp(Entity *self);
 int fn_800A39F4(Entity *self, Property *prop, World *world);
-int fn_800B0E18(Entity *self);
+int gameThing_IsSensor(Entity *self);
 Entity *fn_800B1518(Entity *self);
 int fn_800A9F90(Entity *self, Property *prop, World *world);
-int fn_800B0F0C(Entity *self);
-Entity *fn_800B1568(Entity *self);
+int gameThing_HasModel(Entity *self);
+Entity *gameThing_AsModel(Entity *self);
 int fn_80097750(Entity *self, Property *prop, World *world);
 int fn_800AEB90(Entity *self, Property *prop, World *world);
 
-Entity *fn_800AC1AC(Property *props, int count, World *world, Row *mtx);
-int fn_800AC37C(Entity *self, Property *prop, World *world);
+Entity *gameThing_CreateFromProps(Property *props, int count, World *world, Row *mtx);
+int gameThing_ApplyProp(Entity *self, Property *prop, World *world);
 void fn_800AC6A8(Entity *self, Property **list, unsigned int count, World *world);
 int fn_800AC750(Entity *self, Property *prop, World *world);
 
-Entity *fn_800AC114(Template *t, World *world, Row *mtx)
+Entity *gameThing_CreateFromTemplate(Template *t, World *world, Row *mtx)
 {
-    Entity *e = fn_800AC1AC(t->props, t->count, world, mtx);
+    Entity *e = gameThing_CreateFromProps(t->props, t->count, world, mtx);
 
     if (e) {
         strncpy(e->name, t->name, 0x20);
@@ -81,7 +81,7 @@ Entity *fn_800AC114(Template *t, World *world, Row *mtx)
     return e;
 }
 
-Entity *fn_800AC1AC(Property *props, int count, World *world, Row *mtx)
+Entity *gameThing_CreateFromProps(Property *props, int count, World *world, Row *mtx)
 {
     Property *list[0x80];
     char name[0x20];
@@ -102,7 +102,7 @@ Entity *fn_800AC1AC(Property *props, int count, World *world, Row *mtx)
         return 0;
     }
     int kind = kindProp->v.i;
-    Entity *e = fn_800AE00C(kind);
+    Entity *e = gameThing_NewByKind(kind);
     if (!e) {
         return 0;
     }
@@ -113,14 +113,14 @@ Entity *fn_800AC1AC(Property *props, int count, World *world, Row *mtx)
     }
     Property *first = fn_800FD698(0x30, list, count);
     if (first) {
-        fn_800AC37C(e, first, world);
+        gameThing_ApplyProp(e, first, world);
     }
     fn_800AC6A8(e, list, count, world);
     e->thingFlags &= ~0x20;
     return e;
 }
 
-int fn_800AC37C(Entity *self, Property *prop, World *world)
+int gameThing_ApplyProp(Entity *self, Property *prop, World *world)
 {
     switch (lbl_8048E748[prop->id].kind) {
     case 0:
@@ -133,39 +133,39 @@ int fn_800AC37C(Entity *self, Property *prop, World *world)
         return 0;
     case 4:
     case 10:
-        if (fn_800B0C58(self))
+        if (gameThing_IsActor(self))
             return fn_80084498(self, prop, world);
         else
             return 0;
     case 8:
         return fn_80067248(self, prop, world);
     case 9:
-        if (fn_800B0DA0(self))
+        if (gameThing_IsProjectile(self))
             return fn_8009E6AC(self, prop, world);
         else
             return 0;
     case 7:
         return fn_800AC750(self, prop, world);
     case 11:
-        if (fn_800B0CC0(self))
-            return fn_800A39F4(fn_800B1478(self), prop, world);
+        if (gameThing_IsProp(self))
+            return fn_800A39F4(gameThing_AsProp(self), prop, world);
         else
             return 0;
     case 12:
         return 0;
     case 13:
-        if (fn_800B0CC0(self))
+        if (gameThing_IsProp(self))
             return fn_800A39F4(self, prop, world);
         else
             return 0;
     case 14:
-        if (fn_800B0E18(self))
+        if (gameThing_IsSensor(self))
             return fn_800A9F90(fn_800B1518(self), prop, world);
         else
             return 0;
     case 15:
-        if (fn_800B0F0C(self))
-            return fn_80097750(fn_800B1568(self), prop, world);
+        if (gameThing_HasModel(self))
+            return fn_80097750(gameThing_AsModel(self), prop, world);
         else
             return 0;
     case 5:
@@ -181,7 +181,7 @@ void fn_800AC6A8(Entity *self, Property **list, unsigned int count, World *world
 {
     for (unsigned int i = 0; i < count; i++) {
         Property *prop = list[i];
-        if (!fn_800AC37C(self, prop, world)) {
+        if (!gameThing_ApplyProp(self, prop, world)) {
         }
     }
 }

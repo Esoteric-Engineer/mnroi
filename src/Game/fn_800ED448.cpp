@@ -127,8 +127,8 @@ float fn_80433D20(void *record, int id, int slot);
 void *fn_800B1CC8(Ent &actor);
 Slot *fn_8004E334(Query *q);
 void *fn_80434C2CT(Slot *s) __asm__("fn_80434C2C");
-int fn_800B0CC0(void *c);
-PEnt *fn_800B1478(void *c);
+int gameThing_IsProp(void *c);
+PEnt *gameThing_AsProp(void *c);
 int fn_800B1258(Ent &c);
 void Vector_Sub(Vector *out, void *a, void *b);
 void Vector_Normalize(Vector *v);
@@ -168,7 +168,7 @@ extern "C" int fn_800ED448(register Obj *self, int unused)
             void *cand = fn_80434C2CT(fn_8004E334(&q));
             if (!cand)
                 continue;
-            if (fn_800B0CC0(cand) && !fn_800B1258(*fn_800B1478(cand)))
+            if (gameThing_IsProp(cand) && !fn_800B1258(*gameThing_AsProp(cand)))
                 continue;
             Vector_Sub(&v, fn_800B1724(*Entity_GetActor(self)), fn_800B1724(*(Ent *)cand));
             Vector_Normalize(&v);

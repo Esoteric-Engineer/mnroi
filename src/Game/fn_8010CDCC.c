@@ -13,12 +13,12 @@ int fn_8009ABEC(void *self);
 int fn_801155A8(int bank);
 int fn_801154D8(int bank, int event);
 void fn_80115308(int bank, int event, int arg);
-int fn_800B13D8(void *self);
+int gameThing_GetHandle(void *self);
 int fn_80114950(int a, int b);
-int fn_800B0F0C(void *c);
-int fn_800B0C1C(void *c);
-void *fn_800B1568(void *c);
-void *fn_800B14C8(void *c);
+int gameThing_HasModel(void *c);
+int gameThing_IsPlayerChar(void *c);
+void *gameThing_AsModel(void *c);
+void *gameThing_AsPlayerChar(void *c);
 void *fn_80085954(void *p);
 int fn_800CCA08(void *p);
 int fn_800CCA88(void *p);
@@ -36,15 +36,15 @@ int fn_8010CDCC(register void *self, int event, void *target, int a3, int a4, in
         return 0;
     }
     if (event == 0 && fn_801155A8(fn_8009ABEC(self))) {
-        voice = fn_80114950(fn_800B13D8(self), fn_8009ABEC(self));
+        voice = fn_80114950(gameThing_GetHandle(self), fn_8009ABEC(self));
     }
     if (!fn_801154D8(fn_8009ABEC(self), event)) {
         return 1;
     }
     voice = fn_8009ABEC(self);
-    if (target && fn_800B0F0C(target)) {
-        if (fn_800B0C1C(target) && fn_8009ABEC(fn_800B1568(target)) == 0x11) {
-            p = fn_80085954(fn_800B14C8(target));
+    if (target && gameThing_HasModel(target)) {
+        if (gameThing_IsPlayerChar(target) && fn_8009ABEC(gameThing_AsModel(target)) == 0x11) {
+            p = fn_80085954(gameThing_AsPlayerChar(target));
             if (fn_800CCA08(p) || fn_800CCA88(p)) {
                 lbl_8066F060 = 0;
             }
@@ -54,14 +54,14 @@ int fn_8010CDCC(register void *self, int event, void *target, int a3, int a4, in
     } else if (fn_8009ABEC(self) == 0x11) {
         voice = 4;
     }
-    lbl_8066F04C = fn_800B13D8(self);
+    lbl_8066F04C = gameThing_GetHandle(self);
     fn_800B0958(self, lbl_80567720);
     lbl_8066F058 = a3;
     lbl_8066F054 = 0;
     lbl_8066F050 = voice;
     lbl_8066F064 = a4;
-    if (target && fn_800B0F0C(target)) {
-        lbl_8066F054 = fn_8009ABEC(fn_800B1568(target));
+    if (target && gameThing_HasModel(target)) {
+        lbl_8066F054 = fn_8009ABEC(gameThing_AsModel(target));
     }
     fn_80115308(fn_8009ABEC(self), event, a5);
     return 1;
@@ -78,17 +78,17 @@ int fn_8010D050(register void *self, int event, int bank, int a2, int a3, void *
     if (!fn_801154D8(bank, event)) {
         return 1;
     }
-    lbl_8066F04C = fn_800B13D8(self);
+    lbl_8066F04C = gameThing_GetHandle(self);
     fn_800B0958(self, lbl_80567720);
     lbl_8066F058 = a3;
     lbl_8066F064 = a2;
     lbl_8066F054 = 0;
     lbl_8066F050 = fn_8009ABEC(self);
     lbl_8066F060 = 0;
-    if (target && fn_800B0F0C(target)) {
-        lbl_8066F054 = fn_8009ABEC(fn_800B1568(target));
-        if (fn_800B0C1C(target)) {
-            p = fn_80085954(fn_800B14C8(target));
+    if (target && gameThing_HasModel(target)) {
+        lbl_8066F054 = fn_8009ABEC(gameThing_AsModel(target));
+        if (gameThing_IsPlayerChar(target)) {
+            p = fn_80085954(gameThing_AsPlayerChar(target));
             if (fn_800CCA08(p) && lbl_8066F054 != 0x11) {
                 lbl_8066F060 = 3;
             } else if (fn_800CC9D8(p)) {

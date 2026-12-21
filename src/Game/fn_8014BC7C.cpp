@@ -53,7 +53,7 @@ void fn_8014BF9C(Nav *nav, void *ai, Ent *dest, void *world, Vector *pos, int b,
 int fn_8014C5C4(Nav *nav);
 void *fn_80430050(void *level);
 void *fn_8004DD38(void *level, Vector *pos);
-int fn_800B13D8(Ent *actor);
+int gameThing_GetHandle(Ent *actor);
 void Vector_Copy(Vector *dst, Vector *src);
 unsigned int Clock_GetGameMs(void *clock);
 extern char lbl_8052F060[];
@@ -79,7 +79,7 @@ float Vector_Distance(Vector *a, Vector *b);
 int fn_8009C004(Query *q, Vector *from, Vector *to, void *fromSpot, void *toSpot, unsigned int mask, float range);
 void fn_8014DD30(Nav *nav);
 Way *AI_GetPathEntry(Nav *nav);
-Ent *fn_800ACFA8(int handle);
+Ent *gameThing_FromHandle(int handle);
 void *fn_80444904(void *wp, int i);
 int fn_8009BD7C(Nav *nav, void *fromSpot, Vector *to, void *toWorld, unsigned int mask, float range);
 int fn_804636AC(Nav *nav);
@@ -191,7 +191,7 @@ extern "C" void fn_8014BF9C(register Nav *self, void *ai, Ent *dest, void *world
 {
     self->f5C = ai;
     self->f4C = fn_80463204(self->f5C);
-    self->f70 = dest ? fn_800B13D8(dest) : 0;
+    self->f70 = dest ? gameThing_GetHandle(dest) : 0;
     if (pos && &self->f60 != pos)
         Vector_Copy(&self->f60, pos);
     self->f74 = world;
@@ -246,7 +246,7 @@ extern "C" int fn_8014C31C(register Nav *self)
 {
     Way *way = AI_GetPathEntry(self);
     int r;
-    Ent *dest = self->f70 ? fn_800ACFA8(self->f70) : 0;
+    Ent *dest = self->f70 ? gameThing_FromHandle(self->f70) : 0;
 
     if (dest) {
         if (way)

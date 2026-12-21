@@ -115,19 +115,19 @@ void fn_80434C88(Query *q);
 void fn_80434CDC(Query *q, int bit);
 void fn_80434D18(Query *q, void *ignore);
 void fn_8004E4B4(Query *q, void *a, float r, void *b);
-Actor *fn_800ACFA8(int handle);
+Actor *gameThing_FromHandle(int handle);
 void *fn_800B1724(void *e);
 void *fn_800B1CC8(void *e);
 int fn_80434C2C(Slot *s);
-void *fn_800B14A0(void *e);
+void *gameThing_AsActor(void *e);
 void *fn_80085928(void *e);
 int fn_800CC60C(void *e);
 void *fn_80085980(void *e);
 int fn_80463204(void *e);
 int fn_80085EEC(void *e);
-int fn_800B13D8(void *e);
+int gameThing_GetHandle(void *e);
 int fn_800B18EC(Ent &e, int id);
-PEnt *fn_800B14A0p(void *e) __asm__("fn_800B14A0");
+PEnt *fn_800B14A0p(void *e) __asm__("gameThing_AsActor");
 int Clock_GetGameMs(void *g);
 void fn_8008656C(void *e, int v);
 void *fn_80085954(void *e);
@@ -168,7 +168,7 @@ int fn_800B1CC8i(Ent &e) __asm__("fn_800B1CC8");
 Tgt *AI_GetEntity(void *ai);
 Tgt *fn_80134870t(void *ai) __asm__("fn_80134870");
 AiObj *fn_801332C0(Tgt *actor);
-int fn_800B13D8r(Ent &e) __asm__("fn_800B13D8");
+int fn_800B13D8r(Ent &e) __asm__("gameThing_GetHandle");
 int fn_8004A9CC(Vector *from, Vector *dir, float len, unsigned int mask, void *hit, int a, int b, int c, int d);
 }
 
@@ -243,7 +243,7 @@ extern "C" void fn_801480D0(register AiObj *self, void *e)
             self->fD4 = 1;
         else
             self->fD4 = 0;
-        self->owner = fn_800B13D8(e);
+        self->owner = gameThing_GetHandle(e);
         self->nNear = 0;
         self->nEngaged = 0;
         self->radius = 60.0f;
@@ -261,7 +261,7 @@ extern "C" void fn_80148178(register AiObj *self)
     fn_80434C88(&q);
     fn_80434CDC(&q, 0);
     fn_80434CDC(&q, 7);
-    Actor &owner = *fn_800ACFA8(self->owner);
+    Actor &owner = *gameThing_FromHandle(self->owner);
     if (!&owner)
         return;
     Slot *slot;
@@ -278,18 +278,18 @@ extern "C" void fn_80148178(register AiObj *self)
         r = fn_80434C2C(slot);
         if (!r)
             continue;
-        e58 = fn_800B14A0((void *)r);
+        e58 = gameThing_AsActor((void *)r);
         if (!fn_800CC60C(fn_80085928(e58)))
             continue;
         if (fn_80463204(fn_80085980(e58)) == 0x1d)
             continue;
         if (fn_80085EEC(e58))
             continue;
-        id = fn_800B13D8(e58);
+        id = gameThing_GetHandle(e58);
         if (fn_80147FA4(self, id))
             continue;
         if (self->nNear < sizeof self->nearId / sizeof self->nearId[0]) {
-            t = fn_800B18EC(*fn_800B14A0p(fn_800ACFA8(id)), 0xB7);
+            t = fn_800B18EC(*fn_800B14A0p(gameThing_FromHandle(id)), 0xB7);
             self->nearId[self->nNear] = id;
             self->seenAt[self->nNear] = Clock_GetGameMs(lbl_80593BE8) + (t >> 1);
             fn_8008656C(e58, 1);
@@ -307,14 +307,14 @@ extern "C" void fn_80148440(register AiObj *self)
 {
     int i;
     for (i = 0; i < self->nNear; i++) {
-        Actor &e = *fn_800ACFA8(self->nearId[i]);
+        Actor &e = *gameThing_FromHandle(self->nearId[i]);
         int gone = 0;
         if (!&e)
             gone = 1;
         else if (&e && fn_80085EEC(&e))
             gone = 1;
         else {
-            Actor &owner = *fn_800ACFA8(self->owner);
+            Actor &owner = *gameThing_FromHandle(self->owner);
             if (&owner && Vector_Distance(fn_800B1724(&e), fn_800B1724(&owner)) > self->radius)
                 gone = 1;
             else
@@ -341,7 +341,7 @@ extern "C" void fn_80148644(register AiObj *self)
     for (i = 0; i < self->nEngaged; i++) {
         int drop = 0;
         int id = self->engaged[i];
-        Actor &e = *fn_800ACFA8(id);
+        Actor &e = *gameThing_FromHandle(id);
         if (!&e)
             drop = 1;
         if (!fn_80147FA4(self, id))
@@ -377,7 +377,7 @@ extern "C" void fn_80148644(register AiObj *self)
             min = 9999999;
             int k;
             for (k = 0; k < self->nNear; k++) {
-                Actor &e = *fn_800ACFA8(self->nearId[k]);
+                Actor &e = *gameThing_FromHandle(self->nearId[k]);
                 if (&e) {
                     if (fn_80085980(&e) && fn_8015F384(fn_80085980(&e)))
                         continue;
@@ -389,7 +389,7 @@ extern "C" void fn_80148644(register AiObj *self)
             }
         }
         if (best != -1) {
-            min = fn_800B18EC(*fn_800B14A0p(fn_800ACFA8(self->nearId[best])), 0xB7);
+            min = fn_800B18EC(*fn_800B14A0p(gameThing_FromHandle(self->nearId[best])), 0xB7);
             self->engaged[self->nEngaged] = self->nearId[best];
             self->engagedSince[self->nEngaged] = Clock_GetGameMs(lbl_80593BE8);
             self->engagedAt[best] = Clock_GetGameMs(lbl_80593BE8);
@@ -414,7 +414,7 @@ extern "C" void fn_80148B50(register AiObj *self, float x, float y)
     int i;
     for (i = 0; i < self->nNear; i++) {
         int id = self->nearId[i];
-        Actor &e = *fn_800ACFA8(id);
+        Actor &e = *gameThing_FromHandle(id);
         if (&e) {
             char mark = '-';
             if (fn_80148050(self, id))
@@ -426,9 +426,9 @@ extern "C" void fn_80148B50(register AiObj *self, float x, float y)
             int tid = 0;
             if (t) {
                 tname = fn_800AFF88(t);
-                tid = fn_800B13D8(t);
+                tid = gameThing_GetHandle(t);
             }
-            sprintf(buf, "%c %s (%d) T:%s (%d)", mark, fn_800AFF88(&e), fn_800B13D8(&e), tname, tid);
+            sprintf(buf, "%c %s (%d) T:%s (%d)", mark, fn_800AFF88(&e), gameThing_GetHandle(&e), tname, tid);
             fn_800B92DC(&lbl_8066D6DC, buf, x, y);
             y += 13.0f;
         }

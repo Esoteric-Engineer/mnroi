@@ -58,7 +58,7 @@ int fn_800A4598(void *self);
 int fn_80436964(void);
 char *fn_8043E204(char *self);
 void *fn_800B24AC(void *self);
-int fn_800B13D8(void *self);
+int gameThing_GetHandle(void *self);
 void fn_8006C304(void *ev);
 void fn_80434988(void *self);
 void ExtentCtor(void *self) __asm__("__6Extent");
@@ -114,7 +114,7 @@ extern "C" void fn_800A22CC(register Actor *self, unsigned char type, int a, int
         fn_8043E204((char *)&ev);
         ev.kind = 10;
         ev.f4 = fn_800B24AC(self);
-        ev.f8 = fn_800B13D8(self);
+        ev.f8 = gameThing_GetHandle(self);
         ev.f10 = type;
         ev.f48 = a;
         ev.f4C = b;

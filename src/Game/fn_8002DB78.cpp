@@ -42,7 +42,7 @@ void fn_8002D5F8(void *self, void *scene, int flags);
 void fn_8002D110(void *self, void *scene, int b, int flags);
 void fn_800A6B28(void *p);
 Node *fn_800B1AC4(Node *node);
-void fn_800AE398(Node *node, int a, int b);
+void gameThing_Remove(Node *node, int a, int b);
 void fn_800A92D4(void *p);
 void fn_800619C0();
 void fn_80016570();
@@ -147,7 +147,7 @@ extern "C" void fn_8002DCEC(register FrameCtx *self, const char *name)
     node = fn_80430050(self)->f130;
     while (node) {
         next = fn_800B1AC4(node);
-        fn_800AE398(node, 1, 0);
+        gameThing_Remove(node, 1, 0);
         node->v1();
         node = next;
     }
@@ -155,7 +155,7 @@ extern "C" void fn_8002DCEC(register FrameCtx *self, const char *name)
     node = fn_80430050(self)->f134;
     while (node) {
         next = fn_800B1AC4(node);
-        fn_800AE398(node, 1, 0);
+        gameThing_Remove(node, 1, 0);
         node->v1();
         node = next;
     }
@@ -164,7 +164,7 @@ extern "C" void fn_8002DCEC(register FrameCtx *self, const char *name)
     node = fn_80430050(self)->f138;
     while (node) {
         next = fn_800B1AC4(node);
-        fn_800AE398(node, 1, 0);
+        gameThing_Remove(node, 1, 0);
         node->v1();
         node = next;
     }

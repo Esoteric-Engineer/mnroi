@@ -126,11 +126,11 @@ int fn_800B18EC(void *actor, int id);
 void fn_800E8628(void *c, int reaction);
 int fn_800CDA20(void *self);
 void *fn_800CD9B0(void *self);
-PEnt *fn_800B1478(void *c);
+PEnt *gameThing_AsProp(void *c);
 int fn_800A4130(void *p);
 unsigned int fn_8009ABEC(Ent &e);
 int fn_800E82C0(void *self, int x);
-void *fn_800B1568(Ent &e);
+void *gameThing_AsModel(Ent &e);
 int fn_8009ABC0(void *p);
 void fn_8010D050(void *actor, int event, int bank, int a2, int a3, void *target, int a5);
 int fn_8008627C(void *actor);
@@ -142,7 +142,7 @@ float fn_800B1884(void *actor, int id);
 float fn_8002FD50(void *self, void *src, int kind, int type, float dmg, int p20, int p24, unsigned int flags, int p2C,
                   float f30, int *blocked, Vector *pBC, int pC0, int pC4);
 int fn_800CD21C(EBase *c);
-int fn_800B13D8(Ent &actor);
+int gameThing_GetHandle(Ent &actor);
 void fn_80041588(void *actor, void *src, int a);
 int fn_80085EEC(void *actor);
 int fn_80085F1C(void *actor);
@@ -150,8 +150,8 @@ int fn_80085EBC(void *actor);
 Fx *fn_800707CC(void *actor);
 void Vector_Scale(Vector *out, Vector *v, float f);
 void fn_80040B98(void *actor, Vector *v, int a);
-int fn_800B0C1C(void *c);
-void *fn_800B14C8(void *c);
+int gameThing_IsPlayerChar(void *c);
+void *gameThing_AsPlayerChar(void *c);
 EBase *fn_80085928(void *p);
 }
 
@@ -279,14 +279,14 @@ extern "C" void fn_800E6D54(register Self *self, Act *a, int b, int c, int d, un
     }
     fn_800E673C(self, 1, d, a, b, c, fl, e);
     id = 200;
-    if (fn_800CDA20(self) && fn_800CD9B0(self) && fn_800A4130(fn_800B1478(fn_800CD9B0(self))))
-        id = fn_8009ABEC(*fn_800B1478(fn_800CD9B0(self)));
+    if (fn_800CDA20(self) && fn_800CD9B0(self) && fn_800A4130(gameThing_AsProp(fn_800CD9B0(self))))
+        id = fn_8009ABEC(*gameThing_AsProp(fn_800CD9B0(self)));
     else if ((g == 0x28 || g == 0x2A) && (h == 1 || h == 2))
         id = 210;
     else if (self->f18 & 0x1000)
         id = 201;
     x = fn_800E82C0(self, self->f3FC);
-    fn_8010D050(Entity_GetActor(self), 9, id, x, fn_8009ABC0(fn_800B1568(*Entity_GetActor(self))), a, 0);
+    fn_8010D050(Entity_GetActor(self), 9, id, x, fn_8009ABC0(gameThing_AsModel(*Entity_GetActor(self))), a, 0);
     if (stopped) {
         if (superblock) {
             if (fn_8008627C(a))
@@ -305,10 +305,10 @@ extern "C" void fn_800E6D54(register Self *self, Act *a, int b, int c, int d, un
     if ((self->f3FC != 0x7E) & fn_800CCC28(tc))
         self->f3FC = 0x7D;
     if (fn_800CD21C(tc) && fn_8009B04C(*a) != 0x72 && fn_8009B04C(*Entity_GetActor(self)) == 0x37 && !a->s57(0.15f)) {
-        tc->s37(0x7F, fn_800B1724(*Entity_GetActor(self)), 1, self->f404, 0, fn_800B13D8(*Entity_GetActor(self)), 0, 0);
+        tc->s37(0x7F, fn_800B1724(*Entity_GetActor(self)), 1, self->f404, 0, gameThing_GetHandle(*Entity_GetActor(self)), 0, 0);
         fn_80041588(a, Entity_GetActor(self), 1);
     } else if (self->f3FC) {
-        tc->s37(self->f3FC, fn_800B1724(*Entity_GetActor(self)), 1, self->f404, 0, fn_800B13D8(*Entity_GetActor(self)), 0,
+        tc->s37(self->f3FC, fn_800B1724(*Entity_GetActor(self)), 1, self->f404, 0, gameThing_GetHandle(*Entity_GetActor(self)), 0,
                 0);
         fn_80041588(a, Entity_GetActor(self), 1);
     }
@@ -326,6 +326,6 @@ extern "C" void fn_800E6D54(register Self *self, Act *a, int b, int c, int d, un
         }
     }
     int m = fn_8009B04C(*Entity_GetActor(self));
-    if (m == 0x4A && a && fn_800B0C1C(a) && fn_800CCC28(fn_80085928(fn_800B14C8(a))))
+    if (m == 0x4A && a && gameThing_IsPlayerChar(a) && fn_800CCC28(fn_80085928(gameThing_AsPlayerChar(a))))
         self->s5(5);
 }

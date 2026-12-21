@@ -60,16 +60,16 @@ extern int lbl_8066B788;
 extern int lbl_8066B7B4;
 
 extern "C" {
-Actor *fn_800ACFA8(int id);
-int fn_800B0C1C(Actor *actor);
-int fn_800B14C8(Actor *actor);
+Actor *gameThing_FromHandle(int id);
+int gameThing_IsPlayerChar(Actor *actor);
+int gameThing_AsPlayerChar(Actor *actor);
 void *fn_80085954(int id);
 int fn_800CD288(void *ctl);
 void fn_800CD634(void *ctl, int on);
 void fn_80044014(int force);
 void fn_800458EC(Rec *rec, int a);
-int fn_800B0CC0(Actor *actor);
-Actor *fn_800B1478(Actor *actor);
+int gameThing_IsProp(Actor *actor);
+Actor *gameThing_AsProp(Actor *actor);
 int fn_800A3F14(Actor *actor);
 int fn_800A3588(Actor *actor, Actor *other, float f, Vector *a, Vector *v, float g);
 void fn_80044E5C(int a);
@@ -79,21 +79,21 @@ void fn_800449EC(int a)
 {
     unsigned int i;
     for (i = 0; i < lbl_8066B7B0; i++) {
-        Actor *actor = fn_800ACFA8(lbl_8053F0D8[i]);
+        Actor *actor = gameThing_FromHandle(lbl_8053F0D8[i]);
         if (actor)
             actor->f30 &= ~2;
     }
     lbl_8066B7B0 = 0;
     if (lbl_8066B798) {
-        Actor *actor = fn_800ACFA8(lbl_8066B798->first);
-        if (actor && fn_800B0C1C(actor)) {
-            void *ctl = fn_80085954(fn_800B14C8(actor));
+        Actor *actor = gameThing_FromHandle(lbl_8066B798->first);
+        if (actor && gameThing_IsPlayerChar(actor)) {
+            void *ctl = fn_80085954(gameThing_AsPlayerChar(actor));
             if (ctl && fn_800CD288(ctl))
                 fn_800CD634(ctl, 0);
         }
-        actor = fn_800ACFA8(lbl_8066B798->second);
-        if (actor && fn_800B0C1C(actor)) {
-            void *ctl = fn_80085954(fn_800B14C8(actor));
+        actor = gameThing_FromHandle(lbl_8066B798->second);
+        if (actor && gameThing_IsPlayerChar(actor)) {
+            void *ctl = fn_80085954(gameThing_AsPlayerChar(actor));
             if (ctl && fn_800CD288(ctl))
                 fn_800CD634(ctl, 0);
         }
@@ -116,11 +116,11 @@ void fn_800449EC(int a)
         Break *e = lbl_8053ECF0;
         unsigned int j;
         for (j = 0; j < lbl_8066B7AC; j++) {
-            Actor *target = fn_800ACFA8(e->id);
-            if (target && fn_800B0CC0(target)) {
-                Actor *body = fn_800B1478(target);
+            Actor *target = gameThing_FromHandle(e->id);
+            if (target && gameThing_IsProp(target)) {
+                Actor *body = gameThing_AsProp(target);
                 if (!fn_800A3F14(body))
-                    fn_800A3588(body, fn_800ACFA8(e->other), e->f, &e->a, &e->v, 0.0f);
+                    fn_800A3588(body, gameThing_FromHandle(e->other), e->f, &e->a, &e->v, 0.0f);
             }
             e++;
         }

@@ -85,34 +85,34 @@ void *fn_800531AC(void);
 int fn_80430024(void *cam);
 void fn_800449EC(int a);
 int fn_800B1D78(void *actor);
-int fn_800B0CC0(void *actor);
+int gameThing_IsProp(void *actor);
 int fn_800B1CC8(void *actor);
 int fn_800B1228(void *actor);
-int fn_800B13D8(void *actor);
+int gameThing_GetHandle(void *actor);
 Record *fn_800459F8(void *actor, int create, int id);
 int fn_80045630(void);
 Node *fn_80045BA4(void);
 void fn_800B1624(void *actor, void *out);
 int fn_80067050(void *actor, void *out);
 int fn_80067148(void *actor, void *out);
-int fn_800B0C58(void *actor);
+int gameThing_IsActor(void *actor);
 void fn_80048274(void *actor, int mask, float f, int on);
-int fn_800B0F0C(void *actor);
-Player *fn_800B1568(void *actor);
+int gameThing_HasModel(void *actor);
+Player *gameThing_AsModel(void *actor);
 Anim *fn_8009AF80(Player *player);
 float fn_804355EC(float *v);
-int fn_800B14A0(Player *player);
-int fn_800B14A0_id(void *actor) __asm__("fn_800B14A0");
+int gameThing_AsActor(Player *player);
+int fn_800B14A0_id(void *actor) __asm__("gameThing_AsActor");
 void fn_80042110(Node *node, int id);
-int fn_800B0C58_player(Player *player) __asm__("fn_800B0C58");
+int fn_800B0C58_player(Player *player) __asm__("gameThing_IsActor");
 void *fn_80085928(Player *player);
 int fn_800CC6DC(void *ctl);
 int fn_800CC514(void *ctl);
-Body *fn_800B1478(void *actor);
+Body *gameThing_AsProp(void *actor);
 void fn_80045C28(Record *rec, Node *node);
 void *fn_80085954(int id);
 void *fn_800CD9B0(void *ctl);
-int fn_800B0E54(void *actor);
+int gameThing_IsActorK(void *actor);
 void fn_8004076C(void *owner, void *actor, int c, int d);
 
 void fn_8003FE44(void *actor, int a, int b)
@@ -122,11 +122,11 @@ void fn_8003FE44(void *actor, int a, int b)
         fn_800449EC(0);
     if (!lbl_8066B784 && !lbl_8066B79C)
         return;
-    if ((fn_800B1D78(actor) && !fn_800B0CC0(actor)) || !fn_800B1CC8(actor))
+    if ((fn_800B1D78(actor) && !gameThing_IsProp(actor)) || !fn_800B1CC8(actor))
         return;
     if (fn_800B1228(actor))
         return;
-    int id = fn_800B13D8(actor);
+    int id = gameThing_GetHandle(actor);
     Record *rec = fn_800459F8(actor, a, b);
     if (!rec) {
         rec = fn_800459F8(actor, 1, fn_80045630());
@@ -140,10 +140,10 @@ void fn_8003FE44(void *actor, int a, int b)
     fn_800B1624(actor, node->matrix);
     fn_80067050(actor, node->vec50);
     fn_80067148(actor, node->vec60);
-    if (fn_800B0C58(actor))
+    if (gameThing_IsActor(actor))
         fn_80048274(actor, 0xFFFF0000, 1.0f, 1);
-    if (fn_800B0F0C(actor)) {
-        Player *player = fn_800B1568(actor);
+    if (gameThing_HasModel(actor)) {
+        Player *player = gameThing_AsModel(actor);
         Anim *an = fn_8009AF80(player);
         if (an) {
             node->flags |= 1;
@@ -171,7 +171,7 @@ void fn_8003FE44(void *actor, int a, int b)
             s.f2C = an->f5C;
             s.f34 = an->f58;
             s.f30 = an->f60;
-            fn_80042110(node, fn_800B14A0(player));
+            fn_80042110(node, gameThing_AsActor(player));
         }
         if (fn_800B0C58_player(player)) {
             Player *p = player;
@@ -185,19 +185,19 @@ void fn_8003FE44(void *actor, int a, int b)
             node->snap.f4C = p->f30;
         }
     }
-    if (fn_800B0CC0(actor)) {
-        Body *body = fn_800B1478(actor);
+    if (gameThing_IsProp(actor)) {
+        Body *body = gameThing_AsProp(actor);
         node->f70 = body->f298;
         node->flags |= 0x100;
     }
     fn_80045C28(rec, node);
-    if (fn_800B0C58(actor)) {
+    if (gameThing_IsActor(actor)) {
         int x = fn_800B14A0_id(actor);
         if (x && fn_80085954(x)) {
             void *ctl = fn_80085954(x);
             if (ctl && fn_800CD9B0(ctl)) {
                 void *held = fn_800CD9B0(ctl);
-                if (held && fn_800B0E54(held))
+                if (held && gameThing_IsActorK(held))
                     fn_8004076C(actor, held, 1, 0);
             }
         }

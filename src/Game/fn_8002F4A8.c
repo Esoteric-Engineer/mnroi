@@ -27,7 +27,7 @@ int fn_80432844(void *g);
 int fn_80432870(void *g);
 void *fn_800FD5FC(void *obj, int v);
 void *fn_80432924(void *g);
-void fn_800AD1FC(void *a, void *b, int c, int d);
+void gameThing_SpawnFrom(void *a, void *b, int c, int d);
 void fn_8002F884(FrameCtx *self, int mode);
 
 extern int lbl_8066B6C0;
@@ -77,7 +77,7 @@ void fn_8002F4A8(register FrameCtx *self)
                 if (obj != 0) {
                     w = fn_800FD5FC(obj, 0);
                     if (w != 0) {
-                        fn_800AD1FC(fn_80432924(&lbl_80552110), w, 1, 0);
+                        gameThing_SpawnFrom(fn_80432924(&lbl_80552110), w, 1, 0);
                     }
                 }
             }
