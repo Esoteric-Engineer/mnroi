@@ -452,26 +452,8 @@ Game/fn_800B869C.cpp:
 	.sbss       start:0x8066D6CC end:0x8066D6E0
 
 Game/fn_800B94E8.cpp:
-	.text       start:0x800B94E8 end:0x800C3658
-	.rodata     start:0x8048C318 end:0x8048CA20
-
-Game/fn_800C45B0.cpp:
-	.text       start:0x800C45B0 end:0x800C4CA4
-	.rodata     start:0x8048CA74 end:0x8048CA84
-
-Game/fn_800C509C.cpp:
-	.text       start:0x800C509C end:0x800C5618
-	.rodata     start:0x8048CA98 end:0x8048CAA0
-
-Game/fn_800C5618.cpp:
-	.text       start:0x800C5618 end:0x800C57B8
-
-Game/fn_800C5A84.cpp:
-	.text       start:0x800C5A84 end:0x800C5F18
-
-Game/fn_800C72B0.cpp:
-	.text       start:0x800C72B0 end:0x800C753C
-	.rodata     start:0x8048CB40 end:0x8048CB48
+	.text       start:0x800B94E8 end:0x800C753C
+	.rodata     start:0x8048C318 end:0x8048CB48
 
 Game/fn_800C7AD4.cpp:
 	.text       start:0x800C7AD4 end:0x800C7BEC
