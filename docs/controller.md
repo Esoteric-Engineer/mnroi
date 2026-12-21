@@ -81,8 +81,8 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x3A0 | an effect handle ([`characters.md`](characters.md)) |
 | +0x3AC | vptr |
 | +0x3B4 | `int[9]`, filled by `fn_800B9C28`; `fn_800CE25C` returns an entry |
-| +0x3F0 | handle from `fn_8006683C`, set with flag 0x800000 |
-| +0x420 | target handle: `fn_800C98BC` sets it, `fn_800C9FD0` resolves it (36) |
+| +0x3F0 | handle from `fn_8006683C`, set with flag 0x800000 (`fn_800CBE1C`); `fn_800CBE8C` releases it with `fn_80066A48` and clears both |
+| +0x420 | target handle: `fn_800C98BC` sets it, `fn_800C9FD0` resolves it (36). `fn_800CA034` picks it: the current target while it stays within the state's distance, facing and height limits (`fn_800C9968`, wider for a thing `fn_80095608` accepts), else the best fit in a query of 1.5 x that distance |
 | +0x424 | stored target handle, the object to pick up: `fn_800CE158` sets it, `fn_800CE0FC` resolves it |
 | +0x428 | handle of the entity the head and torso turn to (guess: clips 0x12A-0x12D, blended by yaw and pitch over 45 degrees, `fn_800C0784`). Its only writer found, `fn_800C949C`, zeroes it just before that call each frame, so the turn looks disabled |
 | +0x440 | vector copied from the actor by `fn_800CA8A0` |
@@ -93,6 +93,7 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x514 | the actor's speed (`fn_80086D54`), stored by the Fall and Flail enters; `fn_800C45B0` replaces it with tuning field 0x9D, 0x6D, 0x69 or 0x6B |
 | +0x540 | velocity of the spinning prop underfoot, added to the actor's own (`fn_800C02FC`) |
 | +0x558 | tick of the last pad rumble; `fn_800BFC60` rumbles only past it |
+| +0x560, +0x564 | two flags (`fn_800CE334`, `fn_800CE360`) that `fn_800CA578` passes to `fn_801A57F4` as ids 1 and 2; `fn_800CA754` and `fn_800CA7C4` set and clear `+0x564` and switch slot 9 of the actor's `fn_800690DC` object the other way |
 | +0x580 | seven 0x80-byte records, constructor `fn_80446E10` |
 | +0x900 | an object the destructor releases with `fn_802368C4` |
 
@@ -153,12 +154,13 @@ One accessor per bit. Meanings are open (section 7).
 | 0x4 | `fn_800CC79C` | `fn_800CD70C` | 0x80000 | `fn_800CC82C` | `fn_800CD5EC` |
 | 0x8 | `fn_800CC76C` | timed move (section 4.1), `fn_800C7FF4`; cleared by `fn_800CC540` | 0x100000 | `fn_800CC85C` | `fn_800CD6C4` |
 | 0x10 | `fn_800CC73C` | `fn_800CD3F4` | 0x200000 | `fn_800CC88C` | `fn_800CD5A4` |
-| 0x20 | `fn_800CC7CC` | | 0x800000 | | `fn_800CBE1C` |
-| 0x100 | `fn_800CC9D8` | `fn_800CD484` | 0x8000000 | `fn_800CCF60` | `fn_800BD52C`, entering WirePickup |
-| 0x200 | `fn_800CCA58` | `fn_800CD514` | 0x10000000 | `fn_800CD2B8` | `fn_800CD67C` |
-| 0x400 | `fn_800CCA88` | `fn_800CD55C` | 0x20000000 | `fn_800CD288` | `fn_800CD634` |
+| 0x20 | `fn_800CC7CC` | | 0x800000 | | `fn_800CBE1C`, cleared by `fn_800CBE8C` |
+| 0x100 | `fn_800CC9D8` | `fn_800CD484` | 0x1000000 | | cleared by `fn_800CA8A0` |
+| 0x200 | `fn_800CCA58` | `fn_800CD514` | 0x8000000 | `fn_800CCF60` | `fn_800BD52C`, entering WirePickup |
+| 0x400 | `fn_800CCA88` | `fn_800CD55C` | 0x10000000 | `fn_800CD2B8` | `fn_800CD67C` |
+| 0x1000 | | Replay event 0x40, cleared by 0x41 (`fn_800CACCC`) | 0x20000000 | `fn_800CD288` | `fn_800CD634`, while in Replay |
 | 0x2000 | `fn_800CC7FC` | `fn_800CD43C` | 0x40000000 | `fn_800CCAB8` | |
-| 0x4000 | `fn_800CC8BC` | `fn_800CD77C`, cleared by `fn_800CD7A8` | | | |
+| 0x4000 | `fn_800CC8BC` | `fn_800CD77C`, cleared by `fn_800CD7A8` | 0x80000000 | `fn_800CA834` | cleared by the Replay enter |
 | 0x8000 | `fn_800CCC28`, or clips 125-126 | `fn_800CD4CC` | | | |
 
 ### 4.4 Virtual slots
@@ -208,7 +210,7 @@ The rest of the world and sector record is in [`entity.md`](entity.md) section 4
 
 - **The accessors come after the static initializer**, so they were inline in the class ([`prodg.md`](prodg.md#inline-functions-and-the-tail-of-text)). `Game/fn_800AC7F8.cpp` is the same shape and shows how a unit writes it.
 - **`Entity_GetActor` takes a controller**, whatever its name says.
-- **The accessors' `.rodata` can't be claimed before the file is whole**: 0x8048CD14-0x8048CD74 is in a link-order cycle ([`versus.md`](versus.md) section 5, row 4), so read those floats as `extern`s or through `extern_pool`.
+- **The file's `.rodata` is claimed only to 0x8048CCD8**: 0x8048CD14-0x8048CD74 is in a link-order cycle ([`versus.md`](versus.md) section 5, row 4), so the static initializer's and the accessors' floats are read through `extern_pool` with `extern_pool_claimed` ([`prodg.md`](prodg.md)).
 - **Unmatched physics helpers** (`fn_8006668C`, `fn_80065AF8`, `fn_80066604`, `fn_80065CB0`, `fn_8006645C`) are the most common outside calls. Declare them; don't wait for them.
 
 ---
@@ -221,12 +223,12 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 |---|---|---|---|---|
 | 1 | Identify the edges | 0x800B271C-0x800D93CC | | Done (section 2) |
 | 2 | `Game:World` | 0x800B271C-0x800B43F0 | `Game/fn_800B271C.cpp` | Done |
-| 3 | Static initializer, accessors and virtuals | 0x800CBFE8-0x800CE67C | `Game/fn_800CBFE8.cpp` | Done; its floats are read through `extern_pool`. Row 8 merges it in |
+| 3 | Static initializer, accessors and virtuals | 0x800CBFE8-0x800CE67C | row 5's | Done |
 | 4 | On-screen text and screen quads | 0x800B869C-0x800B94E8 | `Game/fn_800B869C.cpp` | Done |
 | 5 | Constructors to registration | 0x800B94E8-0x800BD86C | `Game/fn_800B94E8.cpp` | Done |
 | 6 | Per-frame code | 0x800BD86C-0x800C0F48 | row 5's | Done |
 | 7 | Ground and air states | 0x800C0F48-0x800C98BC | row 5's | Done |
-| 8 | Targets, replay and test states | 0x800C98BC-0x800CBFE8 | row 5's | 34 open. Then merge row 3's unit in |
+| 8 | Targets, replay and test states | 0x800C98BC-0x800CBFE8 | row 5's | Done |
 | 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | 39 open among 15 matched units |
 | 10 | Rename pass | the functions sections 1 and 4 describe | | By [`core.md`](core.md) row 20's rules |
 

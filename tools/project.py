@@ -59,6 +59,7 @@ class Object:
             "cflags": None,
             "extab_padding": None,
             "extern_pool": None,
+            "extern_pool_claimed": None,
             "extra_asflags": [],
             "extra_cflags": [],
             "extra_clang_flags": [],
@@ -1141,6 +1142,8 @@ def generate_build_ninja(
                     build_rule = "prodg_pool"
                     build_implcit = prodg_pool_implicit
                     variables["extern_pool"] = f"0x{obj.options['extern_pool']:08X}"
+                    if obj.options["extern_pool_claimed"] is not None:
+                        variables["extern_pool"] += f" --claimed 0x{obj.options['extern_pool_claimed']:08X}"
             elif obj.options["shift_jis"] and obj.options["extab_padding"] is not None:
                 build_rule = "mwcc_sjis_extab"
                 build_implcit = mwcc_sjis_extab_implicit
