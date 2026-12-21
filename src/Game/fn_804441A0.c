@@ -8,8 +8,8 @@ extern void fn_8042A514(void *self, void *name);
 extern void Vector_Set(void *v, float x, float y, float z);
 extern void fn_800ACA34(void *self, int a);
 extern void fn_804443E8(void *self, int a);
-extern int fn_800B0C58(void *p);
-extern void *fn_800B14A0(void *p);
+extern int gameThing_IsActor(void *p);
+extern void *gameThing_AsActor(void *p);
 extern int fn_80085E8C(void *p);
 extern int fn_80444544(char *p);
 extern int fn_80426AB0(void *g);
@@ -85,7 +85,7 @@ int fn_80444454(register void *p)
 {
     if (lbl_8066B664 == 0)
         return 0;
-    if (!fn_800B0C58(p) || !fn_80085E8C(fn_800B14A0(p)))
+    if (!gameThing_IsActor(p) || !fn_80085E8C(gameThing_AsActor(p)))
         return 0;
     if (fn_80444544(lbl_8052F060))
         return 1;

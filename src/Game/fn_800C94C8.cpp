@@ -47,11 +47,11 @@ float fn_800B1884(Ent &actor, int id);
 int fn_800CDA20(void *self);
 void fn_800CE158(void *self, int a);
 int fn_80434C2CT(Slot *s) __asm__("fn_80434C2C");
-int fn_800B0E54(void *c);
-void *fn_800B1590(void *c);
+int gameThing_IsActorK(void *c);
+void *gameThing_AsActorK(void *c);
 int fn_800F5CC8(void *self, void *c, int a);
-int fn_800B0CC0(void *c);
-void *fn_800B1478(void *c);
+int gameThing_IsProp(void *c);
+void *gameThing_AsProp(void *c);
 int fn_8008572C(void *a, void *b);
 int fn_8008582C(void *actor);
 void *fn_800B24AC(void *c);
@@ -86,10 +86,10 @@ extern "C" void *fn_800C94C8(register void *self)
     bestScore = 99999.9f;
     for (i = 0; i < q.count; i++) {
         cand = (Ent *)(PEnt *)fn_80434C2CT(&q.slot[i]);
-        if (!cand || !fn_800B0E54(cand) || !fn_800F5CC8(self, fn_800B1590(cand), 0))
+        if (!cand || !gameThing_IsActorK(cand) || !fn_800F5CC8(self, gameThing_AsActorK(cand), 0))
             continue;
         score = q.slot[i].dist;
-        if (fn_800B0CC0(cand) && !fn_8008572C(Entity_GetActor(self), fn_800B1478(cand))) {
+        if (gameThing_IsProp(cand) && !fn_8008572C(Entity_GetActor(self), gameThing_AsProp(cand))) {
             if (q.slot[i].dist > 1.0f || fn_8008582C(Entity_GetActor(self)))
                 continue;
             score = score + 200.0f;

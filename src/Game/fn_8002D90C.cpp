@@ -24,8 +24,8 @@ void *fn_80432924(void *g);
 void fn_80086410(void *p);
 Scene *fn_80430050(void *p);
 int fn_800B1AC4(int node);
-int fn_800B0C58(int node);
-int fn_800B14A0(int node);
+int gameThing_IsActor(int node);
+int gameThing_AsActor(int node);
 int fn_8008582C(int id);
 int fn_80085D3C(int id);
 void fn_80030930(int id, int a, int b, int c, float f1, int d, int e, int f, int g, float f2);
@@ -71,16 +71,16 @@ extern "C" int fn_8002D9C4(register FrameCtx *self)
         scene = fn_80430050(lbl_8052F060);
         for (node = scene->head; node != 0; node = next) {
             next = fn_800B1AC4(node);
-            if (!fn_800B0C58(node)) {
+            if (!gameThing_IsActor(node)) {
                 continue;
             }
-            if (!fn_8008582C(fn_800B14A0(node))) {
+            if (!fn_8008582C(gameThing_AsActor(node))) {
                 continue;
             }
-            if (fn_80085D3C(fn_800B14A0(node))) {
+            if (fn_80085D3C(gameThing_AsActor(node))) {
                 continue;
             }
-            fn_80030930(fn_800B14A0(node), 0, 0, 0, 0.0f, 0, 0, 0, 1, 0.0f);
+            fn_80030930(gameThing_AsActor(node), 0, 0, 0, 0.0f, 0, 0, 0, 1, 0.0f);
         }
         fn_80133658();
         fn_8043323C(lbl_8057230C, 1);

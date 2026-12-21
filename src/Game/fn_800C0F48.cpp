@@ -130,7 +130,7 @@ void fn_80067050(Ent &actor, Vector *v);
 void fn_80065CB0(Ent &actor, Vector *v);
 int fn_800CDA20(void *self);
 Ent *fn_800CD9B0(void *self);
-void *fn_800B1478(void *c);
+void *gameThing_AsProp(void *c);
 int fn_800A4130(void *p);
 int fn_800CC0BC(void *self, int id);
 void fn_800F8B90(void *self);
@@ -150,7 +150,7 @@ int fn_800E4048(void *self);
 int fn_800F0328(void *self);
 int fn_800D2CF8(void *self);
 Ent *fn_8008529C(void *actor);
-int fn_800B0CC0(void *c);
+int gameThing_IsProp(void *c);
 int fn_8005ABF0(void *actor);
 void fn_800C02FC(void *self, void *target);
 void Vector_SubFrom(Vector *dst, Vector *src);
@@ -322,7 +322,7 @@ extern "C" void fn_800C0F48(register Obj *self)
         return;
     }
     if (fn_800CDA20(self)) {
-        if (!fn_800A4130(fn_800B1478(fn_800CD9B0(self)))) {
+        if (!fn_800A4130(gameThing_AsProp(fn_800CD9B0(self)))) {
             if (fn_800CC0BC(self, 0xA) || fn_800CC0BC(self, 6)) {
                 fn_800F8B90(self);
                 return;
@@ -406,7 +406,7 @@ extern "C" void fn_800C0F48(register Obj *self)
     fn_80067050(*Entity_GetActor(self), &v10);
     Ent &f88 = *fn_8008529C(Entity_GetActor(self));
     Vector v78;
-    if (&f88 && fn_800B0CC0(&f88) && fn_8005ABF0(&f88)) {
+    if (&f88 && gameThing_IsProp(&f88) && fn_8005ABF0(&f88)) {
         fn_800C02FC(self, &f88);
         fn_80067050(f88, &v78);
         Vector_SubFrom(&v10, &v78);
@@ -433,8 +433,8 @@ extern "C" void fn_800C0F48(register Obj *self)
         } else if (fn_800CDA20(self)) {
             int f8C = 0xC6;
             Ent &f90 = *fn_800CD9B0(self);
-            if (fn_800B0CC0(&f90)) {
-                void *f94 = fn_800B1478(&f90);
+            if (gameThing_IsProp(&f90)) {
+                void *f94 = gameThing_AsProp(&f90);
                 if (fn_800A4130(f94))
                     f8C = 0xF2;
                 else if (!fn_800A43A0(f94))
@@ -459,8 +459,8 @@ extern "C" void fn_800C0F48(register Obj *self)
             if (fn_800CDA20(self)) {
                 int f90 = 0xC7;
                 Ent &f8C = *fn_800CD9B0(self);
-                if (fn_800B0CC0(&f8C)) {
-                    void *f98 = fn_800B1478(&f8C);
+                if (gameThing_IsProp(&f8C)) {
+                    void *f98 = gameThing_AsProp(&f8C);
                     if (fn_800A4130(f98))
                         f90 = 0xF3;
                     else if (!fn_800A43A0(f98))
@@ -557,8 +557,8 @@ extern "C" void fn_800C0F48(register Obj *self)
         } else if (fn_800CDA20(self)) {
             int f98 = 0xC5;
             Ent &f94 = *fn_800CD9B0(self);
-            if (fn_800B0CC0(&f94)) {
-                void *f90 = fn_800B1478(&f94);
+            if (gameThing_IsProp(&f94)) {
+                void *f90 = gameThing_AsProp(&f94);
                 if (fn_800A4130(f90))
                     f98 = 0xEB;
                 else if (!fn_800A43A0(f90))
@@ -602,7 +602,7 @@ extern "C" void fn_800C0F48(register Obj *self)
             f9C = fn_80086D54(Entity_GetActor(self));
     }
     if (fn_800CDA20(self)) {
-        void *f98 = fn_800B1478(fn_800CD9B0(self));
+        void *f98 = gameThing_AsProp(fn_800CD9B0(self));
         float fB0;
         if (fn_800A4130(f98))
             fB0 = fn_800B1884(*Entity_GetActor(self), 0x6D);

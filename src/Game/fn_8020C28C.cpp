@@ -188,9 +188,9 @@ int fn_800C9FD0(int x);
 int fn_800CD0EC(int x);
 int fn_800CDA20(int x);
 void fn_800F9754(int x);
-int fn_800B14C8(int x);
-int fn_800B0C1C(int x);
-int fn_800B13D8(int actor);
+int gameThing_AsPlayerChar(int x);
+int gameThing_IsPlayerChar(int x);
+int gameThing_GetHandle(int actor);
 int fn_80171F8C(void);
 void fn_800528EC(void);
 char *fn_800ACD20(int actor, int id);
@@ -286,10 +286,10 @@ int fn_80210F28(cRegionSuck *self);
 void fn_8020F5DC(cRegionSuck *self);
 void fn_8020F7D8(Suck *obj, int id);
 void fn_80329B50(void *mgr, Suck *obj);
-Ent &fn_800ACFA8R(int id) __asm__("fn_800ACFA8");
-Ent *fn_800ACFA8(int id);
-int fn_800B0C58(Ent *e);
-int fn_800B14A0(Ent *e);
+Ent &fn_800ACFA8R(int id) __asm__("gameThing_FromHandle");
+Ent *gameThing_FromHandle(int id);
+int gameThing_IsActor(Ent *e);
+int gameThing_AsActor(Ent *e);
 int fn_80085D6C(int actor);
 void fn_8020F848(Suck *obj, int id);
 int fn_80210E88(cRegionSuck *self);
@@ -304,7 +304,7 @@ int fn_8046D7AC(IntArray *a, const int *key);
 void fn_8046D83C(IntArray *a, const int *v);
 void fn_8046D8C8(IntArray *a, int i);
 void Vector_Copy(Vector *out, Vector *v);
-Path *fn_800ACFA8P(int id) __asm__("fn_800ACFA8");
+Path *fn_800ACFA8P(int id) __asm__("gameThing_FromHandle");
 void fn_8020F8C0(Suck *self, Vector *pos, Path *path, Vector *out);
 void Vector_Sub(Vector *out, Vector *a, Vector *b);
 float fn_80434040(Vector *v);
@@ -408,11 +408,11 @@ void fn_8020C508(register cRegionDamage *self, int a, int id, int c) // slot 14
             return;
         int x = fn_80085954(actor);
         if (x && fn_800CD064(x) && fn_800CE1B0(x) && !fn_800CC70C(x)) {
-            int rider = fn_800B14C8(fn_800C9FD0(x));
-            if (rider && fn_800B0C1C(rider) && fn_80085928(rider) && fn_800CD0EC(fn_80085928(rider))) {
+            int rider = gameThing_AsPlayerChar(fn_800C9FD0(x));
+            if (rider && gameThing_IsPlayerChar(rider) && fn_80085928(rider) && fn_800CD0EC(fn_80085928(rider))) {
                 if ((fn_80426AB0(lbl_80552110) && fn_80085D3C(rider)) || fn_80085AF0(rider)) {
                     fn_80086CDC(actor, 0);
-                    self->unk4C = fn_800B13D8(actor);
+                    self->unk4C = gameThing_GetHandle(actor);
                     actor = rider;
                     fn_80086CDC(actor, 1);
                 }
@@ -436,7 +436,7 @@ void fn_8020C508(register cRegionDamage *self, int a, int id, int c) // slot 14
             fn_800528EC();
             fn_800578E4(fn_800ACD20(actor, 0xdc), self, 0, actor, flags, 0, 999);
             fn_80432DF8(lbl_80571FA0);
-            self->unk48 = fn_800B13D8(actor);
+            self->unk48 = gameThing_GetHandle(actor);
             fn_8046B838(lbl_80552110, 0);
         } else {
             if (fn_80085AF0(fn_800809CC(ev)))
@@ -694,8 +694,8 @@ void fn_8020D31C(register cRegionDamage *self, int id, int y)
                 int x = fn_80085954(fn_800809CC(ev1));
                 if (x && fn_800CD064(x) && fn_800CE1B0(x)) {
                     ((Act *)fn_80085954(fn_800809CC(ev1)))->s5(2);
-                    if (fn_800C9FD0(x) && fn_800B0C1C(fn_800C9FD0(x))) {
-                        int rider = fn_800B14C8(fn_800C9FD0(x));
+                    if (fn_800C9FD0(x) && gameThing_IsPlayerChar(fn_800C9FD0(x))) {
+                        int rider = gameThing_AsPlayerChar(fn_800C9FD0(x));
                         ((Act *)fn_80085954(rider))->s5(2);
                         fn_80030930(rider, 0, 0, 0, 9999.0f, 0, 0, 0, 1, 0.0f);
                     }
@@ -744,7 +744,7 @@ void fn_8020E058(register cRegionDamage *self)
 
     fn_8046B638(ev, 0);
     for (node = fn_80430050(lbl_8052F060).head; node; node = fn_800B1AC4(node)) {
-        fn_8046B710((Ref8 *)ev, fn_800B13D8(node));
+        fn_8046B710((Ref8 *)ev, gameThing_GetHandle(node));
         if (fn_800809CC(ev) && fn_8046C96C(ev) && fn_800827D0(ev, Script_GetOwner(self))) {
             Vector pos;
             char owner[8];
@@ -963,15 +963,15 @@ void fn_8020F274(register cRegionSuck *self, int a, int id, int c) // slot 14
         return;
     if (fn_80210F80(self)) {
         Ent &e = fn_800ACFA8R(id);
-        if (&e && fn_800B0C58(&e))
+        if (&e && gameThing_IsActor(&e))
             return;
     }
     if (self->unk2C && fn_80210F28(self)) {
-        Ent *e = fn_800ACFA8(id);
-        if (e && fn_800B0C58(e) && fn_80085D6C(fn_800B14A0(e))) {
-            Ent *o = fn_800ACFA8(Script_GetOwner(self));
+        Ent *e = gameThing_FromHandle(id);
+        if (e && gameThing_IsActor(e) && fn_80085D6C(gameThing_AsActor(e))) {
+            Ent *o = gameThing_FromHandle(Script_GetOwner(self));
             if (o)
-                fn_80030930(fn_800B14A0(e), (int)o, 3, 0, 0.0f, 0, 0, 0, 1, 0.0f);
+                fn_80030930(gameThing_AsActor(e), (int)o, 3, 0, 0.0f, 0, 0, 0, 1, 0.0f);
         }
     }
     fn_8020F7D8(self->obj, id);
@@ -1022,18 +1022,18 @@ void fn_8020F5DC(register cRegionSuck *self)
     if (self->unk2C)
         return;
     if (fn_80210F28(self)) {
-        Ent *o = fn_800ACFA8(Script_GetOwner(self));
+        Ent *o = gameThing_FromHandle(Script_GetOwner(self));
         IntArray *list = (IntArray *)fn_80210DB0(self->obj);
         Ent *e;
         int i;
         for (i = 0; i < fn_8046D734(list); i++) {
-            e = fn_800ACFA8(*fn_8046D768(list, i));
+            e = gameThing_FromHandle(*fn_8046D768(list, i));
             if (!e)
                 continue;
-            if (!fn_800B0C58(e))
+            if (!gameThing_IsActor(e))
                 continue;
-            if (o && fn_80085D6C(fn_800B14A0(e)))
-                fn_80030930(fn_800B14A0(e), (int)o, 3, 0, 0.0f, 0, 0, 0, 1, 0.0f);
+            if (o && fn_80085D6C(gameThing_AsActor(e)))
+                fn_80030930(gameThing_AsActor(e), (int)o, 3, 0, 0.0f, 0, 0, 0, 1, 0.0f);
         }
     }
     fn_80329AEC(lbl_8066B834, self->obj);
@@ -1094,7 +1094,7 @@ void fn_8020F9D0(register Suck *self, int a, int b)
     Vector at;
     int i;
     for (i = 0; i < fn_8046D734(&self->list); i++) {
-        e = fn_800ACFA8(*fn_8046D768(&self->list, i));
+        e = gameThing_FromHandle(*fn_8046D768(&self->list, i));
         if (!e)
             continue;
         fn_8020F8C0(self, fn_800B1724E(e), path, &at);

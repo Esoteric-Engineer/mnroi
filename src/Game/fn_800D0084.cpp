@@ -77,7 +77,7 @@ void *fn_80434ED0(Surface *s);
 int *fn_80434E7C(Placement *p);
 int fn_8008A5B4(void *a, int b);
 Ent &fn_80048A74(Placement *p);
-int fn_800B0CC0(Ent *e);
+int gameThing_IsProp(Ent *e);
 int fn_800A4280(Ent *e);
 int fn_800CC440(void *self);
 int fn_8008603C(void *actor);
@@ -142,7 +142,7 @@ extern "C" int fn_800D0084(register Obj *self, Placement *p)
             return 0;
     } else {
         Ent &e = fn_80048A74(p);
-        if (&e && fn_800B0CC0(&e) && fn_800A4280(&e))
+        if (&e && gameThing_IsProp(&e) && fn_800A4280(&e))
             return 0;
     }
     return 1;

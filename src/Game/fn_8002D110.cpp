@@ -68,7 +68,7 @@ void fn_8023597C(char *name, int a);
 void fn_800909A0(char *name, int a);
 unsigned int fn_80432B20(void *p);
 char *fn_8007A2C4(void *p);
-int fn_800B13D8(void *p);
+int gameThing_GetHandle(void *p);
 void Pad_Reset();
 void fn_800919F0(void *g);
 }
@@ -210,7 +210,7 @@ extern "C" void fn_8002D110(register FrameCtx *self, Scene *a, int b, int c)
                     p = (Pmf *)(entry->f14C->f24 + 0xB8);
                     tgt = (char *)entry->f14C + p->delta;
                     ((void (*)(char *, int, int, int, float, float, float, float, int))p->pfn)(
-                        tgt, 0, fn_800B13D8(entry), 0, 0.0f, 0.0f, 0.0f, 0.0f, 0);
+                        tgt, 0, gameThing_GetHandle(entry), 0, 0.0f, 0.0f, 0.0f, 0.0f, 0);
                 } else {
                     q = (Pmf *)(entry->f14C->f24 + 0x40);
                     ((void (*)(char *, int, float, float, float, float, int))q->pfn)(

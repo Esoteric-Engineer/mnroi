@@ -195,7 +195,7 @@ void fn_80220C9C(ModelData *d);
 void fn_80033A38(float a, float b);
 void stdFile_Close(void *file);
 void fn_801A0520();
-void fn_800AE398(void *actor, int a, int b);
+void gameThing_Remove(void *actor, int a, int b);
 void fn_800FD4AC(int id);
 void fn_8019E364(Model *m);
 void fn_801A646C(void *p, int flag);
@@ -207,8 +207,8 @@ void fn_8021B1A0(void *p, int a, float x, float y, void *q);
 extern char lbl_80594E00[];
 unsigned int fn_801A8CE0(void *file);
 struct Act;
-Act *fn_800B1568(void *e);
-int fn_800B0D64(void *a);
+Act *gameThing_AsModel(void *e);
+int gameThing_IsRegion(void *a);
 int fn_800A4D38(void *a);
 void *fn_801A2894(int v);
 void *fn_801A0FA4(void *file, int flags);
@@ -587,7 +587,7 @@ extern "C" void fn_800A6B28(register Scene *self)
 
     for (i = 0; i < self->f0; i++) {
         if (self->f194[i]) {
-            fn_800AE398(self->f194[i], 1, 0);
+            gameThing_Remove(self->f194[i], 1, 0);
             self->f194[i]->v1();
             self->f194[i] = 0;
         }
@@ -664,9 +664,9 @@ extern "C" int fn_800A6F80(void *e, void *file)
     if (!kind) {
         return 1;
     }
-    Act *a = fn_800B1568(e);
+    Act *a = gameThing_AsModel(e);
     int flags = 0;
-    if (fn_800B0D64(a) && !fn_800A4D38(a)) {
+    if (gameThing_IsRegion(a) && !fn_800A4D38(a)) {
         flags = 0x30;
     }
     void *s = 0;
@@ -724,14 +724,14 @@ extern "C" {
 extern PropInfo lbl_8048E748[];
 extern int lbl_8066B598;
 int fn_800AFEC0();
-EntV *fn_800AC1AC(Prop *props, int n, Level *lv, int a);
+EntV *gameThing_CreateFromProps(Prop *props, int n, Level *lv, int a);
 void fn_800A89C8(Scene *self, EntV *obj);
 void fn_800AF360(EntV *obj, Level *lv, int a);
-void fn_800ACDE0(EntV *obj);
-int fn_800B0C58(EntV *obj);
-void *fn_800B14A0(EntV *obj);
+void gameThing_AssignHandle(EntV *obj);
+int gameThing_IsActor(EntV *obj);
+void *gameThing_AsActor(EntV *obj);
 int fn_80085D3C(void *p);
-int fn_800B13D8(EntV *obj);
+int gameThing_GetHandle(EntV *obj);
 int fn_800A85F8(EntV *obj, void *file);
 void fn_8007CABC(EntV *obj, int n, void *file);
 int fn_800A87A4(EntV *obj, void *file);
@@ -792,15 +792,15 @@ extern "C" int fn_800A7208(register Scene *self, void *file)
                 break;
             }
         }
-        obj = fn_800AC1AC(props, n, self->f198, 0);
+        obj = gameThing_CreateFromProps(props, n, self->f198, 0);
         if (!obj) {
             continue;
         }
         fn_800A89C8(self, obj);
         fn_800AF360(obj, self->f198, 1);
-        fn_800ACDE0(obj);
-        if (fn_800B0C58(obj) && fn_80085D3C(fn_800B14A0(obj))) {
-            lbl_8066B598 = fn_800B13D8(obj);
+        gameThing_AssignHandle(obj);
+        if (gameThing_IsActor(obj) && fn_80085D3C(gameThing_AsActor(obj))) {
+            lbl_8066B598 = gameThing_GetHandle(obj);
         }
         if (!fn_800A85F8(obj, file)) {
             goto fail;
@@ -997,14 +997,14 @@ struct ShapeH {
 };
 
 extern "C" {
-int fn_800B0F0C(EntV *e);
+int gameThing_HasModel(EntV *e);
 ShapeH *fn_8009AD80H(void *a) __asm__("fn_8009AD80");
 void fn_80222B8C(void *a, int id, void *file);
 int fn_8022302C(ShapeH *s, int id, void *file);
 int fn_8044551C(ShapeH *s);
 ShapeH *fn_8009B134(EntV *e);
-int fn_800B0CC0(EntV *e);
-void *fn_800B1478(EntV *e);
+int gameThing_IsProp(EntV *e);
+void *gameThing_AsProp(EntV *e);
 ShapeH *fn_800A45C8(void *p);
 }
 
@@ -1017,13 +1017,13 @@ extern "C" int fn_800A837C(register EntV *e, register void *file)
     }
     id = SWAP16(id);
     if (id) {
-        if (!fn_800B0F0C(e) || !fn_8009AD80H(fn_800B1568(e))) {
+        if (!gameThing_HasModel(e) || !fn_8009AD80H(gameThing_AsModel(e))) {
             fn_80222B8C(0, id, file);
-        } else if (!fn_8022302C(fn_8009AD80H(fn_800B1568(e)), id, file)) {
-            fn_8009AD80H(fn_800B1568(e))->f4 &= ~1;
-            fn_80220C9C(fn_8009AD80H(fn_800B1568(e))->f0);
+        } else if (!fn_8022302C(fn_8009AD80H(gameThing_AsModel(e)), id, file)) {
+            fn_8009AD80H(gameThing_AsModel(e))->f4 &= ~1;
+            fn_80220C9C(fn_8009AD80H(gameThing_AsModel(e))->f0);
         }
-    } else if (fn_800B0F0C(e)) {
+    } else if (gameThing_HasModel(e)) {
         EntV *a = e;
 
         if (fn_8009AD80H(a)) {
@@ -1035,8 +1035,8 @@ extern "C" int fn_800A837C(register EntV *e, register void *file)
         if (fn_8009B134(a)) {
             fn_80220C9C(fn_8009B134(a)->f0);
         }
-        if (fn_800B0CC0(a) && fn_800A45C8(fn_800B1478(a))) {
-            fn_80220C9C(fn_800A45C8(fn_800B1478(a))->f0);
+        if (gameThing_IsProp(a) && fn_800A45C8(gameThing_AsProp(a))) {
+            fn_80220C9C(fn_800A45C8(gameThing_AsProp(a))->f0);
         }
     }
     return 1;

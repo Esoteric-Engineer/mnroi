@@ -594,15 +594,15 @@ int fn_8008543C(register Actor *self, void *a, void *pos, int flags, float f, vo
 }
 
 int fn_80095608(Actor *self);
-SEnt *fn_800ACFA8(int h);
-int fn_800B0DA0(SEnt *e);
+SEnt *gameThing_FromHandle(int h);
+int gameThing_IsProjectile(SEnt *e);
 void fn_800A10D4(SEnt *e);
 
 void fn_80085690(register Actor *self, int a, int h)
 {
     if (fn_80095608(self)) {
-        SEnt &t = *fn_800ACFA8(h);
-        if (&t && fn_800B0DA0(&t))
+        SEnt &t = *gameThing_FromHandle(h);
+        if (&t && gameThing_IsProjectile(&t))
             fn_800A10D4(&t);
     }
     if (!fn_8008582C(self)) {
@@ -610,7 +610,7 @@ void fn_80085690(register Actor *self, int a, int h)
     }
 }
 
-int fn_800B0CC0(void *e);
+int gameThing_IsProp(void *e);
 int fn_800A43A0(void *e);
 int fn_800A4408(void *e);
 int fn_800A4438(void *e);
@@ -621,7 +621,7 @@ int fn_8008572C(register Actor *self, void *e)
 {
     if (e == 0)
         return 0;
-    if (!fn_800B0CC0(e))
+    if (!gameThing_IsProp(e))
         return 0;
     if (fn_800A43A0(e))
         return 1;
@@ -1215,7 +1215,7 @@ int fn_80086E2C(register Actor *self)
     if (self->f388 == 0)
         return 0;
     if (self->f390) {
-        SEnt *e = fn_800ACFA8(self->f390);
+        SEnt *e = gameThing_FromHandle(self->f390);
         if (!e || fn_800B13A8(e) || fn_800B247C(e)) {
             self->f388 = 0;
             return 0;
@@ -1227,8 +1227,8 @@ int fn_80086E2C(register Actor *self)
 void *fn_80434ED0(SKind *k);
 int fn_8008A624(void *p, int key, unsigned short *out);
 void *fn_80436900x(void *p) __asm__("fn_80436900");
-int fn_800B0F0C(void *e);
-void *fn_800B1568(void *e);
+int gameThing_HasModel(void *e);
+void *gameThing_AsModel(void *e);
 int fn_8009ABC0(void *p);
 int fn_8006BC08(void *p);
 
@@ -1241,8 +1241,8 @@ int fn_80086EDC(register Actor *self)
     if (fn_80435340(self->f388)->v2() == 0x18 && fn_8008A624(fn_80434ED0(fn_80435340(self->f388)), self->f38C, &id))
         return id;
     e = fn_80436900x(fn_804367A8(self->f388));
-    if (e && fn_800B0F0C(e))
-        return fn_8009ABC0(fn_800B1568(e));
+    if (e && gameThing_HasModel(e))
+        return fn_8009ABC0(gameThing_AsModel(e));
     if (fn_8006BC08(fn_804367A8(self->f388)))
         return 3;
     return 0;

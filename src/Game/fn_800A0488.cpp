@@ -103,9 +103,9 @@ float fn_80433D20(void *record, int id, int slot);
 void fn_80086818(void *actor, float f);
 void fn_800D97D0(void *actor, void *a, void *b, float f);
 void *fn_8009ACC0(void *p);
-int fn_800B0C1C(void *c);
-void *fn_800B14C8(void *c);
-PEnt *fn_800B14C8P(void *c) __asm__("fn_800B14C8");
+int gameThing_IsPlayerChar(void *c);
+void *gameThing_AsPlayerChar(void *c);
+PEnt *fn_800B14C8P(void *c) __asm__("gameThing_AsPlayerChar");
 int fn_800CD21C(void *p);
 int fn_8009B04C(void *actor);
 int fn_800A0E94(void *p);
@@ -115,16 +115,16 @@ void fn_80086A2C(void *p, float f);
 void *fn_80085AF0(void *p);
 void fn_80130F88(void *a, void *b);
 void *memset(void *p, int c, unsigned int n);
-int fn_800B0C58(void *a);
-void *fn_800B14A0(void *a);
-void *fn_800B1478(void *a);
-void *fn_800B14F0(void *a);
-void *fn_800B1568(void *a);
+int gameThing_IsActor(void *a);
+void *gameThing_AsActor(void *a);
+void *gameThing_AsProp(void *a);
+void *gameThing_AsProjectile(void *a);
+void *gameThing_AsModel(void *a);
 int fn_80085EEC(void *p);
 int fn_80085EBC(void *p);
-int fn_800B13D8(void *a);
+int gameThing_GetHandle(void *a);
 int fn_80095608(void *p);
-int fn_800B0F0C(void *a);
+int gameThing_HasModel(void *a);
 void fn_80099F7C(void *p, int a, int b);
 int fn_800B0BEC(void *a);
 int fn_800B2234(void *a);
@@ -134,7 +134,7 @@ int fn_800A0DD4(void *self);
 int fn_800A0F84(void *self);
 int fn_800A10A4(void *self);
 void fn_8009F010(void *self, void *v);
-void fn_800AE398(void *self, int a, int b);
+void gameThing_Remove(void *self, int a, int b);
 void fn_8009FD04(void *self, void *a, Vector *c, void *d);
 void fn_8009E998(void *self, void *p, int two, int e, float f1, Vector *c, void *d, float f2);
 PBody *fn_800B24AC(void *a);
@@ -158,28 +158,28 @@ int fn_800A0B48(void *self, void *p, int type, void *x, Vector *c, void *d, floa
 extern "C" int fn_8009FF54(Obj *self, void *p, int type, int b, void *a, Vector *c, void *d, float f1, int two, float f2, int e, int f, int g, int h, int i, int *out)
 {
     int result = 1;
-    if (fn_800B0C58(a) && fn_80085EEC(fn_800B14A0(a)) && !fn_80085EBC(fn_800B14A0(a)))
+    if (gameThing_IsActor(a) && fn_80085EEC(gameThing_AsActor(a)) && !fn_80085EBC(gameThing_AsActor(a)))
         return 0;
-    if (fn_800B13D8(a) == b)
+    if (gameThing_GetHandle(a) == b)
         return 0;
-    if (p && fn_80095608(p) && fn_800B0F0C(a))
-        fn_80099F7C(fn_800B1568(a), 2, 1);
+    if (p && fn_80095608(p) && gameThing_HasModel(a))
+        fn_80099F7C(gameThing_AsModel(a), 2, 1);
     int wasOff = 0;
     int turnedOn = 0;
     register void *t; // function scope, so it keeps r30 and the && temp takes r29
     switch (fn_800B0BEC(a)) {
     case 0:
     case 7:
-        wasOff = fn_80085EEC(fn_800B14A0(a)) == 0;
-        result = fn_800A0488(self, p, type, fn_800B14A0(a), c, d, f1, two, e, f2, f, g, i, out);
-        turnedOn = wasOff && fn_80085EEC(fn_800B14A0(a));
+        wasOff = fn_80085EEC(gameThing_AsActor(a)) == 0;
+        result = fn_800A0488(self, p, type, gameThing_AsActor(a), c, d, f1, two, e, f2, f, g, i, out);
+        turnedOn = wasOff && fn_80085EEC(gameThing_AsActor(a));
         break;
     case 2:
     case 8:
-        result = fn_800A0B48(self, p, type, fn_800B1478(a), c, d, f1, two, e, f2, f, g, i);
+        result = fn_800A0B48(self, p, type, gameThing_AsProp(a), c, d, f1, two, e, f2, f, g, i);
         break;
     case 4:
-        fn_8009E998(fn_800B14F0(a), p, two, e, f1, c, d, f2);
+        fn_8009E998(gameThing_AsProjectile(a), p, two, e, f1, c, d, f2);
         break;
     default:
         return 0;
@@ -189,20 +189,20 @@ extern "C" int fn_8009FF54(Obj *self, void *p, int type, int b, void *a, Vector 
     if (self && result) {
         self->flags |= 0x800;
         fn_8010CDCC(self, 9, a, h, (int)(self->f298 * 30.0f), 0, 0);
-        if (fn_800A0E04(self) || (fn_800A0DD4(self) && fn_800B0C58(a)))
+        if (fn_800A0E04(self) || (fn_800A0DD4(self) && gameThing_IsActor(a)))
             fn_8009F010(self, 0);
         if (!fn_800A0F84(self))
-            fn_800AE398(self, 0, 0);
+            gameThing_Remove(self, 0, 0);
         fn_8009FD04(self, a, c, d);
-    } else if (fn_800B0C58(a)) {
+    } else if (gameThing_IsActor(a)) {
         lbl_8066F060 = 3;
-        t = fn_800B14A0(a);
+        t = gameThing_AsActor(a);
         fn_8010CDCC(t, 14, 0, h, (int)(self->f298 * 30.0f), 0, 0);
         if (out && *out && fn_800A10A4(self)) {
-            if (fn_800A0E04(self) || (fn_800A0DD4(self) && fn_800B0C58(a)))
+            if (fn_800A0E04(self) || (fn_800A0DD4(self) && gameThing_IsActor(a)))
                 fn_8009F010(self, 0);
             if (!fn_800A0F84(self))
-                fn_800AE398(self, 0, 0);
+                gameThing_Remove(self, 0, 0);
             *out = 0;
             return 1;
         }
@@ -258,8 +258,8 @@ extern "C" int fn_800A0488(void *a0, void *a1, int a2, void *a3, Vector *a4, voi
         fn_800D97D0(a3, a0, a1, f6);
         s0 |= 0x10;
         void *p70 = 0;
-        if (a0 && fn_8009ACC0(a0) && fn_800B0C1C(fn_8009ACC0(a0))) {
-            p70 = fn_800B14C8(fn_8009ACC0(a0));
+        if (a0 && fn_8009ACC0(a0) && gameThing_IsPlayerChar(fn_8009ACC0(a0))) {
+            p70 = gameThing_AsPlayerChar(fn_8009ACC0(a0));
             if (fn_800CD21C(p50) && fn_8009B04C(a3) != 0x72 && fn_8009B04C(p70) == 0x3B
                 && !((Target *)a3)->s57(0.15f)) {
                 p50->play(0x7F, fn_800B1724(*(Ent *)p70), 1, 1.0f, 0, 0, 0, 0);

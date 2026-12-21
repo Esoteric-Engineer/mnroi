@@ -58,7 +58,7 @@ extern int lbl_8066B78C;
 
 extern "C" {
 unsigned int Clock_GetGameMs(void *p);
-int fn_800ACFA8(int handle);
+int gameThing_FromHandle(int handle);
 void fn_80046B4C(int actor, Node *node, Rec *rec, int kind);
 void *fn_800B1724(int actor);
 void Vector_Sub(Vector *out, Vector *a, void *b);
@@ -71,16 +71,16 @@ float Vector_Dot(Vector *v, void *b);
 void fn_80435530(Vector *v, float f);
 void fn_80065CB0(int actor, Vector *v);
 void fn_8005A828(int actor, Vector *v);
-int fn_800B0C58(int actor);
-int fn_800B14A0(int actor);
+int gameThing_IsActor(int actor);
+int gameThing_AsActor(int actor);
 Tmpl *fn_8009AF80(int x);
 int fn_80085954(int actor);
 int fn_800C4D70(int ctl, int a, float f, int b);
 int fn_80041CB8(int handle);
 EObj *fn_80085954_obj(int actor) __asm__("fn_80085954");
 int fn_80085EEC(int actor);
-int fn_800B0CC0(int actor);
-void fn_800AFFD4(int actor, int on);
+int gameThing_IsProp(int actor);
+void gameThing_Disable(int actor, int on);
 void fn_80044988(void);
 int fn_8009404C(void *g);
 int fn_80432844(void *g);
@@ -90,7 +90,7 @@ void fn_80092550(void *g, int x);
 int fn_8003F6C8(Rec *p)
 {
     unsigned int now = Clock_GetGameMs(lbl_80593BE8);
-    int actor = fn_800ACFA8(p->handle);
+    int actor = gameThing_FromHandle(p->handle);
     if (!actor) {
         if (p->flags & 0x40) {
             p->flags &= ~0x40;
@@ -138,8 +138,8 @@ int fn_8003F6C8(Rec *p)
     }
     p->last = now;
     int hit = 0;
-    if (done && fn_800B0C58(actor)) {
-        int x = fn_800B14A0(actor);
+    if (done && gameThing_IsActor(actor)) {
+        int x = gameThing_AsActor(actor);
         Tmpl *y = fn_8009AF80(x);
         if (y) {
             int type = y->type;
@@ -152,7 +152,7 @@ int fn_8003F6C8(Rec *p)
     }
     if (now >= p->until || hit) {
         if (done) {
-            if (fn_800B0C58(actor) && !fn_80041CB8(p->handle)) {
+            if (gameThing_IsActor(actor) && !fn_80041CB8(p->handle)) {
                 int a = actor;
                 EObj *b = fn_80085954_obj(a);
                 if (b) {
@@ -163,15 +163,15 @@ int fn_8003F6C8(Rec *p)
                 }
             }
             if (p->flags & 0x40) {
-                if (fn_800B0C58(actor))
+                if (gameThing_IsActor(actor))
                     lbl_8066B78C--;
                 else
                     lbl_8066B788--;
                 p->flags &= ~0x40;
             }
             p->flags &= ~1;
-            if ((p->flags & 0x200) && fn_800B0CC0(actor))
-                fn_800AFFD4(actor, 1);
+            if ((p->flags & 0x200) && gameThing_IsProp(actor))
+                gameThing_Disable(actor, 1);
             if (lbl_8066B78C == 0) {
                 fn_80044988();
                 if (!fn_8009404C(lbl_80552110) && (fn_80432844(lbl_80552110) || fn_80432870(lbl_80552110)))

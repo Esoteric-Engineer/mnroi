@@ -4,7 +4,7 @@
 extern "C" void fn_800AC7F8(void *self);
 extern "C" void fn_8008F53C(void *p);
 extern "C" void fn_801A646C(void *p, int flag);
-extern "C" void fn_800AE1E8(void *self);
+extern "C" void gameThing_Release(void *self);
 extern "C" void *fn_800FD5FC(void *name, int flag);
 extern "C" void __6Vector(void *self);
 extern char lbl_804F4DA0[];
@@ -106,7 +106,7 @@ extern "C" void fn_80097614(register Actor *self)
         fn_801A646C((void *)self->f20C, 1);
         self->f20C = 0;
     }
-    fn_800AE1E8(self);
+    gameThing_Release(self);
 }
 
 struct Prop {

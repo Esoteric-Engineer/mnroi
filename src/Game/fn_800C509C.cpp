@@ -51,8 +51,8 @@ int fn_800CF584(void *self, Vector *v);
 void fn_800CF7E8(void *self, Vector *v, int mode);
 int fn_800CDA20(void *self);
 Ent *fn_800CD9B0(void *self);
-int fn_800B0CC0(void *c);
-void *fn_800B1478(void *c);
+int gameThing_IsProp(void *c);
+void *gameThing_AsProp(void *c);
 int fn_800A4130(void *p);
 int fn_800DDCB4(void *self, int a, int b);
 void fn_800F8B90(void *self);
@@ -98,8 +98,8 @@ extern "C" void fn_800C509C(register Obj *self)
             return;
         }
     }
-    if (fn_800CDA20(self) && fn_800CD9B0(self) && fn_800B0CC0(fn_800CD9B0(self))) {
-        if (fn_800CC0BC(self, 2) && fn_800A4130(fn_800B1478(fn_800CD9B0(self)))) {
+    if (fn_800CDA20(self) && fn_800CD9B0(self) && gameThing_IsProp(fn_800CD9B0(self))) {
+        if (fn_800CC0BC(self, 2) && fn_800A4130(gameThing_AsProp(fn_800CD9B0(self)))) {
             fn_800DDCB4(self, 0xF0, 0);
             return;
         }

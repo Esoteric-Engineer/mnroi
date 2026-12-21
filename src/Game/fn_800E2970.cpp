@@ -52,7 +52,7 @@ int fn_800CC60C(void *self);
 void Vector_Copy(Vector *dst, Vector *src);
 void *fn_80085980(void *actor);
 Ent *fn_80134870(void *a);
-int fn_800B0C58(void *actor);
+int gameThing_IsActor(void *actor);
 Vector *fn_800B1724(Ent &actor);
 Vector *fn_800B1750(Ent &actor);
 float fn_8015F538(void *a, Vector *pos, Vector *dir);
@@ -63,7 +63,7 @@ void fn_800B16D8(Ent *e, Vector *out);
 void Vector_Sub(Vector *out, Vector *a, Vector *b);
 float Vector_NormalizeLen(Vector *v);
 void fn_8005A828(Ent &actor, Vector *p);
-void *fn_800B14A0(void *c);
+void *gameThing_AsActor(void *c);
 Ent *fn_80085928(void *p);
 void fn_800B9CE8(void *a, int b, int c, void *d);
 void *fn_8009AE00(Ent &actor);
@@ -153,7 +153,7 @@ extern "C" int fn_800E2970(register Obj *self, int a)
         Vector_Copy(&v30, &v20);
     } else if (fn_800CC60C(self)) {
         target = fn_80134870(fn_80085980(Entity_GetActor(self)));
-        if (target && fn_800B0C58(target))
+        if (target && gameThing_IsActor(target))
             dist = fn_8015F538(fn_80085980(Entity_GetActor(self)), fn_800B1724(*target), &v30);
         else
             Vector_Copy(&v30, fn_800B1750(*Entity_GetActor(self)));
@@ -166,7 +166,7 @@ extern "C" int fn_800E2970(register Obj *self, int a)
     else
         target = fn_800E906C(self, air, f18);
     if (!target && fn_800CC60C(self) && fn_80134870(fn_80085980(Entity_GetActor(self)))
-        && fn_800B0C58(fn_80134870(fn_80085980(Entity_GetActor(self)))))
+        && gameThing_IsActor(fn_80134870(fn_80085980(Entity_GetActor(self)))))
         target = fn_80134870(fn_80085980(Entity_GetActor(self)));
     if (target) {
         Vector v50;
@@ -176,8 +176,8 @@ extern "C" int fn_800E2970(register Obj *self, int a)
         v60.z = 0.0f;
         dist = Vector_NormalizeLen(&v60);
         fn_8005A828(*Entity_GetActor(self), &v50);
-        if (fn_800B0C58(target) && fn_80085928(fn_800B14A0(target)))
-            fn_800B9CE8(fn_80085928(fn_800B14A0(target)), 4, 0, Entity_GetActor(self));
+        if (gameThing_IsActor(target) && fn_80085928(gameThing_AsActor(target)))
+            fn_800B9CE8(fn_80085928(gameThing_AsActor(target)), 4, 0, Entity_GetActor(self));
         float reach = fn_8008FD58(fn_8009AE00(*Entity_GetActor(self)), motion);
         if ((reach - dist < 0.0f ? -(reach - dist) : reach - dist) < 0.5f) {
             Vector v78;

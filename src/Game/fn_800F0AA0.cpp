@@ -87,7 +87,7 @@ void Vector_Copy(void *dst, void *src);
 int fn_800ACD20(Ent &actor, int id);
 void *fn_800FD5FC(int name, int flag);
 TObj *fn_800C9FD0(void *self);
-int fn_800B0CC0(void *e);
+int gameThing_IsProp(void *e);
 Mgr *fn_800531AC();
 int fn_80426AB0(State *g);
 int fn_8008582C(void *actor);
@@ -97,16 +97,16 @@ void fn_80393D0C(Ent &actor, int id, int a, int b);
 int fn_800CC60C(void *self);
 void *fn_80085980(void *actor);
 TObj *fn_80134870(void *a);
-int fn_800B0C58(void *actor);
+int gameThing_IsActor(void *actor);
 int fn_800CD288(void *self);
 int fn_80084A60(void *actor, float f);
 void *fn_8009AD80(Ent &actor);
 int fn_800B1668(Ent &c);
 int fn_801A5104(void *f, int kind, unsigned short a, void *vec, int e);
 int fn_800B1318(Ent &actor);
-float fn_800B2620(Ent &actor);
+float gameThing_GetHeight(Ent &actor);
 void Vector_AddScaled(void *out, void *a, void *b, float s);
-void *fn_800B14A0(void *e);
+void *gameThing_AsActor(void *e);
 void *fn_80085928(void *e);
 int fn_800CCC28(void *e);
 int fn_800CC6DC(void *e);
@@ -117,7 +117,7 @@ void Vector_Negate(void *dst, void *src);
 void fn_8042D7B0(void *p);
 int fn_800862DC(void *actor);
 void Matrix_FromForward(void *m, void *v);
-int fn_800B13D8(Ent &actor);
+int gameThing_GetHandle(Ent &actor);
 void *fn_800503B8(void *tpl, void *m, void *actor, int a, int b, int c, int d, int e);
 void fn_800A1100(void *p, void *target, int a);
 void fn_800B9CE8(void *a, int b, void *c, void *d);
@@ -164,7 +164,7 @@ extern "C" int fn_800F0C70(register Obj *self, int retarget, int noTarget, int f
         f18 = fn_800FD5FC(fn_800ACD20(*Entity_GetActor(self), self->b409 + 0x5A), 0);
         break;
     }
-    if (retarget && fn_800C9FD0(self) && !fn_800B0CC0(fn_800C9FD0(self))) {
+    if (retarget && fn_800C9FD0(self) && !gameThing_IsProp(fn_800C9FD0(self))) {
         f50 = fn_800C9FD0(self);
     } else {
         Mgr *f58 = fn_800531AC();
@@ -176,7 +176,7 @@ extern "C" int fn_800F0C70(register Obj *self, int retarget, int noTarget, int f
     }
     fn_80393D0C(*Entity_GetActor(self), fn_800ACD20(*Entity_GetActor(self), self->b40A + 0x5E), self->b40C, self->b40B);
     if (fn_800CC60C(self) && fn_80134870(fn_80085980(Entity_GetActor(self)))
-        && fn_800B0C58(fn_80134870(fn_80085980(Entity_GetActor(self)))))
+        && gameThing_IsActor(fn_80134870(fn_80085980(Entity_GetActor(self)))))
         f50 = fn_80134870(fn_80085980(Entity_GetActor(self)));
     if (!f18)
         return 0;
@@ -188,15 +188,15 @@ extern "C" int fn_800F0C70(register Obj *self, int retarget, int noTarget, int f
         if (fn_800B1318(*Entity_GetActor(self)) == 1)
             Vector_Copy(&v20, fn_800B1724(*Entity_GetActor(self)));
         else
-            Vector_AddScaled(&v20, fn_800B1724(*Entity_GetActor(self)), &lbl_80593DE0, fn_800B2620(*Entity_GetActor(self)) * 0.9f);
+            Vector_AddScaled(&v20, fn_800B1724(*Entity_GetActor(self)), &lbl_80593DE0, gameThing_GetHeight(*Entity_GetActor(self)) * 0.9f);
     }
     if (at)
         Vector_Copy(&v20, at);
     if (f50) {
         Vector v60;
         f50->s5(&v60, 0);
-        if (fn_800B0C58(f50)
-            && (fn_800CCC28(fn_80085928(fn_800B14A0(f50))) || fn_800CC6DC(fn_80085928(fn_800B14A0(f50))) == 0xD))
+        if (gameThing_IsActor(f50)
+            && (fn_800CCC28(fn_80085928(gameThing_AsActor(f50))) || fn_800CC6DC(fn_80085928(gameThing_AsActor(f50))) == 0xD))
             v60.z += 0.2f;
         Vector_Sub(&v30, &v60, &v20);
         Vector_Normalize(&v30);
@@ -218,11 +218,11 @@ extern "C" int fn_800F0C70(register Obj *self, int retarget, int noTarget, int f
     else
         Matrix_FromForward(&m, &v30);
     Vector_Copy((char *)&m + 0x30, &v20);
-    void *f58 = fn_800503B8(f18, &m, Entity_GetActor(self), fn_800B13D8(*Entity_GetActor(self)), 0, 0, 0, 1);
+    void *f58 = fn_800503B8(f18, &m, Entity_GetActor(self), gameThing_GetHandle(*Entity_GetActor(self)), 0, 0, 0, 1);
     if (f58) {
         fn_800A1100(f58, f50, 0);
-        if (f50 && fn_800B0C58(f50) && fn_80085928(fn_800B14A0(f50)))
-            fn_800B9CE8(fn_80085928(fn_800B14A0(f50)), 6, f58, Entity_GetActor(self));
+        if (f50 && gameThing_IsActor(f50) && fn_80085928(gameThing_AsActor(f50)))
+            fn_800B9CE8(fn_80085928(gameThing_AsActor(f50)), 6, f58, Entity_GetActor(self));
         if (fn_800B24AC(f58))
             fn_8006683C(*Entity_GetActor(self), f58);
         f54 = fn_8009ABEC(f58);

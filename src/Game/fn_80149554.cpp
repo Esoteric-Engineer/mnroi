@@ -33,9 +33,9 @@ extern "C" {
 int fn_8046325C(AIMessage *m);
 int fn_80463230(AIMessage *m);
 Actor *AI_GetEntity(void *ai);
-int fn_800B13D8(Ent &e);
-Ent *fn_800ACFA8(int id);
-int fn_800B0C58(Ent *e);
+int gameThing_GetHandle(Ent &e);
+Ent *gameThing_FromHandle(int id);
+int gameThing_IsActor(Ent *e);
 int fn_80085EEC(Ent *e);
 float fn_8007EFE0(Ent *e, int arg);
 void fn_8007F184(Ent *e, Ent *other);
@@ -63,7 +63,7 @@ extern "C" void fn_80149570(void *ai)
     for (i = 0; i < lbl_8066F1AC; i++) {
         unsigned int slot = (lbl_8066F1B0 + i) % (sizeof lbl_80571CB0 / sizeof lbl_80571CB0[0]);
         AIMessage *m = lbl_80571CB0[slot];
-        if (m && fn_8046325C(m) == fn_800B13D8(*AI_GetEntity(ai))) {
+        if (m && fn_8046325C(m) == gameThing_GetHandle(*AI_GetEntity(ai))) {
             fn_80149660(m);
             lbl_80571CB0[slot] = 0;
         }
@@ -74,10 +74,10 @@ extern "C" void fn_80149570(void *ai)
 extern "C" void fn_80149660(AIMessage *msg)
 {
     int id = fn_8046325C(msg);
-    Ent &e = *fn_800ACFA8(id);
+    Ent &e = *gameThing_FromHandle(id);
     if (!&e)
         return;
-    if (!fn_800B0C58(&e))
+    if (!gameThing_IsActor(&e))
         return;
     if (fn_80085EEC(&e))
         return;
@@ -90,7 +90,7 @@ extern "C" void fn_80149660(AIMessage *msg)
     }
     case 1: {
         AIMessage1 *m = (AIMessage1 *)msg;
-        fn_8007F184(&e, fn_800ACFA8(m->other));
+        fn_8007F184(&e, gameThing_FromHandle(m->other));
         delete m;
         break;
     }

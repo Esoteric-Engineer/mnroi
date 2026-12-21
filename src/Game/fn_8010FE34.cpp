@@ -176,9 +176,9 @@ extern int lbl_8066F070;
 extern void *lbl_8066BE10;
 
 extern "C" {
-void *fn_800ACFA8(int handle);
-int fn_800B0C58(void *actor);
-int fn_800B14A0(void *actor);
+void *gameThing_FromHandle(int handle);
+int gameThing_IsActor(void *actor);
+int gameThing_AsActor(void *actor);
 int fn_8010E498(int v);
 int fn_80118C3C(int v);
 int fn_80118C64(int v);
@@ -202,8 +202,8 @@ extern "C" void fn_8010FE34()
     int track;
 
     alt = 0;
-    actor = fn_800ACFA8(lbl_8066F04C);
-    if (actor != 0 && fn_800B0C58(actor) != 0 && fn_8010E498(fn_800B14A0(actor)) == 1) {
+    actor = gameThing_FromHandle(lbl_8066F04C);
+    if (actor != 0 && gameThing_IsActor(actor) != 0 && fn_8010E498(gameThing_AsActor(actor)) == 1) {
         alt = 1;
     }
     track = 0;

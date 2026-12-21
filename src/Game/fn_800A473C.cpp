@@ -59,8 +59,8 @@ void Mem_Free(void *p);
 void fn_80097614(void *self);
 void *fn_800531AC();
 int fn_80430024(void *mgr);
-int fn_800B0C58(void *e);
-void *fn_800B14A0(void *e);
+int gameThing_IsActor(void *e);
+void *gameThing_AsActor(void *e);
 int fn_80085F1C(void *p);
 void fn_8007E2FC(void *self, void *other);
 void fn_8007E430(void *self, void *other);
@@ -70,8 +70,8 @@ int fn_800A4DC8(Kind3 *self);
 void fn_8039DC9C(char *tbl, void *e, void *self);
 void fn_8039DEA8(char *tbl, void *e, void *self);
 int fn_8010CDCC(void *self, int event, void *target, int a3, int a4, int a5, int a6);
-int fn_800B0C1C(void *e);
-void *fn_800B14C8(void *e);
+int gameThing_IsPlayerChar(void *e);
+void *gameThing_AsPlayerChar(void *e);
 int fn_80085AF0(void *p);
 void *fn_80085B1C(void *p);
 void fn_804450F8(void *p, void *self);
@@ -114,7 +114,7 @@ extern "C" void fn_800A47B4(register Kind3 *self)
 extern "C" void fn_800A481C(register Kind3 *self, Ent *e, int bits)
 {
     e->f11C = e->f11C | bits;
-    if (!(e->flags & 0x1000) && !fn_80430024(fn_800531AC()) && (!fn_800B0C58(e) || !fn_80085F1C(fn_800B14A0(e)))) {
+    if (!(e->flags & 0x1000) && !fn_80430024(fn_800531AC()) && (!gameThing_IsActor(e) || !fn_80085F1C(gameThing_AsActor(e)))) {
         fn_8007E2FC(self, e);
     }
     if (fn_800A4D08(self)) {
@@ -137,12 +137,12 @@ extern "C" void fn_800A493C(register Kind3 *self, Ent *e, int bits)
     if (fn_800A4D68(self)) {
         fn_8010CDCC(self, 2, 0, 0, 0, 0, 0);
     }
-    if (fn_800B0C1C(e)) {
-        if (self->f288 && fn_80085AF0(fn_800B14C8(e))) {
-            fn_804450F8(fn_80085B1C(fn_800B14C8(e)), self);
+    if (gameThing_IsPlayerChar(e)) {
+        if (self->f288 && fn_80085AF0(gameThing_AsPlayerChar(e))) {
+            fn_804450F8(fn_80085B1C(gameThing_AsPlayerChar(e)), self);
         }
-        if (fn_800A4DC8(self) && fn_80085928(fn_800B14C8(e)) && fn_800CD85C(fn_80085928(fn_800B14C8(e)))) {
-            fn_800CE1DC(fn_800CD834(fn_80085928(fn_800B14C8(e))), 0);
+        if (fn_800A4DC8(self) && fn_80085928(gameThing_AsPlayerChar(e)) && fn_800CD85C(fn_80085928(gameThing_AsPlayerChar(e)))) {
+            fn_800CE1DC(fn_800CD834(fn_80085928(gameThing_AsPlayerChar(e))), 0);
         }
     }
 }

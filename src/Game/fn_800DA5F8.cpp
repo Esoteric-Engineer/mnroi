@@ -50,9 +50,9 @@ Vector *fn_800B1724(Ent &actor);
 PEnt *fn_800C9FD0(void *self);
 int fn_80095608(void *actor);
 int fn_80085D3C(void *actor);
-int fn_800B0C58(void *c);
-void *fn_800B14A0(void *c);
-int fn_800B13D8(Ent &actor);
+int gameThing_IsActor(void *c);
+void *gameThing_AsActor(void *c);
+int gameThing_GetHandle(Ent &actor);
 void fn_8003EE24(int id, int other, int a, int b);
 }
 
@@ -78,13 +78,13 @@ extern "C" int fn_800DA5F8(register Obj *self, int unused)
     PEnt *f24 = fn_800C9FD0(self);
     if (fn_80095608(f20) || fn_80085D3C(f20)) {
         int f28 = 0;
-        if (f24 && fn_800B0C58(f24)) {
-            void *f2c = fn_800B14A0(f24);
+        if (f24 && gameThing_IsActor(f24)) {
+            void *f2c = gameThing_AsActor(f24);
             if (f2c && (fn_80085D3C(f2c) || fn_80095608(f2c)))
-                f28 = fn_800B13D8(*f24);
+                f28 = gameThing_GetHandle(*f24);
         }
         if ((!f24 || (f24 && f28)) && self->state != 0xB)
-            fn_8003EE24(fn_800B13D8(*Entity_GetActor(self)), f28, 0, 0);
+            fn_8003EE24(gameThing_GetHandle(*Entity_GetActor(self)), f28, 0, 0);
     }
     return 1;
 }

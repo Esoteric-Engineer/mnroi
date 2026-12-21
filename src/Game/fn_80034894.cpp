@@ -41,11 +41,11 @@ float Vector_Dot(Vector *a, Vector *b);
 void Vector_Copy(Vector *dst, Vector *src);
 unsigned int Clock_GetRealMs(char *g);
 unsigned int Clock_GetGameMs(char *g);
-Actor *fn_800ACFA8(int handle);
-int fn_800B1138(Actor *actor);
+Actor *gameThing_FromHandle(int handle);
+int gameThing_IsDisabled(Actor *actor);
 Vector *fn_800B1724(Actor &actor);
-int fn_800B0C58(Actor *actor);
-void *fn_800B14A0(Actor *actor);
+int gameThing_IsActor(Actor *actor);
+void *gameThing_AsActor(Actor *actor);
 void *fn_80132F00(void *p);
 int fn_80148024(void *p);
 int fn_80433D70(void *record, int id, int slot);
@@ -83,10 +83,10 @@ extern "C" unsigned int fn_80034894(register Obj *self, unsigned int a, unsigned
         if (*b & 0x8000)
             flags |= 0x8000;
     }
-    Actor *target = fn_800ACFA8(self->h1FC);
+    Actor *target = gameThing_FromHandle(self->h1FC);
     if (target == 0) {
-        target = fn_800ACFA8(lbl_8066B598);
-        if (target != 0 && !fn_800B1138(target))
+        target = gameThing_FromHandle(lbl_8066B598);
+        if (target != 0 && !gameThing_IsDisabled(target))
             self->h1FC = lbl_8066B598;
         else
             target = 0;
@@ -97,8 +97,8 @@ extern "C" unsigned int fn_80034894(register Obj *self, unsigned int a, unsigned
         self->h1FC = 0;
     if ((*b & 0x800000) && self->f110)
         flags |= 0x800000;
-    if (fn_800B0C58(self->p1F4)) {
-        void *t = fn_80132F00(fn_800B14A0(self->p1F4));
+    if (gameThing_IsActor(self->p1F4)) {
+        void *t = fn_80132F00(gameThing_AsActor(self->p1F4));
         if (t && fn_80148024(t)) {
             flags |= 0x1000000;
             self->u1C8 = Clock_GetGameMs(lbl_80593BE8) + fn_80433D70(lbl_8066C6C8, 0x50, 0);

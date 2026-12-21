@@ -82,7 +82,7 @@ extern "C" {
 
 extern ScriptInst *lbl_8054D554[]; // the live instances
 extern unsigned int lbl_8066D618;
-int fn_800B13D8(void *actor);
+int gameThing_GetHandle(void *actor);
 
 void fn_8007DC60()
 {
@@ -110,7 +110,7 @@ void fn_8007DE08(void *actor)
 
     for (i = 0; i < lbl_8066D618; i++) {
         if (lbl_8054D554[i])
-            lbl_8054D554[i]->s60(fn_800B13D8(actor));
+            lbl_8054D554[i]->s60(gameThing_GetHandle(actor));
     }
 }
 
@@ -156,7 +156,7 @@ struct InstEnt {
 void fn_8007E160(InstEnt *ent)
 {
     if (ent->script)
-        ent->script->s12(fn_800B13D8(ent));
+        ent->script->s12(gameThing_GetHandle(ent));
 }
 
 void fn_8007E1EC(InstEnt *ent)
@@ -164,10 +164,10 @@ void fn_8007E1EC(InstEnt *ent)
     InstNode *node;
 
     if (ent->script)
-        ent->script->s13(fn_800B13D8(ent), 0);
+        ent->script->s13(gameThing_GetHandle(ent), 0);
     node = ent->nodes;
     while (node) {
-        node->script->s13(fn_800B13D8(ent), node->value);
+        node->script->s13(gameThing_GetHandle(ent), node->value);
         node = node->enext;
     }
 }
@@ -177,10 +177,10 @@ void fn_8007E2FC(InstEnt *ent, void *other)
     InstNode *node;
 
     if (ent->script)
-        ent->script->s14(fn_800B13D8(ent), fn_800B13D8(other), 0);
+        ent->script->s14(gameThing_GetHandle(ent), gameThing_GetHandle(other), 0);
     node = ent->nodes;
     while (node) {
-        node->script->s14(fn_800B13D8(ent), fn_800B13D8(other), node->value);
+        node->script->s14(gameThing_GetHandle(ent), gameThing_GetHandle(other), node->value);
         node = node->enext;
     }
 }
@@ -190,10 +190,10 @@ void fn_8007E430(InstEnt *ent, void *other)
     InstNode *node;
 
     if (ent->script)
-        ent->script->s15(fn_800B13D8(ent), fn_800B13D8(other), 0);
+        ent->script->s15(gameThing_GetHandle(ent), gameThing_GetHandle(other), 0);
     node = ent->nodes;
     while (node) {
-        node->script->s15(fn_800B13D8(ent), fn_800B13D8(other), node->value);
+        node->script->s15(gameThing_GetHandle(ent), gameThing_GetHandle(other), node->value);
         node = node->enext;
     }
 }
@@ -203,27 +203,27 @@ void fn_8007E564(InstEnt *ent, void *other)
     InstNode *node;
 
     if (ent->script)
-        ent->script->s16(fn_800B13D8(ent), fn_800B13D8(other), 0);
+        ent->script->s16(gameThing_GetHandle(ent), gameThing_GetHandle(other), 0);
     node = ent->nodes;
     while (node) {
-        node->script->s16(fn_800B13D8(ent), fn_800B13D8(other), node->value);
+        node->script->s16(gameThing_GetHandle(ent), gameThing_GetHandle(other), node->value);
         node = node->enext;
     }
 }
 
 float fn_8007E698(InstEnt *ent, void *other, int a, int b, float f, int c)
 {
-    int h = other ? fn_800B13D8(other) : 0;
+    int h = other ? gameThing_GetHandle(other) : 0;
     float r = f;
     InstNode *node;
 
     if (ent->script)
-        r = ent->script->s21(fn_800B13D8(ent), h, a, b, f, c, 0);
+        r = ent->script->s21(gameThing_GetHandle(ent), h, a, b, f, c, 0);
     node = ent->nodes;
     while (node) {
         if (r < 0.0f)
             return 0.0f;
-        r = node->script->s21(fn_800B13D8(ent), h, a, b, f, c, node->value);
+        r = node->script->s21(gameThing_GetHandle(ent), h, a, b, f, c, node->value);
         node = node->enext;
     }
     return r;
@@ -231,17 +231,17 @@ float fn_8007E698(InstEnt *ent, void *other, int a, int b, float f, int c)
 
 int fn_8007E84C(InstEnt *ent, void *other, int a, int b, float f)
 {
-    int h = other ? fn_800B13D8(other) : 0;
+    int h = other ? gameThing_GetHandle(other) : 0;
     int ok = 1;
     InstNode *node;
 
     if (ent->script)
-        ok = ent->script->s20(fn_800B13D8(ent), h, a, b, f, 0);
+        ok = ent->script->s20(gameThing_GetHandle(ent), h, a, b, f, 0);
     if (ok == 0)
         return 0;
     node = ent->nodes;
     while (node) {
-        ok = node->script->s20(fn_800B13D8(ent), h, a, b, f, 0);
+        ok = node->script->s20(gameThing_GetHandle(ent), h, a, b, f, 0);
         if (ok == 0)
             return 0;
         node = node->enext;
@@ -249,25 +249,25 @@ int fn_8007E84C(InstEnt *ent, void *other, int a, int b, float f)
     return 1;
 }
 
-InstEnt *fn_800ACFA8(int handle);
+InstEnt *gameThing_FromHandle(int handle);
 extern int lbl_8066B894;
 
 void fn_8007E9F4(InstEnt *ent, void *other, int a, int b, float f)
 {
-    int h = other ? fn_800B13D8(other) : 0;
+    int h = other ? gameThing_GetHandle(other) : 0;
     InstNode *node;
     InstEnt *master;
 
     if (ent->script)
-        ent->script->s22(fn_800B13D8(ent), h, a, b, f, 0);
+        ent->script->s22(gameThing_GetHandle(ent), h, a, b, f, 0);
     node = ent->nodes;
     while (node) {
-        node->script->s22(fn_800B13D8(ent), h, a, b, f, node->value);
+        node->script->s22(gameThing_GetHandle(ent), h, a, b, f, node->value);
         node = node->enext;
     }
-    master = fn_800ACFA8(lbl_8066B894);
+    master = gameThing_FromHandle(lbl_8066B894);
     if (master && master->script)
-        master->script->s22(fn_800B13D8(ent), h, a, b, f, 0);
+        master->script->s22(gameThing_GetHandle(ent), h, a, b, f, 0);
 }
 
 void fn_8007EBE4(InstEnt *ent, void *other)
@@ -275,10 +275,10 @@ void fn_8007EBE4(InstEnt *ent, void *other)
     InstNode *node;
 
     if (ent->script)
-        ent->script->s30(fn_800B13D8(ent), fn_800B13D8(other), 0);
+        ent->script->s30(gameThing_GetHandle(ent), gameThing_GetHandle(other), 0);
     node = ent->nodes;
     while (node) {
-        node->script->s30(fn_800B13D8(ent), fn_800B13D8(other), node->value);
+        node->script->s30(gameThing_GetHandle(ent), gameThing_GetHandle(other), node->value);
         node = node->enext;
     }
 }
@@ -304,10 +304,10 @@ void fn_8007EE5C(InstEnt *ent, int a, int b)
     InstNode *node;
 
     if (ent->script)
-        ent->script->s27(fn_800B13D8(ent), o ? fn_800B13D8(o) : 0, a, b, 0);
+        ent->script->s27(gameThing_GetHandle(ent), o ? gameThing_GetHandle(o) : 0, a, b, 0);
     node = ent->nodes;
     while (node) {
-        node->script->s27(fn_800B13D8(ent), o ? fn_800B13D8(o) : 0, a, b, node->value);
+        node->script->s27(gameThing_GetHandle(ent), o ? gameThing_GetHandle(o) : 0, a, b, node->value);
         node = node->enext;
     }
 }
@@ -319,10 +319,10 @@ float fn_8007EFE0(InstEnt *ent, int word)
     InstNode *node;
 
     if (ent->script)
-        r = ent->script->s37(fn_800B13D8(ent), word, 0);
+        r = ent->script->s37(gameThing_GetHandle(ent), word, 0);
     node = ent->nodes;
     while (node) {
-        v = node->script->s37(fn_800B13D8(ent), word, node->value);
+        v = node->script->s37(gameThing_GetHandle(ent), word, node->value);
         if (v == 0.0f)
             r = 0.0f;
         else
@@ -336,14 +336,14 @@ void fn_8007F184(InstEnt *ent, void *other)
 {
     int h = 0;
     if (other)
-        h = fn_800B13D8(other);
+        h = gameThing_GetHandle(other);
     InstNode *node;
 
     if (ent->script)
-        ent->script->s38(fn_800B13D8(ent), h, 0);
+        ent->script->s38(gameThing_GetHandle(ent), h, 0);
     node = ent->nodes;
     while (node) {
-        node->script->s38(fn_800B13D8(ent), h, node->value);
+        node->script->s38(gameThing_GetHandle(ent), h, node->value);
         node = node->enext;
     }
 }
@@ -353,10 +353,10 @@ void fn_8007F2C4(InstEnt *ent, int x)
     InstNode *node;
 
     if (ent->script)
-        ent->script->s43(fn_800B13D8(ent), x, 0);
+        ent->script->s43(gameThing_GetHandle(ent), x, 0);
     node = ent->nodes;
     while (node) {
-        node->script->s43(fn_800B13D8(ent), x, node->value);
+        node->script->s43(gameThing_GetHandle(ent), x, node->value);
         node = node->enext;
     }
 }
@@ -367,12 +367,12 @@ int fn_8007F3E0(InstEnt *ent)
     InstNode *node;
 
     if (ent->script)
-        ok = ent->script->s47(fn_800B13D8(ent), 0);
+        ok = ent->script->s47(gameThing_GetHandle(ent), 0);
     if (ok == 0)
         return 0;
     node = ent->nodes;
     while (node) {
-        ok = node->script->s47(fn_800B13D8(ent), node->value);
+        ok = node->script->s47(gameThing_GetHandle(ent), node->value);
         if (ok == 0)
             return 0;
         node = node->enext;
@@ -386,12 +386,12 @@ int fn_8007F538(InstEnt *ent)
     InstNode *node;
 
     if (ent->script)
-        ok = ent->script->s48(fn_800B13D8(ent), 0);
+        ok = ent->script->s48(gameThing_GetHandle(ent), 0);
     if (ok == 0)
         return 0;
     node = ent->nodes;
     while (node) {
-        ok = node->script->s48(fn_800B13D8(ent), node->value);
+        ok = node->script->s48(gameThing_GetHandle(ent), node->value);
         if (ok == 0)
             return 0;
         node = node->enext;
@@ -404,10 +404,10 @@ void fn_8007F690(InstEnt *ent)
     InstNode *node;
 
     if (ent->script)
-        ent->script->s49(fn_800B13D8(ent), 0);
+        ent->script->s49(gameThing_GetHandle(ent), 0);
     node = ent->nodes;
     while (node) {
-        node->script->s49(fn_800B13D8(ent), node->value);
+        node->script->s49(gameThing_GetHandle(ent), node->value);
         node = node->enext;
     }
 }
@@ -417,17 +417,17 @@ void fn_8007F7A0(InstEnt *ent, int a, float f)
     InstNode *node;
 
     if (ent->script)
-        ent->script->s52(fn_800B13D8(ent), 0, a, f);
+        ent->script->s52(gameThing_GetHandle(ent), 0, a, f);
     node = ent->nodes;
     while (node) {
-        node->script->s52(fn_800B13D8(ent), node->value, a, f);
+        node->script->s52(gameThing_GetHandle(ent), node->value, a, f);
         node = node->enext;
     }
 }
 
 void fn_8007F8C8(ScriptInst *script, void *ent, float f, int a, int b)
 {
-    script->s53(fn_800B13D8(ent), f, a, b);
+    script->s53(gameThing_GetHandle(ent), f, a, b);
 }
 
 void fn_8007F958(ScriptInst *script, float f, int a, int b)
@@ -440,10 +440,10 @@ void fn_8007F9D4(InstEnt *ent, int x)
     InstNode *node;
 
     if (ent->script)
-        ent->script->s59(fn_800B13D8(ent), x);
+        ent->script->s59(gameThing_GetHandle(ent), x);
     node = ent->nodes;
     while (node) {
-        node->script->s59(fn_800B13D8(ent), x);
+        node->script->s59(gameThing_GetHandle(ent), x);
         node = node->enext;
     }
 }
@@ -453,10 +453,10 @@ void fn_8007FAE4(InstEnt *ent, int x)
     InstNode *node;
 
     if (ent->script)
-        ent->script->s61(fn_800B13D8(ent), x, 0);
+        ent->script->s61(gameThing_GetHandle(ent), x, 0);
     node = ent->nodes;
     while (node) {
-        node->script->s61(fn_800B13D8(ent), x, node->value);
+        node->script->s61(gameThing_GetHandle(ent), x, node->value);
         node = node->enext;
     }
 }
@@ -466,10 +466,10 @@ void fn_8007FC00(InstEnt *ent, int a, int b, int c)
     InstNode *node;
 
     if (ent->script)
-        ent->script->s29(fn_800B13D8(ent), a, b, c, 0);
+        ent->script->s29(gameThing_GetHandle(ent), a, b, c, 0);
     node = ent->nodes;
     while (node) {
-        node->script->s29(fn_800B13D8(ent), a, b, c, node->value);
+        node->script->s29(gameThing_GetHandle(ent), a, b, c, node->value);
         node = node->enext;
     }
 }
@@ -479,10 +479,10 @@ void fn_8007FD34(InstEnt *ent, void *other)
     InstNode *node;
 
     if (ent->script)
-        ent->script->s18(fn_800B13D8(ent), fn_800B13D8(other), 0);
+        ent->script->s18(gameThing_GetHandle(ent), gameThing_GetHandle(other), 0);
     node = ent->nodes;
     while (node) {
-        node->script->s18(fn_800B13D8(ent), fn_800B13D8(other), node->value);
+        node->script->s18(gameThing_GetHandle(ent), gameThing_GetHandle(other), node->value);
         node = node->enext;
     }
 }
@@ -532,10 +532,10 @@ void fn_800801F0(InstEnt *ent)
     InstNode *node;
 
     if (ent->script)
-        ent->script->s19(fn_800B13D8(ent), 0);
+        ent->script->s19(gameThing_GetHandle(ent), 0);
     node = ent->nodes;
     while (node) {
-        node->script->s19(fn_800B13D8(ent), node->value);
+        node->script->s19(gameThing_GetHandle(ent), node->value);
         node = node->enext;
     }
 }
@@ -550,7 +550,7 @@ struct HShape {
     HShapeInner *fb0; // +0xB0
 };
 
-HActor *fn_800ACFA8A(int handle) __asm__("fn_800ACFA8");
+HActor *fn_800ACFA8A(int handle) __asm__("gameThing_FromHandle");
 int fn_804425F8(int handle);
 int fn_8010CDCC(HActor *a, int id, void *e, int b, int c, int d, int f);
 int fn_80097CE8(HActor *a, int anim, int mode, float speed, int set, float blend, float f);

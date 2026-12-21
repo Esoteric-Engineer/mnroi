@@ -40,17 +40,17 @@ typedef struct {
 } Actor;
 
 int fn_80435878(void *p);
-int fn_800B0C58(void *actor);
+int gameThing_IsActor(void *actor);
 int fn_800466D8(void *actor, int *kind);
 int fn_80045E9C(void *actor);
 void fn_800481E8(void);
-int fn_800B13D8(void *actor);
+int gameThing_GetHandle(void *actor);
 unsigned int Clock_GetGameMs(void *p);
 float fn_80435650(void *p);
 void Clock_SetGameScale(void *p, float a, float b);
-void *fn_800ACFA8(int id);
+void *gameThing_FromHandle(int id);
 void fn_8003FE44(void *actor, int a, int b);
-int fn_800B0CC0(void *actor);
+int gameThing_IsProp(void *actor);
 
 extern char lbl_80552110[];
 extern char lbl_80593BE8[];
@@ -77,7 +77,7 @@ int fn_800444B0(Actor *self, int mode, unsigned int flags)
 
     if (fn_80435878(lbl_80552110))
         return 0;
-    if (!self || !fn_800B0C58(self))
+    if (!self || !gameThing_IsActor(self))
         return 0;
     if (mode)
         kind = 0;
@@ -91,11 +91,11 @@ int fn_800444B0(Actor *self, int mode, unsigned int flags)
         Clock *clock = &lbl_8053EF18[0];
         clock->flags = 1;
         if (mode) {
-            clock->first = fn_800B13D8(self);
+            clock->first = gameThing_GetHandle(self);
             clock->second = 0;
         } else {
             clock->first = self->target;
-            clock->second = fn_800B13D8(self);
+            clock->second = gameThing_GetHandle(self);
         }
         clock->start = Clock_GetGameMs(lbl_80593BE8);
         lbl_8066B798 = clock;
@@ -128,14 +128,14 @@ int fn_800444B0(Actor *self, int mode, unsigned int flags)
                 continue;
             }
             if ((rec->flags & 1) && (rec->mask & lbl_8066B798->mask)) {
-                void *other = fn_800ACFA8(rec->handle);
+                void *other = gameThing_FromHandle(rec->handle);
                 if (other) {
-                    if (fn_800B0C58(other)) {
-                        if (fn_800B13D8(other) == lbl_8066B798->first || fn_800B13D8(other) == lbl_8066B798->second) {
+                    if (gameThing_IsActor(other)) {
+                        if (gameThing_GetHandle(other) == lbl_8066B798->first || gameThing_GetHandle(other) == lbl_8066B798->second) {
                             fn_8003FE44(other, 0, 0);
                             rec->holder->flags |= 0x20;
                         }
-                    } else if (fn_800B0CC0(other)) {
+                    } else if (gameThing_IsProp(other)) {
                         fn_8003FE44(other, 0, 0);
                         rec->holder->flags |= 0x20;
                         lbl_8066B788++;

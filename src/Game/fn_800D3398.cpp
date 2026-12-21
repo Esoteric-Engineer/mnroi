@@ -51,7 +51,7 @@ float Clock_GetGameDelta(void *p);
 int fn_800861EC(void *actor);
 int fn_800CDA20(void *self);
 PEnt *fn_800CD9B0(void *self);
-int fn_800B0CC0(void *c);
+int gameThing_IsProp(void *c);
 int fn_800A4438(void *c);
 int fn_800A4408(void *c);
 Handle *fn_80393B28(Ent &actor, Handle *h);
@@ -59,7 +59,7 @@ void fn_80114D70(void *p, int v);
 int fn_800664C0(Ent &actor);
 float fn_800D9308(float a, float b, float c);
 void fn_80065CB0(Ent &actor, Vector *v);
-void *fn_800B1478(void *c);
+void *gameThing_AsProp(void *c);
 int fn_800A4130(void *c);
 int fn_800A43A0(void *c);
 int fn_80097CE8(Ent &actor, int a, int mode, float speed, void *set, float blend, float f);
@@ -105,7 +105,7 @@ extern "C" int fn_800D3398(register Obj *self)
     }
     if (fn_800CDA20(self)) {
         PEnt &f54 = *fn_800CD9B0(self);
-        if (fn_800B0CC0(&f54)) {
+        if (gameThing_IsProp(&f54)) {
             if (fn_800A4438(&f54)) {
                 f3C = f3C * 0.25f;
                 f38 = 2.0f * f38;
@@ -134,9 +134,9 @@ extern "C" int fn_800D3398(register Obj *self)
     if (!fn_800664C0(*Entity_GetActor(self)))
         fn_80065CB0(*Entity_GetActor(self), &v20);
     if (fn_800CD9B0(self)) {
-        if (fn_800A4130(fn_800B1478(fn_800CD9B0(self))))
+        if (fn_800A4130(gameThing_AsProp(fn_800CD9B0(self))))
             f34 = 0xF6;
-        else if (fn_800A43A0(fn_800B1478(fn_800CD9B0(self))))
+        else if (fn_800A43A0(gameThing_AsProp(fn_800CD9B0(self))))
             f34 = 0xDB;
         else
             f34 = 0xDE;

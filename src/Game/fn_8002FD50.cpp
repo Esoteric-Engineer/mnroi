@@ -50,21 +50,21 @@ extern const float lbl_80485CDC[3]; // per fn_80085A5C of the actor hit
 extern const float lbl_80485CE8[3]; // per fn_80085A5C of the attacker
 
 extern "C" {
-int fn_800B0C1C(void *e);
-Act *fn_800B14C8(void *e);
+int gameThing_IsPlayerChar(void *e);
+Act *gameThing_AsPlayerChar(void *e);
 Obj *fn_80085954(void *p);
 unsigned int fn_800CC514(void *c);
 int fn_800CCA08(void *c);
 int fn_8008627C(void *a);
-int fn_800B0C58(void *e);
-Act *fn_800B14A0(void *e);
+int gameThing_IsActor(void *e);
+Act *gameThing_AsActor(void *e);
 void *fn_800B1724(void *e);
 int fn_80031434(void *a, int b, unsigned int c, int d, int e, int f);
 int fn_80085F4C(void *a);
 int fn_8008582C(void *a);
 int fn_80085EEC(void *a);
-int fn_800B0DA0(void *e);
-Act *fn_800B14F0(void *e);
+int gameThing_IsProjectile(void *e);
+Act *gameThing_AsProjectile(void *e);
 Ent *fn_8009ACC0(Ent &a);
 int fn_800861EC(void *a);
 int fn_80085A5C(void *a);
@@ -92,14 +92,14 @@ extern "C" float fn_8002FD50(register Act *self, Ent *src, int kind, int type, f
     float f34 = self->f31C;
     float f38 = dmg;
     float f3C = 1.0f;
-    if (fn_800B0C1C(self)) {
-        Act *f40 = fn_800B14C8(self);
+    if (gameThing_IsPlayerChar(self)) {
+        Act *f40 = gameThing_AsPlayerChar(self);
         Obj *f44 = fn_80085954(f40);
         if (fn_800CC514(f44) & 0x20000000)
             return 0.0f;
         if (fn_800CCA08(f44)) {
-            if (fn_8008627C(f40) && kind == 1 && src && fn_800B0C58(src))
-                fn_80031434(fn_800B14A0(src), (int)fn_800B1724(f40), 1, 1, 0, 0);
+            if (fn_8008627C(f40) && kind == 1 && src && gameThing_IsActor(src))
+                fn_80031434(gameThing_AsActor(src), (int)fn_800B1724(f40), 1, 1, 0, 0);
             if (!(flags & 2))
                 return 0.0f;
         }
@@ -113,15 +113,15 @@ extern "C" float fn_8002FD50(register Act *self, Ent *src, int kind, int type, f
         self->s30(src, kind, type, f38, p20, p24, flags, f30, p2C);
         return 0.0f;
     }
-    if (!fn_800B0C1C(self) && src && fn_800B0DA0(src)) {
-        Ent *f44 = fn_8009ACC0(*fn_800B14F0(src));
-        if (f44 == self && !fn_800861EC(fn_800B14A0(f44)))
+    if (!gameThing_IsPlayerChar(self) && src && gameThing_IsProjectile(src)) {
+        Ent *f44 = fn_8009ACC0(*gameThing_AsProjectile(src));
+        if (f44 == self && !fn_800861EC(gameThing_AsActor(f44)))
             f38 *= 0.1f;
     }
-    if (fn_800B0C1C(self))
-        f38 *= lbl_80485CDC[fn_80085A5C(fn_800B14C8(self))];
-    if (src && fn_800B0C1C(src))
-        f38 *= lbl_80485CE8[fn_80085A5C(fn_800B14C8(src))];
+    if (gameThing_IsPlayerChar(self))
+        f38 *= lbl_80485CDC[fn_80085A5C(gameThing_AsPlayerChar(self))];
+    if (src && gameThing_IsPlayerChar(src))
+        f38 *= lbl_80485CE8[fn_80085A5C(gameThing_AsPlayerChar(src))];
     if (!(flags & 0x20)) {
         f3C = fn_80086C80(self, type);
         f38 *= f3C;
@@ -149,17 +149,17 @@ extern "C" float fn_8002FD50(register Act *self, Ent *src, int kind, int type, f
         self->f31C -= f38;
         fn_800D9A74(self, src, dmg, 0.0f, f48 - self->f31C, type, f3C, kind);
     }
-    if ((flags & 0x8000) && fn_800B0C58(src)) {
-        fn_800B14A0(src)->f31C += f38 * 0.3f;
-        if (fn_800B14A0(src)->f31C > fn_80086640(fn_800B14A0(src)))
-            fn_800B14A0(src)->f31C = fn_80086640(fn_800B14A0(src));
+    if ((flags & 0x8000) && gameThing_IsActor(src)) {
+        gameThing_AsActor(src)->f31C += f38 * 0.3f;
+        if (gameThing_AsActor(src)->f31C > fn_80086640(gameThing_AsActor(src)))
+            gameThing_AsActor(src)->f31C = fn_80086640(gameThing_AsActor(src));
     }
     if (self->f31C < 1.0f) {
         fn_80030930(self, src, kind, type, f38, p20, p24, flags, p2C, f30);
         return 0.0f;
     }
-    if (fn_800B0C1C(self) && fn_800B14C8(self)->f3DC)
-        fn_800B14C8(self)->f3DC->s14(src, kind, type, f38, p20, p24, flags, p2C);
+    if (gameThing_IsPlayerChar(self) && gameThing_AsPlayerChar(self)->f3DC)
+        gameThing_AsPlayerChar(self)->f3DC->s14(src, kind, type, f38, p20, p24, flags, p2C);
     self->s29(src, kind, type, f38, p20, p24, flags, f30, p2C, pC0, pC4);
     if (flags & 0x1F00) {
         if (!fn_800CD0EC(*fn_80085954(self))) {
@@ -179,7 +179,7 @@ extern "C" float fn_8002FD50(register Act *self, Ent *src, int kind, int type, f
             fn_80041588(self, src, kind);
         }
     }
-    if ((flags & 0x2000) && src && fn_800B0C58(src) && fn_80085AF0(fn_800B14A0(src)) && fn_8042E83C(fn_80085AF0(fn_800B14A0(src))))
-        fn_8003DBF0(fn_8042E83C(fn_80085AF0(fn_800B14A0(src))), fn_80433D70(lbl_8066C6C8, 0x2C, 0), fn_80433D20(lbl_8066C6C8, 0x2F, 0), 1);
+    if ((flags & 0x2000) && src && gameThing_IsActor(src) && fn_80085AF0(gameThing_AsActor(src)) && fn_8042E83C(fn_80085AF0(gameThing_AsActor(src))))
+        fn_8003DBF0(fn_8042E83C(fn_80085AF0(gameThing_AsActor(src))), fn_80433D70(lbl_8066C6C8, 0x2C, 0), fn_80433D20(lbl_8066C6C8, 0x2F, 0), 1);
     return f38;
 }

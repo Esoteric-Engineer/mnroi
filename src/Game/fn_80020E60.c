@@ -3,7 +3,7 @@
 // Built at -O0, and plain C: every return emits a single branch to the epilogue.
 // The source file's real name and bounds are unknown.
 
-// The actor info object fn_800B14A0 returns. Only two fields are used here, so the rest is padding; the name's length is a guess.
+// The actor info object gameThing_AsActor returns. Only two fields are used here, so the rest is padding; the name's length is a guess.
 typedef struct ActorInfo
 {
     char unk0[0xDC];
@@ -12,8 +12,8 @@ typedef struct ActorInfo
     int typeId;        // +0x3D4 cached type ID, 0 until the first lookup
 } ActorInfo;
 
-extern int fn_800B0C58(void *actor);
-extern ActorInfo *fn_800B14A0(void *actor);
+extern int gameThing_IsActor(void *actor);
+extern ActorInfo *gameThing_AsActor(void *actor);
 
 extern char *strcpy(char *dst, const char *src);
 extern char *strlwr(char *s);
@@ -83,11 +83,11 @@ int fn_80020E60(void *actor)
     ActorInfo *info;
     char name[0x20];
 
-    if (actor == 0 || fn_800B0C58(actor) == 0) {
+    if (actor == 0 || gameThing_IsActor(actor) == 0) {
         return -1;
     }
 
-    info = fn_800B14A0(actor);
+    info = gameThing_AsActor(actor);
     if (info->typeId != 0) {
         return info->typeId;
     }

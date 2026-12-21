@@ -386,37 +386,26 @@ Game/fn_800A4DF8.cpp:
 	.ctors      start:0x8048261C end:0x80482620
 	.rodata     start:0x8048B508 end:0x8048B678
 
-Game/fn_800AC37C.cpp:
-	.text       start:0x800AC37C end:0x800AC6A8
+Game/fn_800A90F4.cpp:
+	.text       start:0x800A90F4 end:0x800A9EE8
+	.rodata     start:0x8048B688 end:0x8048B69C
 
-Game/fn_800AC750.cpp:
-	.text       start:0x800AC750 end:0x800AC7F8
+Game/fn_800A9EE8.cpp:
+	.text       start:0x800A9EE8 end:0x800AA678
+	.rodata     start:0x8048B69C end:0x8048B6B0
 
-Game/fn_800ACB7C.cpp:
-	.text       start:0x800ACB7C end:0x800ACD20
+Game/fn_800AA678.cpp:
+	.text       start:0x800AA678 end:0x800AC114
+	.rodata     start:0x8048B6B0 end:0x8048B718
 
-Game/fn_800ACD20.cpp:
-	.text       start:0x800ACD20 end:0x800ACDE0
+Game/fn_800AC114.cpp:
+	.text       start:0x800AC114 end:0x800AC7F8
 
-Game/fn_800AE534.cpp:
-	.text       start:0x800AE534 end:0x800AEB90
-	.rodata     start:0x8048BA10 end:0x8048BA24
-
-Game/fn_800B13D8.cpp:
-	.text       start:0x800B13D8 end:0x800B1418
-
-Game/fn_800B14A0.cpp:
-	.text       start:0x800B14A0 end:0x800B14C8
-
-Game/fn_800B1724.cpp:
-	.text       start:0x800B1724 end:0x800B177C
-
-Game/fn_800B1884.cpp:
-	.text       start:0x800B1884 end:0x800B1950
-	.rodata     start:0x8048BA68 end:0x8048BA6C
-
-Game/fn_800B24AC.cpp:
-	.text       start:0x800B24AC end:0x800B24D8
+Game/fn_800AC7F8.cpp:
+	.text       start:0x800AC7F8 end:0x800B271C
+	.ctors      start:0x80482620 end:0x80482624
+	.dtors      start:0x80482880 end:0x80482884
+	.rodata     start:0x8048B9E8 end:0x8048BA7C
 
 Game/fn_800B43F0.cpp:
 	.text       start:0x800B43F0 end:0x800B46B0
@@ -4488,7 +4477,7 @@ Game/fn_804304FC.c:
 	.text       start:0x804304FC end:0x8043057C
 
 Game/fn_804306D8.c:
-	.text       start:0x804306D8 end:0x80430858
+	.text       start:0x804306D8 end:0x804308AC
 
 Game/fn_80430910.cpp:
 	.text       start:0x80430910 end:0x80430944

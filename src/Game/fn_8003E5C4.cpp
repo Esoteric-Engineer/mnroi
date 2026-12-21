@@ -64,16 +64,16 @@ extern unsigned int lbl_8066B7B4;
 
 extern "C" {
 void fn_800440B0(void);
-Actor *fn_800ACFA8(int id);
-int fn_800B0F0C(Actor *actor);
-void *fn_800B1568(Actor *actor);
+Actor *gameThing_FromHandle(int id);
+int gameThing_HasModel(Actor *actor);
+void *gameThing_AsModel(Actor *actor);
 void fn_80043EA4(void *entry, void *self, int flag);
 void fn_8003C5D8(void *cam, Vector *v);
 void fn_8003C69C(void *cam);
 void Vector_Copy(Vector *dst, Vector *src);
 Vector *fn_80430F74(void *cam);
 void Vector_AddScaled(Vector *out, Vector *a, void *b, float s);
-float fn_800B2620(Actor *actor);
+float gameThing_GetHeight(Actor *actor);
 void fn_80036F98(void *cam, Vector *a, Vector *b);
 void fn_80042984(void);
 int fn_800419AC(void);
@@ -96,9 +96,9 @@ void fn_8003E5C4(void)
     if (lbl_8066B7A0 == 2)
         fn_800440B0();
     if (lbl_8066B7A0 == 6 && lbl_8066B798 && lbl_8066B74C) {
-        Actor *actor = fn_800ACFA8(lbl_8066B798->first);
-        if (actor && fn_800B0F0C(actor))
-            fn_80043EA4(lbl_8066B74C, fn_800B1568(actor), 0);
+        Actor *actor = gameThing_FromHandle(lbl_8066B798->first);
+        if (actor && gameThing_HasModel(actor))
+            fn_80043EA4(lbl_8066B74C, gameThing_AsModel(actor), 0);
     }
     if (lbl_8066B744 && lbl_8066B798) {
         int index = 0;
@@ -121,11 +121,11 @@ void fn_8003E5C4(void)
                 switch (lbl_8053EE8C[index]) {
                 case 1:
                 case 4:
-                    focus = fn_800ACFA8(lbl_8066B798->first);
+                    focus = gameThing_FromHandle(lbl_8066B798->first);
                     break;
                 case 2:
                 case 5:
-                    focus = fn_800ACFA8(lbl_8066B798->second);
+                    focus = gameThing_FromHandle(lbl_8066B798->second);
                     break;
                 }
             }
@@ -136,17 +136,17 @@ void fn_8003E5C4(void)
                 fn_8003C69C(lbl_8066B750);
                 Vector_Copy(&at, focus->s7());
             } else {
-                focus = fn_800ACFA8(lbl_8066B798->first);
+                focus = gameThing_FromHandle(lbl_8066B798->first);
                 if (focus)
                     Vector_Copy(&at, focus->s7());
                 else
                     Vector_AddScaled(&at, fn_80430F74(lbl_8066B750), (char *)lbl_8066B750 + 0x370, 10.0f);
             }
             if (focus)
-                at.z += fn_800B2620(focus) * 0.5f;
+                at.z += gameThing_GetHeight(focus) * 0.5f;
             fn_80036F98(lbl_8066B750, fn_80430F74(lbl_8066B750), &at);
         }
-        if (!lbl_8066B754 || fn_800ACFA8(lbl_8066B764) != lbl_8066B754)
+        if (!lbl_8066B754 || gameThing_FromHandle(lbl_8066B764) != lbl_8066B754)
             fn_80042984();
     }
     if (fn_800419AC()) {

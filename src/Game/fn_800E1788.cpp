@@ -110,7 +110,7 @@ int fn_800E0458(void *self);
 void fn_8009AEC8(Ent &actor, int v);
 void fn_800BD2D0(void *self, int handle);
 void fn_800CD77C(void *self);
-int fn_800B0C58(void *actor);
+int gameThing_IsActor(void *actor);
 Obj *fn_80085954(void *p);
 int fn_800CC6DC(EObj &c);
 }
@@ -441,7 +441,7 @@ extern "C" int fn_800E1788(register Obj *self, int unused, int type, unsigned in
         break;
     case 0x59:
         f18 = (Handle *)fn_800C9FD0(self);
-        if (f18 && fn_800B0C58(f18) && fn_80085954(f18) && fn_800CC6DC(*fn_80085954(f18)) == 0xC) {
+        if (f18 && gameThing_IsActor(f18) && fn_80085954(f18) && fn_800CC6DC(*fn_80085954(f18)) == 0xC) {
             if (value) {
                 self->f10 |= 0x400;
                 fn_80085954(f18)->f10 |= 2;

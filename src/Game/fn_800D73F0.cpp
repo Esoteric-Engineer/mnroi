@@ -78,14 +78,14 @@ PEnt *Entity_GetActor(void *self);
 int fn_800ACD20(Ent &actor, int id);
 Handle *fn_80393D0C(Ent &actor, int id, int a, int b);
 Prop *fn_800CE0FC(void *self);
-int fn_800B0CC0(void *p);
+int gameThing_IsProp(void *p);
 Vector *fn_800B1724(Ent &actor);
 Vector *fn_800B1750(Ent &actor);
 void Vector_Copy(Vector *dst, Vector *src);
 void Vector_AddScaledTo(Vector *out, Vector *dir, float t);
 int fn_8010CDCC(Ent &self, int event, void *target, int a3, int a4, int a5, int a6);
 void fn_800D5514(void *self);
-void *fn_800B1478(void *p);
+void *gameThing_AsProp(void *p);
 int fn_800A4468(void *p);
 int fn_800A4160(void *p);
 void fn_8002FD50(void *a, void *b, int c, int d, float f, Vector *g, void *h, int i, int j, float k, int *l, int m, int n, int o);
@@ -93,7 +93,7 @@ float fn_800B1884(Ent &actor, int id);
 void fn_800A4678(void *p, int v);
 void fn_8009AD04(void *p, int v);
 void fn_8009AD58(void *p, int v);
-int fn_800B13D8(Ent &actor);
+int gameThing_GetHandle(Ent &actor);
 int fn_800B1668(void *p);
 void fn_80065F28(void *p, int v);
 PBody *fn_800B24AC(void *p);
@@ -130,7 +130,7 @@ extern "C" int fn_800D73F0(register Obj *self, int unused, int type, int value, 
         Handle *f28 = fn_80393D0C(*Entity_GetActor(self), fn_800ACD20(*Entity_GetActor(self), 0xA8), 0x15, 1);
         Prop &obj = *fn_800CE0FC(self);
         Vector v30;
-        if (&obj && fn_800B0CC0(&obj)) {
+        if (&obj && gameThing_IsProp(&obj)) {
             Vector_Copy(&v30, fn_800B1724(obj));
         } else {
             Vector_Copy(&v30, fn_800B1724(*Entity_GetActor(self)));
@@ -149,7 +149,7 @@ extern "C" int fn_800D73F0(register Obj *self, int unused, int type, int value, 
     case 5: {
         Prop &obj = *fn_800CE0FC(self);
         if (&obj && !(self->f18 & 0x8000000)) {
-            int f28 = &obj && fn_800B0CC0(&obj) ? fn_800A4468(fn_800B1478(&obj)) : 0;
+            int f28 = &obj && gameThing_IsProp(&obj) ? fn_800A4468(gameThing_AsProp(&obj)) : 0;
             Vector v30;
             Vector v40;
             float f50;
@@ -162,8 +162,8 @@ extern "C" int fn_800D73F0(register Obj *self, int unused, int type, int value, 
             f50 = fn_800B1884(*Entity_GetActor(self), f28 + 0x31);
             f58 = fn_800B1884(*Entity_GetActor(self), f28 + 0x71);
             fn_800A4678(&obj, 0);
-            fn_8009AD04(&obj, fn_800B13D8(*Entity_GetActor(self)));
-            fn_8009AD58(&obj, fn_800B13D8(*Entity_GetActor(self)));
+            fn_8009AD04(&obj, gameThing_GetHandle(*Entity_GetActor(self)));
+            fn_8009AD58(&obj, gameThing_GetHandle(*Entity_GetActor(self)));
             f54 = (Tgt *)Entity_GetActor(self);
             fn_80065F28(&obj, fn_800B1668(&obj));
             fn_80434BA4(&v30, fn_80318E84(fn_800B24AC(&obj)));

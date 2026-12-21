@@ -122,7 +122,7 @@ int fn_804367D8(void *p);
 Kind *fn_80317940(void *ent);
 int fn_8006BCDC(void *ent);
 void *fn_80436900(void *ent);
-int fn_800B0CC0(void *p);
+int gameThing_IsProp(void *p);
 void *fn_8032A228(void *actor);
 void fn_80437300(void *sink, void *id, Vector *a, Vector *b, float d);
 void fn_80327378(void *world, Body *body);
@@ -173,7 +173,7 @@ void Shape::addHit(Hit *hit)
     }
     if (flags & 2) {
         void *u = fn_80436900(ent);
-        if (!(u && fn_800B0CC0(u)))
+        if (!(u && gameThing_IsProp(u)))
             return;
     }
     if (ignore1) {

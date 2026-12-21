@@ -231,10 +231,10 @@ void fn_8007BF40(int h, int a, int value, int b);
 float Vector_Distance(void *a, void *b);
 int fn_80171F8C();
 Scene *fn_80430050(void *p);
-int fn_800B0C58(int node);
-int fn_800B14A0(int node);
+int gameThing_IsActor(int node);
+int gameThing_AsActor(int node);
 int fn_8008582C(int id);
-int fn_800B13D8(int node);
+int gameThing_GetHandle(int node);
 int fn_800B1AC4(int node);
 void fn_80081C68();
 void fn_80081C94();
@@ -1461,9 +1461,9 @@ void fn_801E99A0(register cRoekelFacility_Lasers *self, int value)
     int e;
 
     for (e = scene->head; e; e = fn_800B1AC4(e)) {
-        if (!fn_800B0C58(e) || !fn_8008582C(fn_800B14A0(e)))
+        if (!gameThing_IsActor(e) || !fn_8008582C(gameThing_AsActor(e)))
             continue;
-        fn_8007BF40(fn_800B13D8(e), 2, value, 0);
+        fn_8007BF40(gameThing_GetHandle(e), 2, value, 0);
     }
 }
 

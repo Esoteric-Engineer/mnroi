@@ -112,8 +112,8 @@ Handle *fn_80393D0C(Ent &actor, int id, int a, int b);
 int fn_800B18EC(Ent &actor, int id);
 float fn_800B1884(Ent &actor, int id);
 void *fn_800CD9B0(void *self);
-int fn_800B0CC0(void *c);
-void *fn_800B1478(void *c);
+int gameThing_IsProp(void *c);
+void *gameThing_AsProp(void *c);
 float fn_800A4620(void *p);
 int fn_800CC148(void *self, int id);
 int fn_80086B6C(void *actor);
@@ -349,38 +349,38 @@ extern "C" void fn_800DA884(register Obj *self, int motion)
         self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x18);
         self->f3FC = 0x7F;
         self->f418 = fn_800B1884(*Entity_GetActor(self), 0xBE);
-        if (fn_800CD9B0(self) && fn_800B0CC0(fn_800CD9B0(self)))
-            self->f3F8 = fn_800A4620(fn_800B1478(fn_800CD9B0(self)));
+        if (fn_800CD9B0(self) && gameThing_IsProp(fn_800CD9B0(self)))
+            self->f3F8 = fn_800A4620(gameThing_AsProp(fn_800CD9B0(self)));
         break;
     case 0xEC:
         self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x19);
         self->f3FC = 0x7F;
         self->f400 = 0xED;
         self->f418 = fn_800B1884(*Entity_GetActor(self), 0xBE);
-        if (fn_800CD9B0(self) && fn_800B0CC0(fn_800CD9B0(self)))
-            self->f3F8 = fn_800A4620(fn_800B1478(fn_800CD9B0(self)));
+        if (fn_800CD9B0(self) && gameThing_IsProp(fn_800CD9B0(self)))
+            self->f3F8 = fn_800A4620(gameThing_AsProp(fn_800CD9B0(self)));
         break;
     case 0xF7:
         self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x19);
         self->f3FC = 0x7F;
         self->f418 = fn_800B1884(*Entity_GetActor(self), 0xBE);
-        if (fn_800CD9B0(self) && fn_800B0CC0(fn_800CD9B0(self)))
-            self->f3F8 = fn_800A4620(fn_800B1478(fn_800CD9B0(self)));
+        if (fn_800CD9B0(self) && gameThing_IsProp(fn_800CD9B0(self)))
+            self->f3F8 = fn_800A4620(gameThing_AsProp(fn_800CD9B0(self)));
         break;
     case 0xED:
         self->f400 = 0xEC;
         self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x19);
         self->f3FC = 0x7F;
         self->f418 = fn_800B1884(*Entity_GetActor(self), 0xBE);
-        if (fn_800CD9B0(self) && fn_800B0CC0(fn_800CD9B0(self)))
-            self->f3F8 = fn_800A4620(fn_800B1478(fn_800CD9B0(self)));
+        if (fn_800CD9B0(self) && gameThing_IsProp(fn_800CD9B0(self)))
+            self->f3F8 = fn_800A4620(gameThing_AsProp(fn_800CD9B0(self)));
         break;
     case 0xF1:
         self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x18);
         self->f3FC = 0x7E;
         self->f418 = fn_800B1884(*Entity_GetActor(self), 0xBE);
-        if (fn_800CD9B0(self) && fn_800B0CC0(fn_800CD9B0(self)))
-            self->f3F8 = fn_800A4620(fn_800B1478(fn_800CD9B0(self)));
+        if (fn_800CD9B0(self) && gameThing_IsProp(fn_800CD9B0(self)))
+            self->f3F8 = fn_800A4620(gameThing_AsProp(fn_800CD9B0(self)));
         break;
     case 0xE3:
         self->f3F8 = 0.0f;

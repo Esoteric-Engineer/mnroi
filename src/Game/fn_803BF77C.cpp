@@ -77,9 +77,9 @@ int fn_803CCFD4(Constraint *self);
 float Vector_DistanceFast(Vector *a, Vector *b);
 int fn_803CE040(Constraint *self);
 float Clock_GetGameDelta(void *p);
-Actor *fn_800ACFA8(int id);
-int fn_800B0F0C(Actor *actor);
-void *fn_800B1568(Actor *actor);
+Actor *gameThing_FromHandle(int id);
+int gameThing_HasModel(Actor *actor);
+void *gameThing_AsModel(Actor *actor);
 void *fn_8009AD80(void *player);
 void *fn_800B1668(Actor *actor);
 int fn_801A5104(void *model, unsigned char kind, unsigned short id, Vector *out, void *world);
@@ -124,11 +124,11 @@ void fn_803BF77C(register Constraint *self)
 void fn_803BF874(register Constraint *self)
 {
     if (self->target) {
-        Actor *actor = fn_800ACFA8(self->target);
+        Actor *actor = gameThing_FromHandle(self->target);
         if (actor) {
             self->flags |= 0x2000000;
-            if (!fn_800B0F0C(actor) || !fn_8009AD80(fn_800B1568(actor)) || self->endmarker == 0xFF
-                || !fn_801A5104(fn_8009AD80(fn_800B1568(actor)), self->endmarker, self->endmarker_id, &self->end, fn_800B1668(actor)))
+            if (!gameThing_HasModel(actor) || !fn_8009AD80(gameThing_AsModel(actor)) || self->endmarker == 0xFF
+                || !fn_801A5104(fn_8009AD80(gameThing_AsModel(actor)), self->endmarker, self->endmarker_id, &self->end, fn_800B1668(actor)))
                 actor->s5(&self->end, 0);
         } else {
             self->target = 0;

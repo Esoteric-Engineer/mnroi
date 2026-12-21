@@ -176,10 +176,10 @@ typedef struct World
 } World;
 
 extern "C" {
-extern Actor *fn_800B1568(void *entity);
+extern Actor *gameThing_AsModel(void *entity);
 extern World *fn_800B1CC8(void *entity);
 extern Vector *fn_800B1724(void *actor);
-extern float fn_800B2620(Actor *actor);
+extern float gameThing_GetHeight(Actor *actor);
 extern float fn_800B2670(Actor *actor);
 extern void Vector_Copy(Vector *dst, Vector *src);
 extern float fn_8002851C(Vector *a, Vector *b, float r);
@@ -206,7 +206,7 @@ inline int sn_return_decl(int a) { return a; }
 
 extern "C" void fn_8002623C(void *entity)
 {
-    Actor *x = fn_800B1568(entity);
+    Actor *x = gameThing_AsModel(entity);
     World *w;
     Vector pos;
     Vector *best = 0;
@@ -251,7 +251,7 @@ extern "C" void fn_8002623C(void *entity)
         if (fn_8001C744(x) == 0) {
             lbl_80514EF0 = lbl_80514F90;
         } else {
-            pos.z += fn_800B2620(x) * 0.5f;
+            pos.z += gameThing_GetHeight(x) * 0.5f;
 
             Rec *recs[5];
             Vector offsets[5];

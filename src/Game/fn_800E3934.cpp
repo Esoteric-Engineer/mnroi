@@ -55,7 +55,7 @@ void fn_800BDF20(void *self);
 int fn_800C4D70(void *self, int a, float f, int b);
 int fn_80097CE8(Ent &actor, int a, int mode, float speed, void *set, float blend, float f);
 int fn_800419AC(void);
-int fn_800B13D8(Ent &actor);
+int gameThing_GetHandle(Ent &actor);
 int fn_80041F00(int v);
 void fn_80040CE0(void *actor, Vector *v, float f, int z);
 void *fn_800B1724(Ent &actor);
@@ -106,7 +106,7 @@ extern "C" void fn_800E3934(register Obj *self)
         case 0x45:
             fn_80097CE8(*Entity_GetActor(self), 0x47, 0, 30.0f, 0, 7.5f, -1.0f);
             if (fn_800419AC()) {
-                if (fn_80041F00(fn_800B13D8(*Entity_GetActor(self)))) {
+                if (fn_80041F00(gameThing_GetHandle(*Entity_GetActor(self)))) {
                     float f28;
                     if (isFlag)
                         f28 = fn_800B1884(*Entity_GetActor(self), 0xA1);

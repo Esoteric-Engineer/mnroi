@@ -183,7 +183,7 @@ PEnt *Entity_GetActor(void *self);
 Target *Entity_GetActorT(void *self) __asm__("Entity_GetActor");
 int fn_800CDA20(void *self);
 void *fn_800CD9B0(void *self);
-void *fn_800B1478(void *c);
+void *gameThing_AsProp(void *c);
 int fn_800A4130(void *p);
 int fn_8009AFC8(Ent &actor);
 int fn_8009B04C(Ent &actor);
@@ -193,7 +193,7 @@ int fn_800CCA88(void *self);
 int fn_800ACD20(Ent &actor, int id);
 Handle *fn_80393D0C(Ent &actor, int id, int a, int b);
 void fn_800CD55C(void *self, int v);
-int fn_800B13D8(Ent &actor);
+int gameThing_GetHandle(Ent &actor);
 void *fn_80114950(int a, int id);
 int fn_800CC60C(void *self);
 void *fn_80085980(void *actor);
@@ -241,7 +241,7 @@ extern "C" int fn_800BED04(register Obj *self, int a, int b)
 {
     int ret = 0;
     if (fn_800CDA20(self)) {
-        if (fn_800A4130(fn_800B1478(fn_800CD9B0(self))))
+        if (fn_800A4130(gameThing_AsProp(fn_800CD9B0(self))))
             a = 0;
     }
     if (a && fn_8009AFC8(*Entity_GetActor(self)) == 0x1D && !fn_8009B04C(*Entity_GetActor(self))) {
@@ -256,7 +256,7 @@ extern "C" int fn_800BED04(register Obj *self, int a, int b)
         if (self->h)
             self->h->s56();
         fn_800CD55C(self, 1);
-        fn_80114950(fn_800B13D8(*Entity_GetActor(self)), 0x37);
+        fn_80114950(gameThing_GetHandle(*Entity_GetActor(self)), 0x37);
         int start = b;
         if (fn_800CC60C(self) && !fn_80446E8C(fn_80085980(Entity_GetActor(self))))
             start = 1;
@@ -335,7 +335,7 @@ extern "C" void fn_800BF488(register Obj *self)
         fn_80066604(*Entity_GetActor(self));
         return;
     }
-    if (fn_8003FD60(fn_800B13D8(*Entity_GetActor(self)), 0) != 0) {
+    if (fn_8003FD60(gameThing_GetHandle(*Entity_GetActor(self)), 0) != 0) {
         fn_800C7F98(self, Clock_GetGameDeltaMs(lbl_80593BE8));
     } else if (lbl_8066A160[self->type].fn != 0) {
         (self->*(lbl_8066A160[self->type].fn))();

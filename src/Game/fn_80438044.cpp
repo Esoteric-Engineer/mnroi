@@ -9,9 +9,9 @@ struct Node
 
 extern "C" int fn_8043810C(Self *self, Node *node);
 extern "C" int fn_800B0BEC(Node *node);
-extern "C" int fn_800B1138(Node *node);
-extern "C" int fn_800B0C58(Node *node);
-extern "C" int fn_800B0CC0(Node *node);
+extern "C" int gameThing_IsDisabled(Node *node);
+extern "C" int gameThing_IsActor(Node *node);
+extern "C" int gameThing_IsProp(Node *node);
 extern "C" int fn_800B1258(Node *node);
 extern "C" int fn_800B13A8(Node *node);
 extern "C" int fn_8008582C(Node *node);
@@ -66,10 +66,10 @@ extern "C" int fn_8043810C(register Self *self, register Node *node)
         return 1;
     if ((int)node == self->cur)
         return 1;
-    if (fn_800B1138(node))
+    if (gameThing_IsDisabled(node))
         return 1;
     p = 0;
-    if (fn_800B0C58(node))
+    if (gameThing_IsActor(node))
     {
         p = node;
         if (self->flags & 0x800)
@@ -88,7 +88,7 @@ extern "C" int fn_8043810C(register Self *self, register Node *node)
                 return 1;
         }
     }
-    if (fn_80438580(self) && fn_800B0CC0(node) && !fn_800B1258(node))
+    if (fn_80438580(self) && gameThing_IsProp(node) && !fn_800B1258(node))
         return 1;
     if (self->flags & 0x400)
     {

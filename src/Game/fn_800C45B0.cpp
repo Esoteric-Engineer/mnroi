@@ -39,8 +39,8 @@ struct Obj : EBase {
 extern "C" {
 PEnt *Entity_GetActor(void *self);
 void *fn_800C9FD0(void *self);
-int fn_800B0C58(void *node);
-void *fn_800B14A0(void *node);
+int gameThing_IsActor(void *node);
+void *gameThing_AsActor(void *node);
 void *fn_80085928(void *p);
 void fn_800B9CE8(void *a, int b, int c, void *d);
 float fn_80086D54(void *actor);
@@ -58,7 +58,7 @@ int fn_80084A60(void *actor, float f);
 float fn_800B1884(Ent &actor, int id);
 int fn_800CC6AC(void *self);
 int fn_8009AFC8(Ent &actor);
-void *fn_800B1478(void *c);
+void *gameThing_AsProp(void *c);
 int fn_800A4130(void *p);
 int fn_800A4468(void *p);
 float Vector_Dot(Vector *a, Vector *b);
@@ -75,8 +75,8 @@ extern "C" int fn_800C45B0(register Obj *self, int a)
     int anim;
     int g = 200;
     void *node = fn_800C9FD0(self);
-    if (node && fn_800B0C58(node) && fn_80085928(fn_800B14A0(node))) {
-        fn_800B9CE8(fn_80085928(fn_800B14A0(node)), 10, 0, Entity_GetActor(self));
+    if (node && gameThing_IsActor(node) && fn_80085928(gameThing_AsActor(node))) {
+        fn_800B9CE8(fn_80085928(gameThing_AsActor(node)), 10, 0, Entity_GetActor(self));
     }
     self->f514 = fn_80086D54(Entity_GetActor(self));
     if (fn_800CC0BC(self, 0x14)) {
@@ -115,10 +115,10 @@ extern "C" int fn_800C45B0(register Obj *self, int a)
         case 3:
             g = 0x15E;
             if (fn_800CD9B0(self)) {
-                if (fn_800A4130(fn_800B1478(fn_800CD9B0(self)))) {
+                if (fn_800A4130(gameThing_AsProp(fn_800CD9B0(self)))) {
                     anim = 0xEF;
                     self->f514 = fn_800B1884(*Entity_GetActor(self), 0x6D);
-                } else if (fn_800A4468(fn_800B1478(fn_800CD9B0(self))) == 0) {
+                } else if (fn_800A4468(gameThing_AsProp(fn_800CD9B0(self))) == 0) {
                     anim = 0xCC;
                     self->f514 = fn_800B1884(*Entity_GetActor(self), 0x69);
                 } else {
@@ -134,10 +134,10 @@ extern "C" int fn_800C45B0(register Obj *self, int a)
         default:
             g = 300;
             if (fn_800CD9B0(self)) {
-                if (fn_800A4130(fn_800B1478(fn_800CD9B0(self)))) {
+                if (fn_800A4130(gameThing_AsProp(fn_800CD9B0(self)))) {
                     anim = 0xEF;
                     self->f514 = fn_800B1884(*Entity_GetActor(self), 0x6D);
-                } else if (fn_800A4468(fn_800B1478(fn_800CD9B0(self))) == 0) {
+                } else if (fn_800A4468(gameThing_AsProp(fn_800CD9B0(self))) == 0) {
                     anim = 0xCB;
                     self->f514 = fn_800B1884(*Entity_GetActor(self), 0x69);
                 } else {

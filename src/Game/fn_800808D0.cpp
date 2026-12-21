@@ -11,10 +11,10 @@ extern "C" {
 struct SActor;
 struct SEnt;
 
-SActor *fn_800ACFA8(int handle);
+SActor *gameThing_FromHandle(int handle);
 int fn_804425F8(int handle);
 SActor *fn_80081E6C(int handle);
-int fn_800B0C1C(SActor *a);
+int gameThing_IsPlayerChar(SActor *a);
 void *fn_800B24AC(SActor *a);
 void fn_8043C0C8(void *p);
 void fn_8043E4D4(void *p);
@@ -23,11 +23,11 @@ extern char lbl_80552110[];
 SEnt *fn_80432924(void *game);
 void *fn_804328E0(void *game);
 char fn_80442624(void *p);
-int fn_800B13D8(SEnt *e);
+int gameThing_GetHandle(SEnt *e);
 
 SActor *fn_800808D0(register int handle)
 {
-    SActor &a = *fn_800ACFA8(fn_804425F8(handle));
+    SActor &a = *gameThing_FromHandle(fn_804425F8(handle));
     return &a;
 }
 
@@ -47,7 +47,7 @@ void fn_80080928(register int handle, int on)
 SActor *fn_800809CC(register int handle)
 {
     SActor *a = fn_80081E6C(handle);
-    if (!a || !fn_800B0C1C(a))
+    if (!a || !gameThing_IsPlayerChar(a))
         return 0;
     return a;
 }
@@ -75,14 +75,14 @@ int fn_80080B34()
 {
     if (fn_80432924(lbl_80552110)) {
         register SEnt *e = fn_80432924(lbl_80552110);
-        return fn_800B13D8(e);
+        return gameThing_GetHandle(e);
     } else {
         return 0;
     }
 }
 
-int fn_800B0DA0(SActor *a);
-int fn_800B0CC0(SActor *a);
+int gameThing_IsProjectile(SActor *a);
+int gameThing_IsProp(SActor *a);
 int fn_8009AC94(SActor *a);
 int fn_800A3E54(SActor *a);
 void fn_800A3E80(SActor *a, int v);
@@ -92,7 +92,7 @@ int fn_800A4508(SActor *a);
 SActor *fn_80080BA8(register int handle)
 {
     SActor *a = fn_80081E6C(handle);
-    if (!a || !fn_800B0DA0(a))
+    if (!a || !gameThing_IsProjectile(a))
         return 0;
     return a;
 }
@@ -144,7 +144,7 @@ void Vector_Scale(SVector *out, SVector *v, float f);
 void fn_80065CB0(SObj *o, SVector *v);
 void fn_80065AF8(SObj *o, int a, int b);
 void fn_8009FDC4(SObj *o, int a);
-int fn_800B13D8A(void *e) __asm__("fn_800B13D8");
+int fn_800B13D8A(void *e) __asm__("gameThing_GetHandle");
 
 int fn_80080C88(void *name, SVector *from, SVector *to, float speed, int handle)
 {
@@ -167,7 +167,7 @@ int fn_80080C88(void *name, SVector *from, SVector *to, float speed, int handle)
     SMat4 m;
     Matrix_FromForward(&m, &dir);
     Vector_Copy((char *)&m + 0x30, from);
-    SActor *owner = fn_800ACFA8(handle);
+    SActor *owner = gameThing_FromHandle(handle);
     SObj *obj = fn_800503B8(tmpl, &m, owner, owner ? fn_800B13D8A(owner) : 0, 0, 0, 0, 1);
     if (obj == 0)
         return 0;
@@ -183,7 +183,7 @@ int fn_80080C88(void *name, SVector *from, SVector *to, float speed, int handle)
 SActor *fn_80080EFC(register int handle)
 {
     SActor *a = fn_80081E6C(handle);
-    if (!a || !fn_800B0CC0(a))
+    if (!a || !gameThing_IsProp(a))
         return 0;
     return a;
 }
@@ -223,7 +223,7 @@ __asm__(".section .rodata\n\t.long 0x6F727068\n\t.long 0x6F727068\n\t.long 0x6F7
 extern "C" {
 
 float fn_800A2F94(SActor *a, SActor *src, int kind, int type, float dmg, int b, int c, float f, int flags);
-int fn_800B0D64(SActor *a);
+int gameThing_IsRegion(SActor *a);
 void fn_8009B83C(SActor *a, int v);
 
 float fn_800810DC(register int handle, float dmg, int type, int kind, int src, int flags)
@@ -231,14 +231,14 @@ float fn_800810DC(register int handle, float dmg, int type, int kind, int src, i
     SActor *a = fn_80080EFC(handle);
     if (a == 0)
         return -1.0f;
-    SActor *s = fn_800ACFA8(src);
+    SActor *s = gameThing_FromHandle(src);
     return fn_800A2F94(a, s, kind, type, dmg, 0, 0, 0.0f, flags);
 }
 
 SActor *fn_80081190(register int handle)
 {
     SActor *a = fn_80081E6C(handle);
-    if (!a || !fn_800B0D64(a))
+    if (!a || !gameThing_IsRegion(a))
         return 0;
     return a;
 }
@@ -316,7 +316,7 @@ int fn_80058184(int a, int b);
 int fn_8002E5B0(void *level, char *name, int v);
 int fn_80020BF8(int a);
 int fn_80020B4C(char *s, int a);
-int fn_800B0C58(SActor *a);
+int gameThing_IsActor(SActor *a);
 void fn_8007072C(SActor *a);
 void fn_800AF800(SActor *a, SItemOwner *level, SPoint *p, int x);
 
@@ -365,8 +365,8 @@ int fn_80081654(char *s, int a)
 
 int fn_800816A0(int handle)
 {
-    SActor &a = *fn_800ACFA8(handle);
-    if (!&a || !fn_800B0C58(&a))
+    SActor &a = *gameThing_FromHandle(handle);
+    if (!&a || !gameThing_IsActor(&a))
         return 0;
     SPoint *found = 0;
     unsigned int i;
@@ -386,8 +386,8 @@ int fn_800816A0(int handle)
 
 int fn_800817DC(int handle)
 {
-    SActor &a = *fn_800ACFA8(handle);
-    if (!&a || !fn_800B0C58(&a))
+    SActor &a = *gameThing_FromHandle(handle);
+    if (!&a || !gameThing_IsActor(&a))
         return 0;
     SPoint *found = 0;
     unsigned int i;
@@ -407,8 +407,8 @@ int fn_800817DC(int handle)
 
 int fn_80081918(int handle)
 {
-    SActor &a = *fn_800ACFA8(handle);
-    if (!&a || !fn_800B0C58(&a))
+    SActor &a = *gameThing_FromHandle(handle);
+    if (!&a || !gameThing_IsActor(&a))
         return 0;
     SPoint *found = 0;
     unsigned int i;
@@ -443,8 +443,8 @@ struct SFlags300 {
     unsigned int flags; // +0x300
 };
 
-SFlags300 *fn_800B14A0(SActor *a);
-SFlags30 *fn_800ACFA8F(int handle) __asm__("fn_800ACFA8");
+SFlags300 *gameThing_AsActor(SActor *a);
+SFlags30 *fn_800ACFA8F(int handle) __asm__("gameThing_FromHandle");
 
 struct SGame {
     char pad[0x760];
@@ -453,8 +453,8 @@ struct SGame {
 
 int fn_80081A54(int handle)
 {
-    SActor &a = *fn_800ACFA8(handle);
-    if (!&a || !fn_800B0C58(&a))
+    SActor &a = *gameThing_FromHandle(handle);
+    if (!&a || !gameThing_IsActor(&a))
         return 0;
     fn_80086410(&a);
     return 1;
@@ -471,12 +471,12 @@ int fn_80081AD0(int handle)
 
 int fn_80081B40(int handle)
 {
-    SActor *a = fn_800ACFA8(handle);
+    SActor *a = gameThing_FromHandle(handle);
     if (a == 0)
         return 0;
     fn_800B1F80(a);
-    if (fn_800B0C58(a))
-        fn_800B14A0(a)->flags |= 0x40;
+    if (gameThing_IsActor(a))
+        gameThing_AsActor(a)->flags |= 0x40;
     return 1;
 }
 
@@ -488,8 +488,8 @@ extern "C" {
 
 int fn_80081BD4(int handle)
 {
-    SActor &a = *fn_800ACFA8(handle);
-    if (!&a || !fn_800B0C58(&a))
+    SActor &a = *gameThing_FromHandle(handle);
+    if (!&a || !gameThing_IsActor(&a))
         return 0;
     fn_80070228(&a, 0, 0.0f, 0, 0, 0);
     return 1;

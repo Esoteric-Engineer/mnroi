@@ -31,9 +31,9 @@ void fn_800DA254(void *self, int on, unsigned char a, unsigned char b, unsigned 
 void *fn_800C9FD0(void *self);
 int fn_80095608(void *actor);
 int fn_80085D3C(void *actor);
-int fn_800B0C58(void *node);
-void *fn_800B14A0(void *node);
-int fn_800B13D8(Ent &actor);
+int gameThing_IsActor(void *node);
+void *gameThing_AsActor(void *node);
+int gameThing_GetHandle(Ent &actor);
 void fn_8003EE24(int a, int b, int c, int d);
 }
 
@@ -58,10 +58,10 @@ extern "C" int fn_800E3720(register Obj *self, int unused)
     PEnt *a = Entity_GetActor(self);
     void *c = fn_800C9FD0(self);
     if (fn_80095608(a) || fn_80085D3C(a)) {
-        if (c && fn_800B0C58(c)) {
-            void *d = fn_800B14A0(c);
+        if (c && gameThing_IsActor(c)) {
+            void *d = gameThing_AsActor(c);
             if (d && (fn_80085D3C(d) || fn_80095608(d)))
-                fn_8003EE24(fn_800B13D8(*Entity_GetActor(self)), fn_800B13D8(*(Ent *)c), 0, 0);
+                fn_8003EE24(gameThing_GetHandle(*Entity_GetActor(self)), gameThing_GetHandle(*(Ent *)c), 0, 0);
         }
     }
     return 1;

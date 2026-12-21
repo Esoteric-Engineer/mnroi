@@ -86,14 +86,14 @@ int fn_800ACD20(Actor *a, int id);
 void *fn_80393D0C(Actor *a, int id, int x, int y);
 int Clock_GetGameMs(void *p);
 Actor *fn_800B1AC4(Actor *a);
-int fn_800B0CC0(Actor *a);
+int gameThing_IsProp(Actor *a);
 Actor *fn_800B24AC(Actor *a);
 int fn_800B1D48(Actor *a);
 void *fn_80318EB4(Actor *a);
 float fn_8043BA58(void *p);
 int fn_800B10D8(Actor *a);
-void fn_800AFFD4(Actor *a, int v);
-void fn_800AE398(Actor *a, int x, int y);
+void gameThing_Disable(Actor *a, int v);
+void gameThing_Remove(Actor *a, int x, int y);
 float fn_800A40AC(Actor *a);
 void fn_80132D50();
 void fn_8007FE68();
@@ -155,15 +155,15 @@ extern "C" void fn_80092550(register GameState *self, int unused)
     }
     for (p = frame->list; p != 0; p = actor) {
         actor = fn_800B1AC4(p);
-        if (fn_800B0CC0(p) == 0)
+        if (gameThing_IsProp(p) == 0)
             continue;
         q = p;
         r = fn_800B24AC(q);
         if (r != 0 && fn_800B1D48(q) == 3 && fn_8043BA58(fn_80318EB4(r)) > 9.0f) {
             if (fn_800B10D8(q) != 0)
-                fn_800AFFD4(q, 1);
+                gameThing_Disable(q, 1);
             else
-                fn_800AE398(q, 0, 0);
+                gameThing_Remove(q, 0, 0);
         } else if (q->unk29C > 0.0f && fn_800A40AC(q) < 0.55f) {
             q->unk298 = q->unk29C * 0.55f;
         }

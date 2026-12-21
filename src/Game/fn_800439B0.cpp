@@ -16,15 +16,15 @@ extern "C" {
 int fn_800419E8(int a);
 int fn_80041ECC(void);
 int fn_800479D0(int a);
-int fn_800B0C1C(void *self);
+int gameThing_IsPlayerChar(void *self);
 int fn_800466D8(void *self, int *kind);
 float fn_804358A4(void);
-int fn_800B0C58(void *self);
-int fn_800B14A0(void *self);
+int gameThing_IsActor(void *self);
+int gameThing_AsActor(void *self);
 int fn_80085D3C(int actor);
 int fn_80095608(int actor);
 int fn_80085EEC(int actor);
-int fn_800B13D8(void *self);
+int gameThing_GetHandle(void *self);
 int fn_800444B0(void *self, int a, int b);
 void fn_80043F60(void *self, int b);
 void fn_80043EA4(void *obj, void *self, int a);
@@ -46,21 +46,21 @@ extern "C" int fn_800439B0(void *self, int b)
     int x;
     int i;
 
-    if (fn_800419E8(1) || fn_80041ECC() || !fn_800479D0(0) || !fn_800B0C1C(self))
+    if (fn_800419E8(1) || fn_80041ECC() || !fn_800479D0(0) || !gameThing_IsPlayerChar(self))
         return 0;
     if (!fn_800466D8(self, &kind))
         return 0;
     dist = fn_804358A4();
     if (dist > lbl_8066B7B8 * lbl_8053F284[0][kind].f)
         return 0;
-    if (fn_800B0C58(self)) {
-        x = fn_800B14A0(self);
+    if (gameThing_IsActor(self)) {
+        x = gameThing_AsActor(self);
         if (fn_80085D3C(x) || fn_80095608(x)) {
             if (fn_80085EEC(x))
                 return 0;
             else
                 for (i = 0; i < lbl_8066B780; i++)
-                    if (lbl_8053EE98[i].on != 0 && lbl_8053EE98[i].key == fn_800B13D8(self))
+                    if (lbl_8053EE98[i].on != 0 && lbl_8053EE98[i].key == gameThing_GetHandle(self))
                         return 0;
         }
     }

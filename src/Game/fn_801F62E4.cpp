@@ -26,7 +26,7 @@ void fn_80216E48(int on);
 int fn_80130718();
 void fn_8043323C(void *p, int on);
 void HandleList_Invoke(void *p, int handle);
-Ent *fn_800ACFA8(int handle);
+Ent *gameThing_FromHandle(int handle);
 int fn_80095608(Ent *e);
 int fn_80426AB0(void *g);
 
@@ -72,7 +72,7 @@ void fn_801F63F8(register cCameraEvent *self, float a, unsigned int event, int c
             HandleList_Invoke(lbl_80571F34, self->handle);
         break;
     case 0x63: {
-        Ent &e = *fn_800ACFA8(self->handle);
+        Ent &e = *gameThing_FromHandle(self->handle);
 
         if (&e && fn_80095608(&e) && fn_80426AB0(lbl_80552110))
             fn_8043323C(lbl_8057230C, 1);

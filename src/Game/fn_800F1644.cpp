@@ -51,7 +51,7 @@ TObj *fn_800E9AF8(void *self, float a, float b, float c, int d, Vector *e);
 int fn_800CC60C(void *self);
 void *fn_80085980(void *actor);
 TObj *fn_80134870(void *a);
-int fn_800B0C58(void *actor);
+int gameThing_IsActor(void *actor);
 void fn_80393D0C(Ent &actor, int id, int a, int b);
 void *fn_8009AD80(Ent &actor);
 int fn_800B1668(Ent &c);
@@ -59,11 +59,11 @@ int fn_801A5104(void *f, int kind, unsigned short a, void *vec, int e);
 int fn_800B1318(Ent &actor);
 void *fn_800B1724(Ent &actor);
 void Vector_Copy(void *dst, void *src);
-float fn_800B2620(Ent &actor);
+float gameThing_GetHeight(Ent &actor);
 void Vector_AddScaled(void *out, void *a, void *b, float s);
 void Vector_Sub(void *out, void *a, void *b);
 float Vector_NormalizeLen(void *v);
-void *fn_800B14A0(void *actor);
+void *gameThing_AsActor(void *actor);
 void *fn_80085928(void *e);
 int fn_800CCC28(void *e);
 int fn_800CC6DC(void *e);
@@ -73,7 +73,7 @@ void *fn_800B1750(Ent &actor);
 void Vector_Normalize(void *v);
 void fn_8042D7B0(void *p);
 void Matrix_FromForward(void *m, void *v);
-int fn_800B13D8(Ent &actor);
+int gameThing_GetHandle(Ent &actor);
 void *fn_800503B8(void *tpl, void *m, void *actor, int a, int b, int c, int d, int e);
 void fn_800A1100(void *p, void *target, int a);
 void fn_800B9CE8(void *a, int b, void *c, void *d);
@@ -104,7 +104,7 @@ extern "C" int fn_800F1644(register Obj *self)
     tgt = fn_800E9AF8(self, fn_800B1884(*Entity_GetActor(self), 10), fn_800B1884(*Entity_GetActor(self), 9),
                       fn_800B1884(*Entity_GetActor(self), 0x15), 0, 0);
     if (fn_800CC60C(self) && fn_80134870(fn_80085980(Entity_GetActor(self)))
-        && fn_800B0C58(fn_80134870(fn_80085980(Entity_GetActor(self)))))
+        && gameThing_IsActor(fn_80134870(fn_80085980(Entity_GetActor(self)))))
         tgt = fn_80134870(fn_80085980(Entity_GetActor(self)));
     fn_80393D0C(*Entity_GetActor(self), fn_800ACD20(*Entity_GetActor(self), self->b40a + 0x5E), self->b40c,
                 self->b40b);
@@ -114,7 +114,7 @@ extern "C" int fn_800F1644(register Obj *self)
             Vector_Copy(&b, fn_800B1724(*Entity_GetActor(self)));
         else
             Vector_AddScaled(&b, fn_800B1724(*Entity_GetActor(self)), &lbl_80593DE0,
-                        fn_800B2620(*Entity_GetActor(self)) * 0.9f);
+                        gameThing_GetHeight(*Entity_GetActor(self)) * 0.9f);
     }
     if (tgt) {
         Vector tv;
@@ -122,8 +122,8 @@ extern "C" int fn_800F1644(register Obj *self)
         tgt->s5(&tv, 0);
         Vector_Sub(&a, &tv, &b);
         len = Vector_NormalizeLen(&a);
-        if (fn_800B0C58(tgt)
-            && (fn_800CCC28(fn_80085928(fn_800B14A0(tgt))) || fn_800CC6DC(fn_80085928(fn_800B14A0(tgt))) == 0xD))
+        if (gameThing_IsActor(tgt)
+            && (fn_800CCC28(fn_80085928(gameThing_AsActor(tgt))) || fn_800CC6DC(fn_80085928(gameThing_AsActor(tgt))) == 0xD))
             a.z += 0.1f;
         if (fn_8008582C(Entity_GetActor(self)) && !fn_80085D3C(Entity_GetActor(self))) {
             Vector_Copy(&a, fn_800B1750(*Entity_GetActor(self)));
@@ -140,11 +140,11 @@ extern "C" int fn_800F1644(register Obj *self)
     fn_8042D7B0(&m);
     Matrix_FromForward(&m, &a);
     Vector_Copy((char *)&m + 0x30, &b);
-    void *proj = fn_800503B8(tpl, &m, Entity_GetActor(self), fn_800B13D8(*Entity_GetActor(self)), 0, 0, 0, 1);
+    void *proj = fn_800503B8(tpl, &m, Entity_GetActor(self), gameThing_GetHandle(*Entity_GetActor(self)), 0, 0, 0, 1);
     if (proj) {
         fn_800A1100(proj, tgt, 0);
-        if (tgt && fn_800B0C58(tgt) && fn_80085928(fn_800B14A0(tgt)))
-            fn_800B9CE8(fn_80085928(fn_800B14A0(tgt)), 6, proj, Entity_GetActor(self));
+        if (tgt && gameThing_IsActor(tgt) && fn_80085928(gameThing_AsActor(tgt)))
+            fn_800B9CE8(fn_80085928(gameThing_AsActor(tgt)), 6, proj, Entity_GetActor(self));
         if (fn_800B24AC(proj))
             fn_8006683C(*Entity_GetActor(self), proj);
         voice = fn_8009ABEC(proj);

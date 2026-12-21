@@ -80,7 +80,7 @@ extern void fn_8002DB78(char *level);
 extern void fn_8002D7A8(char *level, const char *name, int a, int b, int c, int d);
 extern void fn_80128C3C(const char *name);
 extern void *fn_8009543C(char *g, int a, const char *name);
-extern int fn_800B0C1C(void *entity);
+extern int gameThing_IsPlayerChar(void *entity);
 extern void *fn_80085AF0(void *entity);
 extern int fn_80430050(char *level);
 extern void fn_80096268(void *actor, int a, int b);
@@ -419,7 +419,7 @@ void GameFlow::RunCommand()
         break;
     case 0x50:
         entity = fn_8009543C(lbl_80552110, unk280, "plr_wolverine");
-        if (entity != 0 && fn_800B0C1C(entity) != 0) {
+        if (entity != 0 && gameThing_IsPlayerChar(entity) != 0) {
             actor = fn_80085AF0(entity);
             fn_80096268(actor, fn_80430050(lbl_8052F060), 0);
         }
@@ -427,7 +427,7 @@ void GameFlow::RunCommand()
         break;
     case 0x51:
         entity = fn_8009543C(lbl_80552110, unk280, "plr_ironman");
-        if (entity != 0 && fn_800B0C1C(entity) != 0) {
+        if (entity != 0 && gameThing_IsPlayerChar(entity) != 0) {
             actor = fn_80085AF0(entity);
             fn_80096268(actor, fn_80430050(lbl_8052F060), 0);
         }

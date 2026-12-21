@@ -30,7 +30,7 @@ Act *Entity_GetActorA(void *self) __asm__("Entity_GetActor");
 void fn_800CD3AC(void *self, int v);
 void fn_800BB02C(void *self, int v);
 void fn_800DA134(void *self);
-void *fn_800ACFA8(int handle);
+void *gameThing_FromHandle(int handle);
 void fn_80066A48(Ent &actor, void *p);
 void fn_800CBE8C(void *self);
 void fn_800E893C(void *self);
@@ -40,7 +40,7 @@ void fn_80446784(void *p);
 int fn_800CD7D4(void *self);
 void fn_80065AF8(Ent &actor, int a, int b);
 void fn_800DBC90(void *self, int v);
-int fn_800B13D8(Ent &actor);
+int gameThing_GetHandle(Ent &actor);
 void fn_80041E80(int id);
 char *fn_8009AF80(Ent &actor);
 int fn_8044667C(void *axis, void *owner, float v, float w, int mode);
@@ -53,7 +53,7 @@ extern "C" int fn_800E1570(register Obj *self, int next)
     self->f18 &= ~0x80000000;
     self->f3F4 &= ~8;
     fn_800DA134(self);
-    void *f0c = fn_800ACFA8(self->h4E4);
+    void *f0c = gameThing_FromHandle(self->h4E4);
     if (f0c)
         fn_80066A48(*Entity_GetActor(self), f0c);
     fn_800CBE8C(self);
@@ -66,7 +66,7 @@ extern "C" int fn_800E1570(register Obj *self, int next)
     Entity_GetActorA(self)->f30 &= ~2;
     fn_800DBC90(self, 0);
     if (next != 0xB)
-        fn_80041E80(fn_800B13D8(*Entity_GetActor(self)));
+        fn_80041E80(gameThing_GetHandle(*Entity_GetActor(self)));
     fn_8044667C(fn_8009AF80(*Entity_GetActor(self)) + 0x104, 0, 0.0f, 0.0f, 0);
     Entity_GetActorA(self)->f30 &= ~0x40000000;
     return 1;

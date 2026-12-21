@@ -3,9 +3,9 @@
 
 extern "C" {
 
-void *fn_800ACFA8(int handle);
-int fn_800B0C58(void *actor);
-void *fn_800B14A0(void *actor);
+void *gameThing_FromHandle(int handle);
+int gameThing_IsActor(void *actor);
+void *gameThing_AsActor(void *actor);
 void *fn_80085980(void *x);
 void *AI_GetBrain(void *ai);
 void *fn_80151BCC(void *brain);
@@ -18,8 +18,8 @@ void *AI_GetTargetList(void *ai);
 void fn_8014B518(void *mover, void *pos, int index);
 void fn_8014D034(void *x);
 void Vector_Copy(void *dst, void *src);
-int fn_800B0CC0(void *actor);
-int fn_800B13D8(void *actor);
+int gameThing_IsProp(void *actor);
+int gameThing_GetHandle(void *actor);
 void fn_801501AC(void *list, void *actor);
 void fn_80152A10(void *task);
 void fn_8014B63C(void *mover, int id, int b);
@@ -140,10 +140,10 @@ HoverTask &fn_8015105CH(void *brain, int id) __asm__("fn_8015105C");
 void AI_DisableBehavior(void *ai, unsigned int bit);
 void fn_80086490(void *x, int v);
 void fn_800864C0(void *x, int v);
-int fn_800ACFA8I(int handle) __asm__("fn_800ACFA8");
+int fn_800ACFA8I(int handle) __asm__("gameThing_FromHandle");
 PlayerEnt *fn_80085954(void *actor);
 int fn_800CCF90(Ent &x);
-int fn_800B0C1C(void *actor);
+int gameThing_IsPlayerChar(void *actor);
 void fn_800B9CE8(Ent &actor, int a, void *b, void *c);
 PlayerEnt *fn_8044203CP(void *ai) __asm__("AI_GetActor");
 
@@ -154,12 +154,12 @@ struct MoveTask {
 
 void *fn_8007A3A0(int handle)
 {
-    void *actor = fn_800ACFA8(handle);
+    void *actor = gameThing_FromHandle(handle);
     if (actor == 0)
         return 0;
-    if (!fn_800B0C58(actor))
+    if (!gameThing_IsActor(actor))
         return 0;
-    void *x = fn_800B14A0(actor);
+    void *x = gameThing_AsActor(actor);
     void *ai = fn_80085980(x);
     if (ai == 0) {
     }
@@ -265,10 +265,10 @@ void fn_8007A958(int handle, int target)
     void *ai = fn_8007A3A0(handle);
     if (ai == 0)
         return;
-    void *other = fn_800ACFA8(target);
+    void *other = gameThing_FromHandle(target);
     if (other == 0)
         return;
-    if (!fn_800B0CC0(other) && !fn_800B0C58(other))
+    if (!gameThing_IsProp(other) && !gameThing_IsActor(other))
         return;
     fn_801501AC(AI_GetTargetList(ai), other);
     void *brain = AI_GetBrain(ai);
@@ -276,7 +276,7 @@ void fn_8007A958(int handle, int target)
     if (task) {
         fn_801501AC(AI_GetTargetList(ai), other);
         fn_80152A10(task);
-        fn_8014B63C(AI_GetMover(ai), fn_800B13D8(other), 0);
+        fn_8014B63C(AI_GetMover(ai), gameThing_GetHandle(other), 0);
         return;
     }
 }
@@ -308,7 +308,7 @@ void fn_8007ABE8(int handle, int target)
     void *ai = fn_8007A3A0(handle);
     if (ai == 0)
         return;
-    fn_801501AC(AI_GetTargetList(ai), fn_800ACFA8(target));
+    fn_801501AC(AI_GetTargetList(ai), gameThing_FromHandle(target));
 }
 
 int fn_8007AC68(int handle, int a, int b)
@@ -324,10 +324,10 @@ int fn_8007AD0C(int handle, int what, int at)
     void *ai = fn_8007A3A0(handle);
     if (ai == 0)
         return 0;
-    void *a = fn_800ACFA8(what);
+    void *a = gameThing_FromHandle(what);
     if (a == 0)
         return 0;
-    void *b = fn_800ACFA8(at);
+    void *b = gameThing_FromHandle(at);
     if (b == 0)
         return 0;
     void *brain = AI_GetBrain(ai);
@@ -335,7 +335,7 @@ int fn_8007AD0C(int handle, int what, int at)
         void *task = fn_8015105C(brain, 0x11);
         if (task) {
             fn_801501AC(AI_GetTargetList(ai), a);
-            fn_8014B63C(AI_GetMover(ai), fn_800B13D8(a), 0);
+            fn_8014B63C(AI_GetMover(ai), gameThing_GetHandle(a), 0);
             ThrowAtTask *t = (ThrowAtTask *)task;
             t->what = what;
             t->at = at;
@@ -353,10 +353,10 @@ int fn_8007AE94(int handle, int what, int at)
     void *ai = fn_8007A3A0(handle);
     if (ai == 0)
         return 0;
-    void *a = fn_800ACFA8(what);
+    void *a = gameThing_FromHandle(what);
     if (a == 0)
         return 0;
-    void *b = fn_800ACFA8(at);
+    void *b = gameThing_FromHandle(at);
     if (b == 0)
         return 0;
     void *brain = AI_GetBrain(ai);
@@ -364,7 +364,7 @@ int fn_8007AE94(int handle, int what, int at)
         void *task = fn_8015105C(brain, 0x1A);
         if (task) {
             fn_801501AC(AI_GetTargetList(ai), a);
-            fn_8014B63C(AI_GetMover(ai), fn_800B13D8(a), 0);
+            fn_8014B63C(AI_GetMover(ai), gameThing_GetHandle(a), 0);
             ThrowAtTask *t = (ThrowAtTask *)task;
             t->what = what;
             t->at = at;
@@ -483,11 +483,11 @@ void fn_8007B4D8(int handle, int v)
 
 void fn_8007B540(int handle, int on, int b)
 {
-    void *actor = fn_800ACFA8(handle);
+    void *actor = gameThing_FromHandle(handle);
     if (actor == 0)
         return;
-    if (fn_800B0C58(actor)) {
-        void *x = fn_800B14A0(actor);
+    if (gameThing_IsActor(actor)) {
+        void *x = gameThing_AsActor(actor);
         if (fn_80086B6C(x) && on == 1)
             return;
         fn_80086BFC(x, on);
@@ -500,11 +500,11 @@ void fn_8007B540(int handle, int on, int b)
 
 void fn_8007B618(int handle, int v)
 {
-    void *actor = fn_800ACFA8(handle);
+    void *actor = gameThing_FromHandle(handle);
     if (actor == 0)
         return;
-    if (fn_800B0C58(actor)) {
-        void *x = fn_800B14A0(actor);
+    if (gameThing_IsActor(actor)) {
+        void *x = gameThing_AsActor(actor);
         fn_80086938(x, v);
     }
 }
@@ -516,9 +516,9 @@ void fn_8007B6A4(int v)
 
 void fn_8007B6E4(int handle, int a, int b, int c)
 {
-    void *actor = fn_800ACFA8(handle);
-    if (actor && fn_800B0C58(actor)) {
-        void *x = fn_800B14A0(actor);
+    void *actor = gameThing_FromHandle(handle);
+    if (actor && gameThing_IsActor(actor)) {
+        void *x = gameThing_AsActor(actor);
         fn_80133B94(x, a, b, c);
     }
 }
@@ -535,9 +535,9 @@ void fn_8007B7BC(float v)
 
 void fn_8007B7FC(int handle, int v)
 {
-    void *actor = fn_800ACFA8(handle);
-    if (actor && fn_800B0C58(actor)) {
-        void *x = fn_800B14A0(actor);
+    void *actor = gameThing_FromHandle(handle);
+    if (actor && gameThing_IsActor(actor)) {
+        void *x = gameThing_AsActor(actor);
         if (!fn_80085F7C(x) && !fn_8008606C(x))
             return;
         void *ai = fn_80085980(x);
@@ -554,22 +554,22 @@ __asm__(".section .rodata\n\t.long 0x6F727068\n\t.long 0x6F727068\n\t.long 0x6F7
 
 float fn_8007B8F8(int handle)
 {
-    void *actor = fn_800ACFA8(handle);
+    void *actor = gameThing_FromHandle(handle);
     if (actor == 0)
         return 0.0f;
-    if (!fn_800B0C58(actor))
+    if (!gameThing_IsActor(actor))
         return 0.0f;
-    return fn_80086980(fn_800B14A0(actor));
+    return fn_80086980(gameThing_AsActor(actor));
 }
 
 void fn_8007B998(int handle, float v)
 {
-    void *actor = fn_800ACFA8(handle);
+    void *actor = gameThing_FromHandle(handle);
     if (actor == 0)
         return;
-    if (!fn_800B0C58(actor))
+    if (!gameThing_IsActor(actor))
         return;
-    fn_800869AC(fn_800B14A0(actor), v);
+    fn_800869AC(gameThing_AsActor(actor), v);
 }
 
 void fn_8007BA24(int handle, int v)
@@ -670,7 +670,7 @@ int fn_8007BEA8(int handle)
     Ent *actor = (Ent *)(PlayerEnt *)fn_800ACFA8I(handle);
     if (actor == 0)
         return 0;
-    if (!fn_800B0C58(actor))
+    if (!gameThing_IsActor(actor))
         return 0;
     return fn_800CCF90(*fn_80085954(actor));
 }
@@ -682,9 +682,9 @@ int fn_8007BF40(int handle, int a, int hb, int hc)
         return 0;
     if (AI_GetActor(ai) == 0)
         return 0;
-    void *b = fn_800ACFA8(hb);
+    void *b = gameThing_FromHandle(hb);
     Ent *c = (Ent *)(PlayerEnt *)fn_800ACFA8I(hc);
-    if (c && !fn_800B0C1C(c))
+    if (c && !gameThing_IsPlayerChar(c))
         c = 0;
     fn_800B9CE8(*fn_8044203CP(ai), a, b, c);
     return 1;
@@ -725,7 +725,7 @@ void fn_80030930(void *a, int b, int c, int d, float f1, int e, int f, int g, in
 float fn_80086640(void *a);
 float fn_80086614(void *a);
 float fn_8008677C(void *a);
-void *fn_800B14C8(void *a);
+void *gameThing_AsPlayerChar(void *a);
 void *fn_80085954V(void *a) __asm__("fn_80085954");
 ScriptObj *fn_80085954O(void *a) __asm__("fn_80085954");
 unsigned int fn_800CC514(void *a);
@@ -736,7 +736,7 @@ int fn_80030894(void *a, float v);
 ScriptHActor *fn_8007C034(register int handle)
 {
     ScriptHActor *actor = fn_80081E6C(handle);
-    if (!actor || !fn_800B0C58(actor))
+    if (!actor || !gameThing_IsActor(actor))
         return 0;
     return actor;
 }
@@ -836,13 +836,13 @@ float fn_8007C594(register int handle, float dmg, int type, int kind, int src, u
     actor = fn_8007C034(handle);
     if (actor == 0)
         return -1.0f;
-    if (fn_800B0C1C(actor)) {
-        act = fn_800B14C8(actor);
+    if (gameThing_IsPlayerChar(actor)) {
+        act = gameThing_AsPlayerChar(actor);
         obj = fn_80085954V(act);
         if (obj && (fn_800CC514(obj) & 0x20000000))
             return -1.0f;
     }
-    obj = fn_800ACFA8(src);
+    obj = gameThing_FromHandle(src);
     return fn_8002FD50(actor, obj, kind, type, dmg, 0, 0, flags, 1, 0.0f, 0, 0, 0xFF, 0xFF);
 }
 

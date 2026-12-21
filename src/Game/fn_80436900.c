@@ -8,13 +8,13 @@ typedef struct Pair
 
 extern void fn_8032A24C(void *out, void *fmt, ...);
 extern int fn_80436820(void *self);
-extern int fn_800ACFA8(int v);
+extern int gameThing_FromHandle(int v);
 
 int fn_80436900(register void *fmt)
 {
     Pair buf;
     fn_8032A24C(&buf, fmt, 0);
-    return fn_800ACFA8(fn_80436820(&buf));
+    return gameThing_FromHandle(fn_80436820(&buf));
 }
 
 extern int lbl_8066B854;

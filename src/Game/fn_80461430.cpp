@@ -11,9 +11,9 @@ void __builtin_delete(void *p);
 void fn_801ACFD4(void *p) __asm__("__builtin_vec_delete");
 void *memset(void *p, int c, unsigned int n);
 void *fn_80430050(void *level);
-void *fn_800ACFA8(int id);
-int fn_800B0C58(void *p);
-void *fn_800B14A0(void *p);
+void *gameThing_FromHandle(int id);
+int gameThing_IsActor(void *p);
+void *gameThing_AsActor(void *p);
 extern char lbl_8052F060[]; // the level object
 extern int lbl_8066C710;
 }
@@ -191,9 +191,9 @@ struct TargetList
 
 extern "C" void *AI_GetBestTarget(register TargetList *self)
 {
-    void *p = fn_800ACFA8(self->best);
-    if (p && fn_800B0C58(p)) {
-        return fn_800B14A0(p);
+    void *p = gameThing_FromHandle(self->best);
+    if (p && gameThing_IsActor(p)) {
+        return gameThing_AsActor(p);
     } else {
         return 0;
     }
@@ -638,12 +638,12 @@ inline int sn_return_decl2(int a) { return a; }
 
 extern "C" void *fn_804624EC(register TargetList *self)
 {
-    return fn_800ACFA8(self->iF0);
+    return gameThing_FromHandle(self->iF0);
 }
 
 extern "C" void *fn_80462530(register TargetList *self)
 {
-    return fn_800ACFA8(self->iD8);
+    return gameThing_FromHandle(self->iD8);
 }
 
 extern "C" Vector *AI_GetMoverLookAhead(register Sub210 *self)
@@ -694,18 +694,18 @@ struct AIIds
     int i24; // +0x24
 };
 
-extern "C" int fn_800ACFA8_i(int id) __asm__("fn_800ACFA8");
-extern "C" int fn_800B0CC0(void *p);
+extern "C" int fn_800ACFA8_i(int id) __asm__("gameThing_FromHandle");
+extern "C" int gameThing_IsProp(void *p);
 
 extern "C" AIEnt *AI_GetEvent2Actor(register AIIds *self)
 {
     AIEnt *p = (AIEnt *)(AIEntSub *)fn_800ACFA8_i(self->i20);
-    return (p && fn_800B0CC0(p)) ? p : 0;
+    return (p && gameThing_IsProp(p)) ? p : 0;
 }
 
 extern "C" void *AI_GetEventSource(register AIIds *self)
 {
-    return fn_800ACFA8(self->i1C);
+    return gameThing_FromHandle(self->i1C);
 }
 
 extern "C" AIEnt *AI_GetEvent6Actor(register AIIds *self)

@@ -87,8 +87,8 @@ void fn_800BE638(void *self);
 int fn_800861EC(void *actor);
 void fn_8009AEC8(Ent &actor, int v);
 Ent *fn_800C9FD0(void *self);
-int fn_800B0C58(void *c);
-void *fn_800B14A0(void *c);
+int gameThing_IsActor(void *c);
+void *gameThing_AsActor(void *c);
 PEnt *fn_80085954(void *p);
 int fn_800CCCBC(Ent &c);
 int fn_800CC85C(void *self);
@@ -114,7 +114,7 @@ int fn_800CC148(void *self, int id);
 int fn_800E4048(void *self);
 float fn_800CC1D4(void *self, int id, Vector *v);
 int fn_800CBF20(void *self);
-void *fn_800ACFA8(int handle);
+void *gameThing_FromHandle(int handle);
 void fn_80066A48(Ent &actor, void *p);
 }
 
@@ -231,8 +231,8 @@ extern "C" void fn_800DBF1C(register Melee *self)
                 return;
             }
         }
-        if (fn_800C9FD0(self) && fn_800B0C58(fn_800C9FD0(self)) && fn_80085954(fn_800B14A0(fn_800C9FD0(self)))
-            && fn_800CCCBC(*fn_80085954(fn_800B14A0(fn_800C9FD0(self)))))
+        if (fn_800C9FD0(self) && gameThing_IsActor(fn_800C9FD0(self)) && fn_80085954(gameThing_AsActor(fn_800C9FD0(self)))
+            && fn_800CCCBC(*fn_80085954(gameThing_AsActor(fn_800C9FD0(self)))))
             f8 = 0;
         if (fn_800CC85C(self)) {
             fn_80066604(*Entity_GetActor(self));
@@ -243,8 +243,8 @@ extern "C" void fn_800DBF1C(register Melee *self)
                 fn_800BE2F8(self, &v10);
         }
         if (fn_800C9FD0(self)) {
-            if (f8 && fn_800B0C58(fn_800C9FD0(self)) && fn_80085954(fn_800B14A0(fn_800C9FD0(self)))
-                && fn_800CCCBC(*fn_80085954(fn_800B14A0(fn_800C9FD0(self)))))
+            if (f8 && gameThing_IsActor(fn_800C9FD0(self)) && fn_80085954(gameThing_AsActor(fn_800C9FD0(self)))
+                && fn_800CCCBC(*fn_80085954(gameThing_AsActor(fn_800C9FD0(self)))))
                 f8 = 0;
             if (f8) {
                 Vector v28;
@@ -254,13 +254,13 @@ extern "C" void fn_800DBF1C(register Melee *self)
                 if (f38 > 0.4f && Vector_Dot(&v28, fn_800B1750(*Entity_GetActor(self))) > 0.5f)
                     fn_8005A9B8(*Entity_GetActor(self), &v28);
             }
-            if (fn_800B0C58(fn_800C9FD0(self)) && fn_80085954(fn_800B14A0(fn_800C9FD0(self)))
-                && fn_800CC6DC(*fn_80085954(fn_800B14A0(fn_800C9FD0(self)))) == 0xD)
+            if (gameThing_IsActor(fn_800C9FD0(self)) && fn_80085954(gameThing_AsActor(fn_800C9FD0(self)))
+                && fn_800CC6DC(*fn_80085954(gameThing_AsActor(fn_800C9FD0(self)))) == 0xD)
                 self->flags &= ~0x400;
             if (self->flags & 0x400) {
-                void *f3c = fn_800B14A0(fn_800C9FD0(self));
+                void *f3c = gameThing_AsActor(fn_800C9FD0(self));
                 Vector v28;
-                if (f3c && fn_800B0C58(f3c)) {
+                if (f3c && gameThing_IsActor(f3c)) {
                     fn_80065E54(f3c, fn_800B1724(*Entity_GetActor(self)));
                     fn_80067050(*Entity_GetActor(self), &v28);
                     fn_80065CB0(f3c, &v28);
@@ -378,7 +378,7 @@ extern "C" void fn_800DBF1C(register Melee *self)
     case 0xBA:
     case 0xBB:
     case 0xBC: {
-        void *f3c = fn_800ACFA8(self->h4E4);
+        void *f3c = gameThing_FromHandle(self->h4E4);
         if (f3c)
             fn_80066A48(*Entity_GetActor(self), f3c);
         break;

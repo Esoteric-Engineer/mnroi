@@ -194,7 +194,8 @@ to the next, including inline functions that emit no code:
 
 - **Set by:** any constructor definition (`finish_ctor` returns `this`, a `PARM_DECL`), including an unused
   in-class inline one in a header such as `B() : y(1) {}`, and one the compiler synthesizes mid-file for a
-  `new`. Also set by a top-level `return this;`, `return <param>;`, `return <local>;` or
+  `new`. A class template's constructor counts from the function that first uses it, which loses its own pair too
+  (measured). Also set by a top-level `return this;`, `return <param>;`, `return <local>;` or
   `return <global>;`, in an inline function too.
 - **Not set by:** a destructor, `return this->x;` or any other expression, a nested `return`, an enumerator,
   or a `static const` that folds.
@@ -250,7 +251,7 @@ out, and it writes the linkonce ones last.
 functions, in vtable order, *after* the file's `__sti` and before `_GLOBAL_.I`; the class's non-virtual inlines
 (its constructor) still go to the tail. The script base class shows it: `__sti` 0x800796A4, then the
 destructor and slots 3-63 at 0x8007975C-0x8007A318 (`Game/fn_8007608C.cpp`, which hand-writes them in that
-order). The mechanism (`import_export_decl` keying virtual inlines to the vtable) is a guess.
+order). The mechanism (`import_export_decl` keying virtual inlines to the vtable) is a guess. Some linkonce pools then sit between the `__sti`'s pool and these functions' (0x8048BA54-0x8048BA68, unread, in `Game/fn_800AC7F8.cpp`).
 
 **A header's file-scope `static const` data comes after all of a file's function pools**, once per file that includes the header. So a block that recurs in `.rodata` marks where one file's pool ends. The ten words 1.2, 0.8, 2.0, 0.5, 0.8, 0.8, 1.0, 1.25, 0.75, 2000 are one such block, and they put three edges inside what looked like a single script command file ([`story.md`](story.md) section 2). This is observed, not measured.
 

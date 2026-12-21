@@ -77,7 +77,7 @@ The MWCC notes from the SDK decomp (Dolphin SDK source shapes, MWCC data placeme
   bare `mr r0, r3` with no `extsb`/`extsh`, while an `int`- or pointer-returning one stores `r3`
   straight to the slot. The roster stat accessors are declared `char` for this reason, and their
   caller only matched once they were (`Game/handlers/characterselect.cpp`). That applies to a value
-  stored into an argument temp; a plain assignment to a local (`info = fn_800B14A0(actor);`) copies
+  stored into an argument temp; a plain assignment to a local (`info = gameThing_AsActor(actor);`) copies
   through `r0` whatever the return type is (`Game/fn_80020E60.c`) **unless the assignment converts
   the pointer type**, which stores `r3` straight to the slot instead: `const char *key = f();` off a
   `char *`-returning `f` is direct, `char *key = f();` goes through `r0`, and so does a `void *`
@@ -250,7 +250,7 @@ The MWCC notes from the SDK decomp (Dolphin SDK source shapes, MWCC data placeme
 - **`li rN, 0` (call-saved, no frame slot), the tests of a conjunction branching to `L`, `li rN, 1`, then `L: cmpwi rN, 0` / `beq` is a `register` local initialised from the `&&`:** `register int skip = !e->flag().test() && kind(e) != 6; if (skip) return;`. `register int skip = 0; if (a && b) skip = 1;` adds a second `li`/`cmpwi`, and a plain `if (a && b) return;` never materialises the value. A `!` on a `bool` call inside the `&&` jumps on the call (`bne`), where a lone `if (!x.test())` gives `xori r9, r0, 1` (`Game/fn_80048EBC.cpp`, `addHit__5ShapeP3Hit`).
 - **A virtual call through a global pointer that loads the global twice, once for the vtable entry (`lwz r11, G` / `addi r9, r11, N` / `lwz r11, 0(r9)` / `addi rE, r11, slot`) and again for `this` (`lwz r9, G` / `addi r0, r9, N` plus the delta), is a virtual of a non-first base at offset `N`:** declare `struct Mgr : Base8, Filter {}` with `Base8` holding `N` bytes of data and the virtual in `Filter`, and the global as `Mgr *`. A single class with `char data[N]` ahead of the virtuals loads the global once (`Game/fn_80048EBC.cpp`, `lbl_8066B83C`).
 
-- **`fcmpu` / `cror un, eq, lt` / `bso` (or `cror un, eq, gt`) on a float guard is an ordered `<=` (`>=`) in the source,** where `> 0.0f` negated gives a plain `ble`. Write the guard as the return condition: `if (f <= 0.0f || x != 1) return 0;` (`Game/fn_800AE534.cpp`, MOVESPEED). A plain `bgt` *over* a `return 0;` is the negation written out: `if (!(f > 0.0f)) return 0;` (`Game/fn_80137F2C.cpp`, `fn_8013CD40`).
+- **`fcmpu` / `cror un, eq, lt` / `bso` (or `cror un, eq, gt`) on a float guard is an ordered `<=` (`>=`) in the source,** where `> 0.0f` negated gives a plain `ble`. Write the guard as the return condition: `if (f <= 0.0f || x != 1) return 0;` (`fn_800AE534` in `Game/fn_800AC7F8.cpp`, MOVESPEED). A plain `bgt` *over* a `return 0;` is the negation written out: `if (!(f > 0.0f)) return 0;` (`Game/fn_80137F2C.cpp`, `fn_8013CD40`).
 
 - **A compare whose branch targets the instruction right after it is an `if` with an empty body, and
   a `b` to a label that itself only holds a `b` is an empty `else`.** The game's release build
@@ -325,6 +325,7 @@ The MWCC notes from the SDK decomp (Dolphin SDK source shapes, MWCC data placeme
 
 - **`lis` / `addi r11` for a global's address followed by `lwz 0xNN(r11)`, where yours folds into `lis sym+0xNN@ha`, means the field is read through a struct pointer.** `*(int *)(sym + 0xNN)` folds the offset into the symbol; `((S *)sym)->field` with `char pad[0xNN]` before it does not (`Game/fn_804441A0.c`, `fn_80444454`). Through a virtual call (`G.sink->f()`, the address taken twice) the cast form swaps `r9` and `r11`; there the plain `G.sink` on a struct over 8 bytes matches (`Std/stdBigHashedVFS.cpp`, `lbl_804D80F0`).
 
+- **`lwz r10, 0x8(r31)` / `addi r11, r10, 0x30` / `lfs f13, 0x4(r11)` for a field of a struct member, where yours folds both offsets into the load (`lfs f13, 0x34(r11)`), is `(&view->pos)->y`,** not `view->pos.y`: taking the member's address keeps the two offsets apart (`Game/fn_800AA678.cpp`).
 - **`srwi r0, rX, N` / `xori r0, r0, 1` / `clrlwi r0, r0, 31` is `((x >> N) ^ 1) & 1` on an `unsigned int`.** `~(x >> N) & 1` gives `nor` and `((x >> N) & 1) ^ 1` swaps the last two instructions (`Game/fn_80434E0C.c`, `fn_80434F14`). A float read through a pointer field the DOL does as `lwz r11, off(r9)` / `lfs f0, N(r11)`, where a `char *` sum adds an `addi`, is a struct pointer with the float as a member.
 
 - **A member increment with a dead `lwz r0, off(r31)` of the object pointer ahead of its `lwz r9` / `lwz r11` / `lwz r10, N(r11)` / `addi` / `stw` is `p->n++;`**, not `p->n = p->n + 1;`, which omits the dead load (`Game/fn_801B4284.c`, `Hashtable_Add`).

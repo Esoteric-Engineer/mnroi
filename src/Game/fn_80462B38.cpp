@@ -11,7 +11,7 @@ struct Vector
 extern "C" {
 int List_Count(void *list);
 int List_Get(void *list, int i);
-void *fn_800ACFA8(int id);
+void *gameThing_FromHandle(int id);
 void __6Vector(Vector *v);
 void *fn_8042E83C(void *p);
 float *fn_8042FB28(void *p);
@@ -134,7 +134,7 @@ extern "C" int AI_GetCrystalCount(register char *self)
 
 extern "C" void *AI_GetCrystal(register char *self, register int i)
 {
-    register void *p = fn_800ACFA8(List_Get(self + 0x94, i));
+    register void *p = gameThing_FromHandle(List_Get(self + 0x94, i));
     return p;
 }
 
@@ -450,12 +450,12 @@ extern "C" void AI_SetPathGoal(register Slots *self, register void *v, register 
 
 extern "C" void *fn_804638B4(register char *self)
 {
-    return fn_800ACFA8(*(int *)(self + 0xDC));
+    return gameThing_FromHandle(*(int *)(self + 0xDC));
 }
 
 extern "C" void *fn_804638F8(register char *self)
 {
-    return fn_800ACFA8(*(int *)(self + 0xE0));
+    return gameThing_FromHandle(*(int *)(self + 0xE0));
 }
 
 extern "C" float AI_GetMoverStuckTime(register Sub210 *self)

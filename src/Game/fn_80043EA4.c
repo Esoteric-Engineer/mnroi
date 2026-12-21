@@ -26,7 +26,7 @@ void fn_8003C69C(Camera *cam);
 void fn_8003C9B0(Camera *cam, float v);
 Camera *fn_8043289C(char *g);
 float fn_8043520C(Camera *cam);
-int fn_800B13D8(void *actor);
+int gameThing_GetHandle(void *actor);
 int fn_800419E8(int a);
 extern char lbl_80552110[];
 extern int lbl_8066B744;    // a move camera is active
@@ -66,7 +66,7 @@ void fn_80043F60(void *self, void *list)
     lbl_8066B754 = self;
     lbl_8066B758 = list;
     lbl_8066B818 = 1;
-    lbl_8066B764 = fn_800B13D8(self);
+    lbl_8066B764 = gameThing_GetHandle(self);
     if (fresh)
         lbl_8066D5E0 = fn_8043520C(lbl_8066B750);
 }

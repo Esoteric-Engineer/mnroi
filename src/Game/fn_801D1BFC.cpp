@@ -147,7 +147,7 @@ int fn_80171F8C();
 Act *fn_80085954(int actor);
 int fn_800CDA20(Ent &e);
 int fn_800CD9B0(Ent &e);
-int fn_800B1590(int p);
+int gameThing_AsActorK(int p);
 void fn_800F880C(Ent &e, int p, int a, int b);
 
 void fn_801D26F0(cDailyBugle_VenomBoss *self);
@@ -870,7 +870,7 @@ void fn_801D4860(register cDailyBugle_DaredevilBoss *self)
 
     if (actor) {
         if (fn_800CDA20(*fn_80085954(actor))) {
-            int target = fn_800B1590(fn_800CD9B0(*fn_80085954(actor)));
+            int target = gameThing_AsActorK(fn_800CD9B0(*fn_80085954(actor)));
 
             if (target)
                 fn_800F880C(*fn_80085954(actor), target, 0, 0);

@@ -21,8 +21,8 @@ struct Slot
 
 extern Slot lbl_80567760[];
 extern int lbl_804CF638[];
-extern "C" void *fn_800ACFA8(int handle);
-extern "C" void *fn_800B1568(void *actor);
+extern "C" void *gameThing_FromHandle(int handle);
+extern "C" void *gameThing_AsModel(void *actor);
 extern "C" unsigned int fn_8009ABEC(void *entity);
 extern int lbl_8066BD60;
 
@@ -43,7 +43,7 @@ struct Sub : Obj
     int pad;
 };
 
-extern "C" Sub *fn_800B14C8(void *actor);
+extern "C" Sub *gameThing_AsPlayerChar(void *actor);
 
 class Obj90
 {
@@ -64,9 +64,9 @@ public:
 extern "C" Obj90 *fn_804580CC(register int handle, register int index)
 {
     int value = 0;
-    void *actor = fn_800ACFA8(lbl_80567760[index].source);
+    void *actor = gameThing_FromHandle(lbl_80567760[index].source);
     if (actor != 0) {
-        value = lbl_804CF638[fn_8009ABEC(fn_800B1568(actor))];
+        value = lbl_804CF638[fn_8009ABEC(gameThing_AsModel(actor))];
     }
     return new Obj90(0, 100, value, 1);
 }
@@ -77,14 +77,14 @@ extern "C" int fn_804581A0(register void *actor, register int index)
         return 0;
     }
     if (lbl_80567760[index].node == 0) {
-        void *a = fn_800ACFA8(lbl_80567760[index].source);
+        void *a = gameThing_FromHandle(lbl_80567760[index].source);
         if (a != 0) {
-            lbl_80567760[index].node = fn_800B14C8(a)->attach(fn_800B14C8(a)->get(0x65), 0);
+            lbl_80567760[index].node = gameThing_AsPlayerChar(a)->attach(gameThing_AsPlayerChar(a)->get(0x65), 0);
         }
     }
     {
         Node *n = (Node *)lbl_80567760[index].node;
-        n = fn_800B14C8(actor)->find(n);
+        n = gameThing_AsPlayerChar(actor)->find(n);
         register unsigned int found = 0;
         if (n != 0) {
             if (n->check()) {
@@ -120,14 +120,14 @@ extern "C" void fn_804582F0(register void *self, register int unused, register i
 extern "C" Obj92 *fn_804583C8(register int handle, register int index)
 {
     int value = 0;
-    void *actor = fn_800ACFA8(lbl_80567760[index].source);
+    void *actor = gameThing_FromHandle(lbl_80567760[index].source);
     if (actor != 0) {
-        value = lbl_804CF638[fn_8009ABEC(fn_800B1568(actor))];
+        value = lbl_804CF638[fn_8009ABEC(gameThing_AsModel(actor))];
     }
     return new Obj92(0, 50, 900, value);
 }
 
-extern "C" int fn_800B0C1C(void *actor);
+extern "C" int gameThing_IsPlayerChar(void *actor);
 extern "C" void *fn_80085954(void *entity);
 extern "C" int fn_800CCA08(void *p);
 extern int lbl_8066BD30;
@@ -137,10 +137,10 @@ extern "C" int fn_8045849C(register void *actor, register int index)
     if (lbl_8066BD60 != 0) {
         return 0;
     }
-    if (fn_800B0C1C(actor)) {
+    if (gameThing_IsPlayerChar(actor)) {
         register void *p;
         register unsigned int found = 0;
-        if (lbl_8066BD30 != 0 || (p = fn_80085954(fn_800B14C8(actor)), fn_800CCA08(p))) {
+        if (lbl_8066BD30 != 0 || (p = fn_80085954(gameThing_AsPlayerChar(actor)), fn_800CCA08(p))) {
             found = 1;
         }
         int result = found;
@@ -221,9 +221,9 @@ public:
 extern "C" ObjD *fn_804587DC(register int handle, register int index)
 {
     int value = 0;
-    void *actor = fn_800ACFA8(lbl_80567760[index].source);
+    void *actor = gameThing_FromHandle(lbl_80567760[index].source);
     if (actor != 0) {
-        value = lbl_804CF638[fn_8009ABEC(fn_800B1568(actor))];
+        value = lbl_804CF638[fn_8009ABEC(gameThing_AsModel(actor))];
     }
     return new ObjD(0, 50, value);
 }
@@ -235,8 +235,8 @@ extern "C" int fn_804588AC(register void *actor, register int index)
     if (lbl_8066BD60 != 0) {
         return 0;
     }
-    if (actor != 0 && fn_800B0C1C(actor)) {
-        register void *p = fn_80085954(fn_800B14C8(actor));
+    if (actor != 0 && gameThing_IsPlayerChar(actor)) {
+        register void *p = fn_80085954(gameThing_AsPlayerChar(actor));
         return fn_800CCA88(p) != 0 ? 1 : 0;
     }
     return 0;
@@ -275,13 +275,13 @@ extern "C" int fn_80458A5C(register void *actor, register int index)
     if (lbl_8066BD60 != 0) {
         return 0;
     }
-    if (actor != 0 && fn_800B0C1C(actor)) {
+    if (actor != 0 && gameThing_IsPlayerChar(actor)) {
         register void *p;
         register unsigned int found = 0;
-        p = fn_80085954(fn_800B14C8(actor));
+        p = fn_80085954(gameThing_AsPlayerChar(actor));
         if (fn_800CCAB8(p) != 0) {
-            register float a = fn_80086730(fn_800B14C8(actor));
-            if (a < fn_8008677C(fn_800B14C8(actor))) {
+            register float a = fn_80086730(gameThing_AsPlayerChar(actor));
+            if (a < fn_8008677C(gameThing_AsPlayerChar(actor))) {
                 found = 1;
             }
         }
@@ -295,9 +295,9 @@ extern "C" void fn_8045D0FC(void *self, int v);
 extern "C" void fn_80458B4C(register void *self, register void *actor, register int index)
 {
     int value = 0;
-    if (actor != 0 && fn_800B0C1C(actor)) {
-        register float a = fn_80086730(fn_800B14C8(actor));
-        value = (int)(a * 1000.0f / fn_8008677C(fn_800B14C8(actor)));
+    if (actor != 0 && gameThing_IsPlayerChar(actor)) {
+        register float a = fn_80086730(gameThing_AsPlayerChar(actor));
+        value = (int)(a * 1000.0f / fn_8008677C(gameThing_AsPlayerChar(actor)));
     }
     fn_8045D0FC(self, value);
 }
@@ -435,16 +435,16 @@ public:
 extern "C" ObjI *fn_80459168(register int handle, register int index)
 {
     int value = 0;
-    void *actor = fn_800ACFA8(lbl_80567760[index].source);
+    void *actor = gameThing_FromHandle(lbl_80567760[index].source);
     if (actor != 0) {
-        value = fn_8010D3C4(fn_8009ABEC(fn_800B1568(actor)));
+        value = fn_8010D3C4(fn_8009ABEC(gameThing_AsModel(actor)));
     }
     return new ObjI(0, 0, 0, value);
 }
 
 struct Obj2
 {
-    int get() __asm__("fn_800B1138");
+    int get() __asm__("gameThing_IsDisabled");
 };
 
 struct Sub2 : Obj2
@@ -452,16 +452,16 @@ struct Sub2 : Obj2
     int pad;
 };
 
-extern "C" Sub2 *fn_800B1478(void *actor);
-extern "C" int fn_800B0CC0(void *actor);
+extern "C" Sub2 *gameThing_AsProp(void *actor);
+extern "C" int gameThing_IsProp(void *actor);
 
 extern "C" int fn_80459230(register void *actor, register int index)
 {
     if (lbl_8066BD60 != 0) {
         return 0;
     }
-    if (fn_800B0CC0(actor)) {
-        int v = fn_800B1478(actor)->get();
+    if (gameThing_IsProp(actor)) {
+        int v = gameThing_AsProp(actor)->get();
         return v == 0;
     }
     return 0;
@@ -487,14 +487,14 @@ public:
     void *operator new(unsigned size) __asm__("fn_8045B820");
 };
 
-extern "C" int fn_800B0C58(void *actor);
+extern "C" int gameThing_IsActor(void *actor);
 
 extern "C" ObjJ *fn_8045938C(register int handle, register int index)
 {
-    void *actor = fn_800ACFA8(lbl_80567760[index].source);
+    void *actor = gameThing_FromHandle(lbl_80567760[index].source);
     int value = 0;
-    if (actor != 0 && fn_800B0C58(actor)) {
-        value = lbl_804CF638[fn_8009ABEC(fn_800B1568(actor))];
+    if (actor != 0 && gameThing_IsActor(actor)) {
+        value = lbl_804CF638[fn_8009ABEC(gameThing_AsModel(actor))];
     }
     return new ObjJ(0, 0, 1000, value);
 }
@@ -510,19 +510,19 @@ struct ActorInfoSub : ActorInfo
     int pad;
 };
 
-extern "C" ActorInfoSub *fn_800B14A0(void *actor);
-extern "C" int fn_800B13D8(void *actor);
+extern "C" ActorInfoSub *gameThing_AsActor(void *actor);
+extern "C" int gameThing_GetHandle(void *actor);
 
 extern "C" int fn_80459474(register void *actor, register int index)
 {
     if (lbl_8066BD60 != 0) {
         return 0;
     }
-    if (actor != 0 && fn_800B0C58(actor)) {
+    if (actor != 0 && gameThing_IsActor(actor)) {
         if (lbl_80567760[index].id38 == -1) {
-            int v = fn_800B14A0(actor)->getA();
+            int v = gameThing_AsActor(actor)->getA();
             if (v == 0) {
-                v = fn_800B14A0(actor)->getB();
+                v = gameThing_AsActor(actor)->getB();
             }
             lbl_80567760[index].id38 = v;
             for (unsigned int i = 0; i <= 0x2F; i++) {
@@ -530,14 +530,14 @@ extern "C" int fn_80459474(register void *actor, register int index)
                     continue;
                 }
                 if (lbl_80567760[i].free48 != 0 && lbl_80567760[i].handle2C == 0x39
-                    && lbl_80567760[i].source == fn_800B13D8(actor)) {
+                    && lbl_80567760[i].source == gameThing_GetHandle(actor)) {
                     return 0;
                 }
             }
         }
-        int w = fn_800B14A0(actor)->getA();
+        int w = gameThing_AsActor(actor)->getA();
         if (w == 0) {
-            w = fn_800B14A0(actor)->getB();
+            w = gameThing_AsActor(actor)->getB();
         }
         return lbl_80567760[index].id38 == w;
     }
@@ -564,21 +564,21 @@ public:
 
 extern "C" ObjK *fn_80459710(register int handle, register int index)
 {
-    void *actor = fn_800ACFA8(lbl_80567760[index].source);
+    void *actor = gameThing_FromHandle(lbl_80567760[index].source);
     int value = 0;
-    if (actor != 0 && fn_800B0C58(actor)) {
-        value = lbl_804CF638[fn_8009ABEC(fn_800B1568(actor))];
+    if (actor != 0 && gameThing_IsActor(actor)) {
+        value = lbl_804CF638[fn_8009ABEC(gameThing_AsModel(actor))];
     }
     return new ObjK(0, 0, 1000, value);
 }
 
 extern "C" int fn_804597F8(register void *actor, register int index)
 {
-    if (actor != 0 && fn_800B0C58(actor)) {
+    if (actor != 0 && gameThing_IsActor(actor)) {
         if (lbl_80567760[index].id38 == -1) {
-            int v = fn_800B14A0(actor)->getA();
+            int v = gameThing_AsActor(actor)->getA();
             if (v == 0) {
-                v = fn_800B14A0(actor)->getB();
+                v = gameThing_AsActor(actor)->getB();
             }
             lbl_80567760[index].id38 = v;
             for (unsigned int i = 0; i <= 0x2F; i++) {
@@ -586,14 +586,14 @@ extern "C" int fn_804597F8(register void *actor, register int index)
                     continue;
                 }
                 if (lbl_80567760[i].free48 != 0 && lbl_80567760[i].handle2C == 0x3A
-                    && lbl_80567760[i].source == fn_800B13D8(actor)) {
+                    && lbl_80567760[i].source == gameThing_GetHandle(actor)) {
                     return 0;
                 }
             }
         }
-        int w = fn_800B14A0(actor)->getA();
+        int w = gameThing_AsActor(actor)->getA();
         if (w == 0) {
-            w = fn_800B14A0(actor)->getB();
+            w = gameThing_AsActor(actor)->getB();
         }
         return lbl_80567760[index].id38 == w;
     }
@@ -620,10 +620,10 @@ public:
 
 extern "C" ObjL *fn_80459A80(register int handle, register int index)
 {
-    void *actor = fn_800ACFA8(lbl_80567760[index].source);
+    void *actor = gameThing_FromHandle(lbl_80567760[index].source);
     int value = 0;
-    if (actor != 0 && fn_800B0C58(actor)) {
-        value = lbl_804CF638[fn_8009ABEC(fn_800B1568(actor))];
+    if (actor != 0 && gameThing_IsActor(actor)) {
+        value = lbl_804CF638[fn_8009ABEC(gameThing_AsModel(actor))];
     }
     return new ObjL(0, 0, 0x32, value, 0);
 }
