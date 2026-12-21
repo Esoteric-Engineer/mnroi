@@ -171,9 +171,12 @@ The rest of the world and sector record is in [`entity.md`](entity.md) section 4
 
 | Offset | What |
 |---|---|
-| +0x08, +0x128 | count, and an array of pointers |
+| +0x04 | bytes allocated so far |
+| +0x08, +0x128 | shader count, and an array of pointers (`"Game:WorldShader"`) |
 | +0x0C, +0x12C | sector count and the sectors, 0x1C0 bytes each (`"Game:WorldSector"`, `fn_800B3B1C`) |
+| +0x1C, +0x148 | `u16` environment map count, and an array of pointers (`"Game:WorldEnvMap"`) |
 | +0x2C, +0x15C | count, and 0x80-byte records with a matrix, read by `fn_800B2E14` |
+| +0x30 | path, 0x80 bytes |
 | +0x120, +0x124 | scenes, freed by `fn_800A6B28`; `fn_800B2FA0` reads the first |
 
 ---
@@ -194,7 +197,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | # | Target | Range | Unit | Next action |
 |---|---|---|---|---|
 | 1 | Identify the edges | 0x800B271C-0x800D93CC | | Done (section 2) |
-| 2 | `Game:World` | 0x800B271C-0x800B43F0 | `Game/fn_800B271C.cpp` | 16 open |
+| 2 | `Game:World` | 0x800B271C-0x800B43F0 | `Game/fn_800B271C.cpp` | 15 open, next `fn_800B2E14` |
 | 3 | Static initializer, accessors and virtuals | 0x800CBFE8-0x800CE67C | `Game/fn_800CBFE8.cpp` | 132 open, 130 of them 0x100 bytes or less. Absorbs `Game/fn_800CC5E0.cpp`, `Game/fn_800CD9B0.cpp` |
 | 4 | On-screen text and boxes | 0x800B869C-0x800B94E8 | `Game/fn_800B869C.cpp` | 10 open |
 | 5 | Constructors to registration | 0x800B94E8-0x800BD86C | `Game/fn_800B94E8.cpp` | 43 open, `fn_800BB2D0` (0x1C94) the largest. Absorbs `Game/fn_800BA4D8.cpp` |
@@ -213,4 +216,3 @@ Out of scope: the combat states from 0x800D93CC, the controller input (matched),
 - What do the `+0x18` flag bits mean? The setters' callers would say.
 - What does the 2 at `+0x50` of a state's entry mean?
 - What are the six records at `+0x580`?
-- What does the array at world `+0x128` hold (the `"Game:WorldShader"` allocation, a guess)?

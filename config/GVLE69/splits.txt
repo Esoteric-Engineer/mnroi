@@ -407,6 +407,10 @@ Game/fn_800AC7F8.cpp:
 	.dtors      start:0x80482880 end:0x80482884
 	.rodata     start:0x8048B9E8 end:0x8048BA7C
 
+Game/fn_800B271C.cpp:
+	.text       start:0x800B271C end:0x800B2E14
+	.rodata     start:0x8048BAE8 end:0x8048BB70
+
 Game/fn_800B43F0.cpp:
 	.text       start:0x800B43F0 end:0x800B46B0
 	.rodata     start:0x8048BD3C end:0x8048BD44
