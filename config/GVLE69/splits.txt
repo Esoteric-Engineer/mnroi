@@ -498,11 +498,9 @@ Game/fn_800C86B8.cpp:
 Game/fn_800C94C8.cpp:
 	.text       start:0x800C94C8 end:0x800C98BC
 
-Game/fn_800CC5E0.cpp:
-	.text       start:0x800CC5E0 end:0x800CC60C
-
-Game/fn_800CD9B0.cpp:
-	.text       start:0x800CD9B0 end:0x800CD9F4
+Game/fn_800CBFE8.cpp:
+	.text       start:0x800CBFE8 end:0x800CE67C
+	.ctors      start:0x80482634 end:0x80482638
 
 Game/fn_800CFD2C.cpp:
 	.text       start:0x800CFD2C end:0x800D0020

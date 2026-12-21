@@ -75,7 +75,7 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x1B0 | an object, constructor `fn_8006D418` |
 | +0x3A0 | an effect handle ([`characters.md`](characters.md)) |
 | +0x3AC | vptr |
-| +0x3B4 | `int[9]`, filled by `fn_800B9C28`; `fn_800CE25C` gives an entry's address |
+| +0x3B4 | `int[9]`, filled by `fn_800B9C28`; `fn_800CE25C` returns an entry |
 | +0x3F0 | handle from `fn_8006683C`, set with flag 0x800000 |
 | +0x420 | target handle: `fn_800C98BC` sets it, `fn_800C9FD0` resolves it (36) |
 | +0x424 | stored target handle, the object to pick up: `fn_800CE158` sets it, `fn_800CE0FC` resolves it |
@@ -86,7 +86,7 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 
 ### 4.2 The state table
 
-`lbl_8066A160`, 38 entries of 0x54 bytes (0xC78 in all; the size in `symbols.txt` is wrong). Pointers to member: shared handler `+0x0`, update `+0x8`, enter `+0x10`, exit `+0x18`, events `+0x20`, contact `+0x28`; then `char[0x20]` name `+0x30`, `u8` `+0x4F` cleared, and `int` `+0x50`, which `fn_800CDF4C` sets to 2 for 19 states (0x01-0x04, 0x0B-0x0F, 0x12-0x16, 0x18, 0x1C, 0x1D, 0x22, 0x23). The shared handler is `fn_800C72B0` unless noted. State 0x10 is never registered.
+`lbl_8066A160`, 38 entries of 0x54 bytes (0xC78 in all). Pointers to member: shared handler `+0x0`, update `+0x8`, enter `+0x10`, exit `+0x18`, events `+0x20`, contact `+0x28`; then `char[0x20]` name `+0x30`, `u8` `+0x4F` cleared, and `int` `+0x50`, which `fn_800CDF4C` sets to 2 for 19 states (0x01-0x04, 0x0B-0x0F, 0x12-0x16, 0x18, 0x1C, 0x1D, 0x22, 0x23). The shared handler is `fn_800C72B0` unless noted. State 0x10 is never registered.
 
 | ID | Name | Enter | Update | Exit | Events | Contact |
 |---|---|---|---|---|---|---|
@@ -163,7 +163,9 @@ One accessor per bit. Meanings are open (section 7).
 | +0x50 | `fn_800BF7FC` | runs `+0x4EC` or the shared handler |
 | +0x58 | `fn_800BCF64` | reset; the base's `fn_800BAB70` creates the input object |
 | +0x68 | `fn_800BD298` | teardown through the base's `fn_800BAC68` |
+| +0xF0 | `fn_800CDC30` | the state is not HugeReaction |
 | +0x130 | `fn_800EADC0` | called to start a reaction by `fn_800C88E0` (a guess) |
+| +0x158 | `fn_800CE45C` | the state is Melee, Ranged, DiveAttack or ThrowObject |
 
 ### 4.5 World
 
@@ -202,7 +204,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 |---|---|---|---|---|
 | 1 | Identify the edges | 0x800B271C-0x800D93CC | | Done (section 2) |
 | 2 | `Game:World` | 0x800B271C-0x800B43F0 | `Game/fn_800B271C.cpp` | Done |
-| 3 | Static initializer, accessors and virtuals | 0x800CBFE8-0x800CE67C | `Game/fn_800CBFE8.cpp` | 132 open, 130 of them 0x100 bytes or less. Absorbs `Game/fn_800CC5E0.cpp`, `Game/fn_800CD9B0.cpp` |
+| 3 | Static initializer, accessors and virtuals | 0x800CBFE8-0x800CE67C | `Game/fn_800CBFE8.cpp` | Done; its floats are read through `extern_pool`. Row 8 merges it in |
 | 4 | On-screen text and boxes | 0x800B869C-0x800B94E8 | `Game/fn_800B869C.cpp` | 10 open |
 | 5 | Constructors to registration | 0x800B94E8-0x800BD86C | `Game/fn_800B94E8.cpp` | 43 open, `fn_800BB2D0` (0x1C94) the largest. Absorbs `Game/fn_800BA4D8.cpp` |
 | 6 | Per-frame code | 0x800BD86C-0x800C0F48 | row 5's | 12 open among 6 matched units |
