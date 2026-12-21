@@ -30,11 +30,13 @@ All of it is `-O0` game code. The range follows the scene reader's `_GLOBAL_.I` 
 
 | Range | Contents | Row |
 |---|---|---|
-| 0x800A90F4-0x800AC114 | **Scene sectors and visibility** (30 functions): sector methods, the `qsort` comparator `fn_800A9454`, the visible-sector list and its portal walk (`fn_800A98CC`, `fn_800A99EC`, recursive), two portal clippers (`fn_800AACC0`, `fn_800AB5BC`, 0x8FC bytes each, called by `fn_800AA678` and `fn_800AA99C`), and between them the **sensor class** 0x800A9EE8-0x800AA678. `.rodata` from 0x8048B688 (`"Game:Scene:Objects"`) to the pool at 0x8048B6F8. A file edge inside is likely: the pair-less run ends at `fn_800A9320` and the pairs start at `fn_800A9524`, with no `case` or label between them to clear the flag | 4 |
-| 0x800AC114-0x800AC7F8 | **Template to entity**: spawn (`fn_800AC114`, `fn_800AC1AC`), the property dispatcher `fn_800AC37C`, the property-list loop `fn_800AC6A8`, the `CASTID` handler. None of it reads `.rodata` of its own, so the start edge is a guess from the code: it lies between `fn_800ABEB8`, the clippers' helper, and here | 1, 5 |
-| 0x800AC7F8-0x800B271C | **The entity class**, one file: constructor, registry, handles, factory, update, world and sector lists, then the static initializer `fn_800B0B6C` (`List_Init` on `lbl_805528F0`, `.bss`, 0x30 with padding), the accessors and virtuals 0x800B0BEC-0x800B26A4, and `_GLOBAL_.I`/`.D` 0x800B26A4/0x800B26E0 (`.ctors` 0x80482620, `.dtors` 0x80482880). `.rodata` runs in `.text` order from the constructor's 0.0f at 0x8048B9E8 to `fn_800B2620`'s at 0x8048BA78. The debris names from 0x8048B83C open it, since the `"invalid"` at 0x8048B834 closes a file; the static block at 0x8048BA8C (1.2, 0.8, 2.0...) starts its tail | 2, 3 |
+| 0x800A90F4-0x800A9EE8 | **Scene sectors** (16 functions): sector methods, the `qsort` comparator `fn_800A9454`, the visible-sector list and its portal walk (`fn_800A98CC`, `fn_800A99EC`, recursive). `.rodata` is one string, 0x8048B688 (`"Game:Scene:Objects"`); the three words before it are `fn_80445590`'s pool, the scene reader's tail | 4 |
+| 0x800A9EE8-0x800AA678 | **The sensor class** (9 functions, vtable `lbl_804F5170`). `.rodata` 0x8048B69C (0.5f), then the unread pools of the two float-reading inlines it calls, `__6Vector` (1.0f) and `Vector_NormalizeLen` (0.0f, 1.0f). Those close a file, so **0x800AA678 is an edge**. That 0x800A9EE8 is one is a guess: the class is its own subject, but nothing in the code or `.rodata` decides it | 4 |
+| 0x800AA678-0x800AC114 | **Portal clippers** (5 functions): `fn_800AA678` and `fn_800AA99C`, which call `fn_800AACC0` and `fn_800AB5BC` (0x8FC bytes each), and their helper `fn_800ABEB8`. `.rodata` 0x8048B6B0-0x8048B718; the unread 1.0, -1.0, 0.01 from 0x8048B700 close it (a header's constants, a guess) | 4 |
+| 0x800AC114-0x800AC7F8 | **Template to entity**: spawn (`fn_800AC114`, `fn_800AC1AC`), the property dispatcher `fn_800AC37C`, the property-list loop `fn_800AC6A8`, the `CASTID` handler. A file of its own: its `.rodata` is only the font-name block at 0x8048B718, which opens a file and comes again at 0x8048B7A8 for the entity file. Both edges are placed by subject, since none of the code around them reads `.rodata` | 5 |
+| 0x800AC7F8-0x800B271C | **The entity class**, one file: constructor, registry, handles, factory, update, world and sector lists, then the static initializer `fn_800B0B6C` (`List_Init` on `lbl_805528F0`, `.bss`, 0x30 with padding), the accessors and virtuals 0x800B0BEC-0x800B26A4, and `_GLOBAL_.I`/`.D` 0x800B26A4/0x800B26E0 (`.ctors` 0x80482620, `.dtors` 0x80482880). `.rodata` runs in `.text` order from the constructor's 0.0f at 0x8048B9E8 to `fn_800B2620`'s at 0x8048BA78. The font names, `"invalid"` and debris names from 0x8048B7A8 open it (the same three open a file elsewhere); the static block at 0x8048BA8C (1.2, 0.8, 2.0...) starts its tail | 2, 3 |
 
-**Before 0x8048B83C** come two copies of the font-name block (0x8048B718, 0x8048B7A8) and one `"invalid"`. Whether that is one file's tail or two files' is what row 1 settles.
+The function-end pair marks no edge in the first three rows: the `goto` label in `fn_800A9524` brings it back, and `fn_8042EA08`, first used in `fn_800A99EC`, would drop it if it is a class template's constructor (a guess; see [`prodg.md`](prodg.md#the-function-end-branch-pair)).
 
 Next to it: the model class (kind 0xE, `Game/fn_800974B4.cpp`) and kind 0xF (`Game/fn_80097750.cpp`), the prop file `Game/fn_800A3588.cpp`, the region class `Game/fn_800A473C.cpp`, the scene reader `Game/fn_800A4DF8.cpp` and the actor class `Game/fn_80084030.cpp`.
 
@@ -147,10 +149,10 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 
 | # | Target | Range | Unit | Next action |
 |---|---|---|---|---|
-| 1 | Identify the front edges | 0x800A90F4-0x800AC7F8 | | Settle where the template code starts, and whether 0x800A9320-0x800A9524 holds an edge (section 2) |
-| 2 | Static initializer, accessors and virtuals | 0x800B0B6C-0x800B271C, 123 open | `Game/fn_800B0B6C.cpp` | Open. Absorbs `fn_800B13D8`, `fn_800B14A0`, `fn_800B1724`, `fn_800B1884` and `fn_800B24AC`; claims `.ctors` and `.dtors` with the last two functions |
+| 1 | Identify the front edges | 0x800A90F4-0x800AC7F8 | | Done (section 2); the edge at 0x800A9EE8 is still a guess |
+| 2 | Static initializer, accessors and virtuals | 0x800B0B6C-0x800B271C | `Game/fn_800B0B6C.cpp` | Done |
 | 3 | Entity methods | 0x800AC7F8-0x800B0B6C, 51 open | `Game/fn_800AC7F8.cpp` | Open. Absorbs `fn_800ACB7C`, `fn_800ACD20` and `fn_800AE534`; at its end, merge row 2's unit in |
-| 4 | Scene sectors, visibility and sensor | 0x800A90F4-0x800AC114, 30 open | one unit per file row 1 finds | Open |
+| 4 | Scene sectors, sensor and portal clippers | 0x800A90F4-0x800AC114, 30 open | `Game/fn_800A90F4.cpp`, `Game/fn_800A9EE8.cpp` (from 0x800A9EE8), `Game/fn_800AA678.cpp` (from 0x800AA678) | Open |
 | 5 | Template to entity | 0x800AC114-0x800AC7F8, 3 open | `Game/fn_800AC114.cpp` | Open. Absorbs `fn_800AC37C` and `fn_800AC750` |
 | 6 | Last tail inline | `fn_80430858`, 0x80430858-0x804308AC | `Game/fn_804306D8.c`, which ends where it starts | Open |
 | 7 | Rename pass | the functions sections 1 and 4 describe | | After rows 2 to 5, through `tools/rename.py`, by [`core.md`](core.md) row 20's rules |
