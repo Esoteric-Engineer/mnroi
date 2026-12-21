@@ -61,7 +61,7 @@ Plain `char` is signed. `cc1` sign-extends it (`extsb`), even though `ngccc`'s p
 **The tail's inlines keep their parameters in registers because they are declared `register`**; without
 it they spill. The constructor and setters of `Game/fn_80426EC4.cpp` and `Game/fn_80428F74.cpp` are `-O0` C++.
 
-**Middleware: `-O2`, and one block with `-fno-strength-reduce -G0`.** Every function without a frame
+**Middleware: `-O2`, and one block and one file with `-fno-strength-reduce -G0`.** Every function without a frame
 pointer in the game ranges is middleware: EA's RealCore, Apt, RealGraph/EAGL, an AV/MAD video player,
 Refpack, and Havok. All of `c:/Clash/mainline` is `-O0`: the 14 source paths under it are referenced from
 `-O0` code, and the 4 RealCore/RealGraph paths from optimized code. The optimized code sits in three runs
@@ -73,7 +73,9 @@ the `__restore_fpr` tail of `fn_800350F4` ([`baseline.md`](baseline.md#shifted-b
 | 0x8023D994-0x8024538C | `-O2` | 236 | RealCore 6.27 (file system, DVD, threads) |
 | 0x8024538C-0x8026D828 | `-O2 -fno-strength-reduce -G0` | 769 | C helpers, CSIS allocator, audio, the core of the Apt runtime |
 | 0x8026D828-0x803864CC | `-O2` | 2,980 | Apt, memory card, RealGraph/EAGL, AV/MAD video, Refpack, Havok |
-| 0x804114EC-0x80426A2C | `-O2` | 160 | wrappers around RealCore, Havok shapes, GX display lists |
+| 0x804114EC-0x80413900 | `-O2` | 70 | wrappers around RealCore |
+| 0x80413900-0x8041408C | `-O2 -fno-strength-reduce -G0` | 14 | wrappers around the audio library; `-G0` is assumed, since the file has no small data |
+| 0x8041408C-0x80426A2C | `-O2` | 76 | Havok shapes, GX display lists |
 | 0x80472F34-0x8047EED8 | `-O2` | 352 | Havok |
 
 `python3 tools/flavor_map.py` prints this table with the evidence counted from the DOL, and
@@ -84,21 +86,21 @@ RealCore's last file (0x8024538C, [`core.md`](core.md) section 2) and by 0x80245
 `lis`, and its counted loop keeps `mulli r0,r30,0xc`, which strength reduction turns into a pointer
 step (checked by compiling the loop both ways).
 
-The proof is 39 functions matched in throwaway units, the same on all five releases (each name
-below is the function's DOL address). Seven of them are now real units in the `Middleware` library, which
+The proof is 39 functions first matched in throwaway units, the same on all five releases (each name
+below is the function's DOL address). Some of them are now real units in the `Middleware` library, which
 confirms both flag sets through linking: `RealCore/fn_8023D994.c` and `Havok/fn_802E8348.c` (`-O2`,
-`cflags_prodg_middleware`), `CSIS/fn_80246024.c` and `Apt/fn_8026799C.c` (`cflags_prodg_middleware_g0`):
+`cflags_prodg_middleware`), `CSIS/fn_80246024.c`, `Apt/fn_8026799C.c` and `RealCore/fn_80413900.c` (`cflags_prodg_middleware_g0`):
 
 - **`-O2`:** RealCore `fn_8023DAA0`, `fn_8023DAE0` (a loop over 8 function pointers), `fn_8023DB6C` (a
   7-case switch), `fn_8023DC08`, `fn_8023DC84`; Apt `fn_8026F77C`, `fn_8026F7AC`, `fn_8026F7D0`,
   `fn_8026F7DC`, `fn_8026F7E4`, `fn_802AFD6C` (allocates with `new int[n]` and fills it); Havok
   `fn_802E8348`, `fn_802E8350`, `fn_80416B08` (`hkVector4` member copies), `fn_80473620`, `fn_80475994`,
   `fn_8047534C` (an `hkBool` returned by value), `fn_80474FF0`; `fn_80419AF8`, `fn_80419B1C` (display-list
-  writes) and `fn_80413E78`, `fn_80413EA4`.
+  writes).
 - **`-O2 -fno-strength-reduce -G0`:** `fn_80246024`, `fn_8024606C`, `fn_802460AC`, `fn_802460E4`,
   `fn_80246130` (the CSIS allocator), `fn_8024CD8C`, `fn_8025B34C` (`y[i] +=
   a * x[i]`), `fn_8024D32C` (quarter-wave sine table), `fn_8025882C`/`fn_80258838`, `fn_80267834`,
-  `fn_8026788C` and five accessors at 0x8026799C-0x802679BC.
+  `fn_8026788C` and five accessors at 0x8026799C-0x802679BC. Either set gives `fn_80413E78` and `fn_80413EA4`.
 
 What tells the sets apart, and what each proof rules out:
 

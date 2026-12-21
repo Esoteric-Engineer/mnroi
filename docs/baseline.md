@@ -28,7 +28,7 @@ Library code sits in two clusters inside `.text`, with game code on either side.
 | 0x8026D828-0x803864CC | Middleware: Apt, memory card, EAGL/RealGraph, AV/MAD video, Refpack, Havok (`-O2`) |
 | 0x803864CC-0x803FF3B0 | Game (`-O0`) |
 | 0x803FF3B0-0x804114EC | Library: Newlib libm/libc, VM, `__save_gpr`/`__restore_gpr`, OS, MTX, AR, ARQ, AX, DSP, CARD, GX display lists, texPalette |
-| 0x804114EC-0x80426A2C | Middleware: RealCore wrappers, Havok shapes, GX display lists (`-O2`) |
+| 0x804114EC-0x80426A2C | Middleware: RealCore wrappers, Havok shapes, GX display lists (`-O2`; the audio wrappers 0x80413900-0x8041408C `-O2 -fno-strength-reduce -G0`) |
 | 0x80426A2C-0x80472F34 | Game (`-O0`) |
 | 0x80472F34-0x8047EED8 | Middleware: Havok (`-O2`) |
 | 0x8047EED8-0x804825A0 | Game (`-O0`) |
