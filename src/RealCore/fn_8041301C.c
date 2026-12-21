@@ -1,4 +1,5 @@
 // RealCore glue: the stream module from fn_8041301C, after fn_80412E7C (docs/core.md row 24).
+// rd, head and cur are plain fields in fn_80411B7C.c, which doesn't match with them volatile.
 
 typedef struct Mutex {
     char data[0x1C];
@@ -51,10 +52,10 @@ struct Stream {
     int below;
     int level;
     unsigned char *consumed; // +0x5C
-    unsigned char *rd;
+    unsigned char *volatile rd; // volatile, like head and cur, for fn_804132E0's re-reads only
     unsigned char *wr;
-    Req *head; // +0x68
-    Req *cur;
+    Req *volatile head; // +0x68
+    Req *volatile cur;
     Req *tail;
     Req *free;
     char name[0x100]; // +0x78
@@ -167,5 +168,63 @@ void fn_8041301C(Kind *h, int id)
                 fn_804136A8(k, p);
             } while (k->bytes > 0 && fn_80411BBC((unsigned int)from, (unsigned int)to, (unsigned int)k->first));
         }
+    }
+}
+
+// Flush: finish the pending requests, drop the queue and mark every unread chunk consumed.
+void fn_804132E0(Kind *h)
+{
+    unsigned int size = 0;
+    Stream *s;
+    Kind *k;
+    Req *r;
+    unsigned char *p;
+    int i;
+    int pad;
+
+    if (fn_80411B7C(h, &s, &k)) {
+        return;
+    }
+    r = s->tail;
+    if (r == 0) {
+        return;
+    }
+    while (r->state == 1 || r->state == 2) {
+        fn_8041301C(h, r->id);
+        r = s->tail;
+    }
+    while (s->head != s->cur) {
+        fn_80411DCC(s, s->head);
+    }
+    s->cur->state = 4;
+    for (i = 0; i < s->nkinds; i++) {
+        s->kinds[i].bytes = 0;
+    }
+    fn_80411BFC(s, s->level);
+    p = s->consumed;
+    while (p != s->rd) {
+        if (get32(p) == -1) {
+            p = s->start;
+        } else {
+            size = get32(p + 4) & 0xFFFFFF;
+            put32(p, -2);
+            put32(p + 4, size);
+            p += size;
+        }
+    }
+    if (s->mode == 2) {
+        if (p == s->start) {
+            s->start = s->rd = s->base;
+        } else {
+            pad = 0x20 - ((int)s->rd & 0x1F);
+            if (pad == 0x20) {
+                pad = 0;
+            }
+            p = s->rd - size;
+            size += pad;
+            put32(p + 4, size);
+            s->rd += pad;
+        }
+        s->mode = 0;
     }
 }
