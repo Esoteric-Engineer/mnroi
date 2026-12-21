@@ -62,8 +62,8 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x00 | `int` class: 0 `Controller`, 1 `ActorController` |
 | +0x06, +0x07 | two `u8` set together by `fn_800CC578`; slot `+0x8` returns the first |
 | +0x08 | `u8` current state (section 4.2) |
-| +0x0C | tick `fn_800CC498` measures from (when the state was entered, a guess) |
-| +0x14, +0x18 | flag words (section 4.3); `fn_800CC4E8` and `fn_800CC514` return them |
+| +0x0C | tick `fn_800CC498` measures from (when the state was entered) |
+| +0x14, +0x18 | the state's `+0x50` from the table, copied on entry; the flag word (section 4.3). `fn_800CC4E8` and `fn_800CC514` return them |
 | +0xB0, +0xB4 | a value and the tick it ends at (`fn_800CDD84`); the per-frame update clears it then |
 | +0xB8, +0xBC, +0xC0 | ticks tested against the clock by `fn_800CC2E0`, `fn_800CC338`, `fn_800CC440`; `fn_800BD2D0` and `fn_800BD3A8` set the first two from a duration in ms over the actor's speed (`fn_80085A04`) |
 | +0xE4 | the actor |
@@ -80,15 +80,18 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x3F0 | handle from `fn_8006683C`, set with flag 0x800000 |
 | +0x420 | target handle: `fn_800C98BC` sets it, `fn_800C9FD0` resolves it (36) |
 | +0x424 | stored target handle, the object to pick up: `fn_800CE158` sets it, `fn_800CE0FC` resolves it |
+| +0x428 | handle of the entity the head and torso turn to (guess: clips 0x12A-0x12D, blended by yaw and pitch over 45 degrees, `fn_800C0784`). Its only writer found, `fn_800C949C`, zeroes it just before that call each frame, so the turn looks disabled |
 | +0x440 | vector copied from the actor by `fn_800CA8A0` |
 | +0x470 | direction `fn_800B9D64` turns, and measures from, instead of the actor's while flag 0x1000000 is set |
 | +0x4EC | pointer to member: when set, slot `+0x50` runs it instead of the state's shared handler |
+| +0x540 | velocity of the spinning prop underfoot, added to the actor's own (`fn_800C02FC`) |
+| +0x558 | tick of the last pad rumble; `fn_800BFC60` rumbles only past it |
 | +0x580 | seven 0x80-byte records, constructor `fn_80446E10` |
 | +0x900 | an object the destructor releases with `fn_802368C4` |
 
 ### 4.2 The state table
 
-`lbl_8066A160`, 38 entries of 0x54 bytes (0xC78 in all). Pointers to member: shared handler `+0x0`, update `+0x8`, enter `+0x10`, exit `+0x18`, events `+0x20`, contact `+0x28`; then `char[0x20]` name `+0x30`, `u8` `+0x4F` cleared, and `int` `+0x50`, which `fn_800CDF4C` sets to 2 for 19 states (0x01-0x04, 0x0B-0x0F, 0x12-0x16, 0x18, 0x1C, 0x1D, 0x22, 0x23). The shared handler is `fn_800C72B0` unless noted. State 0x10 is never registered.
+`lbl_8066A160`, 38 entries of 0x54 bytes (0xC78 in all). Pointers to member: shared handler `+0x0`, update `+0x8`, enter `+0x10`, exit `+0x18`, events `+0x20`, contact `+0x28`; then `char[0x20]` name `+0x30`, `u8` `+0x4F` cleared, and `int` `+0x50`, which `fn_800CDF4C` sets to 2 for 19 states (0x01-0x04, 0x0B-0x0F, 0x12-0x16, 0x18, 0x1C, 0x1D, 0x22, 0x23). Enter and exit take the other state's ID (enter takes its own) and return whether they accept: an exit that returns 0 blocks the change, an enter that returns 0 makes `fn_800BD908` re-enter the old state. The shared handler is `fn_800C72B0` unless noted. State 0x10 is never registered.
 
 | ID | Name | Enter | Update | Exit | Events | Contact |
 |---|---|---|---|---|---|---|
@@ -160,11 +163,16 @@ One accessor per bit. Meanings are open (section 7).
 | +0x18 | `fn_800B9B24` | destructor |
 | +0x20 | `fn_800CDF84` | event to the state |
 | +0x28 | `fn_800CE428` | registers the states |
-| +0x30 | `fn_800BD908` | enters a state |
+| +0x30 | `fn_800BD908` | enters a state; returns 0 when its exit or enter refuses |
+| +0x38 | `fn_800BDDC8` | sets a state without running its exit or enter |
 | +0x40 | `fn_800BF488` | per-frame update |
 | +0x50 | `fn_800BF7FC` | runs `+0x4EC` or the shared handler |
 | +0x58 | `fn_800BCF64` | reset; the base's `fn_800BAB70` creates the input object |
 | +0x68 | `fn_800BD298` | teardown through the base's `fn_800BAC68` |
+| +0x70 | `fn_800BFA78` | death: drops the held object, enters Dead |
+| +0x78 | `fn_800BFC60` | pad rumble when hit (a guess) |
+| +0x80 | `fn_800BFE1C` | enters Stand, or Hover for an actor `fn_800861EC` accepts |
+| +0xE8 | `fn_800C01C4` | the same, or Fall off the ground |
 | +0xF0 | `fn_800CDC30` | the state is not HugeReaction |
 | +0x130 | `fn_800EADC0` | called to start a reaction by `fn_800C88E0` (a guess) |
 | +0x158 | `fn_800CE45C` | the state is Melee, Ranged, DiveAttack or ThrowObject |
@@ -209,8 +217,8 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 3 | Static initializer, accessors and virtuals | 0x800CBFE8-0x800CE67C | `Game/fn_800CBFE8.cpp` | Done; its floats are read through `extern_pool`. Row 8 merges it in |
 | 4 | On-screen text and screen quads | 0x800B869C-0x800B94E8 | `Game/fn_800B869C.cpp` | Done |
 | 5 | Constructors to registration | 0x800B94E8-0x800BD86C | `Game/fn_800B94E8.cpp` | Done |
-| 6 | Per-frame code | 0x800BD86C-0x800C0F48 | row 5's | 12 open from `fn_800BD908`, among 5 matched units to merge |
-| 7 | Ground and air states | 0x800C0F48-0x800C98BC | row 5's | 37 open among 9 matched units |
+| 6 | Per-frame code | 0x800BD86C-0x800C0F48 | row 5's | Done |
+| 7 | Ground and air states | 0x800C0F48-0x800C98BC | row 5's | 37 open from `fn_800C3658`, among 8 matched units to merge |
 | 8 | Targets, replay and test states | 0x800C98BC-0x800CBFE8 | row 5's | 34 open. Then merge row 3's unit in |
 | 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | 39 open among 15 matched units |
 | 10 | Rename pass | the functions sections 1 and 4 describe | | By [`core.md`](core.md) row 20's rules |
