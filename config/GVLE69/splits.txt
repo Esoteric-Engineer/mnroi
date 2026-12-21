@@ -451,8 +451,9 @@ Game/fn_800B869C.cpp:
 	.rodata     start:0x8048C010 end:0x8048C088
 	.sbss       start:0x8066D6CC end:0x8066D6E0
 
-Game/fn_800BA4D8.cpp:
-	.text       start:0x800BA4D8 end:0x800BA628
+Game/fn_800B94E8.cpp:
+	.text       start:0x800B94E8 end:0x800BA628
+	.rodata     start:0x8048C318 end:0x8048C370
 
 Game/fn_800BD86C.cpp:
 	.text       start:0x800BD86C end:0x800BD908

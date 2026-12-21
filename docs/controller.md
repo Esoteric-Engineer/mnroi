@@ -80,8 +80,9 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x420 | target handle: `fn_800C98BC` sets it, `fn_800C9FD0` resolves it (36) |
 | +0x424 | stored target handle, the object to pick up: `fn_800CE158` sets it, `fn_800CE0FC` resolves it |
 | +0x440 | vector copied from the actor by `fn_800CA8A0` |
+| +0x470 | direction `fn_800B9D64` turns, and measures from, instead of the actor's while flag 0x1000000 is set |
 | +0x4EC | pointer to member: when set, slot `+0x50` runs it instead of the state's shared handler |
-| +0x580 | six 0x80-byte records, constructor `fn_80446E10` |
+| +0x580 | seven 0x80-byte records, constructor `fn_80446E10` |
 | +0x900 | an object the destructor releases with `fn_802368C4` |
 
 ### 4.2 The state table
@@ -136,7 +137,7 @@ One accessor per bit. Meanings are open (section 7).
 
 | Bit | Test | Set | Bit | Test | Set |
 |---|---|---|---|---|---|
-| 0x1 | `fn_800CC70C` | `fn_800CD364` | 0x10000 | `fn_800CD7D4` | |
+| 0x1 | `fn_800CC70C` | `fn_800CD364` | 0x10000 | `fn_800CD7D4` | `fn_800BA0F8`, cleared by `fn_800BA2B8` |
 | 0x2 | | `fn_800CD3AC` | 0x40000 | `fn_800CD804` | |
 | 0x4 | `fn_800CC79C` | `fn_800CD70C` | 0x80000 | `fn_800CC82C` | `fn_800CD5EC` |
 | 0x8 | `fn_800CC76C` | cleared by `fn_800CC540` | 0x100000 | `fn_800CC85C` | `fn_800CD6C4` |
@@ -206,7 +207,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 2 | `Game:World` | 0x800B271C-0x800B43F0 | `Game/fn_800B271C.cpp` | Done |
 | 3 | Static initializer, accessors and virtuals | 0x800CBFE8-0x800CE67C | `Game/fn_800CBFE8.cpp` | Done; its floats are read through `extern_pool`. Row 8 merges it in |
 | 4 | On-screen text and screen quads | 0x800B869C-0x800B94E8 | `Game/fn_800B869C.cpp` | Done |
-| 5 | Constructors to registration | 0x800B94E8-0x800BD86C | `Game/fn_800B94E8.cpp` | 43 open, `fn_800BB2D0` (0x1C94) the largest. Absorbs `Game/fn_800BA4D8.cpp` |
+| 5 | Constructors to registration | 0x800B94E8-0x800BD86C | `Game/fn_800B94E8.cpp` | 28 open from `fn_800BA628`, `fn_800BB2D0` (0x1C94) the largest |
 | 6 | Per-frame code | 0x800BD86C-0x800C0F48 | row 5's | 12 open among 6 matched units |
 | 7 | Ground and air states | 0x800C0F48-0x800C98BC | row 5's | 37 open among 9 matched units |
 | 8 | Targets, replay and test states | 0x800C98BC-0x800CBFE8 | row 5's | 34 open. Then merge row 3's unit in |
@@ -221,4 +222,4 @@ Out of scope: the combat states from 0x800D93CC, the controller input (matched),
 
 - What do the `+0x18` flag bits mean? The setters' callers would say.
 - What does the 2 at `+0x50` of a state's entry mean?
-- What are the six records at `+0x580`?
+- What are the seven records at `+0x580`?
