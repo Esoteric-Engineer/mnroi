@@ -229,7 +229,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 6 | Per-frame code | 0x800BD86C-0x800C0F48 | row 5's | Done |
 | 7 | Ground and air states | 0x800C0F48-0x800C98BC | row 5's | Done |
 | 8 | Targets, replay and test states | 0x800C98BC-0x800CBFE8 | row 5's | Done |
-| 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | 39 open among 15 matched units |
+| 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | 38 open among 16 matched units; the unit has reached 0x800CED68 |
 | 10 | Rename pass | the functions sections 1 and 4 describe | | By [`core.md`](core.md) row 20's rules |
 
 Out of scope: the combat states from 0x800D93CC, the controller input (matched), and the physics part's own code (0x8005A534-0x80067148).

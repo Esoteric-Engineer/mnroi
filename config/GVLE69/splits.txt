@@ -456,6 +456,10 @@ Game/fn_800B94E8.cpp:
 	.ctors      start:0x80482634 end:0x80482638
 	.rodata     start:0x8048C318 end:0x8048CCD8
 
+Game/fn_800CE67C.cpp:
+	.text       start:0x800CE67C end:0x800CED68
+	.rodata     start:0x8048CF94 end:0x8048CFC4
+
 Game/fn_800CFD2C.cpp:
 	.text       start:0x800CFD2C end:0x800D0020
 	.rodata     start:0x8048D028 end:0x8048D02C
