@@ -99,7 +99,7 @@ The MWCC notes from the SDK decomp (Dolphin SDK source shapes, MWCC data placeme
   callee as returning `T &`).
   When the slot sits ahead of locals a reference declared at the assignment would follow, keep a
   plain local and assign through a derived-to-base cast, `x = (T *)(Sub *)f();` with `f` returning
-  `int` (entry 44); a `register` temp gets the right code but the lowest register (`Game/fn_800C94C8.cpp`).
+  `int` (entry 44); a `register` temp gets the right code but the lowest register (`Game/fn_800B94E8.cpp`, `fn_800C94C8`).
   The same save-then-slot shape for an `int` result is `register int tmp = f(); int cap = tmp;` (`Game/fn_8043ED84.cpp`), and for a heap
   object whose virtual call reads the slot twice it is `Heap &heap = *f();` (`Game/fn_80440774.cpp`, `fn_804407E8`).
   A reference takes its frame slot where it is declared, so the other locals declared after it follow it in the frame: write `Actor &owner = *f();` ahead of them, not at the top (`Game/fn_80148178.cpp`). A callee that returns a *derived* class adds a second saved value for the conversion (`stw r3, A` / `lwz r0, A` / `stw r0, B` / `lwz r9, B` / `stw r9, slot`); one save slot means the callee returns the reference's own type (`Game/fn_800B94E8.cpp`, `fn_800C0F48`, `Ent &t = *fn_8008529C(a);`).

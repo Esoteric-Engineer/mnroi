@@ -66,8 +66,9 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x0C | tick `fn_800CC498` measures from (when the state was entered) |
 | +0x10 | the air states' flag word, cleared by the Jump enter: 0x1, 0x10, 0x20, 0x40 are set and cleared by events 0xE-0x33 (`fn_800C5618`); 0x100 is set by action 9 in Jump and gates the swing, 0x80 when action 2's `fn_800E2970` refuses there, which retries it each frame (`fn_800C509C`); Fall sets 0x40 on action 2 (`fn_800C5A84`) |
 | +0x14, +0x18 | the state's `+0x50` from the table, copied on entry; the flag word (section 4.3). `fn_800CC4E8` and `fn_800CC514` return them |
+| +0x20, +0x30, +0x34, +0x38 | a timed move with flag 0x8: the offset to the target, progress from 0 to 1, its rate (1 / the time) and a turn rate; `fn_800C7FF4` and `fn_800C82A8` start it, `fn_800C8098` and `fn_800C8358` step it, and a blocked step ends it |
 | +0xB0, +0xB4 | a value and the tick it ends at (`fn_800CDD84`); the per-frame update clears it then |
-| +0xB8, +0xBC, +0xC0 | ticks tested against the clock by `fn_800CC2E0`, `fn_800CC338`, `fn_800CC440`; `fn_800BD2D0` and `fn_800BD3A8` set the first two from a duration in ms over the actor's speed (`fn_80085A04`) |
+| +0xB8, +0xBC, +0xC0 | ticks tested against the clock by `fn_800CC2E0`, `fn_800CC338`, `fn_800CC440`; `fn_800BD2D0` and `fn_800BD3A8` set the first two from a duration in ms over the actor's speed (`fn_80085A04`); `fn_800C7F98` pushes all three back by a duration |
 | +0xD8, +0xDC | height at take-off (Jump enter) and vertical speed (the Fall and Flail enters copy the actor's); in the air `+0xDC` drops by 20 x delta x speed squared, to -64 (`fn_800C5818`, `fn_800C60A4`), and the landing `fn_800C64A0` measures the fall from `+0xD8` |
 | +0xE4 | the actor |
 | +0xE8, +0xEC | handle and a second value set by `fn_800CD894`; `fn_800CD930` resolves the handle |
@@ -87,6 +88,8 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x440 | vector copied from the actor by `fn_800CA8A0` |
 | +0x470 | direction `fn_800B9D64` turns, and measures from, instead of the actor's while flag 0x1000000 is set |
 | +0x4EC | pointer to member: when set, slot `+0x50` runs it instead of the state's shared handler |
+| +0x480, +0x520 | the entity attached with `fn_800A3CC8` and its position (`fn_800C85C8`, which detaches the old one) |
+| +0x500, +0x510 | the flat direction and speed of the velocity at take-off (`fn_800C9208`); `fn_800C9108` keeps the air velocity along it and within it |
 | +0x514 | the actor's speed (`fn_80086D54`), stored by the Fall and Flail enters; `fn_800C45B0` replaces it with tuning field 0x9D, 0x6D, 0x69 or 0x6B |
 | +0x540 | velocity of the spinning prop underfoot, added to the actor's own (`fn_800C02FC`) |
 | +0x558 | tick of the last pad rumble; `fn_800BFC60` rumbles only past it |
@@ -148,7 +151,7 @@ One accessor per bit. Meanings are open (section 7).
 | 0x1 | `fn_800CC70C` | `fn_800CD364` | 0x10000 | `fn_800CD7D4` | `fn_800BA0F8`, cleared by `fn_800BA2B8` |
 | 0x2 | | `fn_800CD3AC` | 0x40000 | `fn_800CD804` | |
 | 0x4 | `fn_800CC79C` | `fn_800CD70C` | 0x80000 | `fn_800CC82C` | `fn_800CD5EC` |
-| 0x8 | `fn_800CC76C` | cleared by `fn_800CC540` | 0x100000 | `fn_800CC85C` | `fn_800CD6C4` |
+| 0x8 | `fn_800CC76C` | timed move (section 4.1), `fn_800C7FF4`; cleared by `fn_800CC540` | 0x100000 | `fn_800CC85C` | `fn_800CD6C4` |
 | 0x10 | `fn_800CC73C` | `fn_800CD3F4` | 0x200000 | `fn_800CC88C` | `fn_800CD5A4` |
 | 0x20 | `fn_800CC7CC` | | 0x800000 | | `fn_800CBE1C` |
 | 0x100 | `fn_800CC9D8` | `fn_800CD484` | 0x8000000 | `fn_800CCF60` | `fn_800BD52C`, entering WirePickup |
@@ -178,7 +181,7 @@ One accessor per bit. Meanings are open (section 7).
 | +0x80 | `fn_800BFE1C` | enters Stand, or Hover for an actor `fn_800861EC` accepts |
 | +0xE8 | `fn_800C01C4` | the same, or Fall off the ground |
 | +0xF0 | `fn_800CDC30` | the state is not HugeReaction |
-| +0x130 | `fn_800EADC0` | called to start a reaction by `fn_800C88E0` (a guess) |
+| +0x130 | `fn_800EADC0` | starts a reaction: kind 0x6C (`fn_800C88E0`), 0x6F (`fn_800C89BC`) or 0x7F (`fn_800C8A94`, `fn_800C8B94`), two arguments and 1.0; those refuse while `fn_800CC6DC` is 1 or `fn_8006348C` fails |
 | +0x158 | `fn_800CE45C` | the state is Melee, Ranged, DiveAttack or ThrowObject |
 
 ### 4.5 World
@@ -222,7 +225,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 4 | On-screen text and screen quads | 0x800B869C-0x800B94E8 | `Game/fn_800B869C.cpp` | Done |
 | 5 | Constructors to registration | 0x800B94E8-0x800BD86C | `Game/fn_800B94E8.cpp` | Done |
 | 6 | Per-frame code | 0x800BD86C-0x800C0F48 | row 5's | Done |
-| 7 | Ground and air states | 0x800C0F48-0x800C98BC | row 5's | 22 open from `fn_800C753C`, among 3 matched units to merge |
+| 7 | Ground and air states | 0x800C0F48-0x800C98BC | row 5's | Done |
 | 8 | Targets, replay and test states | 0x800C98BC-0x800CBFE8 | row 5's | 34 open. Then merge row 3's unit in |
 | 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | 39 open among 15 matched units |
 | 10 | Rename pass | the functions sections 1 and 4 describe | | By [`core.md`](core.md) row 20's rules |
