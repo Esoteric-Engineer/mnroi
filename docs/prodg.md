@@ -82,7 +82,8 @@ the `__restore_fpr` tail of `fn_800350F4` ([`baseline.md`](baseline.md#shifted-b
 `python3 tools/flavor_map.py 0x80246024` says which class and flag set a function belongs to. The
 middle block's edges are only known to within the functions that carry no evidence: it starts after
 RealCore's last file (0x8024538C, [`core.md`](core.md) section 2) and by 0x80245B74, and ends before
-0x8026D828 (first use of `r13`). `fn_80245B74` reads the 4-byte `.bss` word 0x80635A54 through
+0x8026D828 (first use of `r13`). The helpers between those two addresses (`RealCore/fn_8024538C.c`) come out
+the same with or without either option, so they don't narrow it. `fn_80245B74` reads the 4-byte `.bss` word 0x80635A54 through
 `lis`, and its counted loop keeps `mulli r0,r30,0xc`, which strength reduction turns into a pointer
 step (checked by compiling the loop both ways).
 

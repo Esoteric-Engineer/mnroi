@@ -3327,6 +3327,9 @@ RealCore/fn_80245058.cpp:
 	.dtors      start:0x804828C8 end:0x804828CC
 	.bss        start:0x80635A40 end:0x80635A54
 
+RealCore/fn_8024538C.c:
+	.text       start:0x8024538C end:0x80245B74
+
 CSIS/fn_80246024.c:
 	.text       start:0x80246024 end:0x8024606C
 
