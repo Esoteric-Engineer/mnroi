@@ -1,4 +1,4 @@
-// RealCore glue: the stream module from fn_8041301C, after the stuck fn_80412E7C (docs/core.md row 24).
+// RealCore glue: the stream module from fn_8041301C, after fn_80412E7C (docs/core.md row 24).
 
 typedef struct Mutex {
     char data[0x1C];

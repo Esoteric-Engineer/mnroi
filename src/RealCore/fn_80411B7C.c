@@ -723,3 +723,48 @@ int fn_80412D88(Kind *h, const char *name, int offset, int marker)
     }
     return r->id;
 }
+
+int fn_80412E7C(Kind *h, unsigned char *mem, int size, int marker)
+{
+    Stream *s;
+    Kind *k;
+    Req *r;
+    unsigned char *p;
+    int n;
+    int busy;
+    unsigned int v;
+
+    if (fn_80411B7C(h, &s, &k)) {
+        return 0;
+    }
+    r = fn_80411C7C(s);
+    if (r == 0) {
+        return 0;
+    }
+    if (size == 0) {
+        p = mem;
+        v = get32(p);
+        while (v != marker) {
+            n = get32(p + 4);
+            p += n;
+            size += n;
+            v = get32(p);
+        }
+        size += get32(p + 4);
+    }
+    r->mem = mem;
+    r->offset = size;
+    r->marker = marker;
+    r->type = 1;
+    fn_80411D00(s, r);
+    fn_8023E1A0(&s->mutex);
+    busy = s->mode;
+    if (!busy) {
+        s->mode = 1;
+    }
+    fn_8023E1C4(&s->mutex);
+    if (!busy) {
+        fn_80412388(s, 0);
+    }
+    return r->id;
+}

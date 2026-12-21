@@ -259,4 +259,34 @@ FreeBlock *fn_8023F764(Heap *heap, int size, int high)
     return best;
 }
 
+FreeBlock *fn_8023F804(Heap *heap, int size, int high, int offset, int mask, int *pad)
+{
+    FreeBlock *f = &heap->free;
+    int n;
+    int t;
+
+    if (high == 0)
+    {
+        do
+        {
+            f = f->fnext;
+            t = (int)f + offset;
+            n = ((~t & mask) + 1) & mask;
+        } while (size + n > f->size);
+    }
+    else
+    {
+        do
+        {
+            f = f->fprev;
+            t = (int)f + (f->size + offset);
+            n = t & mask;
+        } while (size + n > f->size);
+    }
+    if (f->magic == 0x4253)
+        f = 0;
+    *pad = n;
+    return f;
+}
+
 }

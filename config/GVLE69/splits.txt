@@ -3277,7 +3277,7 @@ RealCore/fn_8023EF70.cpp:
 	.text       start:0x8023EF70 end:0x8023EF88
 
 RealCore/fn_8023F2B0.cpp:
-	.text       start:0x8023F2B0 end:0x8023F804
+	.text       start:0x8023F2B0 end:0x8023F870
 	.rodata     start:0x804A3774 end:0x804A3790
 
 RealCore/fn_8023F870.cpp:
@@ -3289,7 +3289,7 @@ RealCore/fn_80240214.cpp:
 	.text       start:0x80240214 end:0x802407A8
 
 RealCore/filesys.cpp:
-	.text       start:0x802407A8 end:0x80241548
+	.text       start:0x802407A8 end:0x80241888
 
 RealCore/fn_80241888.cpp:
 	.text       start:0x80241888 end:0x8024337C
@@ -4325,7 +4325,7 @@ RealCore/fn_8041173C.c:
 	.text       start:0x8041173C end:0x80411B7C
 
 RealCore/fn_80411B7C.c:
-	.text       start:0x80411B7C end:0x80412E7C
+	.text       start:0x80411B7C end:0x8041301C
 
 RealCore/fn_8041301C.c:
 	.text       start:0x8041301C end:0x804132E0

@@ -1,5 +1,9 @@
 // RealCore filesys.cpp: the file system manager, its device threads and requests (docs/core.md row 23).
 
+extern "C" void fn_8023E144(void *mutex);
+
+inline void *operator new(unsigned int, void *p) throw() { return p; }
+
 struct Node {
     Node *next;
 };
@@ -8,6 +12,8 @@ struct List {
     Node *head;
     Node *tail;
     int count;
+
+    List() { tail = 0; head = 0; count = 0; }
 
     void pushBack(Node *n)
     {
@@ -151,6 +157,8 @@ struct Config {
 class Mutex {
 public:
     char data[0x1C];
+
+    Mutex() { fn_8023E144(this); }
 };
 
 struct File;
@@ -273,6 +281,17 @@ extern const char lbl_804A3910[];
 
 extern Config lbl_804D80F0;
 extern Manager *lbl_8066F5E4;
+extern Manager *lbl_8066C8B0; // the block fn_80241548 allocated
+extern int lbl_8066C8B8;      // 1 once initialized
+extern FileSystem *lbl_8066C8C0[2];
+extern const char lbl_804A3914[];
+extern const char lbl_804A391C[];
+extern FsBase lbl_8062D8C0; // the null device
+extern void fn_8023E0D8(void (*fn)(void));
+unsigned int fn_80241888(void);
+void fn_802418D0(void);
+int fn_80242628(FileSystem *fs, int flags);
+void fn_802423E8(const char *paths);
 void *fn_802413BC(void *param);
 Dev *fn_802422AC(const char *name);
 
@@ -545,6 +564,60 @@ void *fn_802413BC(void *param)
     }
     d->started = 0;
     return 0;
+}
+
+int fn_80241548(Manager *m, unsigned int size)
+{
+    int i;
+    int n;
+
+    if (m == 0) {
+        size = fn_80241888();
+        m = lbl_8066C8B0 = (Manager *)lbl_804D80F0.sink->alloc(size, Attr(1, lbl_804A38C4));
+    }
+    fn_80245AEC(m, size);
+    new (m) Manager;
+    lbl_8066F5E4 = m;
+    lbl_8066F5E4->names = (char **)(lbl_8066F5E4 + 1);
+    lbl_8066F5E4->strings = (char *)(lbl_8066F5E4->names + lbl_804D80F0.nMounts);
+    lbl_8066F5E4->reqs = (Request *)(((int)(lbl_8066F5E4->strings + lbl_804D80F0.strSize) + 7) & ~7);
+    lbl_8066F5E4->files = (File *)(lbl_804D80F0.nReqs * sizeof(Request) + (int)lbl_8066F5E4->reqs);
+    lbl_8066F5E4->devs = (Dev *)(lbl_8066F5E4->files + lbl_804D80F0.nFiles);
+    fn_8023E178(&lbl_8066F5E4->lock);
+    fn_8023E178(&lbl_8066F5E4->fileLock);
+    {
+        Request *p = lbl_8066F5E4->reqs;
+        for (i = 0; i < lbl_804D80F0.nReqs; i++) {
+            lbl_8066F5E4->freeReqs.pushBack(p);
+            p++;
+        }
+    }
+    {
+        File *p = lbl_8066F5E4->files;
+        for (i = 0; i < lbl_804D80F0.nFiles; i++) {
+            lbl_8066F5E4->freeFiles.pushBack(p);
+            p++;
+        }
+    }
+    {
+        Dev *p = lbl_8066F5E4->devs;
+        for (i = 0; i < lbl_804D80F0.nDevs; i++) {
+            lbl_8066F5E4->freeDevs.pushBack(p);
+            p++;
+        }
+    }
+    lbl_8066F5E4->counter = 1;
+    fn_8023E178(&lbl_8066F5E4->counterLock);
+    fn_80242628((FileSystem *)&lbl_8062D8C0, 0);
+    n = 2;
+    for (i = 0; i < n; i++) {
+        fn_80242628(lbl_8066C8C0[i], 0);
+    }
+    fn_802423E8(lbl_804D80F0.dvd == 1 ? lbl_804A3914 : lbl_804A391C);
+    fn_8024093C(fn_802422AC(lbl_8066F5E4->names[0]));
+    fn_8023E0D8(fn_802418D0);
+    lbl_8066C8B8 = 1;
+    return 1;
 }
 
 }

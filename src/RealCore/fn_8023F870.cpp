@@ -1,4 +1,4 @@
-// RealCore heap from fn_8023F870 to the file's end, after the unmatched fn_8023F804 (docs/core.md row 23).
+// RealCore heap from fn_8023F870 to the file's end (docs/core.md row 23).
 // Owns the dump's .rodata 0x804A3790-0x804A38C4 and the .sdata 0x8066C8A4-0x8066C8B0.
 
 struct Block

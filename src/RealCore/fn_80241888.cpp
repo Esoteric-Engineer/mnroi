@@ -1,4 +1,4 @@
-// RealCore filesys.cpp from fn_80241888 to its end, after the unmatched fn_80241548 (docs/core.md row 23).
+// RealCore filesys.cpp from fn_80241888 to its end (docs/core.md row 23).
 
 struct Node {
     Node *next;
