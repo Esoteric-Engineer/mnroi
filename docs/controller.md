@@ -65,11 +65,12 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x0C | tick `fn_800CC498` measures from (when the state was entered, a guess) |
 | +0x14, +0x18 | flag words (section 4.3); `fn_800CC4E8` and `fn_800CC514` return them |
 | +0xB0, +0xB4 | a value and the tick it ends at (`fn_800CDD84`); the per-frame update clears it then |
-| +0xB8, +0xBC, +0xC0 | ticks tested against the clock by `fn_800CC2E0`, `fn_800CC338`, `fn_800CC440` |
+| +0xB8, +0xBC, +0xC0 | ticks tested against the clock by `fn_800CC2E0`, `fn_800CC338`, `fn_800CC440`; `fn_800BD2D0` and `fn_800BD3A8` set the first two from a duration in ms over the actor's speed (`fn_80085A04`) |
 | +0xE4 | the actor |
 | +0xE8, +0xEC | handle and a second value set by `fn_800CD894`; `fn_800CD930` resolves the handle |
 | +0xF0, +0xF4 | handle of a linked entity and a second value (`fn_800CD8CC`). `fn_800CDA20` tests the handle and clears it when dead, `fn_800CD9B0` resolves it |
 | +0xF8 | 4x4 matrix, identity at construction |
+| +0x138, +0x13C | how the held object (`+0xF0`) sits in the hand: the index of the attachment on its model it is held by, and the yaw used when the model has none (`fn_800BA730`) |
 | +0x18C | set by `fn_800CD754`, tested by `fn_800CC338` |
 | +0x1A4 | the input object: AI subclass (0x5D0 bytes allocated) or pad subclass (0x8F0), by `fn_800CC60C` (`fn_800BAB70`) |
 | +0x1B0 | an object, constructor `fn_8006D418` |
@@ -143,7 +144,7 @@ One accessor per bit. Meanings are open (section 7).
 | 0x8 | `fn_800CC76C` | cleared by `fn_800CC540` | 0x100000 | `fn_800CC85C` | `fn_800CD6C4` |
 | 0x10 | `fn_800CC73C` | `fn_800CD3F4` | 0x200000 | `fn_800CC88C` | `fn_800CD5A4` |
 | 0x20 | `fn_800CC7CC` | | 0x800000 | | `fn_800CBE1C` |
-| 0x100 | `fn_800CC9D8` | `fn_800CD484` | 0x8000000 | `fn_800CCF60` | |
+| 0x100 | `fn_800CC9D8` | `fn_800CD484` | 0x8000000 | `fn_800CCF60` | `fn_800BD52C`, entering WirePickup |
 | 0x200 | `fn_800CCA58` | `fn_800CD514` | 0x10000000 | `fn_800CD2B8` | `fn_800CD67C` |
 | 0x400 | `fn_800CCA88` | `fn_800CD55C` | 0x20000000 | `fn_800CD288` | `fn_800CD634` |
 | 0x2000 | `fn_800CC7FC` | `fn_800CD43C` | 0x40000000 | `fn_800CCAB8` | |
@@ -207,8 +208,8 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 2 | `Game:World` | 0x800B271C-0x800B43F0 | `Game/fn_800B271C.cpp` | Done |
 | 3 | Static initializer, accessors and virtuals | 0x800CBFE8-0x800CE67C | `Game/fn_800CBFE8.cpp` | Done; its floats are read through `extern_pool`. Row 8 merges it in |
 | 4 | On-screen text and screen quads | 0x800B869C-0x800B94E8 | `Game/fn_800B869C.cpp` | Done |
-| 5 | Constructors to registration | 0x800B94E8-0x800BD86C | `Game/fn_800B94E8.cpp` | 28 open from `fn_800BA628`, `fn_800BB2D0` (0x1C94) the largest |
-| 6 | Per-frame code | 0x800BD86C-0x800C0F48 | row 5's | 12 open among 6 matched units |
+| 5 | Constructors to registration | 0x800B94E8-0x800BD86C | `Game/fn_800B94E8.cpp` | Done |
+| 6 | Per-frame code | 0x800BD86C-0x800C0F48 | row 5's | 12 open from `fn_800BD908`, among 5 matched units to merge |
 | 7 | Ground and air states | 0x800C0F48-0x800C98BC | row 5's | 37 open among 9 matched units |
 | 8 | Targets, replay and test states | 0x800C98BC-0x800CBFE8 | row 5's | 34 open. Then merge row 3's unit in |
 | 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | 39 open among 15 matched units |
