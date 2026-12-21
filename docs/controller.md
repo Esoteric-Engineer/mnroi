@@ -33,7 +33,7 @@ All of it is `-O0` game code. Each file's `.rodata` is one run in `.text` order,
 
 | Range | Contents | Row |
 |---|---|---|
-| 0x800B271C-0x800B43F0 | **`Game:World`** (16 functions): load, sector and shader set-up, per-frame passes, teardown. `.rodata` 0x8048BAEC-0x8048BBA0. Static initializer `fn_800B42D8`, `_GLOBAL_.I` 0x800B43AC (`.ctors` 0x80482624) | 2 |
+| 0x800B271C-0x800B43F0 | **`Game:World`** (16 functions): load, sector and shader set-up, per-frame passes, teardown. `.rodata` 0x8048BAEC-0x8048BBA0, `.ctors` 0x80482624 | 2 |
 | 0x800B869C-0x800B94E8 | **On-screen text and boxes** (10 functions; the use is a guess): a text object at `.sbss` `lbl_8066D6DC`, `fn_800B87DC` draws a quad, `fn_800B91D0` and `fn_800B92DC` print. `.rodata` 0x8048C010-0x8048C088. Static initializer `fn_800B9380`, `_GLOBAL_.I`/`.D` 0x800B9470/0x800B94AC (`.ctors` 0x80482630, `.dtors` 0x80482888) | 4 |
 | 0x800B94E8-0x800CE67C | **The controller**, one file: constructors, registration, per-frame code, the ground and air states, then the static initializer `fn_800CBFE8`, the in-class accessors and virtuals 0x800CC0BC-0x800CE638, and `_GLOBAL_.I` 0x800CE638 (`.ctors` 0x80482634). `.rodata` of the ordinary functions 0x8048C31C-0x8048CCE8; the accessors' pools follow at 0x8048CD58-0x8048CD78 | 3, 5-8 |
 | 0x800CE67C-0x800D93CC | **More states** (61 functions): ledge, walls, flight, swing, zipline, wire pickup, hover. `.rodata` 0x8048CF94-0x8048D2E8 without a jump, so one file. Static initializer `fn_800D9250`, one inline function `fn_800D9308`, `_GLOBAL_.I` 0x800D9388 (`.ctors` 0x80482638) | 9 |
@@ -174,8 +174,12 @@ The rest of the world and sector record is in [`entity.md`](entity.md) section 4
 | +0x04 | bytes allocated so far |
 | +0x08, +0x128 | shader count, and an array of pointers (`"Game:WorldShader"`) |
 | +0x0C, +0x12C | sector count and the sectors, 0x1C0 bytes each (`"Game:WorldSector"`, `fn_800B3B1C`) |
+| +0x10, +0x13C | count and the scene's player starts, 0x50 bytes each, id at `+0x8`; `fn_800B3A74` finds one by id, or returns the last |
+| +0x14, +0x140 | count and the interest spots, 0x54 bytes each |
+| +0x18, +0x144 | count and more 0x50-byte records tagged `tPlayerStart` |
 | +0x1C, +0x148 | `u16` environment map count, and an array of pointers (`"Game:WorldEnvMap"`) |
-| +0x2C, +0x15C | count, and 0x80-byte records with a matrix, read by `fn_800B2E14` |
+| +0x1E, +0x14C | `u16` count, and an array of pointers to objects with a vtable at `+0x6C` |
+| +0x2C, +0x15C | count, and 0x80-byte transforms: matrix, two vectors, and the sector at `+0x60` (an index on disk) |
 | +0x30 | path, 0x80 bytes |
 | +0x120, +0x124 | scenes, freed by `fn_800A6B28`; `fn_800B2FA0` reads the first |
 
@@ -197,7 +201,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | # | Target | Range | Unit | Next action |
 |---|---|---|---|---|
 | 1 | Identify the edges | 0x800B271C-0x800D93CC | | Done (section 2) |
-| 2 | `Game:World` | 0x800B271C-0x800B43F0 | `Game/fn_800B271C.cpp` | 15 open, next `fn_800B2E14` |
+| 2 | `Game:World` | 0x800B271C-0x800B43F0 | `Game/fn_800B271C.cpp` | Done |
 | 3 | Static initializer, accessors and virtuals | 0x800CBFE8-0x800CE67C | `Game/fn_800CBFE8.cpp` | 132 open, 130 of them 0x100 bytes or less. Absorbs `Game/fn_800CC5E0.cpp`, `Game/fn_800CD9B0.cpp` |
 | 4 | On-screen text and boxes | 0x800B869C-0x800B94E8 | `Game/fn_800B869C.cpp` | 10 open |
 | 5 | Constructors to registration | 0x800B94E8-0x800BD86C | `Game/fn_800B94E8.cpp` | 43 open, `fn_800BB2D0` (0x1C94) the largest. Absorbs `Game/fn_800BA4D8.cpp` |
