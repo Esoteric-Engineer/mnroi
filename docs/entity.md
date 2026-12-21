@@ -91,15 +91,19 @@ The casts 0x800B1478-0x800B15E0 are identity functions, one per class: `fn_800B1
 | +0x20 | next in the list at `lbl_8066BA08`; render flag 0x1000 is set while it is on it |
 | +0x24 | handle (section 4.3) |
 | +0x28 | timer: the `Clock_GetGameMs` tick it ends at, 0 when off (`TIMER`) |
-| +0x2C, +0x30 | `THINGFLAGS`, `RENDERFLAGS`: one accessor per bit, 0x800B0F88-0x800B12E8, 0x800B13A8 and 0x800B1978-0x800B1A68 |
+| +0x2C, +0x30 | `THINGFLAGS`, `RENDERFLAGS`: one accessor per bit, 0x800B0F88-0x800B12E8, 0x800B13A8 and 0x800B1978-0x800B1A68. Thing flags without one: 0x20 set up (`fn_800AD480`), 0x10000000 started (`fn_800AD9A4`), so neither runs twice |
 | +0x40 | `COLLIDETYPE`, 0-11 |
 | +0x44, +0x48, +0x4C | `float` `RADIUS`, `PROXRADIUS`, `HEIGHT`; `fn_800B2620` returns the height, or the radius when it is 0 |
+| +0x50, +0x60 | bounds, min and max, copied from the model's (`+0xB0` of its resource) and then moved by the matrix |
+| +0x70, +0x74 | a list whose `int` array at `+0x194` refers to this entity, and the index there; `fn_800AE46C` zeroes that entry |
 | +0x78 | 4x4 matrix: axes `+0x78`, `+0x88`, `+0x98`, position `+0xA8` |
 | +0xBC | `char[0x20]` template name, or the scene's name for it |
 | +0xDC | `char[0x20]` `CASTID`, lowercased |
 | +0xFC | `char[0x20]` `DESCRIPTIONID`; `fn_800AFF88` returns it, or the `+0xBC` name when empty |
 | +0x124, +0x134 | `int[4]` each, -1 at construction |
 | +0x144 | count (unknown); a sensor needs more than 1 |
+| +0x14C | script (`SCRIPT`), started by `fn_800AD9A4` |
+| +0x154 | head of its effects (a guess), linked at `+0x78`, vptr at `+0xC8` |
 | +0x15C, +0x160 | `u8 *` to the indices of the sectors it touches, at most 15, and their `u8` count (`fn_800AF0C4`); only with thing flag 0x800000 (`fn_800B11C8`). While the count is not 0 the entity is on the list `lbl_805528F0` |
 | +0x164 | `float` `THING_FARZDIST`, 30 at construction |
 | +0x16C, +0x170 | tuning record and slot ([`characters.md`](characters.md), "Tuning records") |
@@ -127,7 +131,7 @@ What this range reads of them; `Game/fn_800A4DF8.cpp` fills them in from the sce
 
 ### 4.5 Virtual slots (`lbl_804F5268`)
 
-26 slots, `+0x8` to `+0xD0`. Known: `+0x8` destructor, `+0x10` release, `+0x38` and `+0x40` the position's address, `+0x80` copies the matrix out, `+0x88` fills two vectors with 0, 255, 0 (debug colour, a guess), `+0xB0` the rigid body. `ActorK` adds `+0xD8` to `+0xE8`.
+26 slots, `+0x8` to `+0xD0`. Known: `+0x8` destructor, `+0x10` release, `+0x20` called by `fn_800AD9A4` (only if `fn_804329E0`), `+0x38` and `+0x40` the position's address, `+0x80` copies the matrix out, `+0x88` fills two vectors with 0, 255, 0 (debug colour, a guess), `+0x98` called first by `fn_800AD480`, `+0xB0` the rigid body, `+0xD0` called by `fn_800AD9A4`. `ActorK` adds `+0xD8` to `+0xE8`.
 
 ### 4.6 Sensor
 
@@ -151,7 +155,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 |---|---|---|---|---|
 | 1 | Identify the front edges | 0x800A90F4-0x800AC7F8 | | Done (section 2); the edge at 0x800A9EE8 is still a guess |
 | 2 | Static initializer, accessors and virtuals | 0x800B0B6C-0x800B271C | `Game/fn_800B0B6C.cpp` | Done |
-| 3 | Entity methods | 0x800AC7F8-0x800B0B6C, 51 open | `Game/fn_800AC7F8.cpp` | Open. Absorbs `fn_800ACB7C`, `fn_800ACD20` and `fn_800AE534`; at its end, merge row 2's unit in |
+| 3 | Entity methods | 0x800AC7F8-0x800B0B6C, 33 open | `Game/fn_800AC7F8.cpp` | Open from 0x800AEB90. At its end, merge row 2's unit in |
 | 4 | Scene sectors, sensor and portal clippers | 0x800A90F4-0x800AC114, 30 open | `Game/fn_800A90F4.cpp`, `Game/fn_800A9EE8.cpp` (from 0x800A9EE8), `Game/fn_800AA678.cpp` (from 0x800AA678) | Open |
 | 5 | Template to entity | 0x800AC114-0x800AC7F8, 3 open | `Game/fn_800AC114.cpp` | Open. Absorbs `fn_800AC37C` and `fn_800AC750` |
 | 6 | Last tail inline | `fn_80430858`, 0x80430858-0x804308AC | `Game/fn_804306D8.c`, which ends where it starts | Open |
