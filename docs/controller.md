@@ -34,7 +34,7 @@ All of it is `-O0` game code. Each file's `.rodata` is one run in `.text` order,
 | Range | Contents | Row |
 |---|---|---|
 | 0x800B271C-0x800B43F0 | **`Game:World`** (16 functions): load, sector and shader set-up, per-frame passes, teardown. `.rodata` 0x8048BAEC-0x8048BBA0, `.ctors` 0x80482624 | 2 |
-| 0x800B869C-0x800B94E8 | **On-screen text and boxes** (10 functions; the use is a guess): a text object at `.sbss` `lbl_8066D6DC`, `fn_800B87DC` draws a quad, `fn_800B91D0` and `fn_800B92DC` print. `.rodata` 0x8048C010-0x8048C088. Static initializer `fn_800B9380`, `_GLOBAL_.I`/`.D` 0x800B9470/0x800B94AC (`.ctors` 0x80482630, `.dtors` 0x80482888) | 4 |
+| 0x800B869C-0x800B94E8 | **On-screen text and screen quads** (10 functions): a text object at `.sbss` `lbl_8066D6DC`, `fn_800B91D0` and `fn_800B92DC` print, `fn_800B87DC` draws a quad with a given texture or, without one, `fn_8021A9EC`'s (the grabbed screen, a guess), `fn_800B8F24` draws it in fading steps (a blur, a guess). `.rodata` 0x8048C010-0x8048C088. Static initializer `fn_800B9380`, `_GLOBAL_.I`/`.D` 0x800B9470/0x800B94AC (`.ctors` 0x80482630, `.dtors` 0x80482888) | 4 |
 | 0x800B94E8-0x800CE67C | **The controller**, one file: constructors, registration, per-frame code, the ground and air states, then the static initializer `fn_800CBFE8`, the in-class accessors and virtuals 0x800CC0BC-0x800CE638, and `_GLOBAL_.I` 0x800CE638 (`.ctors` 0x80482634). `.rodata` of the ordinary functions 0x8048C31C-0x8048CCE8; the accessors' pools follow at 0x8048CD58-0x8048CD78 | 3, 5-8 |
 | 0x800CE67C-0x800D93CC | **More states** (61 functions): ledge, walls, flight, swing, zipline, wire pickup, hover. `.rodata` 0x8048CF94-0x8048D2E8 without a jump, so one file. Static initializer `fn_800D9250`, one inline function `fn_800D9308`, `_GLOBAL_.I` 0x800D9388 (`.ctors` 0x80482638) | 9 |
 
@@ -205,7 +205,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 1 | Identify the edges | 0x800B271C-0x800D93CC | | Done (section 2) |
 | 2 | `Game:World` | 0x800B271C-0x800B43F0 | `Game/fn_800B271C.cpp` | Done |
 | 3 | Static initializer, accessors and virtuals | 0x800CBFE8-0x800CE67C | `Game/fn_800CBFE8.cpp` | Done; its floats are read through `extern_pool`. Row 8 merges it in |
-| 4 | On-screen text and boxes | 0x800B869C-0x800B94E8 | `Game/fn_800B869C.cpp` | 10 open |
+| 4 | On-screen text and screen quads | 0x800B869C-0x800B94E8 | `Game/fn_800B869C.cpp` | Done |
 | 5 | Constructors to registration | 0x800B94E8-0x800BD86C | `Game/fn_800B94E8.cpp` | 43 open, `fn_800BB2D0` (0x1C94) the largest. Absorbs `Game/fn_800BA4D8.cpp` |
 | 6 | Per-frame code | 0x800BD86C-0x800C0F48 | row 5's | 12 open among 6 matched units |
 | 7 | Ground and air states | 0x800C0F48-0x800C98BC | row 5's | 37 open among 9 matched units |

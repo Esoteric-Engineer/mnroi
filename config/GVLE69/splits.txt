@@ -444,6 +444,13 @@ Game/fn_800B7204.c:
 	.rodata     start:0x8048BF44 end:0x8048BF64
 	.sbss       start:0x8066D6BC end:0x8066D6CC
 
+Game/fn_800B869C.cpp:
+	.text       start:0x800B869C end:0x800B94E8
+	.ctors      start:0x80482630 end:0x80482634
+	.dtors      start:0x80482888 end:0x8048288C
+	.rodata     start:0x8048C010 end:0x8048C088
+	.sbss       start:0x8066D6CC end:0x8066D6E0
+
 Game/fn_800BA4D8.cpp:
 	.text       start:0x800BA4D8 end:0x800BA628
 
