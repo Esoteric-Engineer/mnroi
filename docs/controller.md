@@ -36,7 +36,7 @@ All of it is `-O0` game code. Each file's `.rodata` is one run in `.text` order,
 | 0x800B271C-0x800B43F0 | **`Game:World`** (16 functions): load, sector and shader set-up, per-frame passes, teardown. `.rodata` 0x8048BAEC-0x8048BBA0, `.ctors` 0x80482624 | 2 |
 | 0x800B869C-0x800B94E8 | **On-screen text and screen quads** (10 functions): a text object at `.sbss` `lbl_8066D6DC`, `fn_800B91D0` and `fn_800B92DC` print, `fn_800B87DC` draws a quad with a given texture or, without one, `fn_8021A9EC`'s (the grabbed screen, a guess), `fn_800B8F24` draws it in fading steps (a blur, a guess). `.rodata` 0x8048C010-0x8048C088. Static initializer `fn_800B9380`, `_GLOBAL_.I`/`.D` 0x800B9470/0x800B94AC (`.ctors` 0x80482630, `.dtors` 0x80482888) | 4 |
 | 0x800B94E8-0x800CE67C | **The controller**, one file: constructors, registration, per-frame code, the ground and air states, then the static initializer `fn_800CBFE8`, the in-class accessors and virtuals 0x800CC0BC-0x800CE638, and `_GLOBAL_.I` 0x800CE638 (`.ctors` 0x80482634). `.rodata` of the ordinary functions 0x8048C31C-0x8048CCE8; the accessors' pools follow at 0x8048CD58-0x8048CD78 | 3, 5-8 |
-| 0x800CE67C-0x800D93CC | **More states** (61 functions): ledge, walls, flight, swing, zipline, wire pickup, hover. `.rodata` 0x8048CF94-0x8048D2E8 without a jump, so one file. Static initializer `fn_800D9250`, one inline function `fn_800D9308`, `_GLOBAL_.I` 0x800D9388 (`.ctors` 0x80482638) | 9 |
+| 0x800CE67C-0x800D93CC | **More states** (61 functions): ledge, walls, flight, swing, zipline, wire pickup, hover. `.rodata` 0x8048CD78-0x8048D2E8 without a jump, so one file; it opens with 0x21C unreferenced bytes (floats, then `"[MESHTYPEFLASH]"` and debris model names) before the pools from 0x8048CF94, and its doubles need that 8-aligned start. Static initializer `fn_800D9250`, one inline function `fn_800D9308`, `_GLOBAL_.I` 0x800D9388 (`.ctors` 0x80482638) | 9 |
 
 `GameFlow` (0x800B43F0-0x800B869C, [`versus.md`](versus.md) section 6) sits between the first two and is matched. The combat states follow from 0x800D93CC.
 
@@ -64,7 +64,7 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x06, +0x07 | two `u8` set together by `fn_800CC578`; slot `+0x8` returns the first |
 | +0x08 | `u8` current state (section 4.2) |
 | +0x0C | tick `fn_800CC498` measures from (when the state was entered) |
-| +0x10 | the air states' flag word, cleared by the Jump enter: 0x1, 0x10, 0x20, 0x40 are set and cleared by events 0xE-0x33 (`fn_800C5618`); 0x100 is set by action 9 in Jump and gates the swing, 0x80 when action 2's `fn_800E2970` refuses there, which retries it each frame (`fn_800C509C`); Fall sets 0x40 on action 2 (`fn_800C5A84`) |
+| +0x10 | the air states' flag word, cleared by the Jump and LedgeHang enters; LedgeHang sets 0x4 when `fn_80085F4C(actor)` holds, else calls `fn_80086410`, and its exit calls `fn_8008643C` unless 0x4 is set; 0x1, 0x10, 0x20, 0x40 are set and cleared by events 0xE-0x33 (`fn_800C5618`); 0x100 is set by action 9 in Jump and gates the swing, 0x80 when action 2's `fn_800E2970` refuses there, which retries it each frame (`fn_800C509C`); Fall sets 0x40 on action 2 (`fn_800C5A84`) |
 | +0x14, +0x18 | the state's `+0x50` from the table, copied on entry; the flag word (section 4.3). `fn_800CC4E8` and `fn_800CC514` return them |
 | +0x20, +0x30, +0x34, +0x38 | a timed move with flag 0x8: the offset to the target, progress from 0 to 1, its rate (1 / the time) and a turn rate; `fn_800C7FF4` and `fn_800C82A8` start it, `fn_800C8098` and `fn_800C8358` step it, and a blocked step ends it |
 | +0xB0, +0xB4 | a value and the tick it ends at (`fn_800CDD84`); the per-frame update clears it then |
@@ -96,6 +96,8 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x560, +0x564 | two flags (`fn_800CE334`, `fn_800CE360`) that `fn_800CA578` passes to `fn_801A57F4` as ids 1 and 2; `fn_800CA754` and `fn_800CA7C4` set and clear `+0x564` and switch slot 9 of the actor's `fn_800690DC` object the other way |
 | +0x580 | seven 0x80-byte records, constructor `fn_80446E10` |
 | +0x900 | an object the destructor releases with `fn_802368C4` |
+| +0x904, +0x910 | Wallflip's mode and the direction it left the wall along (`fn_800CF7E8`); its exit turns the actor to `+0x910` in mode 0 |
+| +0x930 | the wall point `fn_800CF584`'s ray hit |
 
 ### 4.2 The state table
 
@@ -229,7 +231,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 6 | Per-frame code | 0x800BD86C-0x800C0F48 | row 5's | Done |
 | 7 | Ground and air states | 0x800C0F48-0x800C98BC | row 5's | Done |
 | 8 | Targets, replay and test states | 0x800C98BC-0x800CBFE8 | row 5's | Done |
-| 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | 38 open among 16 matched units; the unit has reached 0x800CED68 |
+| 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | 26 open among 12 matched units; the unit has reached 0x800D14F0 |
 | 10 | Rename pass | the functions sections 1 and 4 describe | | By [`core.md`](core.md) row 20's rules |
 
 Out of scope: the combat states from 0x800D93CC, the controller input (matched), and the physics part's own code (0x8005A534-0x80067148).
