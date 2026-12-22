@@ -78,10 +78,11 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x18C | set by `fn_800CD754`, tested by `fn_800CC338` |
 | +0x1A4 | the input object: AI subclass (0x5D0 bytes allocated) or pad subclass (0x8F0), by `fn_800CC60C` (`fn_800BAB70`) |
 | +0x1B0 | an object, constructor `fn_8006D418` |
-| +0x3A0 | an effect handle ([`characters.md`](characters.md)); the Flying enter creates it from the actor's effect 0x65 (`fn_800D2DA8`) |
+| +0x3A0 | an effect handle ([`characters.md`](characters.md)); the Flying enter creates it from the actor's effect 0x65 (`fn_800D2DA8`); the Flying exit and the update's action 1 stop it (`fn_80393B28`, then its virtual `+0x1B8`) and clear it |
 | +0x3AC | vptr |
 | +0x3B4 | `int[9]`, filled by `fn_800B9C28`; `fn_800CE25C` returns an entry |
 | +0x3F0 | handle from `fn_8006683C`, set with flag 0x800000 (`fn_800CBE1C`); `fn_800CBE8C` releases it with `fn_80066A48` and clears both |
+| +0x409-+0x40C, +0x410 | `u8`s set by animation events in `fn_800D4970`: 0x4E sets `+0x409` and 0x50 `+0x40A` to the value less 1, at most 3; 0x4F sets `+0x40B` to the value and `+0x40C` to the extra, or 0x15. The Flying update's action 1 resets them to 0, 0, 1, 0x15 and `+0x410` to 0xCA (`fn_800D3DC0`). What they control is not known |
 | +0x420 | target handle: `fn_800C98BC` sets it, `fn_800C9FD0` resolves it (36). `fn_800CA034` picks it: the current target while it stays within the state's distance, facing and height limits (`fn_800C9968`, wider for a thing `fn_80095608` accepts), else the best fit in a query of 1.5 x that distance |
 | +0x424 | stored target handle, the object to pick up: `fn_800CE158` sets it, `fn_800CE0FC` resolves it |
 | +0x428 | handle of the entity the head and torso turn to (guess: clips 0x12A-0x12D, blended by yaw and pitch over 45 degrees, `fn_800C0784`). Its only writer found, `fn_800C949C`, zeroes it just before that call each frame, so the turn looks disabled |
@@ -234,7 +235,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 6 | Per-frame code | 0x800BD86C-0x800C0F48 | row 5's | Done |
 | 7 | Ground and air states | 0x800C0F48-0x800C98BC | row 5's | Done |
 | 8 | Targets, replay and test states | 0x800C98BC-0x800CBFE8 | row 5's | Done |
-| 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | 18 open among 10 matched units; the unit has reached 0x800D39D0, its `.rodata` padded by `fn_800D39D0`'s first literal |
+| 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | 15 open among 9 matched units; the unit has reached 0x800D4DCC |
 | 10 | Rename pass | the functions sections 1 and 4 describe | | By [`core.md`](core.md) row 20's rules |
 
 Out of scope: the combat states from 0x800D93CC, the controller input (matched), and the physics part's own code (0x8005A534-0x80067148).

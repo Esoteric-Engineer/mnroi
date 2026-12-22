@@ -390,7 +390,6 @@ config.libs = [
             Object(Matching, "Game/fn_8008F8EC.cpp"),
             Object(Matching, "Game/fn_8008FF48.cpp"),
             Object(Matching, "Game/unlockables.c"),
-            Object(Matching, "Game/fn_800D4970.cpp"),
             Object(Matching, "Game/fn_800E4FCC.cpp"),
             Object(Matching, "Game/fn_800EE060.cpp"),
             Object(Matching, "Game/fn_800F257C.cpp"),
