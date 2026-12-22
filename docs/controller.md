@@ -64,7 +64,7 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x06, +0x07 | two `u8` set together by `fn_800CC578`; slot `+0x8` returns the first |
 | +0x08 | `u8` current state (section 4.2) |
 | +0x0C | tick `fn_800CC498` measures from (when the state was entered) |
-| +0x10 | the air states' flag word, cleared by the Jump and LedgeHang enters; LedgeHang sets 0x4 when `fn_80085F4C(actor)` holds, else calls `fn_80086410`, and its exit calls `fn_8008643C` unless 0x4 is set; 0x1, 0x10, 0x20, 0x40 are set and cleared by events 0xE-0x33 (`fn_800C5618`); 0x100 is set by action 9 in Jump and gates the swing, 0x80 when action 2's `fn_800E2970` refuses there, which retries it each frame (`fn_800C509C`); Fall sets 0x40 on action 2 (`fn_800C5A84`) |
+| +0x10 | the air states' flag word, cleared by the Jump and LedgeHang enters; LedgeHang sets 0x4 when `fn_80085F4C(actor)` holds, else calls `fn_80086410`, and its exit calls `fn_8008643C` unless 0x4 is set; 0x1, 0x10, 0x20, 0x40 are set and cleared by events 0xE-0x33 (`fn_800C5618`); 0x100 is set by action 9 in Jump and gates the swing, 0x80 when action 2's `fn_800E2970` refuses there, which retries it each frame (`fn_800C509C`); Fall sets 0x40 on action 2 (`fn_800C5A84`); WallRunHoriz's enter stores 1 in it when `fn_800B17A8(actor)` points along `+0x920`, else 0, and its update picks the run direction from it (`fn_800D199C`, `fn_800D1BEC`) |
 | +0x14, +0x18 | the state's `+0x50` from the table, copied on entry; the flag word (section 4.3). `fn_800CC4E8` and `fn_800CC514` return them |
 | +0x20, +0x30, +0x34, +0x38 | a timed move with flag 0x8: the offset to the target, progress from 0 to 1, its rate (1 / the time) and a turn rate; `fn_800C7FF4` and `fn_800C82A8` start it, `fn_800C8098` and `fn_800C8358` step it, and a blocked step ends it |
 | +0xB0, +0xB4 | a value and the tick it ends at (`fn_800CDD84`); the per-frame update clears it then |
@@ -78,7 +78,7 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x18C | set by `fn_800CD754`, tested by `fn_800CC338` |
 | +0x1A4 | the input object: AI subclass (0x5D0 bytes allocated) or pad subclass (0x8F0), by `fn_800CC60C` (`fn_800BAB70`) |
 | +0x1B0 | an object, constructor `fn_8006D418` |
-| +0x3A0 | an effect handle ([`characters.md`](characters.md)) |
+| +0x3A0 | an effect handle ([`characters.md`](characters.md)); the Flying enter creates it from the actor's effect 0x65 (`fn_800D2DA8`) |
 | +0x3AC | vptr |
 | +0x3B4 | `int[9]`, filled by `fn_800B9C28`; `fn_800CE25C` returns an entry |
 | +0x3F0 | handle from `fn_8006683C`, set with flag 0x800000 (`fn_800CBE1C`); `fn_800CBE8C` releases it with `fn_80066A48` and clears both |
@@ -90,14 +90,17 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x4EC | pointer to member: when set, slot `+0x50` runs it instead of the state's shared handler |
 | +0x480, +0x520 | the entity attached with `fn_800A3CC8` and its position (`fn_800C85C8`, which detaches the old one) |
 | +0x500, +0x510 | the flat direction and speed of the velocity at take-off (`fn_800C9208`); `fn_800C9108` keeps the air velocity along it and within it |
-| +0x514 | the actor's speed (`fn_80086D54`), stored by the Fall and Flail enters; `fn_800C45B0` replaces it with tuning field 0x9D, 0x6D, 0x69 or 0x6B |
+| +0x514 | the actor's speed (`fn_80086D54`), stored by the Fall and Flail enters; `fn_800C45B0` replaces it with tuning field 0x9D, 0x6D, 0x69 or 0x6B, and the Flying enter with 0xC9 |
+| +0x534 | a handle, `fn_80114950(actor's handle, 0x34)`, from the Flying enter; the Flying update sets it to 1000 x the effect level (`fn_80114D70`) |
 | +0x540 | velocity of the spinning prop underfoot, added to the actor's own (`fn_800C02FC`) |
 | +0x558 | tick of the last pad rumble; `fn_800BFC60` rumbles only past it |
 | +0x560, +0x564 | two flags (`fn_800CE334`, `fn_800CE360`) that `fn_800CA578` passes to `fn_801A57F4` as ids 1 and 2; `fn_800CA754` and `fn_800CA7C4` set and clear `+0x564` and switch slot 9 of the actor's `fn_800690DC` object the other way |
 | +0x580 | seven 0x80-byte records, constructor `fn_80446E10` |
 | +0x900 | an object the destructor releases with `fn_802368C4` |
 | +0x904, +0x910 | Wallflip's mode and the direction it left the wall along (`fn_800CF7E8`); its exit turns the actor to `+0x910` in mode 0 |
-| +0x930 | the wall point `fn_800CF584`'s ray hit |
+| +0x920, +0x930 | the wall's normal (flattened while wall running) and the point the wall ray hit (`fn_800CF584`, `fn_800D14F0`) |
+| +0x940-+0x94C | wall run, set by both enters: start height, start time (`fn_8042FBB8` of the game clock), speed (the flat speed coming in, at least 10), and speed x sin 60 (WallRunHoriz only). WallRunVert rises at `+0x948` less 9 a second (`fn_800D25CC`) |
+| +0x950 | Flying: the height above ground `fn_80085300` found, or -1 |
 
 ### 4.2 The state table
 
@@ -231,7 +234,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 6 | Per-frame code | 0x800BD86C-0x800C0F48 | row 5's | Done |
 | 7 | Ground and air states | 0x800C0F48-0x800C98BC | row 5's | Done |
 | 8 | Targets, replay and test states | 0x800C98BC-0x800CBFE8 | row 5's | Done |
-| 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | 26 open among 12 matched units; the unit has reached 0x800D14F0 |
+| 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | 18 open among 10 matched units; the unit has reached 0x800D39D0, its `.rodata` padded by `fn_800D39D0`'s first literal |
 | 10 | Rename pass | the functions sections 1 and 4 describe | | By [`core.md`](core.md) row 20's rules |
 
 Out of scope: the combat states from 0x800D93CC, the controller input (matched), and the physics part's own code (0x8005A534-0x80067148).
