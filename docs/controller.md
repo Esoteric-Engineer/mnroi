@@ -64,7 +64,7 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x06, +0x07 | two `u8` set together by `fn_800CC578`; slot `+0x8` returns the first |
 | +0x08 | `u8` current state (section 4.2) |
 | +0x0C | tick `fn_800CC498` measures from (when the state was entered) |
-| +0x10 | the air states' flag word, cleared by the Jump and LedgeHang enters; LedgeHang sets 0x4 when `fn_80085F4C(actor)` holds, else calls `fn_80086410`, and its exit calls `fn_8008643C` unless 0x4 is set; 0x1, 0x10, 0x20, 0x40 are set and cleared by events 0xE-0x33 (`fn_800C5618`); 0x100 is set by action 9 in Jump and gates the swing, 0x80 when action 2's `fn_800E2970` refuses there, which retries it each frame (`fn_800C509C`); Fall sets 0x40 on action 2 (`fn_800C5A84`); WallRunHoriz's enter stores 1 in it when `fn_800B17A8(actor)` points along `+0x920`, else 0, and its update picks the run direction from it (`fn_800D199C`, `fn_800D1BEC`) |
+| +0x10 | the air states' flag word, cleared by the Jump and LedgeHang enters; LedgeHang sets 0x4 when `fn_80085F4C(actor)` holds, else calls `fn_80086410`, and its exit calls `fn_8008643C` unless 0x4 is set; 0x1, 0x10, 0x20, 0x40 are set and cleared by events 0xE-0x33 (`fn_800C5618`); 0x100 is set by action 9 in Jump and gates the swing, 0x80 when action 2's `fn_800E2970` refuses there, which retries it each frame (`fn_800C509C`); Fall sets 0x40 on action 2 (`fn_800C5A84`); WallRunHoriz's enter stores 1 in it when `fn_800B17A8(actor)` points along `+0x920`, else 0, and its update picks the run direction from it (`fn_800D199C`, `fn_800D1BEC`); Swing and Zipline use 0x1, 0x2, 0x4 and 0x80 ([`characters.md`](characters.md)) |
 | +0x14, +0x18 | the state's `+0x50` from the table, copied on entry; the flag word (section 4.3). `fn_800CC4E8` and `fn_800CC514` return them |
 | +0x20, +0x30, +0x34, +0x38 | a timed move with flag 0x8: the offset to the target, progress from 0 to 1, its rate (1 / the time) and a turn rate; `fn_800C7FF4` and `fn_800C82A8` start it, `fn_800C8098` and `fn_800C8358` step it, and a blocked step ends it |
 | +0xB0, +0xB4 | a value and the tick it ends at (`fn_800CDD84`); the per-frame update clears it then |
@@ -235,7 +235,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 6 | Per-frame code | 0x800BD86C-0x800C0F48 | row 5's | Done |
 | 7 | Ground and air states | 0x800C0F48-0x800C98BC | row 5's | Done |
 | 8 | Targets, replay and test states | 0x800C98BC-0x800CBFE8 | row 5's | Done |
-| 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | 15 open among 9 matched units; the unit has reached 0x800D4DCC |
+| 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | Done |
 | 10 | Rename pass | the functions sections 1 and 4 describe | | By [`core.md`](core.md) row 20's rules |
 
 Out of scope: the combat states from 0x800D93CC, the controller input (matched), and the physics part's own code (0x8005A534-0x80067148).
