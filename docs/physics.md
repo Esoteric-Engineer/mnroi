@@ -44,7 +44,7 @@ All of it is `-O0` game code. It is six files, not one: every file that includes
 |---|---|---|
 | 0x80058C2C-0x8005A778 | **Event handlers.** Matched. `.rodata` 0x80486FC8-0x804871F8, `.sdata` `lbl_8066B82C`. The end: `fn_8005A778` lacks the [branch pair](prodg.md#the-function-end-branch-pair), though the `switch` in `fn_8005A6A8` before it clears the flag, so it most likely opens the next file | 2 |
 | 0x8005A778-0x8005AD18 | **Turning and moving helpers.** Matched. `.rodata` 0x804871F8-0x80487230 | 3 |
-| 0x8005AD18-0x80061678 | **Constraints.** `.rodata` 0x80487230-0x804873E8: the `constraint_*` names, pool to 0x80487380, tail with the pools of the tail inlines `fn_8043BC48` to `fn_8043CCAC`, `"invalid"` last. Vtables from 0x804F3388. No `.ctors` entry | 4-5 |
+| 0x8005AD18-0x80061678 | **Constraints.** Matched. `.rodata` 0x80487230-0x804873E8: the `constraint_*` names, pool to 0x80487380, tail with the pools of the tail inlines `fn_8043BC48` to `fn_8043CCAC`, `"invalid"` last. Vtables from 0x804F3388. No `.ctors` entry | 4-5 |
 | 0x80061678-0x80070228 | **The physics core.** `.rodata` 0x804873E8-0x804877A8 from `"Havok:Stack"`, with `fn_8043CEE4`'s pool in the tail at 0x80487728. Static initializer `fn_8006FA84`, then the inline virtuals and accessors 0x8006FBE0-0x800701EC, then `_GLOBAL_.I` 0x800701EC (`.ctors` 0x804825F8). `.bss` 0x80544ED0-0x8054A130, `.sdata` 0x8066B830-0x8066B87C, vtables from 0x804F3FE8. No header tail falls inside it, so it is taken as one file | 6-12 |
 | 0x80070228-0x80074814 | **Ragdolls.** `.rodata` from 0x804877A8, pool to 0x80487870, tail with `fn_80440FFC`'s pool at 0x80487888. Static initializer `fn_800744E8`, the inline virtuals and accessors 0x80074584-0x800747D8, `_GLOBAL_.I` 0x800747D8 (`.ctors` 0x804825FC). `.bss` `lbl_8054A130` (0x3000), vtables from 0x804F4558 | 13 |
 | 0x80074814-0x8007608C | **Per-frame entity passes.** `.rodata`: the debris names open it at 0x804879A0, pool 0x80487B74-0x80487B9C, tail with `"invalid"` to 0x80487BF0. `.sdata` 0x8066B87C-0x8066B888. No `.ctors` entry | 14 |
@@ -80,18 +80,23 @@ All of it is `-O0` game code. It is six files, not one: every file that includes
 | 3 | ragdoll | `fn_80070BB0`, from `fn_80072B00` instead; found by `fn_800707CC` | 0x804F45A0 |
 | 4 | constraints | `fn_8005AE38`, then `fn_8005B1B0` | 0x804F3C90 |
 
-**The constraint component** (`Component` in `Game/fn_8005AD18.cpp`) has a second base at `+0x14`, the interface it passes to its constraints (vtable 0x804F3C48; the methods are row 5's 0x80060AC0-0x80060C28). It keeps up to 15 records of 0x24 bytes at `+0x60`, one per bone with a constraint: body `+0x0`, bone `+0x4`, Havok constraint `+0x8`, second body `+0xC`. The bone's first word is its constraint object, whose `u16` at `+0x60` holds flags:
+**The constraint component** (`Component` in `Game/fn_8005AD18.cpp`) has a second base at `+0x14`, the interface it passes to its constraints (vtable 0x804F3C48; the methods are 0x80060AC0-0x80060C48 and `fn_80060720`). It keeps up to 15 records of 0x24 bytes at `+0x60`, one per bone with a constraint: body `+0x0`, bone `+0x4`, Havok constraint `+0x8`, second body `+0xC`. The bone's first word is its constraint object, whose `u16` at `+0x60` holds flags:
 
 | Bit | Accessor | What |
 |---|---|---|
+| 0x1 | `fn_80060EC8` | it is tied to a body made for it (`+0xC`), not to another record's |
+| 0x4 | `fn_80060F30` | it can break (slot +0x130, `fn_8005F2D0`, when something hits the body) |
 | 0x10 | `fn_80060F98` | rays, impulses and blasts skip it |
 | 0x20 | `fn_80060FCC` | skipped when the bodies are made |
 | 0x80 | `fn_80061034` | a record without a body |
+| 0x100 | `fn_80061068` | breaking it breaks the records tied to it instead |
+| 0x200 | `fn_8006109C` | it breaks only that way, not from a hit |
+| 0x800 | `fn_80061104` | breaking it breaks the record named at `+0xA2` instead |
 | 0x1000 | `fn_80060F64` | the animation moves the body, not the other way round, unless `fn_8043C404` is set on the record |
 | 0x2000, 0x4000 | `fn_80061138` (0, 1; -1 for neither) | the body's velocity is kept within 1.25 of the one at the component's `+0x2D0`, `+0x2E0` |
 | 0x8000 | `fn_8006119C` | the body lives in the second world |
 
-**The constraint classes** are registered by name in `fn_8005AD18`. Their base constructor is `fn_8005E8B4` (vtable 0x804F3B08), and each vtable is 0x140 bytes:
+**The constraint classes** are registered by name in `fn_8005AD18`. Their base constructor is `fn_8005E8B4` (vtable 0x804F3B08), and each vtable is 0x140 bytes, of which the base (constructor `fn_80234C0C`) introduces slots +0x8 to +0xF0. The names at `+0x62` and `+0x82` are the record it is tied to and the one whose body stands in for its own:
 
 | Name | Factory | Vtable |
 |---|---|---|
@@ -142,7 +147,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 2 | Event handlers | 0x80058C2C-0x8005A778 | `Game/fn_80058C2C.cpp` | Done |
 | 3 | Turning and moving helpers | 0x8005A778-0x8005AD18 | `Game/fn_8005A778.cpp` | Done |
 | 4 | Constraint component | 0x8005AD18-0x8005E8B4 | `Game/fn_8005AD18.cpp` | Done |
-| 5 | Constraint classes | 0x8005E8B4-0x80061678 | row 4's | 74 functions, most of them near-identical accessors |
+| 5 | Constraint classes | 0x8005E8B4-0x80061678 | row 4's | Done |
 | 6 | Worlds and stepping | 0x80061678-0x80061DF4 | `Game/fn_80061678.cpp` | 12 functions |
 | 7 | The controller's character object, contacts and ledge test | 0x80061DF4-0x800634C0 | row 6's | 12 functions; `fn_80061DF4` is 0xBC0 |
 | 8 | The entity's physics part | 0x800634C0-0x800671B8 | row 6's | 39 functions; merge `Game/fn_80067050.cpp` |
