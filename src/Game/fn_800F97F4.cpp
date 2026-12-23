@@ -64,9 +64,9 @@ struct Factors;
 extern char lbl_80593DD0[];
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
-int fn_800CDA20(void *self);
-Ent *fn_800CD9B0(void *self);
+PEnt *Controller_GetActor(void *self);
+int Controller_IsHolding(void *self);
+Ent *Controller_GetHeld(void *self);
 int gameThing_IsProp(Ent *c);
 Ent *gameThing_AsProp(Ent *c);
 int fn_800A4468(Ent *p);
@@ -105,7 +105,7 @@ void fn_8043CEE4(Vector *out, Vector *v);
 float Vector_Dot(Vector *a, Vector *b);
 void Vector_Set(Vector *v, float x, float y, float z);
 void fn_80065CB0(Ent *c, Vector *v);
-void fn_800CDD84(void *self, int a, int b);
+void Controller_SetTimedValue(void *self, int a, int b);
 int fn_8010CDCC(Ent &self, int event, Ent *target, int a3, int a4, int a5, int a6);
 }
 
@@ -113,9 +113,9 @@ extern "C" int fn_800F97F4(register void *self, int a4, int kind, int a6, int a7
 {
     switch (kind) {
     case 4: {
-        if (!fn_800CDA20(self) || !gameThing_IsProp(fn_800CD9B0(self)))
+        if (!Controller_IsHolding(self) || !gameThing_IsProp(Controller_GetHeld(self)))
             return 0;
-        Ent &c = *fn_800CD9B0(self);
+        Ent &c = *Controller_GetHeld(self);
         int base = gameThing_IsProp(&c) ? fn_800A4468(gameThing_AsProp(&c)) : 0;
         Vector v20;
         Vector v30;
@@ -123,18 +123,18 @@ extern "C" int fn_800F97F4(register void *self, int a4, int kind, int a6, int a7
         Target *p;
         float f48;
         if (fn_800CCA88(self)) {
-            f40 = fn_800B1884(*Entity_GetActor(self), base + 0x31);
-            f48 = fn_800B1884(*Entity_GetActor(self), base + 0x71);
+            f40 = fn_800B1884(*Controller_GetActor(self), base + 0x31);
+            f48 = fn_800B1884(*Controller_GetActor(self), base + 0x71);
         } else {
-            f40 = fn_800B1884(*Entity_GetActor(self), base + 0x2E);
-            f48 = fn_800B1884(*Entity_GetActor(self), base + 0x6E);
+            f40 = fn_800B1884(*Controller_GetActor(self), base + 0x2E);
+            f48 = fn_800B1884(*Controller_GetActor(self), base + 0x6E);
         }
         fn_800A4678(&c, 0);
         p = fn_800E9630(self, f40, 0, 0, 0);
         fn_8006645C(&c, 0);
         fn_800B0738(&c);
-        fn_8009AD04(&c, gameThing_GetHandle(*Entity_GetActor(self)));
-        fn_8009AD58(&c, gameThing_GetHandle(*Entity_GetActor(self)));
+        fn_8009AD04(&c, gameThing_GetHandle(*Controller_GetActor(self)));
+        fn_8009AD58(&c, gameThing_GetHandle(*Controller_GetActor(self)));
         c.f2C = c.f2C & 0x7FFFFFFF;
         c.s28(0);
         fn_80065F28(&c, fn_800B1668(c));
@@ -143,7 +143,7 @@ extern "C" int fn_800F97F4(register void *self, int a4, int kind, int a6, int a7
         {
             Vector v60;
             unsigned short s70 = gameThing_IsProp(&c) ? fn_800A4468(gameThing_AsProp(&c)) : 0;
-            fn_801A5104(fn_8009AD80(*Entity_GetActor(self)), 0x24, s70, &v60, fn_800B1668(*Entity_GetActor(self)));
+            fn_801A5104(fn_8009AD80(*Controller_GetActor(self)), 0x24, s70, &v60, fn_800B1668(*Controller_GetActor(self)));
             f4c = fn_800F92DC(self, &c, &v60, &v50);
         }
         fn_80434BA4(&v20, fn_80318E84(fn_800B24AC(&c)));
@@ -170,11 +170,11 @@ extern "C" int fn_800F97F4(register void *self, int a4, int kind, int a6, int a7
                 fn_801BEBBC(&v30, lbl_80593DD0, &v98);
                 fn_80435530(&v30, f48);
                 if (gameThing_IsActor(p) && fn_80085928(gameThing_AsActor(p)))
-                    fn_800B9CE8(fn_80085928(gameThing_AsActor(p)), 2, &c, Entity_GetActor(self));
+                    fn_800B9CE8(fn_80085928(gameThing_AsActor(p)), 2, &c, Controller_GetActor(self));
             }
         } else {
         steer:
-            Vector_Copy(&v30, fn_800B1750(*Entity_GetActor(self)));
+            Vector_Copy(&v30, fn_800B1750(*Controller_GetActor(self)));
             v30.z += 0.2f;
             Vector_Normalize(&v30);
             fn_80435530(&v30, f48);
@@ -186,8 +186,8 @@ extern "C" int fn_800F97F4(register void *self, int a4, int kind, int a6, int a7
                 Vector_Set(&v30, 0.0f, 0.0f, 5.0f);
         }
         fn_80065CB0(&c, &v30);
-        fn_800CDD84(self, gameThing_GetHandle(c), 1000);
-        fn_8010CDCC(*Entity_GetActor(self), 0x22, &c, 0, 0, 0, 0);
+        Controller_SetTimedValue(self, gameThing_GetHandle(c), 1000);
+        fn_8010CDCC(*Controller_GetActor(self), 0x22, &c, 0, 0, 0, 0);
         break;
     }
     default:

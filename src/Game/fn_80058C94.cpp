@@ -90,7 +90,7 @@ extern "C" {
 Ent *gameThing_FromHandle(int handle);
 int gameThing_IsPlayerChar(void *e);
 Act *gameThing_AsPlayerChar(void *e);
-Obj *fn_80085954(void *p);
+Obj *Actor_GetController(void *p);
 int fn_800CD7D4(void *c);
 int fn_800E1788(void *c, Src *from, int type, unsigned int value, int extra);
 int fn_800B0DDC(void *e);
@@ -117,7 +117,7 @@ int fn_800ACD20(Ent &e, int id);
 Handle *fn_80393D0C(Ent &e, int id, int a, int b);
 Handle *fn_80393A60(Ent &e, int id, int a);
 int fn_800B1858(void *e);
-Ent *fn_800C9FD0(void *c);
+Ent *Controller_GetTarget(void *c);
 Mgr *fn_800531AC();
 int fn_80426AB0(State *g);
 int fn_8008582C(void *e);
@@ -132,7 +132,7 @@ void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
 float Vector_Distance(Vector *a, Vector *b);
 int fn_800B24AC(Ent &e);
 int fn_80048EBC(void *a, Vector *v, int b, int c, int d, float f, int e);
-void fn_800C7FF4(EObj &c, Vector *v, float f);
+void Controller_StartTimedMove(EObj &c, Vector *v, float f);
 void fn_8005A828(Ent &e, Vector *p);
 void Vector_Copy(Vector *dst, Vector *src);
 void *gameThing_AsActor(void *e);
@@ -160,7 +160,7 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
     if (!f20)
         return;
     if (gameThing_IsPlayerChar(f20) && gameThing_AsPlayerChar(f20)->f3DC) {
-        Obj *f2C = fn_80085954(gameThing_AsPlayerChar(f20));
+        Obj *f2C = Actor_GetController(gameThing_AsPlayerChar(f20));
         if (fn_800CD7D4(f2C))
             fn_800E1788(f2C, from, type, value, extra);
         else
@@ -282,10 +282,10 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
     }
     case 0x5D:
     case 0x5E: {
-        if (!gameThing_IsPlayerChar(f20) || !fn_80085954(gameThing_AsPlayerChar(f20)) || !fn_800B1858(f20))
+        if (!gameThing_IsPlayerChar(f20) || !Actor_GetController(gameThing_AsPlayerChar(f20)) || !fn_800B1858(f20))
             break;
         Handle *f34;
-        Ent *f30 = fn_800C9FD0(fn_80085954(gameThing_AsPlayerChar(f20)));
+        Ent *f30 = Controller_GetTarget(Actor_GetController(gameThing_AsPlayerChar(f20)));
         if (!f30) {
             Mgr *f2C = fn_800531AC();
             if (fn_80426AB0(&lbl_80552110) && fn_8008582C(gameThing_AsPlayerChar(f20)) && f2C && f2C->f78)
@@ -306,10 +306,10 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
     }
     case 0x61:
     case 0x62: {
-        if (!gameThing_IsPlayerChar(f20) || !fn_80085954(gameThing_AsPlayerChar(f20)) || !fn_800B1858(f20))
+        if (!gameThing_IsPlayerChar(f20) || !Actor_GetController(gameThing_AsPlayerChar(f20)) || !fn_800B1858(f20))
             break;
         Handle *f34;
-        Ent *f30 = fn_800C9FD0(fn_80085954(gameThing_AsPlayerChar(f20)));
+        Ent *f30 = Controller_GetTarget(Actor_GetController(gameThing_AsPlayerChar(f20)));
         if (!f30 || !fn_800B1858(f30))
             break;
         if (type == 0x61) {
@@ -324,8 +324,8 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
         break;
     }
     case 0x54:
-        if (gameThing_IsPlayerChar(f20) && fn_80085954(gameThing_AsPlayerChar(f20)))
-            fn_800CD364(*fn_80085954(gameThing_AsPlayerChar(f20)), 1);
+        if (gameThing_IsPlayerChar(f20) && Actor_GetController(gameThing_AsPlayerChar(f20)))
+            fn_800CD364(*Actor_GetController(gameThing_AsPlayerChar(f20)), 1);
         break;
     case 0xD:
     case 0xE:
@@ -349,9 +349,9 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
     case 0x5B: {
         Vector v38;
         Vector v48;
-        if (!gameThing_IsPlayerChar(f20) || !fn_80085954(gameThing_AsPlayerChar(f20)))
+        if (!gameThing_IsPlayerChar(f20) || !Actor_GetController(gameThing_AsPlayerChar(f20)))
             break;
-        Ent *f34 = fn_800C9FD0(fn_80085954(gameThing_AsPlayerChar(f20)));
+        Ent *f34 = Controller_GetTarget(Actor_GetController(gameThing_AsPlayerChar(f20)));
         if (!f34)
             break;
         if (!gameThing_IsActor(f34))
@@ -366,19 +366,19 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
         Vector v58;
         Vector_AddScaled(&v58, fn_800B1724(*f34), &v38, -((float)value * 0.005f));
         v58.z += (float)extra * 0.005f;
-        if (fn_80048EBC(fn_80085954(gameThing_AsPlayerChar(f20))->s22(), &v58, 0, fn_800B24AC(*f34), gameThing_AsPlayerChar(f20)->s21(), -0.11f, 0))
+        if (fn_80048EBC(Actor_GetController(gameThing_AsPlayerChar(f20))->s22(), &v58, 0, fn_800B24AC(*f34), gameThing_AsPlayerChar(f20)->s21(), -0.11f, 0))
             break;
-        if (fn_80048EBC(fn_80085954(gameThing_AsPlayerChar(f20))->s22(), &v48, 0, fn_800B24AC(*f34), gameThing_AsPlayerChar(f20)->s21(), -0.11f, 0))
+        if (fn_80048EBC(Actor_GetController(gameThing_AsPlayerChar(f20))->s22(), &v48, 0, fn_800B24AC(*f34), gameThing_AsPlayerChar(f20)->s21(), -0.11f, 0))
             break;
-        fn_800C7FF4(*fn_80085954(gameThing_AsPlayerChar(f20)), &v48, 0.1f);
+        Controller_StartTimedMove(*Actor_GetController(gameThing_AsPlayerChar(f20)), &v48, 0.1f);
         break;
     }
     case 0x5F: {
         Vector v38;
         Vector v48;
-        if (!gameThing_IsPlayerChar(f20) || !fn_80085954(gameThing_AsPlayerChar(f20)))
+        if (!gameThing_IsPlayerChar(f20) || !Actor_GetController(gameThing_AsPlayerChar(f20)))
             break;
-        Ent *f34 = fn_800C9FD0(fn_80085954(gameThing_AsPlayerChar(f20)));
+        Ent *f34 = Controller_GetTarget(Actor_GetController(gameThing_AsPlayerChar(f20)));
         if (!f34)
             break;
         fn_8005A828(*f20, fn_800B1724(*f34));
@@ -386,24 +386,24 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
     }
     case 0x5C: {
         Vector v38;
-        if (!gameThing_IsPlayerChar(f20) || !fn_80085954(gameThing_AsPlayerChar(f20)))
+        if (!gameThing_IsPlayerChar(f20) || !Actor_GetController(gameThing_AsPlayerChar(f20)))
             break;
-        Ent *f34 = fn_800C9FD0(fn_80085954(gameThing_AsPlayerChar(f20)));
+        Ent *f34 = Controller_GetTarget(Actor_GetController(gameThing_AsPlayerChar(f20)));
         if (!f34)
             break;
         Vector_Copy(&v38, fn_800B1724(*f20));
         v38.z = fn_800B1724(*f34)->z + (float)value * 0.001f;
         if (Vector_Distance(&v38, fn_800B1724(*f20)) > 1.0f)
             break;
-        if (fn_80048EBC(fn_80085954(gameThing_AsPlayerChar(f20))->s22(), &v38, 0, fn_800B24AC(*f34), gameThing_AsPlayerChar(f20)->s21(), -0.11f, 0))
+        if (fn_80048EBC(Actor_GetController(gameThing_AsPlayerChar(f20))->s22(), &v38, 0, fn_800B24AC(*f34), gameThing_AsPlayerChar(f20)->s21(), -0.11f, 0))
             break;
-        fn_800C7FF4(*fn_80085954(gameThing_AsPlayerChar(f20)), &v38, 0.1f);
+        Controller_StartTimedMove(*Actor_GetController(gameThing_AsPlayerChar(f20)), &v38, 0.1f);
         break;
     }
     case 0x68:
         if (f20 && gameThing_IsActor(f20)) {
-            if (fn_80085954(gameThing_AsActor(f20)) && fn_800CD0EC(*fn_80085954(gameThing_AsActor(f20))))
-                fn_80085954(gameThing_AsActor(f20))->s5(2);
+            if (Actor_GetController(gameThing_AsActor(f20)) && fn_800CD0EC(*Actor_GetController(gameThing_AsActor(f20))))
+                Actor_GetController(gameThing_AsActor(f20))->s5(2);
             fn_80030930(gameThing_AsActor(f20), 0, 0, 0, 0.0f, 0, 0, 0, 1, 0.0f);
         }
         break;

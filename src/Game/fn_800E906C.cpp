@@ -48,9 +48,9 @@ struct Query {
 };
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
-TSub *Entity_GetActorT(void *self) __asm__("Entity_GetActor");
-void *fn_800C9FD0(void *self);
+PEnt *Controller_GetActor(void *self);
+TSub *Entity_GetActorT(void *self) __asm__("Controller_GetActor");
+void *Controller_GetTarget(void *self);
 void fn_8004E9C8(Query *q);
 void fn_80434C88(Query *q);
 void fn_80434CDC(Query *q, int bit);
@@ -86,7 +86,7 @@ int fn_80085EEC(void *c);
 int fn_80085D9C(void *c);
 void *fn_80085928(void *c);
 int fn_800CCC28(void *c);
-void fn_800C98BC(void *self, void *node, int v);
+void Controller_SetTarget(void *self, void *node, int v);
 }
 
 extern "C" Target *fn_800E89B0(register void *self, float minDot, float radius, int useOwner, Vector *dir, int all)
@@ -97,11 +97,11 @@ extern "C" Target *fn_800E89B0(register void *self, float minDot, float radius, 
     Query q;
     Target *cand;
     if (useOwner)
-        owner = fn_800C9FD0(self);
+        owner = Controller_GetTarget(self);
     if (dir)
         Vector_Copy(&fwd, dir);
     else
-        Vector_Copy(&fwd, fn_800B1750(*Entity_GetActor(self)));
+        Vector_Copy(&fwd, fn_800B1750(*Controller_GetActor(self)));
     fn_8004E9C8(&q);
     fn_80434C88(&q);
     fn_80434CDC(&q, 0);
@@ -110,12 +110,12 @@ extern "C" Target *fn_800E89B0(register void *self, float minDot, float radius, 
         fn_80434CDC(&q, 2);
     fn_80434CB0(&q);
     fn_80447490(&q);
-    fn_80434D18(&q, Entity_GetActor(self));
+    fn_80434D18(&q, Controller_GetActor(self));
     fn_804474BC(&q, 1);
-    if (fn_8008582C(Entity_GetActor(self)))
+    if (fn_8008582C(Controller_GetActor(self)))
         fn_80446A2C(&q, 1);
     Entity_GetActorT(self)->s5(&pos, 0);
-    fn_8004E4B4(&q, &pos, radius, fn_800B1CC8(*Entity_GetActor(self)));
+    fn_8004E4B4(&q, &pos, radius, fn_800B1CC8(*Controller_GetActor(self)));
     Target *best = 0;
     float bestScore = 99999.9f;
     float score;
@@ -155,7 +155,7 @@ extern "C" Target *fn_800E89B0(register void *self, float minDot, float radius, 
         void *node;
         if (gameThing_IsProp(fn_80434C2CV(&q.slot[i]))) {
             node = gameThing_AsProp(fn_80434C2CV(&q.slot[i]));
-            if (fn_8008582C(Entity_GetActor(self)) || !fn_800B1258(node))
+            if (fn_8008582C(Controller_GetActor(self)) || !fn_800B1258(node))
                 continue;
             if (!fn_800B0FB8(node) && (dot < 0.8f || dist > 1.0f)) {
                 score = score + 200.0f;
@@ -173,13 +173,13 @@ extern "C" Target *fn_800E89B0(register void *self, float minDot, float radius, 
             bestScore = score;
         }
     }
-    fn_800C98BC(self, best, 0);
+    Controller_SetTarget(self, best, 0);
     return best;
 }
 
 extern "C" void *fn_800E906C(register void *self, int a, int b)
 {
-    void *owner = fn_800C9FD0(self);
+    void *owner = Controller_GetTarget(self);
     Query q;
     Target *best;
     float bestScore;
@@ -204,19 +204,19 @@ extern "C" void *fn_800E906C(register void *self, int a, int b)
     fn_80434CDC(&q, 2);
     fn_80434CB0(&q);
     fn_80447490(&q);
-    fn_80434D18(&q, Entity_GetActor(self));
+    fn_80434D18(&q, Controller_GetActor(self));
     fn_804474BC(&q, 1);
-    if (fn_8008582C(Entity_GetActor(self)))
+    if (fn_8008582C(Controller_GetActor(self)))
         fn_80446A2C(&q, 1);
     if (b) {
         f1898 = 20.0f;
-        f189c = fn_800B1884(*Entity_GetActor(self), 0xE7);
+        f189c = fn_800B1884(*Controller_GetActor(self), 0xE7);
     } else {
-        f1898 = fn_800B1884(*Entity_GetActor(self), 1);
-        f189c = fn_800B1884(*Entity_GetActor(self), 0xDF);
+        f1898 = fn_800B1884(*Controller_GetActor(self), 1);
+        f189c = fn_800B1884(*Controller_GetActor(self), 0xDF);
     }
     Entity_GetActorT(self)->s5(&v3, 0);
-    fn_8004E4B4(&q, &v3, fn_800B1884(*Entity_GetActor(self), 2), fn_800B1CC8(*Entity_GetActor(self)));
+    fn_8004E4B4(&q, &v3, fn_800B1884(*Controller_GetActor(self), 2), fn_800B1CC8(*Controller_GetActor(self)));
     for (i = 0; i < q.count; i++) {
         cand = (Target *)(TSub *)fn_80434C2CT(&q.slot[i]);
         if (!cand || !gameThing_HasModel(cand))
@@ -232,14 +232,14 @@ extern "C" void *fn_800E906C(register void *self, int a, int b)
         else if (!a && f188c < -1.0f)
             continue;
         f1890 = Vector_NormalizeLen(&v1) * 0.2f;
-        f1894 = Vector_Dot(fn_800B1750(*Entity_GetActor(self)), &v1);
+        f1894 = Vector_Dot(fn_800B1750(*Controller_GetActor(self)), &v1);
         if (f1894 < f189c)
             continue;
         score = f1890 * 10.0f;
         score = score - f1894 * 100.0f;
         if (gameThing_IsProp(cand)) {
             node = gameThing_AsProp(cand);
-            if (fn_8008582C(Entity_GetActor(self)))
+            if (fn_8008582C(Controller_GetActor(self)))
                 continue;
             if (!fn_800B0FB8(node))
                 score = score + 200.0f;
@@ -257,6 +257,6 @@ extern "C" void *fn_800E906C(register void *self, int a, int b)
             bestScore = score;
         }
     }
-    fn_800C98BC(self, best, 0);
+    Controller_SetTarget(self, best, 0);
     return best;
 }

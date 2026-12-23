@@ -80,7 +80,7 @@ struct Obj : EBase {
 };
 
 extern "C" {
-Act *Entity_GetActor(void *self);
+Act *Controller_GetActor(void *self);
 int fn_800ACD20(Ent &actor, int id);
 Handle *fn_80393D0C(Ent &actor, int id, int a, int b);
 Vector *fn_800B1724(Ent &actor);
@@ -95,7 +95,7 @@ void fn_800CC578(void *self, int a, int b);
 void fn_800E8768(void *self, int v);
 void fn_800E880C(void *self, int v);
 void fn_800CBE8C(void *self);
-HSub *fn_800C9FD0(void *self);
+HSub *Controller_GetTarget(void *self);
 void fn_800CBE1C(void *self, void *target);
 void *fn_8009AE00(Ent &actor);
 Handle *fn_8008FCEC(void *set, int a, int b, float f);
@@ -108,11 +108,11 @@ int fn_800CD0EC(void *self);
 int fn_800CD064(void *self);
 int fn_800E0458(void *self);
 void fn_8009AEC8(Ent &actor, int v);
-void fn_800BD2D0(void *self, int handle);
+void Controller_StartTimer(void *self, int handle);
 void fn_800CD77C(void *self);
 int gameThing_IsActor(void *actor);
-Obj *fn_80085954(void *p);
-int fn_800CC6DC(EObj &c);
+Obj *Actor_GetController(void *p);
+int Controller_GetState(EObj &c);
 }
 
 extern "C" int fn_800E1788(register Obj *self, int unused, int type, unsigned int value, int extra)
@@ -121,12 +121,12 @@ extern "C" int fn_800E1788(register Obj *self, int unused, int type, unsigned in
     switch (type) {
     case 0x23: {
         if (value == 1)
-            f18 = fn_80393D0C(*Entity_GetActor(self), fn_800ACD20(*Entity_GetActor(self), 0xA8), 0x15, 2);
+            f18 = fn_80393D0C(*Controller_GetActor(self), fn_800ACD20(*Controller_GetActor(self), 0xA8), 0x15, 2);
         else
-            f18 = fn_80393D0C(*Entity_GetActor(self), fn_800ACD20(*Entity_GetActor(self), 0xA8), 0x15, 1);
+            f18 = fn_80393D0C(*Controller_GetActor(self), fn_800ACD20(*Controller_GetActor(self), 0xA8), 0x15, 1);
         Vector v20;
-        Vector_Copy(&v20, fn_800B1724(*Entity_GetActor(self)));
-        Vector_AddScaledTo(&v20, fn_800B1750(*Entity_GetActor(self)), 3.0f);
+        Vector_Copy(&v20, fn_800B1724(*Controller_GetActor(self)));
+        Vector_AddScaledTo(&v20, fn_800B1750(*Controller_GetActor(self)), 3.0f);
         v20.z += 10.0f;
         if (f18)
             f18->s28(&v20, 0);
@@ -137,19 +137,19 @@ extern "C" int fn_800E1788(register Obj *self, int unused, int type, unsigned in
         break;
     case 0x48:
         if (!(self->f10 & 0x1000) && self->f414 != 0.0f) {
-            fn_80084A60(Entity_GetActor(self), self->f414);
+            fn_80084A60(Controller_GetActor(self), self->f414);
             self->f10 |= 0x1000;
         }
         break;
     case 0x28:
         self->f10 |= 2;
         if (!fn_800CD7D4(self))
-            fn_80065AF8(*Entity_GetActor(self), 0, 0);
+            fn_80065AF8(*Controller_GetActor(self), 0, 0);
         break;
     case 0x5A:
         self->f10 &= ~2;
         if (!fn_800CD7D4(self))
-            fn_80065AF8(*Entity_GetActor(self), 1, 0);
+            fn_80065AF8(*Controller_GetActor(self), 1, 0);
         break;
     case 0x2C:
     case 0x2F:
@@ -207,20 +207,20 @@ extern "C" int fn_800E1788(register Obj *self, int unused, int type, unsigned in
         if (value)
             fn_800CBE8C(self);
         else
-            fn_800CBE1C(self, fn_800C9FD0(self));
+            fn_800CBE1C(self, Controller_GetTarget(self));
         break;
     case 0x40:
-        f18 = fn_8008FCEC(fn_8009AE00(*Entity_GetActor(self)), 0x137, 0, -1.0f);
+        f18 = fn_8008FCEC(fn_8009AE00(*Controller_GetActor(self)), 0x137, 0, -1.0f);
         if (f18) {
             self->f18 |= 0x1000;
-            fn_8044667C(fn_8009AF80(*Entity_GetActor(self)) + 0xCC, f18, 0.0f, 30.0f / f18->f28, 1);
+            fn_8044667C(fn_8009AF80(*Controller_GetActor(self)) + 0xCC, f18, 0.0f, 30.0f / f18->f28, 1);
         }
         break;
     case 0x41:
-        f18 = fn_8008FCEC(fn_8009AE00(*Entity_GetActor(self)), 0x137, 0, -1.0f);
+        f18 = fn_8008FCEC(fn_8009AE00(*Controller_GetActor(self)), 0x137, 0, -1.0f);
         if (f18) {
             self->f18 &= ~0x1000;
-            fn_8044667C(fn_8009AF80(*Entity_GetActor(self)) + 0xCC, f18, 1.0f, 30.0f / f18->f28, 1);
+            fn_8044667C(fn_8009AF80(*Controller_GetActor(self)) + 0xCC, f18, 1.0f, 30.0f / f18->f28, 1);
         }
         break;
     case 0x4C:
@@ -379,20 +379,20 @@ extern "C" int fn_800E1788(register Obj *self, int unused, int type, unsigned in
     case 0x1B:
         switch (value) {
         case 0:
-            self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x16);
+            self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x16);
             break;
         case 1:
         default:
-            self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x17);
+            self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x17);
             break;
         case 2:
-            self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x18);
+            self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x18);
             break;
         case 3:
-            self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x19);
+            self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x19);
             break;
         case 4:
-            self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x1A);
+            self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x1A);
             break;
         }
         break;
@@ -416,11 +416,11 @@ extern "C" int fn_800E1788(register Obj *self, int unused, int type, unsigned in
         fn_800F0C70(self, 1, 0, 0, 0);
         break;
     case 0x16:
-        if (!Entity_GetActor(self)->s57(0.15f)) {
+        if (!Controller_GetActor(self)->s57(0.15f)) {
             if ((fn_800CD0EC(self) || fn_800CD064(self)) && fn_800E0458(self))
                 break;
-            fn_8009AEC8(*Entity_GetActor(self), 0);
-            fn_800BD2D0(self, 0);
+            fn_8009AEC8(*Controller_GetActor(self), 0);
+            Controller_StartTimer(self, 0);
             self->s5(5);
         }
         break;
@@ -440,14 +440,14 @@ extern "C" int fn_800E1788(register Obj *self, int unused, int type, unsigned in
             self->f10 &= ~0x2000;
         break;
     case 0x59:
-        f18 = (Handle *)fn_800C9FD0(self);
-        if (f18 && gameThing_IsActor(f18) && fn_80085954(f18) && fn_800CC6DC(*fn_80085954(f18)) == 0xC) {
+        f18 = (Handle *)Controller_GetTarget(self);
+        if (f18 && gameThing_IsActor(f18) && Actor_GetController(f18) && Controller_GetState(*Actor_GetController(f18)) == 0xC) {
             if (value) {
                 self->f10 |= 0x400;
-                fn_80085954(f18)->f10 |= 2;
+                Actor_GetController(f18)->f10 |= 2;
             } else {
                 self->f10 &= ~0x400;
-                fn_80085954(f18)->f10 &= ~2;
+                Actor_GetController(f18)->f10 &= ~2;
             }
         }
         break;

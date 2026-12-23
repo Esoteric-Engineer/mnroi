@@ -118,7 +118,7 @@ struct SCtl : Base { // AI_GetActor's result, reference arguments convert (match
     int x;
 };
 
-struct Body : Base { // fn_80085954's result, vptr +0x3AC
+struct Body : Base { // Actor_GetController's result, vptr +0x3AC
     char d[0x3A8];
     virtual void v0();
     virtual void v1();
@@ -363,13 +363,13 @@ Vector *AI_GetMoverMoveDest(void *p);
 float fn_8015E580(Vector *a, Vector *b);
 float fn_800B1884(Ent &e, int id);
 int fn_800861EC(void *e);
-Body *fn_80085954(void *p);
+Body *Actor_GetController(void *p);
 int fn_800CCBD8(Base &b);
 void fn_80433FFC(Vector *v);
 int fn_8015F384(void *ai);
 float fn_8015E64C(void *ai);
 int fn_801600DC(void *ai, int side, float dist);
-int fn_800CDA20(Base &c);
+int Controller_IsHolding(Base &c);
 void *fn_8044734C(char *mover);
 int fn_80444570(void *wp);
 int fn_804445A4(void *wp);
@@ -378,7 +378,7 @@ void *fn_80444984(void *wp, int i);
 Vector *fn_80444688(void *spot);
 void fn_8014B900(char *mover);
 int fn_8015F6CC(void *ai, Vector *out);
-void *fn_800CD9B0(Base &c);
+void *Controller_GetHeld(Base &c);
 void *gameThing_AsProp(void *e);
 int fn_800A4130(void *e);
 int fn_8015ED50(void *ai, void *pos);
@@ -400,7 +400,7 @@ int fn_8015F07C(void *ai);
 int fn_8015EE34(void *ai, Ent *e);
 int fn_8015E2FC(void *ai, Vector *to, float r, int *hit, float height);
 int fn_800CC96C(Base &c);
-int fn_800CC6DC(Base &c);
+int Controller_GetState(Base &c);
 int fn_8008603C(void *e);
 int fn_800860CC(void *e);
 int fn_80085F7C(void *e);
@@ -501,7 +501,7 @@ int fn_800862DC(void *e);
 float fn_8014B824(void *mover);
 int fn_8015F0F0(void *ai, Ent *t);
 int fn_80086B6C(void *e);
-Target *fn_800CD9B0T(Base &c) __asm__("fn_800CD9B0");
+Target *fn_800CD9B0T(Base &c) __asm__("Controller_GetHeld");
 void Vector_Cross(Vector *out, Vector *a, Vector *b);
 void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
 void *fn_8013726C(void *ai);
@@ -547,7 +547,7 @@ void Vector_Set(Vector *v, float x, float y, float z);
 int AI_IsMoverAboveTarget(void *mover);
 void *fn_80151C8C(void *brain);
 int fn_80462828(void *ai);
-void *Entity_GetActor(Base &c);
+void *Controller_GetActor(Base &c);
 float fn_8008677C(void *e);
 }
 
@@ -904,7 +904,7 @@ extern "C" AIAction *fn_80139284(void *ai, AIBehavior *rec)
         float far = fn_800B1884(*AI_GetEntity(ai), 0xd4);
         float near = fn_800B1884(*AI_GetEntity(ai), 0xd3);
         if (fn_800861EC(AI_GetEntity(ai)) && gameThing_IsActor(t)) {
-            if (!fn_80085954(gameThing_AsActor(t))->v42() && !fn_800CCBD8(*fn_80085954(gameThing_AsActor(t)))) {
+            if (!Actor_GetController(gameThing_AsActor(t))->v42() && !fn_800CCBD8(*Actor_GetController(gameThing_AsActor(t)))) {
             } else {
                 toTarget = near + 1.0f;
             }
@@ -988,12 +988,12 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
     Vector goal;
     int found = 0;
 
-    if (AI_TestCondition(ai, 4) || (AI_TestCondition(ai, 0x2b) && !fn_800CDA20(*AI_GetActor(ai)))) {
+    if (AI_TestCondition(ai, 4) || (AI_TestCondition(ai, 0x2b) && !Controller_IsHolding(*AI_GetActor(ai)))) {
         return 0;
     }
     void *wp = fn_8044734C(AI_GetMover(ai));
     if (wp && fn_80444570(wp)) {
-        if (fn_800CDA20(*AI_GetActor(ai))) {
+        if (Controller_IsHolding(*AI_GetActor(ai))) {
             fn_8014B900(AI_GetMover(ai));
             AIAction *h = fn_80138738(1, 100, 100);
             if (h) {
@@ -1002,7 +1002,7 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
                 v.z = 0.0f;
                 Vector_Normalize(&v);
                 fn_80138AE0(h, 0, &v, 1.0f);
-                if (fn_800CD9B0(*AI_GetActor(ai)) && !fn_800A4130(gameThing_AsProp(fn_800CD9B0(*AI_GetActor(ai))))) {
+                if (Controller_GetHeld(*AI_GetActor(ai)) && !fn_800A4130(gameThing_AsProp(Controller_GetHeld(*AI_GetActor(ai))))) {
                     fn_80138A24(h, 10);
                 } else {
                     fn_80138A24(h, 6);
@@ -1153,7 +1153,7 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
             fn_8015E64C(ai) < fn_800B1884(*AI_GetEntity(ai), 0xd1)) {
             return 0;
         }
-        if (fn_800CC96C(*AI_GetActor(ai)) && fn_800CC6DC(*AI_GetActor(ai)) == 0x1a && fn_8008603C(AI_GetEntity(ai))) {
+        if (fn_800CC96C(*AI_GetActor(ai)) && Controller_GetState(*AI_GetActor(ai)) == 0x1a && fn_8008603C(AI_GetEntity(ai))) {
             Vector w;
             Vector_Sub(&w, fn_800B1724(*fn_80134870(ai)), fn_800B1724(*AI_GetEntity(ai)));
             w.z = 0.0f;
@@ -1209,7 +1209,7 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
                 fn_80138B7C(h, 1, 0x1f4, 0);
                 done = 1;
             } else if (!fn_80085D3C(AI_GetEntity(ai)) && !fn_800861EC(AI_GetEntity(ai)) && fn_80134870(ai) &&
-                       gameThing_IsActor(fn_80134870(ai)) && !fn_800CCC28(*fn_80085954(gameThing_AsActor(fn_80134870(ai)))) &&
+                       gameThing_IsActor(fn_80134870(ai)) && !fn_800CCC28(*Actor_GetController(gameThing_AsActor(fn_80134870(ai)))) &&
                        len < 4.0f && fn_8015F07C(ai)) {
                 fn_80138A24(h, 0xb);
                 fn_80138B7C(h, 1, 0x1f4, 0);
@@ -1656,7 +1656,7 @@ extern "C" AIAction *fn_8013CD40(void *ai, AIBehavior *rec)
     }
     Vector v;
     AIAction *none = 0;
-    if (fn_800CCBD8(*AI_GetActor(ai)) || fn_800CC6DC(*AI_GetActor(ai)) == 5 || fn_8044203CB(ai)->v42()) {
+    if (fn_800CCBD8(*AI_GetActor(ai)) || Controller_GetState(*AI_GetActor(ai)) == 5 || fn_8044203CB(ai)->v42()) {
         unsigned int dt = fn_800CC2B4(*AI_GetActor(ai)) - Clock_GetGameMs(lbl_80593BE8);
         if (!fn_8015E97C(5.0f) && !fn_8015EE34(ai, fn_80134870(ai))) {
             return 0;
@@ -1753,7 +1753,7 @@ extern "C" AIAction *fn_8013D464(void *ai, AIBehavior *rec)
     }
     Vector v;
     AIAction *none = 0;
-    if (fn_800CCBD8(*AI_GetActor(ai)) || fn_800CC6DC(*AI_GetActor(ai)) == 5 || fn_8044203CB(ai)->v42()) {
+    if (fn_800CCBD8(*AI_GetActor(ai)) || Controller_GetState(*AI_GetActor(ai)) == 5 || fn_8044203CB(ai)->v42()) {
         unsigned int dt = fn_800CC2B4(*AI_GetActor(ai)) - Clock_GetGameMs(lbl_80593BE8);
         if (!fn_8015E97C(5.0f)) {
             return 0;
@@ -1839,12 +1839,12 @@ extern "C" AIAction *fn_8013DA7C(void *ai, AIBehavior *rec)
     }
     Vector v;
     AIAction *none = 0;
-    if (fn_800CCBD8(*AI_GetActor(ai)) || fn_800CC6DC(*AI_GetActor(ai)) == 5 || fn_8044203CB(ai)->v42()) {
+    if (fn_800CCBD8(*AI_GetActor(ai)) || Controller_GetState(*AI_GetActor(ai)) == 5 || fn_8044203CB(ai)->v42()) {
         unsigned int dt = fn_800CC2B4(*AI_GetActor(ai)) - Clock_GetGameMs(lbl_80593BE8);
         if (!fn_8015E97C(2.0f)) {
             return 0;
         }
-        if (fn_800CC6DC(*AI_GetActor(ai)) == 5 || dt < 150) {
+        if (Controller_GetState(*AI_GetActor(ai)) == 5 || dt < 150) {
             fn_80067050(*AI_GetEntity(ai), &v);
             AIAction *h = fn_80138738(-1, 0, 0);
             if (h) {
@@ -1949,7 +1949,7 @@ extern "C" AIAction *fn_8013E0C4(void *ai, AIBehavior *rec)
             return h;
         }
     }
-    if (fn_80134870(ai) && gameThing_IsActor(fn_80134870(ai)) && fn_800CD2E8(*fn_80085954(gameThing_AsActor(fn_80134870(ai))))) {
+    if (fn_80134870(ai) && gameThing_IsActor(fn_80134870(ai)) && fn_800CD2E8(*Actor_GetController(gameThing_AsActor(fn_80134870(ai))))) {
         fn_801362DC(ai, 8);
         fn_801363A4(ai, 2);
         AIAction *h = fn_80138738(8, 50, 20);
@@ -1983,7 +1983,7 @@ extern "C" AIAction *fn_8013E0C4(void *ai, AIBehavior *rec)
     }
     if (fn_800CC96C(*AI_GetActor(ai))) {
         int low = 1;
-        if (fn_800CC6DC(*AI_GetActor(ai)) == 0x19) {
+        if (Controller_GetState(*AI_GetActor(ai)) == 0x19) {
             low = 0;
         }
         float z = fn_800B1724(*AI_GetEntity(ai))->z;
@@ -2422,7 +2422,7 @@ extern "C" AIAction *fn_80140E64(void *ai, AIBehavior *rec)
                     both = 1;
                 }
             }
-            if (o && fn_8008615C(AI_GetEntity(ai)) && fn_800CC6DC(*AI_GetActor(ai)) == 0x22) {
+            if (o && fn_8008615C(AI_GetEntity(ai)) && Controller_GetState(*AI_GetActor(ai)) == 0x22) {
                 Vector b, a;
                 float db, da;
                 db = fn_8015F538(ai, fn_800B1724(*t), &b);
@@ -3407,7 +3407,7 @@ extern "C" AIAction *fn_80145200(void *ai, AIBehavior *rec)
     if (!fn_800861EC(AI_GetEntity(ai))) {
         return 0;
     }
-    if (AI_TestCondition(ai, 4) || (AI_TestCondition(ai, 0x2b) && !fn_800CDA20(*AI_GetActor(ai)))) {
+    if (AI_TestCondition(ai, 4) || (AI_TestCondition(ai, 0x2b) && !Controller_IsHolding(*AI_GetActor(ai)))) {
         return 0;
     }
     float dist = 0.0f;
@@ -3509,7 +3509,7 @@ extern "C" AIAction *fn_80145200(void *ai, AIBehavior *rec)
 // POWER_STAND (docs/ai.md section 4.3).
 extern "C" AIAction *fn_80145AA8(void *ai, AIBehavior *rec)
 {
-    void *actor = Entity_GetActor(*AI_GetActor(ai));
+    void *actor = Controller_GetActor(*AI_GetActor(ai));
     if (fn_80086730(actor) == fn_8008677C(actor)) {
         return 0;
     }

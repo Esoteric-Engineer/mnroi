@@ -14,7 +14,7 @@ struct Obj {
 };
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
+PEnt *Controller_GetActor(void *self);
 void fn_800CD4CC(void *self, int v);
 void fn_800CD7A8(void *self);
 int fn_800862AC(void *actor);
@@ -29,9 +29,9 @@ extern "C" int fn_800F30E8(register Obj *self, int prev)
     fn_800CD4CC(self, 0);
     fn_800CD7A8(self);
     self->f18 &= 0xFFD5FFFF;
-    if (fn_800862AC(Entity_GetActor(self)))
-        fn_80446784(fn_8009AD80(*Entity_GetActor(self)));
-    fn_8006668C(*Entity_GetActor(self), 4.0f);
+    if (fn_800862AC(Controller_GetActor(self)))
+        fn_80446784(fn_8009AD80(*Controller_GetActor(self)));
+    fn_8006668C(*Controller_GetActor(self), 4.0f);
     fn_800CD484(self, 0);
     return 1;
 }

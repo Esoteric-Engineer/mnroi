@@ -18,7 +18,7 @@ void fn_800777C4(const char *p, int a);
 void fn_80091648(void *g);
 void fn_8019EBF8(char *p, int a);
 struct Level;
-Level *fn_800B271C(char *path, int flags);
+Level *World_Load(char *path, int flags);
 void *fn_800A4DF8(const char *name, Level *lv, int a);
 int fn_80020B4C(const char *s, int a);
 void fn_80020BF8(int a);
@@ -86,7 +86,7 @@ extern "C" Level *fn_8002CE78(register FrameCtx *self, const char *name, const c
     fn_801A9564(0x200000);
     fn_80091648(lbl_80552110);
     fn_8019EBF8(path2, 1);
-    lv = fn_800B271C(path, flags);
+    lv = World_Load(path, flags);
     r = 0;
     fn_801A9564(0x40000);
     if (name2) {

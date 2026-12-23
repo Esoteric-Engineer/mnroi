@@ -89,7 +89,7 @@ int fn_800B1D48(void *e);
 float fn_800A4054(void *p);
 float Vector_NormalizeLen(Vector *v);
 int fn_800A4130(void *p);
-void *fn_80085954(void *e);
+void *Actor_GetController(void *e);
 int fn_800F5CC8(void *self, void *c, int a);
 int fn_8008572C(void *a, void *b);
 float Vector_Heading(Vector *v);
@@ -463,7 +463,7 @@ void *fn_8015F7A4(Ent *actor, float range, int mode, Vector *dir, float cosmin)
             }
             break;
         case 1:
-            if (gameThing_IsProp(e) && fn_800A4130(gameThing_AsProp(e)) && fn_800F5CC8(fn_80085954(actor), gameThing_AsProp(e), 1)
+            if (gameThing_IsProp(e) && fn_800A4130(gameThing_AsProp(e)) && fn_800F5CC8(Actor_GetController(actor), gameThing_AsProp(e), 1)
                 && fn_8008572C(actor, gameThing_AsProp(e))) {
                 Vector d;
                 Vector_Sub(&d, fn_800B1724(*e), fn_800B1724(*actor));
@@ -477,7 +477,7 @@ void *fn_8015F7A4(Ent *actor, float range, int mode, Vector *dir, float cosmin)
             }
             break;
         case 2:
-            if (gameThing_IsProp(e) && !fn_800A4130(gameThing_AsProp(e)) && fn_800F5CC8(fn_80085954(actor), gameThing_AsProp(e), 1)
+            if (gameThing_IsProp(e) && !fn_800A4130(gameThing_AsProp(e)) && fn_800F5CC8(Actor_GetController(actor), gameThing_AsProp(e), 1)
                 && fn_8008572C(actor, gameThing_AsProp(e))) {
                 Vector d;
                 Vector_Sub(&d, fn_800B1724(*e), fn_800B1724(*actor));

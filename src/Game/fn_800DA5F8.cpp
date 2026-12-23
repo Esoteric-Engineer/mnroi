@@ -38,8 +38,8 @@ struct Obj {
 };
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
-Act *Entity_GetActorA(void *self) __asm__("Entity_GetActor");
+PEnt *Controller_GetActor(void *self);
+Act *Entity_GetActorA(void *self) __asm__("Controller_GetActor");
 void fn_800CC578(void *self, int a, int b);
 void fn_800CC3CC(void *self);
 void fn_800CD3AC(void *self, int v);
@@ -47,7 +47,7 @@ void fn_800BB02C(void *self, int v);
 void fn_8006668C(Ent &actor, float v);
 void fn_80067050(Ent &actor, Vector *v);
 Vector *fn_800B1724(Ent &actor);
-PEnt *fn_800C9FD0(void *self);
+PEnt *Controller_GetTarget(void *self);
 int fn_80095608(void *actor);
 int fn_80085D3C(void *actor);
 int gameThing_IsActor(void *c);
@@ -64,18 +64,18 @@ extern "C" int fn_800DA5F8(register Obj *self, int unused)
     self->f18 &= ~0x4000;
     fn_800CD3AC(self, 1);
     fn_800BB02C(self, 1);
-    fn_8006668C(*Entity_GetActor(self), 0.0f);
+    fn_8006668C(*Controller_GetActor(self), 0.0f);
     self->flags |= 0x20;
     self->flags &= ~0x2080C;
     self->flags &= ~0x10;
     if (Entity_GetActorA(self)->f308 & 0x4000)
         Entity_GetActorA(self)->f30 |= 0x40000000;
     Vector v10;
-    fn_80067050(*Entity_GetActor(self), &v10);
+    fn_80067050(*Controller_GetActor(self), &v10);
     self->fDC = v10.z;
-    self->fD8 = fn_800B1724(*Entity_GetActor(self))->z;
-    PEnt *f20 = Entity_GetActor(self);
-    PEnt *f24 = fn_800C9FD0(self);
+    self->fD8 = fn_800B1724(*Controller_GetActor(self))->z;
+    PEnt *f20 = Controller_GetActor(self);
+    PEnt *f24 = Controller_GetTarget(self);
     if (fn_80095608(f20) || fn_80085D3C(f20)) {
         int f28 = 0;
         if (f24 && gameThing_IsActor(f24)) {
@@ -84,7 +84,7 @@ extern "C" int fn_800DA5F8(register Obj *self, int unused)
                 f28 = gameThing_GetHandle(*f24);
         }
         if ((!f24 || (f24 && f28)) && self->state != 0xB)
-            fn_8003EE24(gameThing_GetHandle(*Entity_GetActor(self)), f28, 0, 0);
+            fn_8003EE24(gameThing_GetHandle(*Controller_GetActor(self)), f28, 0, 0);
     }
     return 1;
 }

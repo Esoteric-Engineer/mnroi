@@ -121,7 +121,7 @@ void *fn_800B1CC8(void *e);
 int fn_80434C2C(Slot *s);
 void *gameThing_AsActor(void *e);
 void *fn_80085928(void *e);
-int fn_800CC60C(void *e);
+int Controller_IsAI(void *e);
 void *fn_80085980(void *e);
 int fn_80463204(void *e);
 int fn_80085EEC(void *e);
@@ -130,12 +130,12 @@ int fn_800B18EC(Ent &e, int id);
 PEnt *fn_800B14A0p(void *e) __asm__("gameThing_AsActor");
 int Clock_GetGameMs(void *g);
 void fn_8008656C(void *e, int v);
-void *fn_80085954(void *e);
-void *fn_800C9FD0(void *e);
+void *Actor_GetController(void *e);
+void *Controller_GetTarget(void *e);
 float fn_800B1884(void *e, int id);
 void fn_800E89B0(void *e, float a, float b, int c, int d, int e2);
 float Vector_Distance(void *a, void *b);
-Ctl *fn_80085954c(void *e) __asm__("fn_80085954");
+Ctl *fn_80085954c(void *e) __asm__("Actor_GetController");
 int fn_800B18ECv(void *e, int id) __asm__("fn_800B18EC");
 int fn_8015F384(void *a);
 int sprintf(char *dst, const char *fmt, ...);
@@ -239,7 +239,7 @@ extern "C" int fn_80148050(register AiObj *self, int id)
 extern "C" void fn_801480D0(register AiObj *self, void *e)
 {
     if (e) {
-        if (fn_800CC60C(fn_80085928(e)))
+        if (Controller_IsAI(fn_80085928(e)))
             self->fD4 = 1;
         else
             self->fD4 = 0;
@@ -279,7 +279,7 @@ extern "C" void fn_80148178(register AiObj *self)
         if (!r)
             continue;
         e58 = gameThing_AsActor((void *)r);
-        if (!fn_800CC60C(fn_80085928(e58)))
+        if (!Controller_IsAI(fn_80085928(e58)))
             continue;
         if (fn_80463204(fn_80085980(e58)) == 0x1d)
             continue;
@@ -295,8 +295,8 @@ extern "C" void fn_80148178(register AiObj *self)
             fn_8008656C(e58, 1);
             self->nNear++;
         }
-        if (!fn_800C9FD0(fn_80085954(e58))) {
-            register void *v27 = fn_80085954(e58);
+        if (!Controller_GetTarget(Actor_GetController(e58))) {
+            register void *v27 = Actor_GetController(e58);
             register float f31 = fn_800B1884(e58, 0xDF);
             fn_800E89B0(v27, f31, fn_800B1884(e58, 2), 0, 0, 0);
         }

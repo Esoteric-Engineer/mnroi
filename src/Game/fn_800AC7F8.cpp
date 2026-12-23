@@ -187,7 +187,7 @@ class ActorController : public Controller
 {
 public:
     char pad3B0[0x5B0];
-    ActorController(Actor *actor) __asm__("fn_800B9854");
+    ActorController(Actor *actor) __asm__("ActorController_Init");
     ~ActorController();
 };
 
@@ -425,7 +425,7 @@ int fn_80442774(void *slot);
 int fn_804428B4(void *slot);
 void *fn_80085AF0(Actor *actor);
 Controller *fn_80085928(Actor *actor);
-Controller *fn_80085954(Actor *actor);
+Controller *Actor_GetController(Actor *actor);
 int fn_80085D3C(Actor *actor);
 int fn_80085DCC(Actor *actor);
 int fn_80095608(void *self);
@@ -516,8 +516,8 @@ void fn_8039D768(Effect *e);
 void fn_8039D794(Effect *e);
 int fn_8039D0E8(Effect *e);
 int fn_800A4310(Prop *self);
-void fn_800BD3A8(Controller *self, int v);
-void fn_800BD2D0(Controller *self, int v);
+void Controller_StartTimer2(Controller *self, int v);
+void Controller_StartTimer(Controller *self, int v);
 int fn_804329E0(void *g);
 void fn_8007E1EC(Entity *self);
 void fn_8007CE84(Entity *self);
@@ -943,9 +943,9 @@ void fn_800AD9A4(register Entity *self)
     if (gameThing_HasModel(self)) {
         fn_80097CE8(gameThing_AsModel(self), 4, 1, 30.0f, 0, 7.5f, -1.0f);
         int r = fn_80097CE8(gameThing_AsModel(self), 0x147, 0, 30.0f, 0, 7.5f, -1.0f);
-        if (gameThing_IsActor(self) && fn_80085954(gameThing_AsActor(self)) && r > 0) {
-            fn_800BD3A8(fn_80085954(gameThing_AsActor(self)), r);
-            fn_800BD2D0(fn_80085954(gameThing_AsActor(self)), r);
+        if (gameThing_IsActor(self) && Actor_GetController(gameThing_AsActor(self)) && r > 0) {
+            Controller_StartTimer2(Actor_GetController(gameThing_AsActor(self)), r);
+            Controller_StartTimer(Actor_GetController(gameThing_AsActor(self)), r);
         }
         fn_8010CDCC(gameThing_AsModel(self), 0, 0, 0, 0, 0, 0);
     }
@@ -1643,9 +1643,9 @@ int gameThing_Enable(register Entity *self, int unused)
     if (gameThing_HasModel(self)) {
         fn_80097CE8(gameThing_AsModel(self), 4, 1, 30.0f, 0, 7.5f, -1.0f);
         int r = fn_80097CE8(gameThing_AsModel(self), 0x147, 0, 30.0f, 0, 7.5f, -1.0f);
-        if (gameThing_IsActor(self) && fn_80085954(gameThing_AsActor(self)) && r > 0) {
-            fn_800BD3A8(fn_80085954(gameThing_AsActor(self)), r);
-            fn_800BD2D0(fn_80085954(gameThing_AsActor(self)), r);
+        if (gameThing_IsActor(self) && Actor_GetController(gameThing_AsActor(self)) && r > 0) {
+            Controller_StartTimer2(Actor_GetController(gameThing_AsActor(self)), r);
+            Controller_StartTimer(Actor_GetController(gameThing_AsActor(self)), r);
         }
         fn_8010CDCC(gameThing_AsModel(self), 0, 0, 0, 0, 0, 0);
         if (fn_8009AD80(gameThing_AsModel(self)))

@@ -23,12 +23,12 @@ struct Obj {
 extern char lbl_80593BE8[];
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
+PEnt *Controller_GetActor(void *self);
 unsigned int Clock_GetGameMs(void *g);
 int fn_800B18EC(Ent &actor, int id);
 void fn_80065AF8(Ent &actor, int a, int b);
 void fn_800CD484(void *self, int a);
-int fn_800CC60C(void *self);
+int Controller_IsAI(void *self);
 void *fn_80085980(void *actor);
 void fn_80136214(void *p, int a);
 void AI_DisableBehavior(void *p, unsigned int bit);
@@ -37,14 +37,14 @@ void AI_DisableBehavior(void *p, unsigned int bit);
 extern "C" int fn_800F3AE0(register Obj *self, int unused)
 {
     register unsigned int now = Clock_GetGameMs(lbl_80593BE8);
-    self->fD4 = now + fn_800B18EC(*Entity_GetActor(self), 60);
+    self->fD4 = now + fn_800B18EC(*Controller_GetActor(self), 60);
     self->f18 &= 0xFFD7FFFF;
-    ((Actor *)Entity_GetActor(self))->f30 &= ~2;
-    fn_80065AF8(*Entity_GetActor(self), 1, 0);
+    ((Actor *)Controller_GetActor(self))->f30 &= ~2;
+    fn_80065AF8(*Controller_GetActor(self), 1, 0);
     fn_800CD484(self, 0);
-    if (fn_800CC60C(self) && fn_80085980(Entity_GetActor(self))) {
-        fn_80136214(fn_80085980(Entity_GetActor(self)), 0x19);
-        AI_DisableBehavior(fn_80085980(Entity_GetActor(self)), 0x19);
+    if (Controller_IsAI(self) && fn_80085980(Controller_GetActor(self))) {
+        fn_80136214(fn_80085980(Controller_GetActor(self)), 0x19);
+        AI_DisableBehavior(fn_80085980(Controller_GetActor(self)), 0x19);
     }
     return 1;
 }

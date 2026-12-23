@@ -67,7 +67,7 @@ void Task_Base_Destroy(void *task, int flags);
 void BitSet_Init(void *timer);
 void BitSet_Resize(void *timer, int a);
 void BitSet_ClearAll(void *timer);
-int fn_80085954(PEnt *e);
+int Actor_GetController(PEnt *e);
 AITask *fn_8015105C(struct BrainSelf *brain, int id);
 }
 extern char lbl_804F5CB0[];
@@ -264,7 +264,7 @@ extern "C" void fn_80150820(register BrainSelf *self, void *ai)
     unsigned int i;
     self->ai = ai;
     self->entity = AI_GetEntity(self->ai);
-    self->f8 = fn_80085954(self->entity);
+    self->f8 = Actor_GetController(self->entity);
     self->cur = 0;
     self->count = 0;
     for (i = 0; i <= 15; i++)

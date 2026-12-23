@@ -73,7 +73,7 @@ struct EBase : EObj { // vptr at +0x3AC
     virtual void s5(int state); // +0x30
 };
 
-struct Obj : EBase { // what fn_80085954 returns
+struct Obj : EBase { // what Actor_GetController returns
     int pad;
 };
 
@@ -175,7 +175,7 @@ SActor *fn_800809CC(void *ev);
 int fn_8007C034(void *ev);
 SActor *fn_8007C034S(void *ev) __asm__("fn_8007C034");
 SCtl *fn_80085928(void *p);
-Obj *fn_80085954(int actor);
+Obj *Actor_GetController(int actor);
 void fn_800CD6C4(void *c, int on);
 void fn_800CD754(void *c, int on);
 int fn_800CD0EC(void *c);
@@ -422,7 +422,7 @@ void fn_801C5E0C(register cAvengersMansion_ParadoxBoss *self)
     if (fn_8007C034(&self->boss)) {
         fn_800CD6C4(fn_80085928((void *)fn_8007C034(&self->boss)), 0);
         fn_800CD754(fn_80085928((void *)fn_8007C034(&self->boss)), 0);
-        fn_80085954(fn_8007C034(&self->boss))->s5(2);
+        Actor_GetController(fn_8007C034(&self->boss))->s5(2);
         fn_80082014(&self->boss, 2);
     }
     fn_80082E90(&self->boss, "winkTeleportIn", 0xff, 0xff);
@@ -514,7 +514,7 @@ void fn_801C60E4(register cAvengersMansion_ParadoxBoss *self, unsigned char kind
             if (fn_8007C034(&self->boss)) {
                 fn_800CD6C4(fn_80085928((void *)fn_8007C034(&self->boss)), 1);
                 fn_800CD754(fn_80085928((void *)fn_8007C034(&self->boss)), 1);
-                fn_80085954(fn_8007C034(&self->boss))->s5(2);
+                Actor_GetController(fn_8007C034(&self->boss))->s5(2);
                 fn_80097CE8(*fn_8007C034S(&self->boss), 0x158, 0, 30.0f, 0, 7.5f, -1.0f);
                 fn_8006668C(*fn_8007C034S(&self->boss), 250.0f);
             }
@@ -649,7 +649,7 @@ void fn_801C6D4C(register cAvengersMansion_ParadoxBoss *self, int n)
         Script_QueueMessage(self, 1.0f, 86, 0.0f, 0.0f, 0.0f, 0.0f, n);
         return;
     }
-    fn_80085954(fn_8007C034(&self->boss))->s5(2);
+    Actor_GetController(fn_8007C034(&self->boss))->s5(2);
     self->fAC = n;
     if (n == 1) {
         self->fC0 = 1;
@@ -662,7 +662,7 @@ void fn_801C6D4C(register cAvengersMansion_ParadoxBoss *self, int n)
         fn_800CD754(fn_80085928((void *)fn_8007C034(&self->boss)), 1);
     }
     fn_80082E90(&self->boss, "winkTeleportIn", 0xff, 0xff);
-    fn_800F9754(*fn_80085954(fn_8007C034(&self->boss)));
+    fn_800F9754(*Actor_GetController(fn_8007C034(&self->boss)));
     fn_800820A0(&self->boss, 0);
     fn_80081F8C(&self->boss, 2);
     SObj *o = (SObj *)fn_8007C034(&self->boss);
@@ -798,10 +798,10 @@ void fn_801C7AAC(register cAvengersMansion_ParadoxBoss *self)
         return;
     }
     if (self->zone == 1) {
-        fn_80085954(fn_8007C034(&self->boss))->s5(2);
+        Actor_GetController(fn_8007C034(&self->boss))->s5(2);
         fn_800814B0("AM_WV3_WK_Ledge2.cut", self, 0);
     } else {
-        fn_80085954(fn_8007C034(&self->boss))->s5(2);
+        Actor_GetController(fn_8007C034(&self->boss))->s5(2);
         fn_800814B0("AM_WV3_WK_Ledge1.cut", self, 0);
     }
 }

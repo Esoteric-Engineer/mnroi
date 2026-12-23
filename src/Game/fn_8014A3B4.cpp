@@ -41,7 +41,7 @@ void *fn_80085980(Ent &a);
 Ent *fn_80134870(void *a);
 int fn_801332C0(Ent &a);
 void fn_80149270(void *a, float f, Vector *v);
-Sub *fn_80085954(Ent &a);
+Sub *Actor_GetController(Ent &a);
 int fn_800CCA58(Ent &a);
 int fn_800CCAE8(Ent &a);
 }
@@ -162,7 +162,7 @@ extern "C" void fn_8014A574(Ent *self, Ent *target, Vector *out)
         int t = fn_801332C0(*self);
         if (t)
             fn_80149270(fn_80085980(*self), d, &a);
-        if (fn_800CCA58(*fn_80085954(*self)) || fn_800CCAE8(*fn_80085954(*self)))
+        if (fn_800CCA58(*Actor_GetController(*self)) || fn_800CCAE8(*Actor_GetController(*self)))
             a.z = fn_800B1724(*target)->z;
     }
     Vector_Copy(out, &a);
@@ -304,7 +304,7 @@ int fn_800CCC28(Ent &e);
 int AI_IsBehaviorEnabled(void *ai, int bit);
 int fn_800CD0EC(Ent &e);
 int fn_800CD064(Ent &e);
-int fn_800CC6DC(Ent &e);
+int Controller_GetState(Ent &e);
 void fn_8014B900(Mover *self);
 AIActor *fn_800CDA94(Ent &e);
 }
@@ -358,7 +358,7 @@ extern "C" void fn_8014ADB0(register Mover *self)
     int b = AI_IsBehaviorEnabled(AI_GetMoverAI(self), 7);
     int c = AI_IsBehaviorEnabled(AI_GetMoverAI(self), 25);
     int d = fn_800CD0EC(*AI_GetActor(AI_GetMoverAI(self))) || fn_800CD064(*AI_GetActor(AI_GetMoverAI(self)));
-    int e = fn_800CC6DC(*AI_GetActor(AI_GetMoverAI(self))) == 21 || fn_800CC6DC(*AI_GetActor(AI_GetMoverAI(self))) == 22;
+    int e = Controller_GetState(*AI_GetActor(AI_GetMoverAI(self))) == 21 || Controller_GetState(*AI_GetActor(AI_GetMoverAI(self))) == 22;
     float len = fn_80434040(&self->fE0);
     if ((a || b || d || e) && len > 0.0f) {
         fn_8014B900(self);

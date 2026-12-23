@@ -30,7 +30,7 @@ struct Obj : EObj {
 struct Mat4;
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
+PEnt *Controller_GetActor(void *self);
 Clip *fn_804355C0(Channel *ch);
 float fn_80447434(Channel *ch);
 void fn_80199FC8(Clip *clip, float time, Vector *vel);
@@ -54,61 +54,61 @@ int fn_800EE060(register Obj *self, Channel *ch, int type, int value, int extra)
     case 0x14: {
         Vector vel;
         fn_80199FC8(fn_804355C0(ch), fn_80447434(ch), &vel);
-        fn_80435754(&vel, fn_800B1668(*Entity_GetActor(self)));
-        switch (fn_8009B04C(*Entity_GetActor(self))) {
+        fn_80435754(&vel, fn_800B1668(*Controller_GetActor(self)));
+        switch (fn_8009B04C(*Controller_GetActor(self))) {
         case 0x7F:
-            fn_80097CE8(*Entity_GetActor(self), 0x86, 0, 30.0f, 0, 7.5f, -1.0f);
-            fn_80065CB0(*Entity_GetActor(self), &vel);
+            fn_80097CE8(*Controller_GetActor(self), 0x86, 0, 30.0f, 0, 7.5f, -1.0f);
+            fn_80065CB0(*Controller_GetActor(self), &vel);
             fn_800CC3A4(self);
             break;
         case 0x80:
-            fn_80097CE8(*Entity_GetActor(self), 0x88, 0, 30.0f, 0, 7.5f, -1.0f);
-            fn_80065CB0(*Entity_GetActor(self), &vel);
+            fn_80097CE8(*Controller_GetActor(self), 0x88, 0, 30.0f, 0, 7.5f, -1.0f);
+            fn_80065CB0(*Controller_GetActor(self), &vel);
             fn_800CC3A4(self);
             break;
         case 0x81:
-            fn_80097CE8(*Entity_GetActor(self), 0x8A, 0, 30.0f, 0, 7.5f, -1.0f);
-            fn_80065CB0(*Entity_GetActor(self), &vel);
+            fn_80097CE8(*Controller_GetActor(self), 0x8A, 0, 30.0f, 0, 7.5f, -1.0f);
+            fn_80065CB0(*Controller_GetActor(self), &vel);
             fn_800CC3A4(self);
             break;
         case 0x82:
-            fn_80097CE8(*Entity_GetActor(self), 0x8C, 0, 30.0f, 0, 7.5f, -1.0f);
-            fn_80065CB0(*Entity_GetActor(self), &vel);
+            fn_80097CE8(*Controller_GetActor(self), 0x8C, 0, 30.0f, 0, 7.5f, -1.0f);
+            fn_80065CB0(*Controller_GetActor(self), &vel);
             fn_800CC3A4(self);
             break;
         case 0x83:
-            fn_80097CE8(*Entity_GetActor(self), 0x8E, 0, 30.0f, 0, 7.5f, -1.0f);
-            fn_80065CB0(*Entity_GetActor(self), &vel);
+            fn_80097CE8(*Controller_GetActor(self), 0x8E, 0, 30.0f, 0, 7.5f, -1.0f);
+            fn_80065CB0(*Controller_GetActor(self), &vel);
             fn_800CC3A4(self);
             break;
         case 0x84:
-            fn_80097CE8(*Entity_GetActor(self), 0x90, 0, 30.0f, 0, 7.5f, -1.0f);
-            fn_80065CB0(*Entity_GetActor(self), &vel);
+            fn_80097CE8(*Controller_GetActor(self), 0x90, 0, 30.0f, 0, 7.5f, -1.0f);
+            fn_80065CB0(*Controller_GetActor(self), &vel);
             fn_800CC3A4(self);
             break;
         case 0x85:
-            fn_80097CE8(*Entity_GetActor(self), 0x92, 0, 30.0f, 0, 7.5f, -1.0f);
-            fn_80065CB0(*Entity_GetActor(self), &vel);
+            fn_80097CE8(*Controller_GetActor(self), 0x92, 0, 30.0f, 0, 7.5f, -1.0f);
+            fn_80065CB0(*Controller_GetActor(self), &vel);
             fn_800CC3A4(self);
             break;
         case 0x94:
         case 0x99:
         case 0x9A:
         case 0x9B:
-            fn_80065AF8(*Entity_GetActor(self), 1, 0);
-            fn_80066604(*Entity_GetActor(self));
+            fn_80065AF8(*Controller_GetActor(self), 1, 0);
+            fn_80066604(*Controller_GetActor(self));
             self->s5(0xF);
             break;
         case 0x95:
-            fn_80065AF8(*Entity_GetActor(self), 1, 0);
-            fn_80066604(*Entity_GetActor(self));
-            if (fn_80085EEC(Entity_GetActor(self)))
+            fn_80065AF8(*Controller_GetActor(self), 1, 0);
+            fn_80066604(*Controller_GetActor(self));
+            if (fn_80085EEC(Controller_GetActor(self)))
                 self->s5(1);
             else
                 self->s5(2);
             break;
         case 0x97:
-            if (fn_80085EEC(Entity_GetActor(self)))
+            if (fn_80085EEC(Controller_GetActor(self)))
                 self->s5(1);
             else if (fn_800D01A4(self))
                 self->s5(8);
@@ -116,13 +116,13 @@ int fn_800EE060(register Obj *self, Channel *ch, int type, int value, int extra)
                 self->s5(5);
             break;
         case 0x98:
-            if (fn_80085EEC(Entity_GetActor(self))) {
+            if (fn_80085EEC(Controller_GetActor(self))) {
                 self->s5(1);
                 break;
             }
-            fn_8009AEC8(*Entity_GetActor(self), 0);
-            fn_80066604(*Entity_GetActor(self));
-            if (fn_800861EC(Entity_GetActor(self)))
+            fn_8009AEC8(*Controller_GetActor(self), 0);
+            fn_80066604(*Controller_GetActor(self));
+            if (fn_800861EC(Controller_GetActor(self)))
                 self->s5(0x25);
             else
                 self->s5(0x17);
@@ -131,21 +131,21 @@ int fn_800EE060(register Obj *self, Channel *ch, int type, int value, int extra)
         case 0x9C:
         case 0x9D:
         case 0x9E:
-            fn_80065AF8(*Entity_GetActor(self), 1, 0);
-            fn_80066604(*Entity_GetActor(self));
+            fn_80065AF8(*Controller_GetActor(self), 1, 0);
+            fn_80066604(*Controller_GetActor(self));
             self->s5(6);
             break;
         }
         return 1;
     }
     case 0x12:
-        switch (fn_8009B04C(*Entity_GetActor(self))) {
+        switch (fn_8009B04C(*Controller_GetActor(self))) {
         case 0x94:
         case 0x99:
         case 0x9A:
         case 0x9B:
-            fn_80065AF8(*Entity_GetActor(self), 1, 0);
-            fn_80066604(*Entity_GetActor(self));
+            fn_80065AF8(*Controller_GetActor(self), 1, 0);
+            fn_80066604(*Controller_GetActor(self));
             self->s5(0xF);
             break;
         case 0x95:

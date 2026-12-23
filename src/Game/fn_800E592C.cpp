@@ -79,7 +79,7 @@ struct Obj {
 };
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
+PEnt *Controller_GetActor(void *self);
 void fn_8006645C(Ent &actor, int a);
 Handle *fn_80393B28(Ent &actor, Handle *h);
 int fn_800861BC(void *actor);
@@ -92,18 +92,18 @@ void fn_800CD484(void *self, int a);
 
 extern "C" int fn_800E592C(register Obj *self, int unused)
 {
-    fn_8006645C(*Entity_GetActor(self), 0);
+    fn_8006645C(*Controller_GetActor(self), 0);
     self->c8 = 0;
-    self->h = fn_80393B28(*Entity_GetActor(self), self->h);
+    self->h = fn_80393B28(*Controller_GetActor(self), self->h);
     if (self->h)
         self->h->s54();
-    if (fn_800861BC(Entity_GetActor(self))) {
-        Handle *h = fn_80393A60(*Entity_GetActor(self), fn_800ACD20(*Entity_GetActor(self), 0x51), 0);
+    if (fn_800861BC(Controller_GetActor(self))) {
+        Handle *h = fn_80393A60(*Controller_GetActor(self), fn_800ACD20(*Controller_GetActor(self), 0x51), 0);
         if (h)
             h->s54();
     }
     fn_80114D70(self->s534, 0);
-    Handle *g = fn_80393D0C(*Entity_GetActor(self), fn_800ACD20(*Entity_GetActor(self), 0xCD), 0xFF, 0xFF);
+    Handle *g = fn_80393D0C(*Controller_GetActor(self), fn_800ACD20(*Controller_GetActor(self), 0xCD), 0xFF, 0xFF);
     if (g)
         g->s56();
     fn_800CD484(self, 0);

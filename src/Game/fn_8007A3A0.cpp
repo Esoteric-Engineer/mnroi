@@ -89,7 +89,7 @@ PlayerEnt *fn_80442080P(void *ai) __asm__("AI_GetEntity");
 void fn_8009AEC8(Ent &actor, int v);
 void fn_8009AF28(Ent &actor);
 int fn_80097CE8(Ent &actor, int a, int mode, float speed, int set, float blend, float f);
-void fn_800BD2D0(void *actor, int clip);
+void Controller_StartTimer(void *actor, int clip);
 void fn_80133878(int a, int b);
 void fn_801338C0(int a, int b);
 void fn_80133908(int a);
@@ -141,7 +141,7 @@ void AI_DisableBehavior(void *ai, unsigned int bit);
 void fn_80086490(void *x, int v);
 void fn_800864C0(void *x, int v);
 int fn_800ACFA8I(int handle) __asm__("gameThing_FromHandle");
-PlayerEnt *fn_80085954(void *actor);
+PlayerEnt *Actor_GetController(void *actor);
 int fn_800CCF90(Ent &x);
 int gameThing_IsPlayerChar(void *actor);
 void fn_800B9CE8(Ent &actor, int a, void *b, void *c);
@@ -409,7 +409,7 @@ void fn_8007B0EC(int handle, int anim, int b, int mode)
         if (mode == 1)
             fn_8009AF28(*fn_80442080P(ai));
         unsigned int clip = fn_80097CE8(*fn_80442080P(ai), anim, mode, 30.0f, 0, 7.5f, -1.0f);
-        fn_800BD2D0(AI_GetActor(ai), clip);
+        Controller_StartTimer(AI_GetActor(ai), clip);
     } else {
     }
 }
@@ -672,7 +672,7 @@ int fn_8007BEA8(int handle)
         return 0;
     if (!gameThing_IsActor(actor))
         return 0;
-    return fn_800CCF90(*fn_80085954(actor));
+    return fn_800CCF90(*Actor_GetController(actor));
 }
 
 int fn_8007BF40(int handle, int a, int hb, int hc)
@@ -726,9 +726,9 @@ float fn_80086640(void *a);
 float fn_80086614(void *a);
 float fn_8008677C(void *a);
 void *gameThing_AsPlayerChar(void *a);
-void *fn_80085954V(void *a) __asm__("fn_80085954");
-ScriptObj *fn_80085954O(void *a) __asm__("fn_80085954");
-unsigned int fn_800CC514(void *a);
+void *fn_80085954V(void *a) __asm__("Actor_GetController");
+ScriptObj *fn_80085954O(void *a) __asm__("Actor_GetController");
+unsigned int Controller_GetFlags(void *a);
 float fn_8002FD50(void *self, void *src, int kind, int type, float dmg, int p20, int p24, unsigned int flags, int p2C,
                   float f30, int *blocked, int pBC, int pC0, int pC4);
 int fn_80030894(void *a, float v);
@@ -839,7 +839,7 @@ float fn_8007C594(register int handle, float dmg, int type, int kind, int src, u
     if (gameThing_IsPlayerChar(actor)) {
         act = gameThing_AsPlayerChar(actor);
         obj = fn_80085954V(act);
-        if (obj && (fn_800CC514(obj) & 0x20000000))
+        if (obj && (Controller_GetFlags(obj) & 0x20000000))
             return -1.0f;
     }
     obj = gameThing_FromHandle(src);

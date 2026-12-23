@@ -14,7 +14,7 @@ struct Self {
 };
 
 extern "C" {
-void *Entity_GetActor(void *self);
+void *Controller_GetActor(void *self);
 int fn_80084A60(void *actor, float f);
 void fn_8044775C(Volume *v);
 int fn_804476F0(Volume *v);
@@ -25,7 +25,7 @@ void fn_800E8768(register Self *self, int n)
 {
     Volume *v = &self->volumes[n];
     if (!(self->f10 & 0x1000) && self->f414 != 0.0f) {
-        fn_80084A60(Entity_GetActor(self), self->f414);
+        fn_80084A60(Controller_GetActor(self), self->f414);
         self->f10 |= 0x1000;
     }
     fn_8044775C(v);

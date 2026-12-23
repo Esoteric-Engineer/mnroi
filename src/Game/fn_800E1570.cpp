@@ -25,8 +25,8 @@ struct Obj {
 };
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
-Act *Entity_GetActorA(void *self) __asm__("Entity_GetActor");
+PEnt *Controller_GetActor(void *self);
+Act *Entity_GetActorA(void *self) __asm__("Controller_GetActor");
 void fn_800CD3AC(void *self, int v);
 void fn_800BB02C(void *self, int v);
 void fn_800DA134(void *self);
@@ -55,19 +55,19 @@ extern "C" int fn_800E1570(register Obj *self, int next)
     fn_800DA134(self);
     void *f0c = gameThing_FromHandle(self->h4E4);
     if (f0c)
-        fn_80066A48(*Entity_GetActor(self), f0c);
+        fn_80066A48(*Controller_GetActor(self), f0c);
     fn_800CBE8C(self);
     fn_800E893C(self);
-    if (fn_800862AC(Entity_GetActor(self)) && fn_8009AD80(*Entity_GetActor(self)))
-        fn_80446784(fn_8009AD80(*Entity_GetActor(self)));
+    if (fn_800862AC(Controller_GetActor(self)) && fn_8009AD80(*Controller_GetActor(self)))
+        fn_80446784(fn_8009AD80(*Controller_GetActor(self)));
     if (self->flags & 2 && !fn_800CD7D4(self))
-        fn_80065AF8(*Entity_GetActor(self), 1, 0);
+        fn_80065AF8(*Controller_GetActor(self), 1, 0);
     self->f18 &= ~0x380000;
     Entity_GetActorA(self)->f30 &= ~2;
     fn_800DBC90(self, 0);
     if (next != 0xB)
-        fn_80041E80(gameThing_GetHandle(*Entity_GetActor(self)));
-    fn_8044667C(fn_8009AF80(*Entity_GetActor(self)) + 0x104, 0, 0.0f, 0.0f, 0);
+        fn_80041E80(gameThing_GetHandle(*Controller_GetActor(self)));
+    fn_8044667C(fn_8009AF80(*Controller_GetActor(self)) + 0x104, 0, 0.0f, 0.0f, 0);
     Entity_GetActorA(self)->f30 &= ~0x40000000;
     return 1;
 }

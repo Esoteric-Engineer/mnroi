@@ -39,7 +39,7 @@ struct Obj : EBase {
 };
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
+PEnt *Controller_GetActor(void *self);
 float fn_800B1884(Ent &actor, int id);
 void *fn_800E89B0(void *self, float a, float b, int c, int d, int e);
 void fn_800BEAC0(void *self, int v);
@@ -59,46 +59,46 @@ void fn_8005A828(Ent &actor, Vector *p);
 int fn_800CCA88(void *self);
 int fn_80084B68(void *actor, float f);
 int fn_80097CE8(Ent &actor, int a, int mode, float speed, void *set, float blend, float f);
-void fn_800BD2D0(void *self, int handle);
+void Controller_StartTimer(void *self, int handle);
 void fn_800DA884(void *self, int state);
 }
 
 extern "C" int fn_800E339C(register Obj *self)
 {
-    void *node = fn_800E89B0(self, fn_800B1884(*Entity_GetActor(self), 0xEC), fn_800B1884(*Entity_GetActor(self), 0x4C), 0, 0, 1);
+    void *node = fn_800E89B0(self, fn_800B1884(*Controller_GetActor(self), 0xEC), fn_800B1884(*Controller_GetActor(self), 0x4C), 0, 0, 1);
     if (self->f18 & 0x80)
         return 0;
     fn_800BEAC0(self, 0);
     fn_800C05BC(self);
-    Vector_Copy(&self->v430, fn_800B1724(*Entity_GetActor(self)));
+    Vector_Copy(&self->v430, fn_800B1724(*Controller_GetActor(self)));
     self->v430.z = self->v430.z - 40.0f;
-    Vector_AddScaledTo(&self->v430, fn_800B1750(*Entity_GetActor(self)), 40.0f);
+    Vector_AddScaledTo(&self->v430, fn_800B1750(*Controller_GetActor(self)), 40.0f);
     if (node) {
         Vector v10;
         Vector v20;
         fn_800B16D8(node, &v10);
-        Vector_Sub(&v20, &v10, fn_800B1724(*Entity_GetActor(self)));
+        Vector_Sub(&v20, &v10, fn_800B1724(*Controller_GetActor(self)));
         float f30;
         float f34 = v20.z;
         v20.z = 0.0f;
         f30 = Vector_NormalizeLen(&v20);
         if (f34 < -2.0f && f30 > 2.0f) {
             if (gameThing_IsActor(node) && fn_80085928(gameThing_AsActor(node))) {
-                fn_800B9CE8(fn_80085928(gameThing_AsActor(node)), 4, 0, Entity_GetActor(self));
+                fn_800B9CE8(fn_80085928(gameThing_AsActor(node)), 4, 0, Controller_GetActor(self));
             }
-            fn_8005A828(*Entity_GetActor(self), &v10);
+            fn_8005A828(*Controller_GetActor(self), &v10);
             Vector_Copy(&self->v430, &v10);
         }
     }
     int state = 0x42;
     if (fn_800CCA88(self)) {
-        if (fn_80084B68(Entity_GetActor(self), fn_800B1884(*Entity_GetActor(self), 0x23)))
+        if (fn_80084B68(Controller_GetActor(self), fn_800B1884(*Controller_GetActor(self), 0x23)))
             state = 0x45;
     }
     self->s5(0x11);
-    int handle = fn_80097CE8(*Entity_GetActor(self), state, 0, 30.0f, 0, 7.5f, -1.0f);
+    int handle = fn_80097CE8(*Controller_GetActor(self), state, 0, 30.0f, 0, 7.5f, -1.0f);
     if (handle > 0)
-        fn_800BD2D0(self, handle);
+        Controller_StartTimer(self, handle);
     fn_800DA884(self, state);
     return 1;
 }

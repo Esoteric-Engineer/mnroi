@@ -149,7 +149,7 @@ void fn_80435754(Vector *v, Mat4 *m);
 void fn_80434420(Mat4 *dst, void *src);
 float Vector_Distance(Vector *a, Vector *b);
 ViewOwner *fn_80094630(void *g);
-PEnt *Entity_GetActor(void *self);
+PEnt *Controller_GetActor(void *self);
 float Clock_GetGameDelta(void *timer);
 float Vector_NormalizeLen(Vector *v);
 void Vector_Normalize(Vector *v);
@@ -399,7 +399,7 @@ extern "C" int fn_800FAF94(register PadInput *self, int idx)
         Mat4 m;
         fn_8042D7B0(&m);
         fn_80435754(&v, &fn_80094630(lbl_80552110)->m360);
-        fn_80434420(&m, fn_800B1668(*Entity_GetActor(self->owner)));
+        fn_80434420(&m, fn_800B1668(*Controller_GetActor(self->owner)));
         fn_80435754(&v, &m);
     }
     if (Vector_Distance(&v, &c) <= z->radius) {
@@ -592,7 +592,7 @@ extern "C" void fn_800FBA70(register AIDriven *self, void *owner)
     self->owner = owner;
     self->reset();
     self->ai = new AIObject(self->owner);
-    void *tmpl = fn_800859D4(Entity_GetActor(self->owner));
+    void *tmpl = fn_800859D4(Controller_GetActor(self->owner));
     fn_80133E5C(self->ai, tmpl);
 }
 

@@ -66,7 +66,7 @@ struct Target {
 struct EObj {
     char d[0x3AC];
     int mb() __asm__("fn_800CC9D8");
-    int kind() __asm__("fn_800CC6DC");
+    int kind() __asm__("Controller_GetState");
 };
 
 struct ESub : EObj {
@@ -86,7 +86,7 @@ extern int lbl_8066F060;
 extern char lbl_8064AA80[];
 
 extern "C" {
-ESub *fn_80085954(void *actor);
+ESub *Actor_GetController(void *actor);
 void *fn_800B1724(Ent &actor);
 void *fn_800B1750(Ent &actor);
 void Vector_Sub(Vector *out, Vector *a, void *b);
@@ -216,7 +216,7 @@ extern "C" int fn_800A0488(void *a0, void *a1, int a2, void *a3, Vector *a4, voi
     int res = 0;
     int b48 = 0;
     int b4c = 0;
-    ESub *p50 = fn_80085954(a3);
+    ESub *p50 = Actor_GetController(a3);
 
     if (p50->mb())
         b48 = 1;

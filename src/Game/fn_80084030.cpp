@@ -632,11 +632,11 @@ int fn_8008572C(register Actor *self, void *e)
     return 0;
 }
 
-int fn_800CC60C(SCtl *c);
+int Controller_IsAI(SCtl *c);
 
 int fn_8008582C(register Actor *self)
 {
-    return self->f3DC && fn_800CC60C(self->f3DC);
+    return self->f3DC && Controller_IsAI(self->f3DC);
 }
 
 void *AI_GetTargetList(void *ai);
@@ -658,7 +658,7 @@ SCtl *fn_80085928(register Actor *self)
     return self->f3DC;
 }
 
-SCtl *fn_80085954(register Actor *self)
+SCtl *Actor_GetController(register Actor *self)
 {
     return self->f3DC;
 }

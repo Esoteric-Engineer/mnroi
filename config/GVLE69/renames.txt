@@ -177,3 +177,40 @@ fn_800B1478 gameThing_AsProp
 fn_800B14F0 gameThing_AsProjectile
 fn_800B1568 gameThing_AsModel
 fn_800B1590 gameThing_AsActorK
+
+# Actor controller (docs/controller.md sections 1 and 4); Controller and ActorController are this project's class names
+Entity_GetActor Controller_GetActor
+fn_80085954 Actor_GetController
+fn_800B9674 Controller_Init
+fn_800B9854 ActorController_Init
+fn_800BB2D0 Controller_RegisterStates
+fn_800CDDD8 Controller_RegisterState
+fn_800BD908 Controller_ChangeState
+fn_800BF488 Controller_Update
+fn_800CDF84 Controller_HandleEvent
+fn_800BD86C Controller_DefaultEvent
+fn_800CC6DC Controller_GetState
+fn_800CC514 Controller_GetFlags
+fn_800CC60C Controller_IsAI
+fn_800BD2D0 Controller_StartTimer
+fn_800BD3A8 Controller_StartTimer2
+fn_800CC2E0 Controller_IsTimerActive
+fn_800CDD84 Controller_SetTimedValue
+fn_800CD8CC Controller_SetHeld
+fn_800CD9B0 Controller_GetHeld
+fn_800CDA20 Controller_IsHolding
+fn_800C98BC Controller_SetTarget
+fn_800C9FD0 Controller_GetTarget
+fn_800C7FF4 Controller_StartTimedMove
+fn_800C8098 Controller_StepTimedMove
+fn_800CC76C Controller_IsTimedMove
+fn_800B9D64 Controller_TurnTo
+fn_800C45B0 Controller_TryJump
+fn_800C9208 Controller_SaveTakeoff
+fn_800C64A0 Controller_Land
+fn_800C85C8 Controller_Attach
+fn_800CF7E8 Controller_StartWallflip
+fn_800D14F0 Controller_FindRunWall
+
+# Game:World (docs/controller.md row 2); module from the DOL tag "Game:World"
+fn_800B271C World_Load

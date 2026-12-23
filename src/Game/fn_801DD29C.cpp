@@ -225,7 +225,7 @@ void Script_TriggerEntity(void *ev, int h, int owner, int kind, float a, float b
 void fn_80082BB0(void *ev, char *name, int h);
 void fn_80082E24(void *ev, char *name);
 void fn_80083428(void *ev, char *name);
-ScriptObj *fn_80085954(int actor);
+ScriptObj *Actor_GetController(int actor);
 int gameThing_GetHandle(int e);
 int fn_80171F8C();
 void fn_80393938(SObj *o, Arc *a, int flag);
@@ -721,7 +721,7 @@ void fn_801DECF0(register cPowerPlant_IronMan_3 *self, unsigned char kind, float
             Vector at;
             fn_80082440(&self->r30[2], &at);
             if (fn_800809CC(&p))
-                fn_80085954(fn_800809CC(&p))->s37(0x6c, &at, 1, 1.0f, 0, 0, 1, 0);
+                Actor_GetController(fn_800809CC(&p))->s37(0x6c, &at, 1, 1.0f, 0, 0, 1, 0);
             Script_QueueMessage(self, self->fD4, 60, 0.0f, 0.0f, 0.0f, 0.0f, 0);
         }
         break;
@@ -891,7 +891,7 @@ void fn_801DF93C(register cPowerPlant_IronMan_3 *self, int h, int other, int val
             Vector at;
             fn_80082440(&self->r30[2], &at);
             if (fn_800809CC(&q))
-                fn_80085954(fn_800809CC(&q))->s37(0x6c, &at, 1, 1.0f, 0, 0, 1, 0);
+                Actor_GetController(fn_800809CC(&q))->s37(0x6c, &at, 1, 1.0f, 0, 0, 1, 0);
             Script_QueueMessage(self, self->fD4, 60, 0.0f, 0.0f, 0.0f, 0.0f, 0);
         }
     }

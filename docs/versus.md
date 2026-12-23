@@ -162,7 +162,7 @@ Matched readers of `G+0x770` (`fn_80432844`) and `G+0x774` (`fn_80432870`). "Ver
 | `fn_8000394C`, `fn_80003808`, `fn_800061CC` (HUD setup, section 4.4) | 2 player HUDs; the clock at `text_time`; player 1's name is `fn_801311C0(1)`; overlay `overlay2` too; then `fn_80007624` | 3 player HUDs; the clock at `text_timeStory`; names `fn_80130EF8()` and `"Unknown Peon Name"`; then `fn_80007678` |
 | `fn_800916BC` (G method, match start) | Phase `G+0x760 = 0`, then `fn_80095304`; calls `fn_80133658` | Phase 0xE; calls `fn_8013367C` |
 | `fn_80095304` (G method) | `+0x774` only: both slots get the last-selected CPU difficulty (section 4.2) | |
-| `fn_800BFFC8`, `fn_800BA4D8`, `fn_800BF488` | Round end: `fn_80092550` resets the slots; `fn_800BFFC8` otherwise adds the match clock to `G+0x768` unless the phase is 0xD | |
+| `fn_800BFFC8`, `fn_800BA4D8`, `Controller_Update` | Round end: `fn_80092550` resets the slots; `fn_800BFFC8` otherwise adds the match clock to `G+0x768` unless the phase is 0xD | |
 | `fn_8009717C` | The other player's actor gets flag 0x2 | |
 | `fn_8020D104` | Calls `fn_800816A0` on the actor handle only if `fn_800817DC` says no | Always calls it |
 | `fn_800DEDB4` | Adds 0x2000 to the flags of the attack it starts | |

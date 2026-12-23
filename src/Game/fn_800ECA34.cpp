@@ -44,12 +44,12 @@ extern char lbl_8064AA80[];
 extern void *lbl_8066C6C8; // the GLOBALS record
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
+PEnt *Controller_GetActor(void *self);
 PEnt &gameThing_FromHandle(int handle);
 void fn_803A0760(void *list, void *actor);
 int gameThing_IsActor(void *actor);
 int fn_80085928(void *actor);
-Obj *fn_80085954(void *actor);
+Obj *Actor_GetController(void *actor);
 float fn_80433D20(void *record, int id, int slot);
 void fn_80086818(void *actor, float v);
 void fn_800CC3A4(void *self);
@@ -58,8 +58,8 @@ void fn_800DDCB4(void *self, int a, int b);
 Vector *fn_800B1724(Ent &actor);
 Vector *fn_800B1750(Ent &actor);
 void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
-void fn_800C7FF4(void *self, Vector *v, float s);
-void fn_800C98BC(void *self, void *node, int v);
+void Controller_StartTimedMove(void *self, Vector *v, float s);
+void Controller_SetTarget(void *self, void *node, int v);
 void fn_800CBE1C(void *self, void *node);
 }
 
@@ -68,28 +68,28 @@ extern "C" void fn_800ECA34(register Base *self)
     PEnt &held = gameThing_FromHandle(self->hD0);
     Vector v10;
     int f20 = 0;
-    fn_803A0760(lbl_8064AA80, Entity_GetActor(self));
+    fn_803A0760(lbl_8064AA80, Controller_GetActor(self));
     if (&held && gameThing_IsActor(&held) && fn_80085928(&held)) {
-        if (fn_80085954(&held)->flags & 0x2000)
+        if (Actor_GetController(&held)->flags & 0x2000)
             f20 = 1;
-        fn_80085954(&held)->m5A4(0);
-        fn_80085954(&held)->m5EC(0);
+        Actor_GetController(&held)->m5A4(0);
+        Actor_GetController(&held)->m5EC(0);
         if (f20)
-            fn_80085954(&held)->s37(0x5F, 0, 0, 1.0f, 0, 0, 0, 1);
+            Actor_GetController(&held)->s37(0x5F, 0, 0, 1.0f, 0, 0, 0, 1);
         else
-            fn_80085954(&held)->s37(0x5E, 0, 0, 1.0f, 0, 0, 0, 1);
-        fn_80085954(&held)->m540();
+            Actor_GetController(&held)->s37(0x5E, 0, 0, 1.0f, 0, 0, 0, 1);
+        Actor_GetController(&held)->m540();
     }
-    fn_80086818(Entity_GetActor(self), fn_80433D20(lbl_8066C6C8, 6, 0));
+    fn_80086818(Controller_GetActor(self), fn_80433D20(lbl_8066C6C8, 6, 0));
     fn_800CC3A4(self);
     self->m540();
-    fn_8009AEC8(*Entity_GetActor(self), 0);
+    fn_8009AEC8(*Controller_GetActor(self), 0);
     if (f20)
         fn_800DDCB4(self, 0x50, 0);
     else
         fn_800DDCB4(self, 0x4F, 0);
-    Vector_AddScaled(&v10, fn_800B1724(*Entity_GetActor(self)), fn_800B1750(*Entity_GetActor(self)), -1.0f);
-    fn_800C7FF4(self, &v10, 0.2f);
-    fn_800C98BC(self, &held, 1);
+    Vector_AddScaled(&v10, fn_800B1724(*Controller_GetActor(self)), fn_800B1750(*Controller_GetActor(self)), -1.0f);
+    Controller_StartTimedMove(self, &v10, 0.2f);
+    Controller_SetTarget(self, &held, 1);
     fn_800CBE1C(self, &held);
 }

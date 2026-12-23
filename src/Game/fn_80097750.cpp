@@ -818,7 +818,7 @@ void *gameThing_AsActor(void *c);
 int fn_80085EEC(void *p);
 int fn_80085EBC(void *p);
 int fn_800E5B2C(void *obj, void *self, void *pos, void *dir, float f, int a, int b);
-ESub *fn_80085954(void *p);
+ESub *Actor_GetController(void *p);
 int fn_8008572C(void *a, void *b);
 int fn_800B18EC(void *a, int b);
 void *fn_800B1750(void *a);
@@ -897,23 +897,23 @@ extern "C" float fn_80099228(register Actor *self, Target *t, int b, void *c)
             void *e70 = gameThing_AsActor(c);
             int i74 = fn_80085EEC(e70);
             int i78 = 1;
-            if (fn_800E5B2C(fn_80085954(e70), self, &v50, &v60, f34, 0, i24)) {
+            if (fn_800E5B2C(Actor_GetController(e70), self, &v50, &v60, f34, 0, i24)) {
                 i78 = 0;
-            } else if (fn_80085954(e70)->ma()) {
+            } else if (Actor_GetController(e70)->ma()) {
                 i78 = 0;
             } else if (gameThing_IsProp(self) && !fn_8008572C(e70, gameThing_AsProp(self))) {
                 i78 = 1;
-            } else if (fn_80085954(e70)->mb() && (float)fn_800B18EC(e70, 0x81) < f34) {
+            } else if (Actor_GetController(e70)->mb() && (float)fn_800B18EC(e70, 0x81) < f34) {
                 if (Vector_Dot(fn_800B1750(e70), &v60) < 0.5f) {
-                    fn_800E8628(fn_80085954(e70), 0x6F);
+                    fn_800E8628(Actor_GetController(e70), 0x6F);
                     i78 = 0;
                 }
             } else {
-                if (fn_80085954(e70)->mb())
+                if (Actor_GetController(e70)->mb())
                     i78 = 0;
             }
             lbl_8066F060 = 0;
-            ESub *p7c = fn_80085954(e70);
+            ESub *p7c = Actor_GetController(e70);
             if (p7c->ma() && fn_8009ABEC(e70) != 0x11)
                 lbl_8066F060 = 3;
             else if (p7c->mb())
@@ -949,13 +949,13 @@ extern "C" float fn_80099228(register Actor *self, Target *t, int b, void *c)
                     else
                         i84 = 0x6F;
                 }
-                if (x80 && fn_80085954(x80)) {
+                if (x80 && Actor_GetController(x80)) {
                     fn_80086A2C(x80, fn_800B1884(x80, 0xBE));
                     fn_80130F88(fn_80085AF0(x80), e70);
                 }
                 fn_800D96A0(e70, x80, gameThing_AsProp(self), f34, i24, i84);
                 if (i84) {
-                    fn_80085954(e70)->play(i84, &v50, 1, 1.0f, 0, 0, 0, 0);
+                    Actor_GetController(e70)->play(i84, &v50, 1, 1.0f, 0, 0, 0, 0);
                 }
             }
             if (i74 == 0 && fn_80085EEC(gameThing_AsActor(c)))

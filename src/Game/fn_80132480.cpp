@@ -702,7 +702,7 @@ void List_SetCapacity(void *p, int n);
 void fn_80461904(void *p);
 void fn_80461A68(void *p);
 void __6Vector(void *p);
-void *Entity_GetActor(void *e);
+void *Controller_GetActor(void *e);
 void fn_800859AC(void *actor, void *ai);
 }
 
@@ -721,7 +721,7 @@ extern "C" AIObject *fn_80133C8C(register AIObject *self, void *ent)
     __6Vector((char *)self + 0x570);
     __6Vector((char *)self + 0x580);
     self->f52C = ent;
-    self->f530 = Entity_GetActor(ent);
+    self->f530 = Controller_GetActor(ent);
     fn_800859AC(self->f530, self);
     BitSet_Resize((char *)self + 0x500, 0x2a);
     BitSet_Resize((char *)self + 0x508, 0x2a);
@@ -1147,8 +1147,8 @@ extern "C" {
 AIWorld *fn_80442080W(AIObject *ai) __asm__("AI_GetEntity");
 unsigned int fn_801370B0(AIObject *ai);
 void *fn_8009C55C(Vector *pos, int n, unsigned int mask, float r, SpotTest test, void *b, int c);
-int fn_800CDA20(Ent &actor);
-Ent *fn_800CD9B0(Ent &actor);
+int Controller_IsHolding(Ent &actor);
+Ent *Controller_GetHeld(Ent &actor);
 Ent *gameThing_AsActorK(Ent &actor);
 void fn_800F880C(Ent &actor, Ent *other, int a, int b);
 int fn_80393D0C(Ent &actor, const char *name, int a, int b);
@@ -1160,8 +1160,8 @@ void fn_800AFAB0(Ent &actor, void *scene, int rec, Matrix *m, int a);
 TeleActorD *fn_8044203CT(AIObject *ai) __asm__("AI_GetActor");
 void fn_8009AEC8(Ent &actor, int v);
 int fn_80097CE8(Ent &actor, int a, int mode, float speed, int set, float blend, float f);
-void fn_800BD2D0(void *actor, int clip);
-void fn_800BD3A8(void *actor, int clip);
+void Controller_StartTimer(void *actor, int clip);
+void Controller_StartTimer2(void *actor, int clip);
 void *fn_8009AD80(Ent &actor);
 void *fn_800B1668(Ent &actor);
 void fn_801A479C(void *a, void *b, int c);
@@ -1181,8 +1181,8 @@ extern "C" int fn_80134D64(register AIObject *self)
     void *spot = fn_8009C55C(&v, n, fn_801370B0(self), 20.0f, fn_80134940, fn_8013726C(self), -1);
     lbl_8066BF54 = 0;
     if (spot) {
-        if (fn_800CDA20(*AI_GetActor(self))) {
-            fn_800F880C(*AI_GetActor(self), gameThing_AsActorK(*fn_800CD9B0(*AI_GetActor(self))), 0, 0);
+        if (Controller_IsHolding(*AI_GetActor(self))) {
+            fn_800F880C(*AI_GetActor(self), gameThing_AsActorK(*Controller_GetHeld(*AI_GetActor(self))), 0, 0);
             return 0;
         }
         self->f550 = fn_80393D0C(*AI_GetEntity(self), "peonTeleQuick", 0xff, 0xff);
@@ -1195,8 +1195,8 @@ extern "C" int fn_80134D64(register AIObject *self)
         fn_8044203CT(self)->s5(2);
         fn_8009AEC8(*AI_GetEntity(self), 0);
         int clip = fn_80097CE8(*AI_GetEntity(self), 0x147, 0, 30.0f, 0, 7.5f, -1.0f);
-        fn_800BD2D0(AI_GetActor(self), clip);
-        fn_800BD3A8(AI_GetActor(self), clip);
+        Controller_StartTimer(AI_GetActor(self), clip);
+        Controller_StartTimer2(AI_GetActor(self), clip);
         if (fn_8009AD80(*AI_GetEntity(self))) {
             fn_801A479C(fn_8009AD80(*AI_GetEntity(self)), fn_800B1668(*AI_GetEntity(self)), 1);
         }

@@ -74,10 +74,10 @@ void fn_8005A828(int actor, Vector *v);
 int gameThing_IsActor(int actor);
 int gameThing_AsActor(int actor);
 Tmpl *fn_8009AF80(int x);
-int fn_80085954(int actor);
+int Actor_GetController(int actor);
 int fn_800C4D70(int ctl, int a, float f, int b);
 int fn_80041CB8(int handle);
-EObj *fn_80085954_obj(int actor) __asm__("fn_80085954");
+EObj *fn_80085954_obj(int actor) __asm__("Actor_GetController");
 int fn_80085EEC(int actor);
 int gameThing_IsProp(int actor);
 void gameThing_Disable(int actor, int on);
@@ -144,7 +144,7 @@ int fn_8003F6C8(Rec *p)
         if (y) {
             int type = y->type;
             if (type == 0xb || type == 0xac || type == 0xb3) {
-                int ctl = fn_80085954(x);
+                int ctl = Actor_GetController(x);
                 if (ctl && fn_800C4D70(ctl, 0, 0.0f, 0))
                     hit = 1;
             }

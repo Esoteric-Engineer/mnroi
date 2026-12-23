@@ -49,13 +49,13 @@ extern char lbl_8064AA80[];
 
 extern "C" {
 void *memset(void *p, int c, unsigned long n);
-PEnt *Entity_GetActor(void *self);
+PEnt *Controller_GetActor(void *self);
 void *fn_80085AF0(void *p);
 int fn_8043B2C8(void *p);
 int fn_80442624(void *slot);
 void Pad_Rumble(int id, float a, float b, int c, int d);
-PEnt *fn_80085954(void *p);
-void *fn_800CD9B0(Ent &e);
+PEnt *Actor_GetController(void *p);
+void *Controller_GetHeld(Ent &e);
 int gameThing_HasModel(void *c);
 void *gameThing_AsModel(void *c);
 int fn_8009ABEC(void *c);
@@ -72,7 +72,7 @@ void fn_804477D8(void *slot, int x);
 void *gameThing_AsActor(void *c);
 void *fn_800B1750(void *c);
 void fn_800E6D54(void *self, void *a, void *b, void *c, void *d, unsigned char e, int f, int g, int h);
-int fn_800CDA20(void *self);
+int Controller_IsHolding(void *self);
 PEnt *gameThing_AsProp(void *c);
 int fn_800A4130(void *p);
 unsigned int fn_8009ABECr(Ent &e) __asm__("fn_8009ABEC");
@@ -99,7 +99,7 @@ extern "C" void fn_800E7A4C(register Self *self, void *a, void *b, void *c, void
 {
     unsigned char fl = 0;
     self->f18 &= ~0x100000;
-    if (!e && fn_80085AF0(Entity_GetActor(self)) && fn_8043B2C8(fn_80085AF0(Entity_GetActor(self)))) {
+    if (!e && fn_80085AF0(Controller_GetActor(self)) && fn_8043B2C8(fn_80085AF0(Controller_GetActor(self)))) {
         float t = (self->f10 & 0x80) ? 0.5f : 0.3f;
         int n = 50;
         if (h == 1)
@@ -109,13 +109,13 @@ extern "C" void fn_800E7A4C(register Self *self, void *a, void *b, void *c, void
     }
     if (!a) {
         if (!e) {
-            if (fn_800CD9B0(*fn_80085954(Entity_GetActor(self)))) {
-                if (gameThing_HasModel(fn_800CD9B0(*fn_80085954(Entity_GetActor(self)))))
-                    fn_8010D050(Entity_GetActor(self), 9, fn_8009ABEC(gameThing_AsModel(fn_800CD9B0(*fn_80085954(Entity_GetActor(self))))), 500, i, 0, 0);
+            if (Controller_GetHeld(*Actor_GetController(Controller_GetActor(self)))) {
+                if (gameThing_HasModel(Controller_GetHeld(*Actor_GetController(Controller_GetActor(self)))))
+                    fn_8010D050(Controller_GetActor(self), 9, fn_8009ABEC(gameThing_AsModel(Controller_GetHeld(*Actor_GetController(Controller_GetActor(self))))), 500, i, 0, 0);
                 else
-                    fn_8010D050(Entity_GetActor(self), 9, 200, 500, i, 0, 0);
+                    fn_8010D050(Controller_GetActor(self), 9, 200, 500, i, 0, 0);
             } else
-                fn_8010D050(Entity_GetActor(self), 9, 200, 500, i, 0, 0);
+                fn_8010D050(Controller_GetActor(self), 9, 200, 500, i, 0, 0);
         }
         fn_800E673C(self, 1, d, a, b, c, fl, e);
         return;
@@ -143,18 +143,18 @@ extern "C" void fn_800E7A4C(register Self *self, void *a, void *b, void *c, void
     }
     fn_800E673C(self, 1, d, a, b, c, fl, e);
     int id = 200;
-    if (fn_800CDA20(self) && fn_800CD9B0(*self) && fn_800A4130(gameThing_AsProp(fn_800CD9B0(*self))))
-        id = fn_8009ABECr(*gameThing_AsProp(fn_800CD9B0(*self)));
+    if (Controller_IsHolding(self) && Controller_GetHeld(*self) && fn_800A4130(gameThing_AsProp(Controller_GetHeld(*self))))
+        id = fn_8009ABECr(*gameThing_AsProp(Controller_GetHeld(*self)));
     else if ((g == 0x28 || g == 0x2A) && (h == 1 || h == 2))
         id = 210;
     else if (self->f18 & 0x1000)
         id = 201;
     int x = fn_800E82C0(self, self->f3FC);
-    fn_8010D050(Entity_GetActor(self), 9, id, x, i, a, 0);
+    fn_8010D050(Controller_GetActor(self), 9, id, x, i, a, 0);
     if (gameThing_IsProp(a)) {
         PEnt *node = gameThing_AsProp(a);
-        if (fn_8009B04C(*Entity_GetActor(self)) != 0x2B || (fn_8009B04C(*Entity_GetActor(self)) == 0x2B && fn_800B0FB8(node)))
-            fn_800A2F94(node, Entity_GetActor(self), 1, d, self->f3F8, b, 0, 0.0f, 0);
+        if (fn_8009B04C(*Controller_GetActor(self)) != 0x2B || (fn_8009B04C(*Controller_GetActor(self)) == 0x2B && fn_800B0FB8(node)))
+            fn_800A2F94(node, Controller_GetActor(self), 1, d, self->f3F8, b, 0, 0.0f, 0);
         int r = 0;
         if (fn_800E5F04(self, node)) {
             r = fn_800E6094(self, node);
@@ -166,10 +166,10 @@ extern "C" void fn_800E7A4C(register Self *self, void *a, void *b, void *c, void
         }
         Vector v58;
         Vector_Negate(&v58, c);
-        fn_800A140C(node, Entity_GetActor(self), b, &v58, self->f3F8);
-        if (fn_80086344(Entity_GetActor(self))) {
-            if (fn_8009B04C(*Entity_GetActor(self)) == 0x33 || fn_8009B04C(*Entity_GetActor(self)) == 0x36) {
-                Anim *anim = (Anim *)(fn_8009AF80(*Entity_GetActor(self)) + 0x2C);
+        fn_800A140C(node, Controller_GetActor(self), b, &v58, self->f3F8);
+        if (fn_80086344(Controller_GetActor(self))) {
+            if (fn_8009B04C(*Controller_GetActor(self)) == 0x33 || fn_8009B04C(*Controller_GetActor(self)) == 0x36) {
+                Anim *anim = (Anim *)(fn_8009AF80(*Controller_GetActor(self)) + 0x2C);
                 Table *tbl = fn_804355C0(anim);
                 if (tbl) {
                     float at = fn_80199F24(tbl, 0x53);

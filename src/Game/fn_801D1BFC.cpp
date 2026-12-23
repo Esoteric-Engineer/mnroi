@@ -144,9 +144,9 @@ void fn_8043323C(void *p, int on);
 int fn_8009B04C(int actor);
 float Vector_Distance(void *a, void *b);
 int fn_80171F8C();
-Act *fn_80085954(int actor);
-int fn_800CDA20(Ent &e);
-int fn_800CD9B0(Ent &e);
+Act *Actor_GetController(int actor);
+int Controller_IsHolding(Ent &e);
+int Controller_GetHeld(Ent &e);
 int gameThing_AsActorK(int p);
 void fn_800F880C(Ent &e, int p, int a, int b);
 
@@ -869,11 +869,11 @@ void fn_801D4860(register cDailyBugle_DaredevilBoss *self)
     int actor = fn_8007C034(&self->boss);
 
     if (actor) {
-        if (fn_800CDA20(*fn_80085954(actor))) {
-            int target = gameThing_AsActorK(fn_800CD9B0(*fn_80085954(actor)));
+        if (Controller_IsHolding(*Actor_GetController(actor))) {
+            int target = gameThing_AsActorK(Controller_GetHeld(*Actor_GetController(actor)));
 
             if (target)
-                fn_800F880C(*fn_80085954(actor), target, 0, 0);
+                fn_800F880C(*Actor_GetController(actor), target, 0, 0);
         }
     }
     self->state = 1;

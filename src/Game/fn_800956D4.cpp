@@ -94,8 +94,8 @@ extern int fn_80430050(void *level);
 extern void fn_80096268(void *slot, int a, int b);
 extern void *fn_8042FF2C(void *slot);
 extern void fn_80031048(void *actor, float a, float b, int c, int d);
-extern EActor *fn_80085954(void *actor);
-extern void fn_800BD2D0(void *p, int v);
+extern EActor *Actor_GetController(void *actor);
+extern void Controller_StartTimer(void *p, int v);
 extern void *fn_800B1CC8(void *actor);
 extern void Matrix_Identity(void *root);
 extern void fn_800AFAB0(void *actor, Scene *scene, void *world, void *root, int flag);
@@ -132,8 +132,8 @@ extern "C" void fn_800956D4(register GameState *g)
 
     fn_80031048(a, 100.0f, 100.0f, 1, 1);
     fn_80031048(b, 100.0f, 100.0f, 1, 1);
-    fn_800BD2D0(fn_80085954(a), 0);
-    fn_800BD2D0(fn_80085954(b), 0);
+    Controller_StartTimer(Actor_GetController(a), 0);
+    Controller_StartTimer(Actor_GetController(b), 0);
 
     Scene *scene = a->scene();
     Root r18;
@@ -161,6 +161,6 @@ extern "C" void fn_800956D4(register GameState *g)
 
     fn_8005A828(a, fn_800B1724(b));
     fn_8005A828(b, fn_800B1724(a));
-    fn_80085954(a)->s5(2);
-    fn_80085954(b)->s5(2);
+    Actor_GetController(a)->s5(2);
+    Actor_GetController(b)->s5(2);
 }

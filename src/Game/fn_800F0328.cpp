@@ -44,14 +44,14 @@ struct Obj : EBase {
 };
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
-void *fn_800C9FD0(void *self);
+PEnt *Controller_GetActor(void *self);
+void *Controller_GetTarget(void *self);
 int fn_80085D3C(void *actor);
 int fn_800CCA88(void *self);
 int fn_80084B68(void *actor, float f);
 float fn_800B1884(Ent &actor, int id);
 float fn_800CC1D4(void *self, int a, Vector *out);
-int fn_800CC60C(void *self);
+int Controller_IsAI(void *self);
 void Vector_Copy(Vector *dst, Vector *src);
 Vector *fn_800B1750(Ent &actor);
 void *fn_800E9AF8(void *self, float a, float b, float c, int d, Vector *e);
@@ -62,9 +62,9 @@ void *gameThing_AsActor(void *node);
 void *fn_80085928(void *p);
 void fn_800B9CE8(void *a, int b, int c, void *d);
 int fn_80097CE8(Ent &actor, int a, int mode, float speed, void *set, float blend, float f);
-void fn_800C98BC(void *self, void *node, int v);
+void Controller_SetTarget(void *self, void *node, int v);
 void fn_800D9538(void *actor, int anim, float f, int a, int b);
-void fn_800BD2D0(void *self, int handle);
+void Controller_StartTimer(void *self, int handle);
 }
 
 extern "C" int fn_800F0328(register Obj *self)
@@ -75,45 +75,45 @@ extern "C" int fn_800F0328(register Obj *self)
     Vector v18;
     int zero = 0;
     unsigned int cnt;
-    void *node = fn_800C9FD0(self);
+    void *node = Controller_GetTarget(self);
 
-    if (fn_80085D3C(Entity_GetActor(self))) {
+    if (fn_80085D3C(Controller_GetActor(self))) {
         if (!fn_800CCA88(self))
             return 0;
-        if (!fn_80084B68(Entity_GetActor(self), fn_800B1884(*Entity_GetActor(self), 0x20)))
+        if (!fn_80084B68(Controller_GetActor(self), fn_800B1884(*Controller_GetActor(self), 0x20)))
             return 0;
     }
     Vector v38;
     Vector v48;
     float f58 = fn_800CC1D4(self, 0, &v38);
-    if (f58 > 0.2f && !fn_800CC60C(self))
+    if (f58 > 0.2f && !Controller_IsAI(self))
         Vector_Copy(&v48, &v38);
     else
-        Vector_Copy(&v48, fn_800B1750(*Entity_GetActor(self)));
-    register float a = fn_800B1884(*Entity_GetActor(self), 10);
-    register float b = fn_800B1884(*Entity_GetActor(self), 9);
-    node = fn_800E9AF8(self, a, b, fn_800B1884(*Entity_GetActor(self), 0x14), 0, &v48);
-    cnt = (unsigned int)fn_800B1884(*Entity_GetActor(self), 0x10);
+        Vector_Copy(&v48, fn_800B1750(*Controller_GetActor(self)));
+    register float a = fn_800B1884(*Controller_GetActor(self), 10);
+    register float b = fn_800B1884(*Controller_GetActor(self), 9);
+    node = fn_800E9AF8(self, a, b, fn_800B1884(*Controller_GetActor(self), 0x14), 0, &v48);
+    cnt = (unsigned int)fn_800B1884(*Controller_GetActor(self), 0x10);
     cnt = cnt;
     anim = 0x61;
-    self->f414 = fn_800B1884(*Entity_GetActor(self), 0x20);
+    self->f414 = fn_800B1884(*Controller_GetActor(self), 0x20);
     if (node) {
-        fn_8005A828(*Entity_GetActor(self), fn_800B1724(node));
+        fn_8005A828(*Controller_GetActor(self), fn_800B1724(node));
         if (gameThing_IsActor(node) && fn_80085928(gameThing_AsActor(node))) {
-            fn_800B9CE8(fn_80085928(gameThing_AsActor(node)), 1, 0, Entity_GetActor(self));
+            fn_800B9CE8(fn_80085928(gameThing_AsActor(node)), 1, 0, Controller_GetActor(self));
         }
     }
-    handle = fn_80097CE8(*Entity_GetActor(self), anim, 0, 30.0f, 0, 7.5f, -1.0f);
+    handle = fn_80097CE8(*Controller_GetActor(self), anim, 0, 30.0f, 0, 7.5f, -1.0f);
     if (handle < 0)
         return 0;
-    fn_800C98BC(self, node, 1);
+    Controller_SetTarget(self, node, 1);
     self->b40a = 0;
     self->b409 = 0;
     self->b40b = 1;
     self->b40c = 0x15;
     self->f410 = 0xCA;
     self->s5(0x18);
-    fn_800D9538(Entity_GetActor(self), anim, 0.0f, self->f3F4, 0);
-    fn_800BD2D0(self, handle);
+    fn_800D9538(Controller_GetActor(self), anim, 0.0f, self->f3F4, 0);
+    Controller_StartTimer(self, handle);
     return 1;
 }

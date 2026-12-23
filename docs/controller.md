@@ -15,13 +15,13 @@ See also:
 
 ## 1. Entry Points
 
-- **Create.** `fn_800AD480` (the entity's set-up) constructs the controller with `fn_800B9854(self, actor)`, which runs the base constructor `fn_800B9674` and clears the state table.
-- **Actor and controller.** `Entity_GetActor(controller)` returns `+0xE4` (248 calling functions). `fn_80085954(actor)` returns the controller.
-- **State.** `fn_800CC6DC` returns the current state (53). A state is entered through virtual slot `+0x30` (`fn_800BD908`).
-- **Register.** `fn_800BB2D0` fills the state table, one `fn_800CDDD8` call per state, through slot `+0x28`.
-- **Per frame.** Slot `+0x40` (`fn_800BF488`) updates the input, then calls the state's update.
-- **Events.** Slot `+0x20` (`fn_800CDF84`) passes a clip event to the state's handler, then to the fallback `fn_800BD86C`.
-- **World.** `fn_800B271C` loads a world, called by `fn_8002CE78`.
+- **Create.** `fn_800AD480` (the entity's set-up) constructs the controller with `ActorController_Init(self, actor)`, which runs the base constructor `Controller_Init` and clears the state table.
+- **Actor and controller.** `Controller_GetActor(controller)` returns `+0xE4` (248 calling functions). `Actor_GetController(actor)` returns the controller.
+- **State.** `Controller_GetState` returns the current state (53). A state is entered through virtual slot `+0x30` (`Controller_ChangeState`).
+- **Register.** `Controller_RegisterStates` fills the state table, one `Controller_RegisterState` call per state, through slot `+0x28`.
+- **Per frame.** Slot `+0x40` (`Controller_Update`) updates the input, then calls the state's update.
+- **Events.** Slot `+0x20` (`Controller_HandleEvent`) passes a clip event to the state's handler, then to the fallback `Controller_DefaultEvent`.
+- **World.** `World_Load` loads a world, called by `fn_8002CE78`.
 
 Counts are calling functions, not call sites.
 
@@ -65,47 +65,47 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x08 | `u8` current state (section 4.2) |
 | +0x0C | tick `fn_800CC498` measures from (when the state was entered) |
 | +0x10 | the air states' flag word, cleared by the Jump and LedgeHang enters; LedgeHang sets 0x4 when `fn_80085F4C(actor)` holds, else calls `fn_80086410`, and its exit calls `fn_8008643C` unless 0x4 is set; 0x1, 0x10, 0x20, 0x40 are set and cleared by events 0xE-0x33 (`fn_800C5618`); 0x100 is set by action 9 in Jump and gates the swing, 0x80 when action 2's `fn_800E2970` refuses there, which retries it each frame (`fn_800C509C`); Fall sets 0x40 on action 2 (`fn_800C5A84`); WallRunHoriz's enter stores 1 in it when `fn_800B17A8(actor)` points along `+0x920`, else 0, and its update picks the run direction from it (`fn_800D199C`, `fn_800D1BEC`); Swing and Zipline use 0x1, 0x2, 0x4 and 0x80 ([`characters.md`](characters.md)) |
-| +0x14, +0x18 | the state's `+0x50` from the table, copied on entry; the flag word (section 4.3). `fn_800CC4E8` and `fn_800CC514` return them |
-| +0x20, +0x30, +0x34, +0x38 | a timed move with flag 0x8: the offset to the target, progress from 0 to 1, its rate (1 / the time) and a turn rate; `fn_800C7FF4` and `fn_800C82A8` start it, `fn_800C8098` and `fn_800C8358` step it, and a blocked step ends it |
-| +0xB0, +0xB4 | a value and the tick it ends at (`fn_800CDD84`); the per-frame update clears it then |
-| +0xB8, +0xBC, +0xC0 | ticks tested against the clock by `fn_800CC2E0`, `fn_800CC338`, `fn_800CC440`; `fn_800BD2D0` and `fn_800BD3A8` set the first two from a duration in ms over the actor's speed (`fn_80085A04`); `fn_800C7F98` pushes all three back by a duration |
-| +0xD8, +0xDC | height at take-off (Jump enter) and vertical speed (the Fall and Flail enters copy the actor's); in the air `+0xDC` drops by 20 x delta x speed squared, to -64 (`fn_800C5818`, `fn_800C60A4`), and the landing `fn_800C64A0` measures the fall from `+0xD8` |
+| +0x14, +0x18 | the state's `+0x50` from the table, copied on entry; the flag word (section 4.3). `fn_800CC4E8` and `Controller_GetFlags` return them |
+| +0x20, +0x30, +0x34, +0x38 | a timed move with flag 0x8: the offset to the target, progress from 0 to 1, its rate (1 / the time) and a turn rate; `Controller_StartTimedMove` and `fn_800C82A8` start it, `Controller_StepTimedMove` and `fn_800C8358` step it, and a blocked step ends it |
+| +0xB0, +0xB4 | a value and the tick it ends at (`Controller_SetTimedValue`); the per-frame update clears it then |
+| +0xB8, +0xBC, +0xC0 | ticks tested against the clock by `Controller_IsTimerActive`, `fn_800CC338`, `fn_800CC440`; `Controller_StartTimer` and `Controller_StartTimer2` set the first two from a duration in ms over the actor's speed (`fn_80085A04`); `fn_800C7F98` pushes all three back by a duration |
+| +0xD8, +0xDC | height at take-off (Jump enter) and vertical speed (the Fall and Flail enters copy the actor's); in the air `+0xDC` drops by 20 x delta x speed squared, to -64 (`fn_800C5818`, `fn_800C60A4`), and the landing `Controller_Land` measures the fall from `+0xD8` |
 | +0xE4 | the actor |
 | +0xE8, +0xEC | handle and a second value set by `fn_800CD894`; `fn_800CD930` resolves the handle |
-| +0xF0, +0xF4 | handle of a linked entity and a second value (`fn_800CD8CC`). `fn_800CDA20` tests the handle and clears it when dead, `fn_800CD9B0` resolves it |
+| +0xF0, +0xF4 | handle of a linked entity and a second value (`Controller_SetHeld`). `Controller_IsHolding` tests the handle and clears it when dead, `Controller_GetHeld` resolves it |
 | +0xF8 | 4x4 matrix, identity at construction |
 | +0x138, +0x13C | how the held object (`+0xF0`) sits in the hand: the index of the attachment on its model it is held by, and the yaw used when the model has none (`fn_800BA730`) |
 | +0x18C | set by `fn_800CD754`, tested by `fn_800CC338` |
-| +0x1A4 | the input object: AI subclass (0x5D0 bytes allocated) or pad subclass (0x8F0), by `fn_800CC60C` (`fn_800BAB70`) |
+| +0x1A4 | the input object: AI subclass (0x5D0 bytes allocated) or pad subclass (0x8F0), by `Controller_IsAI` (`fn_800BAB70`) |
 | +0x1B0 | an object, constructor `fn_8006D418` |
 | +0x3A0 | an effect handle ([`characters.md`](characters.md)); the Flying enter creates it from the actor's effect 0x65 (`fn_800D2DA8`); the Flying exit and the update's action 1 stop it (`fn_80393B28`, then its virtual `+0x1B8`) and clear it |
 | +0x3AC | vptr |
 | +0x3B4 | `int[9]`, filled by `fn_800B9C28`; `fn_800CE25C` returns an entry |
 | +0x3F0 | handle from `fn_8006683C`, set with flag 0x800000 (`fn_800CBE1C`); `fn_800CBE8C` releases it with `fn_80066A48` and clears both |
 | +0x409-+0x40C, +0x410 | `u8`s set by animation events in `fn_800D4970`: 0x4E sets `+0x409` and 0x50 `+0x40A` to the value less 1, at most 3; 0x4F sets `+0x40B` to the value and `+0x40C` to the extra, or 0x15. The Flying update's action 1 resets them to 0, 0, 1, 0x15 and `+0x410` to 0xCA (`fn_800D3DC0`). What they control is not known |
-| +0x420 | target handle: `fn_800C98BC` sets it, `fn_800C9FD0` resolves it (36). `fn_800CA034` picks it: the current target while it stays within the state's distance, facing and height limits (`fn_800C9968`, wider for a thing `fn_80095608` accepts), else the best fit in a query of 1.5 x that distance |
+| +0x420 | target handle: `Controller_SetTarget` sets it, `Controller_GetTarget` resolves it (36). `fn_800CA034` picks it: the current target while it stays within the state's distance, facing and height limits (`fn_800C9968`, wider for a thing `fn_80095608` accepts), else the best fit in a query of 1.5 x that distance |
 | +0x424 | stored target handle, the object to pick up: `fn_800CE158` sets it, `fn_800CE0FC` resolves it |
 | +0x428 | handle of the entity the head and torso turn to (guess: clips 0x12A-0x12D, blended by yaw and pitch over 45 degrees, `fn_800C0784`). Its only writer found, `fn_800C949C`, zeroes it just before that call each frame, so the turn looks disabled |
 | +0x440 | vector copied from the actor by `fn_800CA8A0` |
-| +0x470 | direction `fn_800B9D64` turns, and measures from, instead of the actor's while flag 0x1000000 is set |
+| +0x470 | direction `Controller_TurnTo` turns, and measures from, instead of the actor's while flag 0x1000000 is set |
 | +0x4EC | pointer to member: when set, slot `+0x50` runs it instead of the state's shared handler |
-| +0x480, +0x520 | the entity attached with `fn_800A3CC8` and its position (`fn_800C85C8`, which detaches the old one) |
-| +0x500, +0x510 | the flat direction and speed of the velocity at take-off (`fn_800C9208`); `fn_800C9108` keeps the air velocity along it and within it |
-| +0x514 | the actor's speed (`fn_80086D54`), stored by the Fall and Flail enters; `fn_800C45B0` replaces it with tuning field 0x9D, 0x6D, 0x69 or 0x6B, and the Flying enter with 0xC9 |
+| +0x480, +0x520 | the entity attached with `fn_800A3CC8` and its position (`Controller_Attach`, which detaches the old one) |
+| +0x500, +0x510 | the flat direction and speed of the velocity at take-off (`Controller_SaveTakeoff`); `fn_800C9108` keeps the air velocity along it and within it |
+| +0x514 | the actor's speed (`fn_80086D54`), stored by the Fall and Flail enters; `Controller_TryJump` replaces it with tuning field 0x9D, 0x6D, 0x69 or 0x6B, and the Flying enter with 0xC9 |
 | +0x534 | a handle, `fn_80114950(actor's handle, 0x34)`, from the Flying enter; the Flying update sets it to 1000 x the effect level (`fn_80114D70`) |
 | +0x540 | velocity of the spinning prop underfoot, added to the actor's own (`fn_800C02FC`) |
 | +0x558 | tick of the last pad rumble; `fn_800BFC60` rumbles only past it |
 | +0x560, +0x564 | two flags (`fn_800CE334`, `fn_800CE360`) that `fn_800CA578` passes to `fn_801A57F4` as ids 1 and 2; `fn_800CA754` and `fn_800CA7C4` set and clear `+0x564` and switch slot 9 of the actor's `fn_800690DC` object the other way |
 | +0x580 | seven 0x80-byte records, constructor `fn_80446E10` |
 | +0x900 | an object the destructor releases with `fn_802368C4` |
-| +0x904, +0x910 | Wallflip's mode and the direction it left the wall along (`fn_800CF7E8`); its exit turns the actor to `+0x910` in mode 0 |
-| +0x920, +0x930 | the wall's normal (flattened while wall running) and the point the wall ray hit (`fn_800CF584`, `fn_800D14F0`) |
+| +0x904, +0x910 | Wallflip's mode and the direction it left the wall along (`Controller_StartWallflip`); its exit turns the actor to `+0x910` in mode 0 |
+| +0x920, +0x930 | the wall's normal (flattened while wall running) and the point the wall ray hit (`fn_800CF584`, `Controller_FindRunWall`) |
 | +0x940-+0x94C | wall run, set by both enters: start height, start time (`fn_8042FBB8` of the game clock), speed (the flat speed coming in, at least 10), and speed x sin 60 (WallRunHoriz only). WallRunVert rises at `+0x948` less 9 a second (`fn_800D25CC`) |
 | +0x950 | Flying: the height above ground `fn_80085300` found, or -1 |
 
 ### 4.2 The state table
 
-`lbl_8066A160`, 38 entries of 0x54 bytes (0xC78 in all). Pointers to member: shared handler `+0x0`, update `+0x8`, enter `+0x10`, exit `+0x18`, events `+0x20`, contact `+0x28`; then `char[0x20]` name `+0x30`, `u8` `+0x4F` cleared, and `int` `+0x50`, which `fn_800CDF4C` sets to 2 for 19 states (0x01-0x04, 0x0B-0x0F, 0x12-0x16, 0x18, 0x1C, 0x1D, 0x22, 0x23). Enter and exit take the other state's ID (enter takes its own) and return whether they accept: an exit that returns 0 blocks the change, an enter that returns 0 makes `fn_800BD908` re-enter the old state. The shared handler is `fn_800C72B0` unless noted. State 0x10 is never registered.
+`lbl_8066A160`, 38 entries of 0x54 bytes (0xC78 in all). Pointers to member: shared handler `+0x0`, update `+0x8`, enter `+0x10`, exit `+0x18`, events `+0x20`, contact `+0x28`; then `char[0x20]` name `+0x30`, `u8` `+0x4F` cleared, and `int` `+0x50`, which `fn_800CDF4C` sets to 2 for 19 states (0x01-0x04, 0x0B-0x0F, 0x12-0x16, 0x18, 0x1C, 0x1D, 0x22, 0x23). Enter and exit take the other state's ID (enter takes its own) and return whether they accept: an exit that returns 0 blocks the change, an enter that returns 0 makes `Controller_ChangeState` re-enter the old state. The shared handler is `fn_800C72B0` unless noted. State 0x10 is never registered.
 
 | ID | Name | Enter | Update | Exit | Events | Contact |
 |---|---|---|---|---|---|---|
@@ -158,7 +158,7 @@ One accessor per bit. Meanings are open (section 7).
 | 0x1 | `fn_800CC70C` | `fn_800CD364` | 0x10000 | `fn_800CD7D4` | `fn_800BA0F8`, cleared by `fn_800BA2B8` |
 | 0x2 | | `fn_800CD3AC` | 0x40000 | `fn_800CD804` | |
 | 0x4 | `fn_800CC79C` | `fn_800CD70C` | 0x80000 | `fn_800CC82C` | `fn_800CD5EC` |
-| 0x8 | `fn_800CC76C` | timed move (section 4.1), `fn_800C7FF4`; cleared by `fn_800CC540` | 0x100000 | `fn_800CC85C` | `fn_800CD6C4` |
+| 0x8 | `Controller_IsTimedMove` | timed move (section 4.1), `Controller_StartTimedMove`; cleared by `fn_800CC540` | 0x100000 | `fn_800CC85C` | `fn_800CD6C4` |
 | 0x10 | `fn_800CC73C` | `fn_800CD3F4` | 0x200000 | `fn_800CC88C` | `fn_800CD5A4` |
 | 0x20 | `fn_800CC7CC` | | 0x800000 | | `fn_800CBE1C`, cleared by `fn_800CBE8C` |
 | 0x100 | `fn_800CC9D8` | `fn_800CD484` | 0x1000000 | | cleared by `fn_800CA8A0` |
@@ -176,11 +176,11 @@ One accessor per bit. Meanings are open (section 7).
 | Slot | Function | What |
 |---|---|---|
 | +0x18 | `fn_800B9B24` | destructor |
-| +0x20 | `fn_800CDF84` | event to the state |
+| +0x20 | `Controller_HandleEvent` | event to the state |
 | +0x28 | `fn_800CE428` | registers the states |
-| +0x30 | `fn_800BD908` | enters a state; returns 0 when its exit or enter refuses |
+| +0x30 | `Controller_ChangeState` | enters a state; returns 0 when its exit or enter refuses |
 | +0x38 | `fn_800BDDC8` | sets a state without running its exit or enter |
-| +0x40 | `fn_800BF488` | per-frame update |
+| +0x40 | `Controller_Update` | per-frame update |
 | +0x50 | `fn_800BF7FC` | runs `+0x4EC` or the shared handler |
 | +0x58 | `fn_800BCF64` | reset; the base's `fn_800BAB70` creates the input object |
 | +0x68 | `fn_800BD298` | teardown through the base's `fn_800BAC68` |
@@ -189,7 +189,7 @@ One accessor per bit. Meanings are open (section 7).
 | +0x80 | `fn_800BFE1C` | enters Stand, or Hover for an actor `fn_800861EC` accepts |
 | +0xE8 | `fn_800C01C4` | the same, or Fall off the ground |
 | +0xF0 | `fn_800CDC30` | the state is not HugeReaction |
-| +0x130 | `fn_800EADC0` | starts a reaction: kind 0x6C (`fn_800C88E0`), 0x6F (`fn_800C89BC`) or 0x7F (`fn_800C8A94`, `fn_800C8B94`), two arguments and 1.0; those refuse while `fn_800CC6DC` is 1 or `fn_8006348C` fails |
+| +0x130 | `fn_800EADC0` | starts a reaction: kind 0x6C (`fn_800C88E0`), 0x6F (`fn_800C89BC`) or 0x7F (`fn_800C8A94`, `fn_800C8B94`), two arguments and 1.0; those refuse while `Controller_GetState` is 1 or `fn_8006348C` fails |
 | +0x158 | `fn_800CE45C` | the state is Melee, Ranged, DiveAttack or ThrowObject |
 
 ### 4.5 World
@@ -215,7 +215,6 @@ The rest of the world and sector record is in [`entity.md`](entity.md) section 4
 ## 5. Notes
 
 - **The accessors come after the static initializer**, so they were inline in the class ([`prodg.md`](prodg.md#inline-functions-and-the-tail-of-text)). `Game/fn_800AC7F8.cpp` is the same shape and shows how a unit writes it.
-- **`Entity_GetActor` takes a controller**, whatever its name says.
 - **The file's `.rodata` is claimed only to 0x8048CCD8**: 0x8048CD14-0x8048CD74 is in a link-order cycle ([`versus.md`](versus.md) section 5, row 4), so the static initializer's and the accessors' floats are read through `extern_pool` with `extern_pool_claimed` ([`prodg.md`](prodg.md)).
 - **Unmatched physics helpers** (`fn_8006668C`, `fn_80065AF8`, `fn_80066604`, `fn_80065CB0`, `fn_8006645C`) are the most common outside calls. Declare them; don't wait for them.
 
@@ -236,7 +235,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 7 | Ground and air states | 0x800C0F48-0x800C98BC | row 5's | Done |
 | 8 | Targets, replay and test states | 0x800C98BC-0x800CBFE8 | row 5's | Done |
 | 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | Done |
-| 10 | Rename pass | the functions sections 1 and 4 describe | | By [`core.md`](core.md) row 20's rules |
+| 10 | Rename pass | the functions sections 1 and 4 describe | | Done for the entry points and every controller function with 5 or more calling functions and a known meaning (`config/GVLE69/renames.txt`); the `+0x18` flag accessors keep `fn_` until section 7 settles their bits |
 
 Out of scope: the combat states from 0x800D93CC, the controller input (matched), and the physics part's own code (0x8005A534-0x80067148).
 

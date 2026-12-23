@@ -200,13 +200,13 @@ void fn_8005A9B8(int actor, Vec4 *v);
 void fn_80065CB0(int actor, Vec4 *v);
 void fn_80065D60(int actor, Vec4 *v);
 void fn_80042158(Node *node, int handle);
-Ctl *fn_80085954(Actor *a);
+Ctl *Actor_GetController(Actor *a);
 int fn_8009AE00(Actor *a);
 Anim *fn_8009AF80(Actor *a);
 void fn_8019DB24(void *ch, float time);
 void fn_80435578(void *ch, float rate);
 Clip *fn_804355C0(void *ch);
-void fn_800BD2D0(Ctl *c, int ms);
+void Controller_StartTimer(Ctl *c, int ms);
 void fn_8019BA58(Anim *a, int force, int root, int noTargets);
 void fn_8019C408(Anim *a);
 void fn_800CD70C(Ctl *c, unsigned int on);
@@ -320,7 +320,7 @@ void fn_80046B4C(int actor, Node *node, Rec *rec, int kind)
             Snap &s = node->snap;
             a->f30 = s.f4C;
             if (node->flags & 1) {
-                Ctl *c = fn_80085954(a);
+                Ctl *c = Actor_GetController(a);
                 if (c) {
                     int unused = fn_8009AE00(a);
                     Anim *an = fn_8009AF80(a);
@@ -343,7 +343,7 @@ void fn_80046B4C(int actor, Node *node, Rec *rec, int kind)
                         node->dur = (int)(an->f48->length / 30.0f * 1000.0f);
                     else
                         node->dur = 0;
-                    fn_800BD2D0(c, node->dur);
+                    Controller_StartTimer(c, node->dur);
                     float f5C = s.f1C;
                     float time = s.f8;
                     if (kind & 8) {

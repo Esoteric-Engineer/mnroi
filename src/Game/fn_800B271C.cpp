@@ -202,7 +202,7 @@ extern int lbl_8066C600;
 extern float lbl_8066BA10, lbl_8066BA14;
 extern float lbl_8066D69C, lbl_8066D6A0, lbl_8066D6A4, lbl_8066D6A8;
 
-extern "C" World *fn_800B271C(char *path, int flags)
+extern "C" World *World_Load(char *path, int flags)
 {
     void *file;
     World *world;
