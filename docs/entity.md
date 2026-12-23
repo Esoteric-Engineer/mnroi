@@ -106,11 +106,12 @@ The casts 0x800B1478-0x800B15E0 are identity functions, one per test: the `gameT
 | +0x144, +0x148 | count and array of the scene's `tThingFrame`s, 0x30 bytes each, position at `+0x10`; a sensor aims at the second |
 | +0x14C | script (`SCRIPT`), started by `fn_800AD9A4` |
 | +0x154 | head of its effects (a guess), linked at `+0x78`, vptr at `+0xC8` |
+| +0x158 | head of its physics components ([`physics.md`](physics.md) section 3) |
 | +0x15C, +0x160 | `u8 *` to the indices of the sectors it touches, at most 15, and their `u8` count (`fn_800AF0C4`); only with thing flag 0x800000 (`gameThing_TracksSectors`). While the count is not 0 the entity is on the list `lbl_805528F0` |
 | +0x164 | `float` `THING_FARZDIST`, 30 at construction |
 | +0x16C, +0x170 | tuning record and slot ([`characters.md`](characters.md), "Tuning records") |
 | +0x174 | `PHYSMODEL` |
-| +0x178 | physics part, constructor `fn_800634C0`: flags `+0x178` and `+0x17C` (accessors 0x800B2024-0x800B24AC), Havok rigid body `+0x180`, `float` `+0x184`, `float` `+0x188` how far the body sits from the position along the matrix's third axis |
+| +0x178 | physics part, constructor `fn_800634C0`: flags `+0x178` and `+0x17C` (accessors 0x800B2024-0x800B24AC), Havok rigid body `+0x180`, mass `+0x184`, and the rest to `+0x190` ([`physics.md`](physics.md) section 3) |
 | +0x198 | vptr |
 
 ### 4.3 Handles
@@ -167,11 +168,11 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 6 | Last tail inline | `fn_80430858`, 0x80430858-0x804308AC | `Game/fn_804306D8.c` | Done |
 | 7 | Rename pass | the functions sections 1 and 4 describe | | Done for section 1's entry points and every described function of this range with 5 or more calling functions, except `fn_800B0DDC` (what sets kind 8 apart is unknown), by [`core.md`](core.md) row 20's rules; the rest keeps `fn_` |
 
-Out of scope: the derived classes above, the `Game:World` file from 0x800B271C and the actor controller and its states ([`controller.md`](controller.md)), and the physics part's own code (0x800634C0).
+Out of scope: the derived classes above, the `Game:World` file from 0x800B271C and the actor controller and its states ([`controller.md`](controller.md)), and the physics part's own code ([`physics.md`](physics.md)).
 
 ---
 
 ## 7. Open Questions
 
 - What are `+0x124` and `+0x134`?
-- What do the `THINGFLAGS`, `RENDERFLAGS` and physics flag bits mean? The accessors' callers would say.
+- What do the `THINGFLAGS` and `RENDERFLAGS` bits mean? The accessors' callers would say.

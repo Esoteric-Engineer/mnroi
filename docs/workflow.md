@@ -166,6 +166,7 @@ Most of the 17,161 functions are still `fn_XXXXXXXX`. Naming is a large part of 
 
 - **Work outward from a matched unit.** Pick the unclaimed function right before or after one you've matched, which keeps each unit's range contiguous. A `_GLOBAL_.I.<name>` function marks the end of a source file ([`prodg.md`](prodg.md#c)).
 - **Expect `-O0` first.** Game code has `-O0`'s shape: arguments spilled through `r31` and `this` kept in `r30`. A function with no frame pointer is middleware (RealCore, Apt, Havok, ...), built at `-O2`: [`prodg.md`](prodg.md#flags) has the ranges and `python3 tools/flavor_map.py <address>` classifies one. For a C++ unit that is 8 bytes over per function, see the function-end branch pair in [`prodg.md`](prodg.md#the-function-end-branch-pair) and `python3 tools/pair_map.py <address>`.
+- **Physics is next.** [`physics.md`](physics.md) maps the game's side of Havok, and gives a target order (section 5). With no function named, take the first unfinished row there.
 - **The combat states are mapped.** [`combat.md`](combat.md) maps the actor controller's attack, block, reaction, pickup and throw states, and the attack volumes.
 - **The actor controller is mapped.** [`controller.md`](controller.md) maps the state machine that drives every actor, and the `Game:World` file.
 - **The entity layer is mapped.** [`entity.md`](entity.md) maps the base class of every actor, prop and projectile, and the scene sectors.

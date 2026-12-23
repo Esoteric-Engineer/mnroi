@@ -51,7 +51,7 @@ Neighbours: the more-states file's header tail, 0x8048D2E8-0x8048D350, is unclai
 - **The unit's `.rodata` claim must end on an 8-byte boundary**, or `main.dol` comes out 32 bytes long with every function at 100% (matching note 28). A run can only stop at a function whose pool ends on one.
 - **The `.rodata` opening and tail are header data that no code reads**, except `"invalid"` at 0x8048D3DC, which `fn_800D9538`, `fn_800D96A0`, `fn_800D99AC` and `fn_800D9D68` read. `Game/fn_800D93CC.cpp` shows how a unit writes the opening, the tail (after a hand-written static initializer, since cc1plus emits a generated one after every top-level `__asm__`) and the `.sdata` and `.bss`.
 - **The tail inlines `fn_80447670`** (accessors of the object `fn_80446E10` resets, the attack volume) **and `fn_80447830`** (`unpack__6Packed`) are matched, and read their pools from the first file's tail at 0x8048DE6C and 0x8048DEA8. The unit exports `lbl_8048DE6C`, `lbl_8048DEA8` and `lbl_8048DEB0` for them.
-- **Unmatched physics helpers** (`fn_8006645C`, `fn_80066604`, `fn_8006683C`, `fn_80065CB0`) are again the most common outside calls. Declare them; don't wait for them.
+- **Unmatched physics helpers** (`fn_8006645C`, `fn_80066604`, `fn_8006683C`, `fn_80065CB0`) are again the most common outside calls. Declare them; don't wait for them. [`physics.md`](physics.md) section 1 says what each does.
 
 ---
 
@@ -75,7 +75,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 12 | Pickup and throw | 0x800F5CC8-0x800F9F88 | `Game/fn_800F5CC8.cpp` | Done |
 | 13 | Rename pass | the functions sections 1 and 3 describe | | Done for those, every combat function with 5 or more calling functions, and the `+0x18` flag accessors whose bits are settled (`config/GVLE69/renames.txt`). The state handlers keep `fn_` |
 
-Out of scope: the template registry file from 0x800F9F88 ([`versus.md`](versus.md) section 5), the controller and its other states ([`controller.md`](controller.md)), and the physics part's own code (0x8005A534-0x80067148).
+Out of scope: the template registry file from 0x800F9F88 ([`versus.md`](versus.md) section 5), the controller and its other states ([`controller.md`](controller.md)), and the physics code ([`physics.md`](physics.md)).
 
 ---
 

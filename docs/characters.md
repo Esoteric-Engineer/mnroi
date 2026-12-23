@@ -380,7 +380,7 @@ The file is CRLF text with `;` comments: 2,067 blocks of `<type> <name>`, one `<
 
 `precutscene`, `postcutscene`, `unlocked` and `unlock` parse and do nothing. `profileid` (clamped to 0-5) and `gametype` are file-level settings on the owning table. Lines starting with `;`, `#` or `//` are comments. The owning table (0x1B8 bytes) is `{profileid +0x0, gametype +0x4, count +0x8, records +0xC, current index +0x1A4}`, plus `+0x19C` (its low byte a character, the record's `unlockchar` for some record types), `+0x1A0` four `unsigned char` character slots, `+0x1B0` the master-script instance and `+0x1B4` the current record's index (its `+0x460`); its int flags at `+0x1AC` (`fn_80443518`-`fn_804435A4`) are not `actor+0x1AC`.
 
-**Physics** is Havok (`hk*`, the `hkRagdollConstraintData` ragdolls, `RagdollRecover_*`). No character-specific physics code has turned up; per-character physical tuning is most likely in the tuning fields.
+**Physics** ([`physics.md`](physics.md)) is Havok (`hk*`, the `hkRagdollConstraintData` ragdolls, `RagdollRecover_*`). No character-specific physics code has turned up; per-character physical tuning is most likely in the tuning fields.
 
 ---
 

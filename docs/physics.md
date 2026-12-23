@@ -1,0 +1,154 @@
+# Physics Map
+
+Where the game's physics code is (0x80058C2C-0x8007608C), which files it makes, and the order to decompile them in (section 5). It is the game's side of Havok: the two worlds, every entity's rigid body, hit regions, constraints and ragdolls. Havok itself (0x802679C4 on) is middleware.
+
+See also:
+- The per-function loop: [`workflow.md`](workflow.md).
+- The entity record the physics part belongs to: [`entity.md`](entity.md) section 4.2.
+- The controller whose virtual slots and per-frame code call in here: [`controller.md`](controller.md) section 4.
+- `PHYSMODEL` and the property table: [`characters.md`](characters.md) section 3.
+- The tail inlines that read these files' pools: [`versus.md`](versus.md) section 5, row 8.
+
+**This is a reference, not a narrative: read the section you need.** `configure.py` is the authority on which units are matched, and a matched function's source is the authority on what it does; this file records what the source can't say. **Names:** none of the function names are the DOL's. What a function does is read from its disassembly and callers; guesses are marked.
+
+---
+
+## 1. Entry Points
+
+- **Per frame**, from `fn_8002BD34`, in this order: `fn_80074814` (first pass over the entities), `fn_80061A10` (steps the main world), `fn_800748A4` (second pass; copies bodies back to entities, a guess), `fn_80061B44` (steps the second world).
+- **Setup and teardown.** `fn_80061678` at boot, `fn_8006185C` from `World_Load` (makes both worlds), `fn_80061940` at unload (a guess).
+- **An entity's body.** `fn_80063BCC(entity, flag)` makes it, `fn_800657E0` releases it (a guess). `fn_80067248` sets the `PHYSICS_*` properties. `fn_80067478(entity, PHYSMODEL)` makes the components (section 3).
+- **The helpers matched code calls most.** Those that act on the body do nothing without one:
+
+| Function | What |
+|---|---|
+| `fn_80065CB0`, `fn_80065D60` | set the linear, the angular velocity |
+| `fn_80066604` | zeroes both |
+| `fn_80067050`, `fn_800670CC` | read the velocity, the speed (matched) |
+| `fn_8006645C(e, on)` | makes the body keyframed (motion type 6; the name is a guess from Havok's enum) or gives back its own motion; `fn_800664C0` tests for it |
+| `fn_80065AF8(e, on, force)` | gravity. Off adds a force of mass x 20 up, against the world's (0, 0, -20). It returns early if nothing changes, unless `force` is set |
+| `fn_8006668C(e, f)` | sets the friction |
+| `fn_80066794(e, on)` | activates or deactivates the body (a guess) |
+| `fn_8006683C`, `fn_80066A48` | stop and restore collision between two things (a guess: ThrowObject, throws and pickups pair them) |
+| `fn_8005A828`, `fn_8005A9B8`, `fn_8005AB90` | turn an entity to face a point, a direction, away from a direction |
+
+- **Ragdolls.** `fn_80070228` starts one (the controller's death slot `+0x70` and a dead actor's event 0x26 call it), `fn_8007072C` ends it, and `fn_800707CC` finds an actor's. `fn_80073780` attaches one to the hand that picked it up.
+
+---
+
+## 2. File Map
+
+All of it is `-O0` game code. It is six files, not one: every file that includes a certain header writes the same data after its own pools, most often the static block 1.2, 0.8, 2.0... ([`prodg.md`](prodg.md#inline-functions-and-the-tail-of-text)), and each of these files ends with such a tail.
+
+| Range | Contents | Rows |
+|---|---|---|
+| 0x80058C2C-0x8005A778 | **Event handlers.** `fn_80058C2C` registers the dispatcher `fn_80058C94` (matched) and `fn_8005A6A8`. `.rodata`: the debris names open it at 0x80486FC8, pool 0x80487174-0x804871AC, tail to 0x804871FC. `.sdata` `lbl_8066B82C`. The end is a guess, 0x8005A828 at the latest: `fn_8005A778` reads no `.rodata`, but it moves an actor like the next file does | 2 |
+| 0x8005A778-0x8005AD18 | **Turning and moving helpers.** `.rodata` pool 0x804871FC-0x80487214, tail to 0x80487230. `fn_8005ACC0` reads none, but `switch`es on the entity's kind like `fn_8005ABF0` | 3 |
+| 0x8005AD18-0x80061678 | **Constraints.** `.rodata` 0x80487230-0x804873E8: the `constraint_*` names, pool to 0x80487380, tail with the pools of the tail inlines `fn_8043BC48` to `fn_8043CCAC`, `"invalid"` last. Vtables from 0x804F3388. No `.ctors` entry | 4-5 |
+| 0x80061678-0x80070228 | **The physics core.** `.rodata` 0x804873E8-0x804877A8 from `"Havok:Stack"`, with `fn_8043CEE4`'s pool in the tail at 0x80487728. Static initializer `fn_8006FA84`, then the inline virtuals and accessors 0x8006FBE0-0x800701EC, then `_GLOBAL_.I` 0x800701EC (`.ctors` 0x804825F8). `.bss` 0x80544ED0-0x8054A130, `.sdata` 0x8066B830-0x8066B87C, vtables from 0x804F3FE8. No header tail falls inside it, so it is taken as one file | 6-12 |
+| 0x80070228-0x80074814 | **Ragdolls.** `.rodata` from 0x804877A8, pool to 0x80487870, tail with `fn_80440FFC`'s pool at 0x80487888. Static initializer `fn_800744E8`, the inline virtuals and accessors 0x80074584-0x800747D8, `_GLOBAL_.I` 0x800747D8 (`.ctors` 0x804825FC). `.bss` `lbl_8054A130` (0x3000), vtables from 0x804F4558 | 13 |
+| 0x80074814-0x8007608C | **Per-frame entity passes.** `.rodata`: the debris names open it at 0x804879A0, pool 0x80487B74-0x80487B9C, tail with `"invalid"` to 0x80487BF0. `.sdata` 0x8066B87C-0x8066B888. No `.ctors` entry | 14 |
+
+- **0x804878F8-0x804879A0 is read by no code** and falls between the last two files: a second static block, then `"Game:Steering"`. Probably files whose functions were all dead-stripped.
+- **`"invalid"` just before the debris names** (0x80486FC0, 0x80487998) may belong to either neighbour.
+- **Neighbours.** The cut file ends at 0x80058C2C and the script base file starts at 0x8007608C ([`story.md`](story.md) section 2). 0x803A2304-0x803A2B70, `-O0` code among Havok's, calls the entity's physics part and is out of scope.
+
+---
+
+## 3. Data
+
+**The entity's physics fields.** The part itself starts at `+0x178`, constructor `fn_800634C0`:
+
+| Offset | What |
+|---|---|
+| +0x158 | head of the component list |
+| +0x174 | `PHYSMODEL` |
+| +0x178, +0x17C | `PHYSICS_FLAGS` and `PHYSICS_STATEFLAGS`. `+0x178` bit 0x2: gravity is off |
+| +0x180 | Havok rigid body |
+| +0x184 | mass (`PHYSICS_MASS`, at least 0; `fn_800B24D8` returns it) |
+| +0x188 | how far the body sits from the position along the matrix's third axis |
+| +0x18C | the action that cancels gravity while it is off |
+| +0x190 | an actor's character object, constructor `fn_8006CFE8`, made by `fn_80061DF4`; body at its `+0x8` |
+
+**A component**: entity `+0x0`, next `+0x4`, type `+0xC`, vptr `+0x10`. `fn_800671B8(entity, type)` finds one. `fn_80067478` picks the class of each by a name in the physics model:
+
+| Type | Name | Constructor | Vtable |
+|---|---|---|---|
+| 0 | `collide` | `fn_80067850` | 0x804F4158 |
+| 1 | `platform` | `fn_80067CEC` | 0x804F4110 |
+| 2 | `hitRegion_*` | `fn_80068150`; found by `fn_800690DC` | 0x804F40C8 |
+| 3 | ragdoll | `fn_80070BB0`, from `fn_80072B00` instead; found by `fn_800707CC` | 0x804F45A0 |
+| 4 | constraints | `fn_8005AE38`, then `fn_8005B1B0` | 0x804F3C90 |
+
+**The constraint classes** are registered by name in `fn_8005AD18`. Their base constructor is `fn_8005E8B4` (vtable 0x804F3B08), and each vtable is 0x140 bytes:
+
+| Name | Factory | Vtable |
+|---|---|---|
+| `constraint_fixed`, `constraint_detached` | `fn_8043C514` (tail) | |
+| `constraint_deflector` | `fn_80061208` | 0x804F39C8 |
+| `constraint_p2p` | `fn_800612F0` | 0x804F3888 |
+| `constraint_ragdoll` | `fn_80061394` | 0x804F3748 |
+| `constraint_limitedp2p` | `fn_8043C5A4` (tail) | |
+| `constraint_hinge` | `fn_8006146C` | 0x804F3608 |
+| `constraint_limitedhinge` | `fn_80061510` | 0x804F34C8 |
+| `constraint_locked` | `fn_800615D4` | 0x804F3388 |
+
+**Globals:**
+
+| Object | What |
+|---|---|
+| `lbl_8066B834`, `lbl_8066B83C` (`.sdata`) | the main world and its collision filter. It steps on game time, at most 1/60 s (`lbl_8066B830`) at a time; less than 0.004 s waits for the next frame |
+| `lbl_8066B840`, `lbl_8066B844` | the second world and its filter. It steps on real time, but only while game time runs |
+| `lbl_8066B848`, `lbl_8066B84C` | time not yet stepped, one per world |
+| `lbl_8066B854`, `lbl_8066B858` | set while a world steps, and inside a contact callback (a guess). While either is set or the main world is locked, `fn_80436964` returns nonzero and changes to a body must be queued |
+| `lbl_80544F20`, `lbl_8066B850` | the queue: 128 records of 0x60 bytes (type, then body or handle) and their count. `fn_8006C304` adds one, dropping a repeat of the same type and body and anything past 128; `fn_8006C4C4` runs them before the main world's first step and after each one |
+| `lbl_80547F20` (`.bss`) | gravity, (0, 0, -20) |
+| `lbl_80544F00`, `lbl_80544F10` | `PHYSICS_VELOCITY` and `PHYSICS_ROTVEL` of the entity being built |
+| `lbl_8066D5E8` to `lbl_8066D5F8` (`.sbss`) | the same for `MASS`, `FRICTION` (0.5 by default), `ELASTICITY` (0.2), `VELDRAG` and `ROTDRAG`. `fn_80067248` ignores `PHYSICS_THRUST` |
+| `lbl_8054A130` (`.bss`) | 192 records of 0x40 bytes, the ragdoll file's |
+
+**Queue types** (`fn_8006C4C4`): 1 `fn_8006BE88`; 2 remove a body from its world (`fn_8006B7DC`); 3 delete it (`fn_8006B8D8`); 4 `fn_800695B4` on a prop; 5 and 6 keyframed on and off; 7 set the position; 8 position and rotation; 9 `gameThing_Disable`; 10 `fn_800A22CC` on a prop; 11 friction.
+
+---
+
+## 4. Notes
+
+- **Every unit's `.rodata` claim must end on an 8-byte boundary** (matching note 28), and header data that no code reads has to be written out. `Game/fn_800D93CC.cpp` shows how a unit writes the opening and the tail.
+- **The inline virtuals follow the static initializer** in the core and ragdoll files, in vtable order ([`prodg.md`](prodg.md#inline-functions-and-the-tail-of-text)).
+- **`fn_8006348C` always returns 1**, whatever it is given.
+- **Two matched units sit inside the first and fourth files**, `Game/fn_80058C94.cpp` and `Game/fn_80067050.cpp`. The second one claims 0x804874D4-0x804874E0.
+- **Havok calls** (0x802679C4-0x80411000) and most tail inlines are unmatched. Declare them; don't wait for them.
+
+---
+
+## 5. Target Order
+
+Work the rows in order and skip whatever is done; `configure.py` is the authority on unit status. Within a row, take the next function after the unit's current `.text` end, so that the unit grows as one contiguous range from its file's first function. When the range reaches an already-matched unit, merge that unit in. If a function is stuck, record it in [`nonmatching.md`](nonmatching.md) and go on to the next file's first row, since its own file can't grow past it. Rows are numbered once; unit headers cite them (`docs/physics.md row N`), so don't renumber.
+
+| # | Target | Range | Unit | Next action |
+|---|---|---|---|---|
+| 1 | Identify the edges | 0x80058C2C-0x8007608C | | Done (section 2) |
+| 2 | Event handlers | 0x80058C2C-0x8005A778 | `Game/fn_80058C2C.cpp` | 3 functions; merge `Game/fn_80058C94.cpp` |
+| 3 | Turning and moving helpers | 0x8005A778-0x8005AD18 | `Game/fn_8005A778.cpp` | 7 functions |
+| 4 | Constraint component | 0x8005AD18-0x8005E8B4 | `Game/fn_8005AD18.cpp` | 29 functions; `fn_8005B1B0` is 0xD2C |
+| 5 | Constraint classes | 0x8005E8B4-0x80061678 | row 4's | 74 functions, most of them near-identical accessors |
+| 6 | Worlds and stepping | 0x80061678-0x80061DF4 | `Game/fn_80061678.cpp` | 12 functions |
+| 7 | The controller's character object, contacts and ledge test | 0x80061DF4-0x800634C0 | row 6's | 12 functions; `fn_80061DF4` is 0xBC0 |
+| 8 | The entity's physics part | 0x800634C0-0x800671B8 | row 6's | 39 functions; merge `Game/fn_80067050.cpp` |
+| 9 | Properties and components | 0x800671B8-0x800695B4 | row 6's | 26 functions |
+| 10 | Collision shapes (`"Physics:Objects"`, `.noc`) | 0x800695B4-0x8006B7DC | row 6's | 12 functions; `fn_8006A470` is 0xB20 |
+| 11 | Body removal, the queue, contact callbacks | 0x8006B7DC-0x8006CFE8 | row 6's | 29 functions |
+| 12 | World creation, shape reader, the file's end | 0x8006CFE8-0x80070228 | row 6's | 50 functions; `fn_8006EEDC` is 0x928 |
+| 13 | Ragdolls | 0x80070228-0x80074814 | `Game/fn_80070228.cpp` | 42 functions; `fn_80070EF4` is 0xB6C |
+| 14 | Per-frame entity passes | 0x80074814-0x8007608C | `Game/fn_80074814.cpp` | 15 functions |
+| 15 | Rename pass | the functions sections 1 and 3 describe, and every physics function with 5 or more calling functions | | After row 14 |
+
+Out of scope: Havok, the cut file's head ([`story.md`](story.md)), and the collision queries `fn_80048EBC` and its neighbours.
+
+---
+
+## 6. Open Questions
+
+- What lives in the second world? `fn_8005DF14` tests for a body in it, and `fn_8006B7DC` and `fn_8006BA2C` treat a body or constraint that isn't in the main world as being in it.
+- What do the bits of `PHYSICS_FLAGS` and `PHYSICS_STATEFLAGS` mean? The accessors are 0x800B2024-0x800B24AC.
+- Is 0x8005A778 the first or the second file's (section 2)?

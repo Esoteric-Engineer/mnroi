@@ -218,7 +218,7 @@ Shared handler: `fn_800C753C` for WallClimb, WallRunHoriz, WallRunVert and Wallf
 | +0x80 | `fn_800BFE1C` | enters Stand, or Hover for an actor `fn_800861EC` accepts |
 | +0xE8 | `fn_800C01C4` | the same, or Fall off the ground |
 | +0xF0 | `fn_800CDC30` | the state is not HugeReaction |
-| +0x130 | `Controller_StartReaction` | starts a reaction: kind 0x6C (`fn_800C88E0`), 0x6F (`fn_800C89BC`) or 0x7F (`fn_800C8A94`, `fn_800C8B94`), two arguments and 1.0; those refuse while `Controller_GetState` is 1 or `fn_8006348C` fails |
+| +0x130 | `Controller_StartReaction` | starts a reaction: kind 0x6C (`fn_800C88E0`), 0x6F (`fn_800C89BC`) or 0x7F (`fn_800C8A94`, `fn_800C8B94`), two arguments and 1.0; those refuse while `Controller_GetState` is 1. They also test `fn_8006348C`, which always returns 1 |
 | +0x158 | `fn_800CE45C` | the state is Melee, Ranged, DiveAttack or ThrowObject |
 
 ### 4.5 World
@@ -245,7 +245,7 @@ The rest of the world and sector record is in [`entity.md`](entity.md) section 4
 
 - **The accessors come after the static initializer**, so they were inline in the class ([`prodg.md`](prodg.md#inline-functions-and-the-tail-of-text)). `Game/fn_800AC7F8.cpp` is the same shape and shows how a unit writes it.
 - **The file's `.rodata` is claimed only to 0x8048CCD8**: 0x8048CD14-0x8048CD74 is in a link-order cycle ([`versus.md`](versus.md) section 5, row 4), so the static initializer's and the accessors' floats are read through `extern_pool` with `extern_pool_claimed` ([`prodg.md`](prodg.md)).
-- **Unmatched physics helpers** (`fn_8006668C`, `fn_80065AF8`, `fn_80066604`, `fn_80065CB0`, `fn_8006645C`) are the most common outside calls. Declare them; don't wait for them.
+- **Unmatched physics helpers** (`fn_8006668C`, `fn_80065AF8`, `fn_80066604`, `fn_80065CB0`, `fn_8006645C`) are the most common outside calls. Declare them; don't wait for them. [`physics.md`](physics.md) section 1 says what each does.
 
 ---
 
@@ -266,7 +266,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | Done |
 | 10 | Rename pass | the functions sections 1 and 4 describe | | Done for the entry points and every controller function with 5 or more calling functions and a known meaning (`config/GVLE69/renames.txt`). The `+0x18` flag accessors followed in [`combat.md`](combat.md) row 13 |
 
-Out of scope: the combat states from 0x800D93CC ([`combat.md`](combat.md)), the controller input (matched), and the physics part's own code (0x8005A534-0x80067148).
+Out of scope: the combat states from 0x800D93CC ([`combat.md`](combat.md)), the controller input (matched), and the physics code ([`physics.md`](physics.md)).
 
 ---
 
