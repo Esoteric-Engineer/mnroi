@@ -96,7 +96,7 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x540 | velocity of the spinning prop underfoot, added to the actor's own (`fn_800C02FC`) |
 | +0x558 | tick of the last pad rumble; `fn_800BFC60` rumbles only past it |
 | +0x560, +0x564 | two flags (`fn_800CE334`, `fn_800CE360`) that `fn_800CA578` passes to `fn_801A57F4` as ids 1 and 2; `fn_800CA754` and `fn_800CA7C4` set and clear `+0x564` and switch slot 9 of the actor's `fn_800690DC` object the other way |
-| +0x580 | seven 0x80-byte records, constructor `fn_80446E10` |
+| +0x580 | the seven attack volumes, 0x80 bytes each, constructor `fn_80446E10`; `fn_800F43D4` sets them up ([`characters.md`](characters.md) section 4) |
 | +0x900 | an object the destructor releases with `fn_802368C4` |
 | +0x904, +0x910 | Wallflip's mode and the direction it left the wall along (`Controller_StartWallflip`); its exit turns the actor to `+0x910` in mode 0 |
 | +0x920, +0x930 | the wall's normal (flattened while wall running) and the point the wall ray hit (`fn_800CF584`, `Controller_FindRunWall`) |
@@ -245,4 +245,3 @@ Out of scope: the combat states from 0x800D93CC, the controller input (matched),
 
 - What do the `+0x18` flag bits mean? The setters' callers would say.
 - What does the 2 at `+0x50` of a state's entry mean?
-- What are the seven records at `+0x580`?
