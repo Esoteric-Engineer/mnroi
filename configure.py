@@ -1076,6 +1076,7 @@ config.libs = [
             Object(Matching, "Game/fn_800B869C.cpp"),
             Object(Matching, "Game/fn_800B94E8.cpp", extern_pool=0x8048CCD8, extern_pool_claimed=0x8048C318),
             Object(Matching, "Game/fn_800CE67C.cpp"),
+            Object(Matching, "Game/fn_800D93CC.cpp"),
             Object(Matching, "Game/fn_800DA254.cpp"),
             Object(Matching, "Game/fn_800DA5F8.cpp", extern_pool=0x8048D8D4),
             Object(Matching, "Game/fn_800DBC90.cpp", extern_pool=0x8048D8D8),

@@ -38,8 +38,8 @@ Neighbours: the more-states file's header tail, 0x8048D2E8-0x8048D350, is unclai
 
 | Object | What |
 |---|---|
-| `lbl_80552C00` (`.bss`, 0x410) | The combat log: a ring of 10 lines, 0x68 bytes each (text to `+0x5F`, the caller's second argument at `+0x64`). Eight formatters 0x800D9408-0x800D9D68 (`"%s->%s: %s (%s)"`, `"ATTACK %s: %s, dmg=%d, dmgFlags=0x%x, react=%s"`, `"*nobody*"`) `sprintf` a line and pass it to `fn_800D9E7C`, which stores it while `lbl_8066BA98` is set, and also prints it to the file at `lbl_8066BA88` when there is one (`stdFile_Printf`). `fn_800D9F74` draws the ring with `fn_800B91D0`, the on-screen text printer ([`controller.md`](controller.md) section 2) |
-| 0x8066BA88-0x8066BAA4 (`.sdata`) | The log's file `+0x88`, next slot `+0x8C` (wraps after 9), oldest slot `+0x90`, count `+0x94` and enable flag `+0x98`; `fn_800D93CC` zeroes the last four |
+| `lbl_80552C00` (`.bss`, 0x410) | The combat log's ring of 10 lines (`LogLine` in `Game/fn_800D93CC.cpp`) |
+| 0x8066BA88-0x8066BA9C (`.sdata`) | The log's file, next slot, oldest slot, count and enable flag. All start at 0, and nothing in the DOL sets the flag or opens the file, so the retail log never records or prints. The unread `"log"` and `"wa"` at 0x8048D8CC look like the arguments of an uncalled inline that did (a guess). The unit's `.rodata` ends between them, at the 8-aligned 0x8048D8D0, until row 3 extends it |
 | `lbl_80552BE0`, `lbl_80552BF0` (`.bss`, 0x10 each) | Two `Float4`s that the static initializer `fn_800F5BDC` sets to (0, 0, 0, 1) |
 
 ---
@@ -61,7 +61,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | # | Target | Range | Unit | Next action |
 |---|---|---|---|---|
 | 1 | Identify the edges | 0x800D93CC-0x800F9F88 | | Done (section 2) |
-| 2 | Combat log | 0x800D93CC-0x800DA254 | `Game/fn_800D93CC.cpp` | Match 12 functions, none matched yet |
+| 2 | Combat log | 0x800D93CC-0x800DA254 | `Game/fn_800D93CC.cpp` | Done |
 | 3 | Melee | 0x800DA254-0x800E2970 | row 2's | Merge `fn_800DA254`, `fn_800DA5F8`, `fn_800DBC90`, `fn_800DBF1C`, `fn_800DEDB4`, `fn_800E0458`, `fn_800E1570`, `fn_800E1788` and `fn_800E2788`; match `fn_800DD3F8` |
 | 4 | Dash attack and DiveAttack | 0x800E2970-0x800E4048 | row 2's | Merge `fn_800E2970`, `fn_800E339C`, `fn_800E3720` and `fn_800E3934`; match `fn_800E3FC8` |
 | 5 | Block and SuperBlock | 0x800E4048-0x800E5B2C | row 2's | Match `fn_800E4048`, `fn_800E4268`, `fn_800E44DC` and `fn_800E4F3C`; merge `fn_800E4FCC`, `fn_800E50AC` and `fn_800E592C` |
