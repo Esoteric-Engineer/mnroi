@@ -39,14 +39,14 @@ Neighbours: the more-states file's header tail, 0x8048D2E8-0x8048D350, is unclai
 | Object | What |
 |---|---|
 | `lbl_80552C00` (`.bss`, 0x410) | The combat log's ring of 10 lines (`LogLine` in `Game/fn_800D93CC.cpp`) |
-| 0x8066BA88-0x8066BA9C (`.sdata`) | The log's file, next slot, oldest slot, count and enable flag. All start at 0, and nothing in the DOL sets the flag or opens the file, so the retail log never records or prints. The unread `"log"` and `"wa"` at 0x8048D8CC look like the arguments of an uncalled inline that did (a guess). The unit's `.rodata` ends between them, at the 8-aligned 0x8048D8D0, until row 3 extends it |
+| 0x8066BA88-0x8066BA9C (`.sdata`) | The log's file, next slot, oldest slot, count and enable flag. All start at 0, and nothing in the DOL sets the flag or opens the file, so the retail log never records or prints. The unread `"log"` and `"wa"` at 0x8048D8CC are the strings of an uncalled inline, which presumably opened it |
 | `lbl_80552BE0`, `lbl_80552BF0` (`.bss`, 0x10 each) | Two `Float4`s that the static initializer `fn_800F5BDC` sets to (0, 0, 0, 1) |
 
 ---
 
 ## 4. Notes
 
-- **34 small units cover 55% of this range** (33 in the first file, `Game/fn_800F97F4.cpp` in the second), all matched in Oct-Nov 2026 before files were mapped. Most read their pools through `extern_pool`; three claim a slice of `.rodata` (`fn_800E6B44`, `fn_800EE060`, `fn_800F30E8`). Merging them into the file's unit replaces both with the unit's own `.rodata`.
+- **25 small units are left to merge** (24 in the first file, `Game/fn_800F97F4.cpp` in the second), matched before files were mapped. Most read their pools through `extern_pool`; three claim a slice of `.rodata` (`fn_800E6B44`, `fn_800EE060`, `fn_800F30E8`). Merging them into the file's unit replaces both with the unit's own `.rodata`.
 - **Some unit headers misname their function.** The registration (`Game/fn_800B94E8.cpp`, the `Controller_RegisterState` calls) is the authority: `fn_800F30E8` is Prone's exit, `fn_800F3AE0` Dodge's exit, and `fn_800F97F4` ThrowObject's event handler.
 - **The `.rodata` opening and tail are header data that no code reads**, except `"invalid"` at 0x8048D3DC, which `fn_800D9538`, `fn_800D96A0`, `fn_800D99AC` and `fn_800D9D68` read. `Game/fn_800CE67C.cpp` shows how a unit writes such a block.
 - **The tail inlines `fn_80447670`** (accessors of the object `fn_80446E10` resets, the attack volume) **and `fn_80447830`** (`unpack__6Packed`) are matched, and read their pools from the first file's tail at 0x8048DE6C and 0x8048DEA8. So that tail must keep those bytes where they are.
@@ -62,7 +62,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 |---|---|---|---|---|
 | 1 | Identify the edges | 0x800D93CC-0x800F9F88 | | Done (section 2) |
 | 2 | Combat log | 0x800D93CC-0x800DA254 | `Game/fn_800D93CC.cpp` | Done |
-| 3 | Melee | 0x800DA254-0x800E2970 | row 2's | Merge `fn_800DA254`, `fn_800DA5F8`, `fn_800DBC90`, `fn_800DBF1C`, `fn_800DEDB4`, `fn_800E0458`, `fn_800E1570`, `fn_800E1788` and `fn_800E2788`; match `fn_800DD3F8` |
+| 3 | Melee | 0x800DA254-0x800E2970 | row 2's | Done |
 | 4 | Dash attack and DiveAttack | 0x800E2970-0x800E4048 | row 2's | Merge `fn_800E2970`, `fn_800E339C`, `fn_800E3720` and `fn_800E3934`; match `fn_800E3FC8` |
 | 5 | Block and SuperBlock | 0x800E4048-0x800E5B2C | row 2's | Match `fn_800E4048`, `fn_800E4268`, `fn_800E44DC` and `fn_800E4F3C`; merge `fn_800E4FCC`, `fn_800E50AC` and `fn_800E592C` |
 | 6 | Hits and targeting | 0x800E5B2C-0x800EA2F8 | row 2's | Merge `fn_800E5B2C`, `fn_800E6094`, `fn_800E6B44`, `fn_800E7A4C`, `fn_800E8768` and `fn_800E906C`; match `fn_800E5F04`, `fn_800E82C0`, `fn_800E8474`, `fn_800E8508`, `fn_800E8628`, `fn_800E9630` and `fn_800E9AF8` |
