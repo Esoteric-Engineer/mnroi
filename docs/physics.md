@@ -80,6 +80,17 @@ All of it is `-O0` game code. It is six files, not one: every file that includes
 | 3 | ragdoll | `fn_80070BB0`, from `fn_80072B00` instead; found by `fn_800707CC` | 0x804F45A0 |
 | 4 | constraints | `fn_8005AE38`, then `fn_8005B1B0` | 0x804F3C90 |
 
+**The constraint component** (`Component` in `Game/fn_8005AD18.cpp`) has a second base at `+0x14`, the interface it passes to its constraints (vtable 0x804F3C48; the methods are row 5's 0x80060AC0-0x80060C28). It keeps up to 15 records of 0x24 bytes at `+0x60`, one per bone with a constraint: body `+0x0`, bone `+0x4`, Havok constraint `+0x8`, second body `+0xC`. The bone's first word is its constraint object, whose `u16` at `+0x60` holds flags:
+
+| Bit | Accessor | What |
+|---|---|---|
+| 0x10 | `fn_80060F98` | rays, impulses and blasts skip it |
+| 0x20 | `fn_80060FCC` | skipped when the bodies are made |
+| 0x80 | `fn_80061034` | a record without a body |
+| 0x1000 | `fn_80060F64` | the animation moves the body, not the other way round, unless `fn_8043C404` is set on the record |
+| 0x2000, 0x4000 | `fn_80061138` (0, 1; -1 for neither) | the body's velocity is kept within 1.25 of the one at the component's `+0x2D0`, `+0x2E0` |
+| 0x8000 | `fn_8006119C` | the body lives in the second world |
+
 **The constraint classes** are registered by name in `fn_8005AD18`. Their base constructor is `fn_8005E8B4` (vtable 0x804F3B08), and each vtable is 0x140 bytes:
 
 | Name | Factory | Vtable |
@@ -98,7 +109,7 @@ All of it is `-O0` game code. It is six files, not one: every file that includes
 | Object | What |
 |---|---|
 | `lbl_8066B834`, `lbl_8066B83C` (`.sdata`) | the main world and its collision filter. It steps on game time, at most 1/60 s (`lbl_8066B830`) at a time; less than 0.004 s waits for the next frame |
-| `lbl_8066B840`, `lbl_8066B844` | the second world and its filter. It steps on real time, but only while game time runs |
+| `lbl_8066B840`, `lbl_8066B844` | the second world and its filter, for the bodies of constraints with flag 0x8000 (above). It steps on real time, but only while game time runs |
 | `lbl_8066B848`, `lbl_8066B84C` | time not yet stepped, one per world |
 | `lbl_8066B854`, `lbl_8066B858` | set while a world steps, and inside a contact callback (a guess). While either is set or the main world is locked, `fn_80436964` returns nonzero and changes to a body must be queued |
 | `lbl_80544F20`, `lbl_8066B850` | the queue: 128 records of 0x60 bytes (type, then body or handle) and their count. `fn_8006C304` adds one, dropping a repeat of the same type and body and anything past 128; `fn_8006C4C4` runs them before the main world's first step and after each one |
@@ -130,7 +141,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 1 | Identify the edges | 0x80058C2C-0x8007608C | | Done (section 2) |
 | 2 | Event handlers | 0x80058C2C-0x8005A778 | `Game/fn_80058C2C.cpp` | Done |
 | 3 | Turning and moving helpers | 0x8005A778-0x8005AD18 | `Game/fn_8005A778.cpp` | Done |
-| 4 | Constraint component | 0x8005AD18-0x8005E8B4 | `Game/fn_8005AD18.cpp` | 29 functions; `fn_8005B1B0` is 0xD2C |
+| 4 | Constraint component | 0x8005AD18-0x8005E8B4 | `Game/fn_8005AD18.cpp` | Done |
 | 5 | Constraint classes | 0x8005E8B4-0x80061678 | row 4's | 74 functions, most of them near-identical accessors |
 | 6 | Worlds and stepping | 0x80061678-0x80061DF4 | `Game/fn_80061678.cpp` | 12 functions |
 | 7 | The controller's character object, contacts and ledge test | 0x80061DF4-0x800634C0 | row 6's | 12 functions; `fn_80061DF4` is 0xBC0 |
@@ -149,5 +160,4 @@ Out of scope: Havok, the cut file's head ([`story.md`](story.md)), and the colli
 
 ## 6. Open Questions
 
-- What lives in the second world? `fn_8005DF14` tests for a body in it, and `fn_8006B7DC` and `fn_8006BA2C` treat a body or constraint that isn't in the main world as being in it.
 - What do the bits of `PHYSICS_FLAGS` and `PHYSICS_STATEFLAGS` mean? The accessors are 0x800B2024-0x800B24AC.
