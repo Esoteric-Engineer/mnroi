@@ -173,6 +173,7 @@ One accessor per bit. Meanings are open ([`combat.md`](combat.md) section 6).
 | 0x2000 | `fn_800CC7FC` | `fn_800CD43C` | 0x40000000 | `fn_800CCAB8` | |
 | 0x4000 | `fn_800CC8BC` | `fn_800CD77C`, cleared by `fn_800CD7A8` | 0x80000000 | `fn_800CA834` | cleared by the Replay enter |
 | 0x8000 | `fn_800CCC28`, or clips 125-126 | `fn_800CD4CC` | 0x80 | inline: the dash attack and dive refuse while it is set (`fn_800E2970`, `fn_800E339C`) | inline: `fn_800E2970`, `fn_800E3934` |
+| 0x20000 | | inline: `fn_800E8628`, a broken block | | | |
 
 ### 4.4 Virtual slots
 
