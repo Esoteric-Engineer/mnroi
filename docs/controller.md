@@ -80,6 +80,7 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x1A4 | the input object: AI subclass (0x5D0 bytes allocated) or pad subclass (0x8F0), by `Controller_IsAI` (`fn_800BAB70`) |
 | +0x1B0 | an object, constructor `fn_8006D418` |
 | +0x3A0 | an effect handle ([`characters.md`](characters.md)); the Flying enter creates it from the actor's effect 0x65 (`fn_800D2DA8`); the Flying exit and the update's action 1 stop it (`fn_80393B28`, then its virtual `+0x1B8`) and clear it |
+| +0x3A4 | SuperBlock's effect handle, tuning field 203 (`fn_800E50AC`); its exit stops it |
 | +0x3AC | vptr |
 | +0x3B4 | `int[9]`, filled by `fn_800B9C28`; `fn_800CE25C` returns an entry |
 | +0x3F0 | handle from `fn_8006683C`, set with flag 0x800000 (`fn_800CBE1C`); `fn_800CBE8C` releases it with `fn_80066A48` and clears both |
@@ -95,7 +96,7 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x480, +0x520 | the entity attached with `fn_800A3CC8` and its position (`Controller_Attach`, which detaches the old one) |
 | +0x500, +0x510 | the flat direction and speed of the velocity at take-off (`Controller_SaveTakeoff`); `fn_800C9108` keeps the air velocity along it and within it |
 | +0x514 | the actor's speed (`fn_80086D54`), stored by the Fall and Flail enters; `Controller_TryJump` replaces it with tuning field 0x9D, 0x6D, 0x69 or 0x6B, and the Flying enter with 0xC9 |
-| +0x534 | a handle, `fn_80114950(actor's handle, 0x34)`, from the Flying enter; the Flying update sets it to 1000 x the effect level (`fn_80114D70`) |
+| +0x534 | a handle, `fn_80114950(actor's handle, 0x34)`, from the Flying enter; the Flying update sets it to 1000 x the effect level (`fn_80114D70`). SuperBlock stores 0x35's here, sets it to 1000 and its exit to 0 |
 | +0x540 | velocity of the spinning prop underfoot, added to the actor's own (`fn_800C02FC`) |
 | +0x558 | tick of the last pad rumble; `fn_800BFC60` rumbles only past it |
 | +0x55C | in DiveAttack, the tick the actor stopped moving at, or 0; after 3 s the update drops to Flail (`fn_800E3934`) |

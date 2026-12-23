@@ -46,7 +46,7 @@ Neighbours: the more-states file's header tail, 0x8048D2E8-0x8048D350, is unclai
 
 ## 4. Notes
 
-- **21 small units are left to merge** (20 in the first file, `Game/fn_800F97F4.cpp` in the second), matched before files were mapped. Most read their pools through `extern_pool`; three claim a slice of `.rodata` (`fn_800E6B44`, `fn_800EE060`, `fn_800F30E8`). Merging them into the file's unit replaces both with the unit's own `.rodata`.
+- **17 small units are left to merge** (16 in the first file, `Game/fn_800F97F4.cpp` in the second), matched before files were mapped. Most read their pools through `extern_pool`; three claim a slice of `.rodata` (`fn_800E6B44`, `fn_800EE060`, `fn_800F30E8`). Merging them into the file's unit replaces both with the unit's own `.rodata`.
 - **Some unit headers misname their function.** The registration (`Game/fn_800B94E8.cpp`, the `Controller_RegisterState` calls) is the authority: `fn_800F30E8` is Prone's exit, `fn_800F3AE0` Dodge's exit, and `fn_800F97F4` ThrowObject's event handler.
 - **The `.rodata` opening and tail are header data that no code reads**, except `"invalid"` at 0x8048D3DC, which `fn_800D9538`, `fn_800D96A0`, `fn_800D99AC` and `fn_800D9D68` read. `Game/fn_800CE67C.cpp` shows how a unit writes such a block.
 - **The tail inlines `fn_80447670`** (accessors of the object `fn_80446E10` resets, the attack volume) **and `fn_80447830`** (`unpack__6Packed`) are matched, and read their pools from the first file's tail at 0x8048DE6C and 0x8048DEA8. So that tail must keep those bytes where they are.
@@ -64,8 +64,8 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 2 | Combat log | 0x800D93CC-0x800DA254 | `Game/fn_800D93CC.cpp` | Done |
 | 3 | Melee | 0x800DA254-0x800E2970 | row 2's | Done |
 | 4 | Dash attack and DiveAttack | 0x800E2970-0x800E4048 | row 2's | Done |
-| 5 | Block and SuperBlock | 0x800E4048-0x800E5B2C | row 2's | Match `fn_800E4268`, `fn_800E44DC` and `fn_800E4F3C`; merge `fn_800E4FCC`, `fn_800E50AC` and `fn_800E592C` |
-| 6 | Hits and targeting | 0x800E5B2C-0x800EA2F8 | row 2's | Merge `fn_800E5B2C`, `fn_800E6094`, `fn_800E6B44`, `fn_800E7A4C`, `fn_800E8768` and `fn_800E906C`; match `fn_800E5F04`, `fn_800E82C0`, `fn_800E8474`, `fn_800E8508`, `fn_800E8628`, `fn_800E9630` and `fn_800E9AF8` |
+| 5 | Block and SuperBlock | 0x800E4048-0x800E5B2C | row 2's | Done |
+| 6 | Hits and targeting | 0x800E5B2C-0x800EA2F8 | row 2's | Merge `fn_800E6094`, `fn_800E6B44`, `fn_800E7A4C`, `fn_800E8768` and `fn_800E906C`; match `fn_800E5F04`, `fn_800E82C0`, `fn_800E8474`, `fn_800E8508`, `fn_800E8628`, `fn_800E9630` and `fn_800E9AF8` |
 | 7 | HitReaction | 0x800EA2F8-0x800ED448 | row 2's | Match `fn_800EA2F8`, `fn_800EA408`, `fn_800EADC0`, `fn_800EB3DC` (0x1658), `fn_800ECD1C` and `fn_800ECE1C`; merge `fn_800ECA34` |
 | 8 | HugeReaction | 0x800ED448-0x800F0780 | row 2's | Merge `fn_800ED448`, `fn_800EE060` and `fn_800F0328`; match `fn_800ED808`, `fn_800EE970`, `fn_800EEE48` (0x14A0) and `fn_800F02E8` |
 | 9 | Ranged | 0x800F0780-0x800F1D8C | row 2's | Match `fn_800F0780`, `fn_800F095C` and `fn_800F0A3C`; merge `fn_800F0AA0` and `fn_800F1644` |

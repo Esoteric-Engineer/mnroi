@@ -201,6 +201,8 @@ FIELD_NAMES = {
         227: "energy cost (+0x414) of motion 0x36 (fn_800DA884, the motion's hit setup)",
         228: "energy cost (+0x414) of motion 0x5D (fn_800DA884, the motion's hit setup)",
         229: "energy cost (+0x414) of motions 0xB3-0xB5 (fn_800DA884, the motion's hit setup)",
+        232: "minimum facing of Block's target search, as 224 with field 233 (fn_800E44DC)",
+        233: "radius of Block's target search (fn_800E44DC)",
         236: "first float argument of fn_800E89B0 (fn_800E339C)",
         223: "first float argument of fn_800E89B0 for an entity fn_80148178 found near the owner; callers of that not yet decompiled; also the least value Vector_Dot(entity fn_800B1750, offset to the candidate) a target needs when fn_800E906C's second argument is 0; in fn_800DDCB4 the first float argument of fn_800E89B0, field 2 the second",
         240: "replaces field 210 as Task_FindThrowable_Update's reach when fn_800860FC is set on the owner's actor",
@@ -208,6 +210,7 @@ FIELD_NAMES = {
         226: "energy cost (guess): fn_800DA884 caches it at +0x414, like 31, 35, 225 and 230; in fn_800DA884 the cost of motion 0x45",
         230: "energy cost: fn_80084B68 passes only when the actor's energy (+0x324) covers it (fn_800E2970); fn_800DA884 caches it at +0x414; in fn_800DA884 the cost of motions 0x49 and 0x4B",
         231: "as 223, when the second argument of fn_800E906C is non-zero",
+        250: "energy taken to go from Block to SuperBlock outside a hit reaction; in motions 0x65-0x98 (fn_800CCD8C) half of 38 instead (fn_800E44DC)",
         241: "minimum facing of the powered grab's target search, as 224 with field 28 (fn_800DF03C, the grab)",
     },
     "GLOBALS": {
