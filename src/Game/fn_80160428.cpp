@@ -152,7 +152,7 @@ void *fn_800B1CC8(Ent &e);
 void AI_SaveTaskBehaviors(void *task);
 void AI_RestoreTaskBehaviors(void *task);
 void *AI_GetActor(void *ai);
-void *fn_800E9AF8(void *actor, float a, float b, float c, int d, void *e);
+void *Controller_FindRangedTarget(void *actor, float a, float b, float c, int d, void *e);
 int gameThing_IsActor(Ent &e);
 void *AI_GetTargetList(void *ai);
 void fn_8014F7B0(void *rec, int v);
@@ -586,7 +586,7 @@ extern "C" int fn_8016157C(register TaskSelf *self)
     AI_EnableBehavior(self->ai, 4);
     BitSet_ClearAll(fn_80151C8C(self->brain));
     fn_801513D8(self->brain, fn_800B18EC(*AI_GetEntity(self->ai), 0xB9));
-    fn_800E9AF8(AI_GetActor(self->ai), 15.0f, 4.0f, 0.5f, 0, 0);
+    Controller_FindRangedTarget(AI_GetActor(self->ai), 15.0f, 4.0f, 0.5f, 0, 0);
     if (fn_80134870(self->ai)) {
         if (!gameThing_IsActor(*fn_80134870(self->ai)))
             fn_8014F7B0(AI_GetTargetList(self->ai), 0);
@@ -718,7 +718,7 @@ extern "C" int fn_8016216C(register TaskSelf *self)
     fn_8046412C(self->ai, 5);
     BitSet_ClearAll(fn_80151C8C(self->brain));
     fn_801513D8(self->brain, fn_800B18EC(*AI_GetEntity(self->ai), 0xB9));
-    fn_800E9AF8(AI_GetActor(self->ai), 15.0f, 4.0f, 0.5f, 0, 0);
+    Controller_FindRangedTarget(AI_GetActor(self->ai), 15.0f, 4.0f, 0.5f, 0, 0);
     return 1;
 }
 

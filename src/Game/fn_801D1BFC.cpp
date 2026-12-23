@@ -108,7 +108,7 @@ void fn_8046B838(void *g, int x);
 int fn_800809CC(void *ev);
 int fn_80086D24(int p);
 void *fn_80085928(void *p);
-void fn_800CD6C4(void *c, int on);
+void Controller_SetRooted(void *c, int on);
 void Script_TriggerEntity(void *ev, int h, int owner, int kind, float a, float b, float c, float d);
 void fn_80082720(void *ev, int h);
 void fn_80082F30(void *ev);
@@ -148,7 +148,7 @@ Act *Actor_GetController(int actor);
 int Controller_IsHolding(Ent &e);
 int Controller_GetHeld(Ent &e);
 int gameThing_AsActorK(int p);
-void fn_800F880C(Ent &e, int p, int a, int b);
+void Controller_DropHeld(Ent &e, int p, int a, int b);
 
 void fn_801D26F0(cDailyBugle_VenomBoss *self);
 void fn_801D2848(cDailyBugle_VenomBoss *self);
@@ -660,7 +660,7 @@ void fn_801D38BC(register cDailyBugle_DaredevilBoss *self, unsigned char kind, f
                 fn_8007A4FC(fn_804425F8(&self->boss));
                 fn_8046B638(&r, fn_804425F8(&self->boss));
                 if (fn_800809CC(&r))
-                    fn_800CD6C4(fn_80085928((void *)fn_800809CC(&r)), 0);
+                    Controller_SetRooted(fn_80085928((void *)fn_800809CC(&r)), 0);
                 self->f74 = 1;
                 fn_8007A448(fn_804425F8(&self->boss));
                 fn_80082720(&self->boss, fn_80080B34());
@@ -689,14 +689,14 @@ void fn_801D38BC(register cDailyBugle_DaredevilBoss *self, unsigned char kind, f
                     Ref8 r;
                     fn_8046B638(&r, fn_804425F8(&self->boss));
                     if (fn_800809CC(&r))
-                        fn_800CD6C4(fn_80085928((void *)fn_800809CC(&r)), 1);
+                        Controller_SetRooted(fn_80085928((void *)fn_800809CC(&r)), 1);
                 }
             } else if (self->f74 != 1) {
                 fn_8007A4FC(fn_804425F8(&self->boss));
                 Ref8 r;
                 fn_8046B638(&r, fn_804425F8(&self->boss));
                 if (fn_800809CC(&r))
-                    fn_800CD6C4(fn_80085928((void *)fn_800809CC(&r)), 0);
+                    Controller_SetRooted(fn_80085928((void *)fn_800809CC(&r)), 0);
                 self->f74 = 1;
                 fn_8007A448(fn_804425F8(&self->boss));
                 fn_80082720(&self->boss, fn_80080B34());
@@ -861,7 +861,7 @@ void fn_801D4738(register cDailyBugle_DaredevilBoss *self)
     Script_QueueMessage(self, self->delay, 20, 0.0f, 0.0f, 0.0f, 0.0f, 0);
     fn_8046B638(&r, fn_804425F8(&self->boss));
     if (fn_800809CC(&r))
-        fn_800CD6C4(fn_80085928((void *)fn_800809CC(&r)), 0);
+        Controller_SetRooted(fn_80085928((void *)fn_800809CC(&r)), 0);
 }
 
 void fn_801D4860(register cDailyBugle_DaredevilBoss *self)
@@ -873,7 +873,7 @@ void fn_801D4860(register cDailyBugle_DaredevilBoss *self)
             int target = gameThing_AsActorK(Controller_GetHeld(*Actor_GetController(actor)));
 
             if (target)
-                fn_800F880C(*Actor_GetController(actor), target, 0, 0);
+                Controller_DropHeld(*Actor_GetController(actor), target, 0, 0);
         }
     }
     self->state = 1;

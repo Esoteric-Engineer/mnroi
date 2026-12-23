@@ -44,7 +44,7 @@ in lbl_8066C584 by its name. Pointer fields hold stale exporter addresses on dis
         channel 1: (a, b, c) / d with d unsigned (unpack__6Packed, Game/fn_80447830.cpp),
                    added to the node's offset from its parent
   then the events, 0xC each: f32 frame; u16 type; u16 param; u32 value. The handler is
-        fn_800E1788 (unmatched; types in docs/characters.md section 4)
+        Controller_AttackEvent (types in docs/characters.md section 4)
   then the cameras, 0x50 each. Event 0x44 (fn_80042378, from fn_8003E3AC) picks one of those
         whose mask and id fit its value and param, and puts the game camera there:
         f32 matrix[16]           the camera's placement relative to the entity playing the

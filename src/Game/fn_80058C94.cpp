@@ -1,4 +1,4 @@
-// The entity event dispatcher: passes an event from the target's controller (fn_800E1788, or its virtual handler), then handles the effect, sound, hit and weapon events itself.
+// The entity event dispatcher: passes an event from the target's controller (Controller_AttackEvent, or its virtual handler), then handles the effect, sound, hit and weapon events itself.
 
 class Vector
 {
@@ -91,8 +91,8 @@ Ent *gameThing_FromHandle(int handle);
 int gameThing_IsPlayerChar(void *e);
 Act *gameThing_AsPlayerChar(void *e);
 Obj *Actor_GetController(void *p);
-int fn_800CD7D4(void *c);
-int fn_800E1788(void *c, Src *from, int type, unsigned int value, int extra);
+int Controller_IsSuspended(void *c);
+int Controller_AttackEvent(void *c, Src *from, int type, unsigned int value, int extra);
 int fn_800B0DDC(void *e);
 void *fn_800B1540(void *e);
 void fn_800A3488(void *p, Src *from, int type, unsigned int value);
@@ -122,7 +122,7 @@ Mgr *fn_800531AC();
 int fn_80426AB0(State *g);
 int fn_8008582C(void *e);
 const Ent *fn_80432924(State *g);
-void fn_800CD364(EObj &c, int v);
+void Controller_SetMotionEnding(EObj &c, int v);
 void fn_8007F7A0(void *e, int v, float f);
 void fn_8007F8C8(void *p, void *e, float f, unsigned int value, int extra);
 Vector *fn_800B1724(Ent &e);
@@ -161,8 +161,8 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
         return;
     if (gameThing_IsPlayerChar(f20) && gameThing_AsPlayerChar(f20)->f3DC) {
         Obj *f2C = Actor_GetController(gameThing_AsPlayerChar(f20));
-        if (fn_800CD7D4(f2C))
-            fn_800E1788(f2C, from, type, value, extra);
+        if (Controller_IsSuspended(f2C))
+            Controller_AttackEvent(f2C, from, type, value, extra);
         else
             f2C->s3(from, type, value, extra);
     }
@@ -325,7 +325,7 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
     }
     case 0x54:
         if (gameThing_IsPlayerChar(f20) && Actor_GetController(gameThing_AsPlayerChar(f20)))
-            fn_800CD364(*Actor_GetController(gameThing_AsPlayerChar(f20)), 1);
+            Controller_SetMotionEnding(*Actor_GetController(gameThing_AsPlayerChar(f20)), 1);
         break;
     case 0xD:
     case 0xE:

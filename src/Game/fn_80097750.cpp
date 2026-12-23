@@ -742,8 +742,8 @@ struct CmpD : CmpB {
 struct EObj {
     char d[0x3AC];
     int ma() __asm__("fn_800CCA08");
-    int mb() __asm__("fn_800CC9D8");
-    int mc() __asm__("fn_800CCA88");
+    int mb() __asm__("Controller_IsBlocking");
+    int mc() __asm__("Controller_IsPowered");
 };
 
 struct ESub : EObj {
@@ -1146,7 +1146,7 @@ extern "C" void fn_8009A408(register void *self)
 
 extern "C" int fn_8009B234(void *self);
 extern "C" ActD *fn_8009B270(void *self);
-extern "C" void fn_800F880C(void *reg, void *self, int a, int b);
+extern "C" void Controller_DropHeld(void *reg, void *self, int a, int b);
 
 // Actor's vtable lives at +0x198; slot 28 (+0xE8) is called by fn_8009A490.
 class ActorV {
@@ -1190,7 +1190,7 @@ extern "C" void fn_8009A490(register ActorV *self)
     if (fn_8009B234(self)) {
         ActB *owner = (ActB *)fn_8009B270(self);
         if (owner && gameThing_IsActor(owner) && fn_80085928(owner))
-            fn_800F880C(fn_80085928(owner), self, 0, 1);
+            Controller_DropHeld(fn_80085928(owner), self, 0, 1);
         self->v28(0);
     }
 }

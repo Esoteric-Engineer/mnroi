@@ -307,11 +307,11 @@ float fn_800CC1D4(void *self, int id, Vector *v);
 void fn_800CC3A4(void *self);
 void fn_800CC578(void *self, int a, int b);
 int fn_800CC6AC(void *self);
-int fn_800CC85C(void *self);
-int fn_800CC8BC(void *self);
-int fn_800CCA88(void *self);
-void fn_800CD77C(void *self);
-void fn_800CD7A8(void *self);
+int Controller_IsRooted(void *self);
+int Controller_CanCancel(void *self);
+int Controller_IsPowered(void *self);
+void Controller_AllowCancel(void *self);
+void Controller_DenyCancel(void *self);
 ActorController *fn_800CD834(void *self);
 int fn_800CD85C(void *self);
 void fn_800CD894(void *self, int handle, int b);
@@ -351,8 +351,8 @@ void fn_80446420(Matrix *m, Matrix *a);
 void fn_80447218(void *box, void *m, int x, int y, int z, float *lo, float *hi);
 
 int fn_800F64F0(register Controller *self, Ent *t, int now);
-int fn_800F880C(register Controller *self, Ent *t, int push, int quiet);
-int fn_800F880CA(Controller &self, Ent *t, int push, int quiet) __asm__("fn_800F880C");
+int Controller_DropHeld(register Controller *self, Ent *t, int push, int quiet);
+int fn_800F880CA(Controller &self, Ent *t, int push, int quiet) __asm__("Controller_DropHeld");
 int fn_800F92DC(register Controller *self, Ent *t, Vector *from, Vector *normal);
 
 int fn_800F5CC8(register Controller *self, Ent *t, int any)
@@ -448,7 +448,7 @@ int fn_800F64F0(register Controller *self, Ent *t, int now)
     if (!t)
         return 0;
     if (self->fF0)
-        fn_800F880C(self, gameThing_AsActorK(Controller_GetHeld(self)), 0, 0);
+        Controller_DropHeld(self, gameThing_AsActorK(Controller_GetHeld(self)), 0, 0);
     if (fn_8009B234(t)) {
         Actor *holder = fn_8009B270(t);
         if (gameThing_IsPlayerChar(holder)) {
@@ -469,7 +469,7 @@ int fn_800F64F0(register Controller *self, Ent *t, int now)
 
 int fn_800F66C8(register Controller *self, int from)
 {
-    fn_800CD7A8(self);
+    Controller_DenyCancel(self);
     if (!fn_800CD974(self))
         return 0;
     Ent *t = (Ent *)fn_800CD930(self);
@@ -490,7 +490,7 @@ int fn_800F66C8(register Controller *self, int from)
             motion = 0xEA;
         }
     } else if (size) {
-        if (fn_8008572C(Controller_GetActor(self), t) || (fn_8008615C(Controller_GetActor(self)) && fn_800CCA88(self))) {
+        if (fn_8008572C(Controller_GetActor(self), t) || (fn_8008615C(Controller_GetActor(self)) && Controller_IsPowered(self))) {
             motion = 0xCF;
         } else {
             motion = 0xE6;
@@ -658,7 +658,7 @@ void fn_800F6960(register Controller *self)
             if (height >= 1.0f && flat >= 1.0f && height >= 1.0f)
                 self->f18 &= ~0x40000;
         }
-        if (fn_800CC8BC(self) && (self->f10 & 1)) {
+        if (Controller_CanCancel(self) && (self->f10 & 1)) {
             fn_800CB7A0(self);
             self->f18 &= ~0x40000;
         }
@@ -697,7 +697,7 @@ int fn_800F7F88(register Controller *self, int channel, int event, int a, int b)
             self->f10 |= 2;
         break;
     case 0x12:
-        fn_800CD77C(self);
+        Controller_AllowCancel(self);
         break;
     default:
         return 0;
@@ -805,7 +805,7 @@ int fn_800F87CC(register Controller *self, int channel, int event, int a, int b)
     return 0;
 }
 
-int fn_800F880C(register Controller *self, Ent *t, int push, int quiet)
+int Controller_DropHeld(register Controller *self, Ent *t, int push, int quiet)
 {
     if (!self->fF0)
         return 0;
@@ -851,7 +851,7 @@ fail:
     return 0;
 }
 
-int fn_800F8B90(register Controller *self)
+int Controller_ThrowHeld(register Controller *self)
 {
     if (self->state == 0x12)
         return 0;
@@ -872,7 +872,7 @@ int fn_800F8C34(register Controller *self, int from)
     if (!held)
         return 1;
     int size = CLASS_OF(held);
-    if (fn_800CCA88(self))
+    if (Controller_IsPowered(self))
         range = fn_800B1884(*Controller_GetActor(self), size + 0x2E);
     else
         range = fn_800B1884(*Controller_GetActor(self), size + 0x31);
@@ -891,7 +891,7 @@ int fn_800F8C34(register Controller *self, int from)
         fn_8005A828(*Controller_GetActor(self), fn_800B1724(*target));
     else
         fn_8005A9B8(*Controller_GetActor(self), &dir);
-    if (fn_800CCA88(self))
+    if (Controller_IsPowered(self))
         speed = 45.0f;
     int ms = -1;
     if (self->state == 0x17 || self->state == 5) {
@@ -926,7 +926,7 @@ void fn_800F90CC(register Controller *self)
         fn_800D3398(self);
     if (self->b5 == 5 && !Controller_IsHolding(self) && fn_800C388C(self, 0, 0, 0.7f, 0))
         goto end;
-    if (fn_800CC85C(self))
+    if (Controller_IsRooted(self))
         fn_80066604(*Controller_GetActor(self));
     else
         fn_800BE638(self);
@@ -995,12 +995,12 @@ int fn_800F92DC(register Controller *self, Ent *t, Vector *from, Vector *normal)
     return hit;
 }
 
-void fn_800F9754(register Controller *self)
+void Controller_RemoveHeld(register Controller *self)
 {
     if (!Controller_IsHolding(self))
         return;
     Ent *t = (Ent *)Controller_GetHeld(self);
-    fn_800F880C(self, t, 0, 1);
+    Controller_DropHeld(self, t, 0, 1);
     if (fn_800B10D8(t))
         gameThing_Disable(t, 1);
     else
@@ -1020,7 +1020,7 @@ int fn_800F97F4(register Controller *self, int channel, int event, int a, int b)
         float f40;
         Ent *p;
         float f48;
-        if (fn_800CCA88(self)) {
+        if (Controller_IsPowered(self)) {
             f40 = fn_800B1884(*Controller_GetActor(self), base + 0x31);
             f48 = fn_800B1884(*Controller_GetActor(self), base + 0x71);
         } else {

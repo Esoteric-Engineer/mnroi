@@ -82,7 +82,7 @@ void fn_8046B6C8(void *ev, int x);
 void fn_8046B710(void *ev, int x);
 int fn_800809CC(void *ev);
 void *fn_80085928(void *p);
-void fn_800CD6C4(void *c, int on);
+void Controller_SetRooted(void *c, int on);
 void Script_TriggerEntity(void *ev, int h, int owner, int kind, float a, float b, float c, float d);
 void fn_80082720(void *ev, int h);
 void fn_80082F30(void *ev);
@@ -228,7 +228,7 @@ float fn_801DB714(register cNYCStreets_DaredevilBoss *self, int h, int node, int
         fn_8007AA8C(fn_804425F8(&self->boss), fn_80080B34());
         fn_8046B638(&r, fn_804425F8(&self->boss));
         if (fn_800809CC(&r))
-            fn_800CD6C4(fn_80085928((void *)fn_800809CC(&r)), 1);
+            Controller_SetRooted(fn_80085928((void *)fn_800809CC(&r)), 1);
         Script_QueueMessage(self, 6.0f, 20, 0.0f, 0.0f, 0.0f, 0.0f, 0);
     }
     return -1.0f;
@@ -244,7 +244,7 @@ void fn_801DB884(register cNYCStreets_DaredevilBoss *self)
     fn_8007B998(fn_804425F8(&self->boss), self->scale);
     fn_8046B638(&r, fn_804425F8(&self->boss));
     if (fn_800809CC(&r))
-        fn_800CD6C4(fn_80085928((void *)fn_800809CC(&r)), 0);
+        Controller_SetRooted(fn_80085928((void *)fn_800809CC(&r)), 0);
 }
 
 void fn_801DB954(register cNYCStreets_DaredevilBoss *self)

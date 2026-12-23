@@ -82,9 +82,9 @@ int fn_800CCB38(Ctl &c);
 int fn_800CCBD8(Ctl &c);
 int Controller_GetState(Ctl &c);
 int fn_800CD21C(Ctl &c);
-int fn_800CCC28(Ctl &c);
+int Controller_IsDown(Ctl &c);
 int fn_800CC96C(Ctl &c);
-int fn_800CCA58(Ctl &c);
+int Controller_IsFlying(Ctl &c);
 void *Controller_GetActor(Ctl &c);
 float fn_80086730(void *actor);
 float fn_8008677C(void *actor);
@@ -360,7 +360,7 @@ extern "C" int Task_Search_Update(register Self *self)
             float dist = fn_8015E580(fn_800B1724(*AI_GetEntity(self->ai)), fn_800B1724(*target));
             int near = dist <= range211;
             int mid = dist >= range212 && dist <= range213;
-            if (fn_800CCC28(*Actor_GetController(gameThing_AsActor(*target))))
+            if (Controller_IsDown(*Actor_GetController(gameThing_AsActor(*target))))
                 near = dist <= range210;
             if (dist > range212 + range210 || Controller_GetState(*Actor_GetController(gameThing_AsActor(*target))) == 13) {
                 if (fn_80086730(Controller_GetActor(*AI_GetActor(self->ai)))
@@ -420,7 +420,7 @@ extern "C" int Task_Search_Update(register Self *self)
                     AI_EnableBehavior(self->ai, 1);
                     AI_DisableBehavior(self->ai, 2);
                 }
-            } else if (!fn_8015EE34(self->ai, target) && fn_800CCA58(*Actor_GetController(gameThing_AsActor(*target)))
+            } else if (!fn_8015EE34(self->ai, target) && Controller_IsFlying(*Actor_GetController(gameThing_AsActor(*target)))
                        && fn_8015E8A8(self->ai, fn_800B1724(*fn_80134870(self->ai)))
                               > fn_800B1884(*AI_GetEntity(self->ai), 0xd7)
                        && !fn_8015F008(self->ai)) {
@@ -904,7 +904,7 @@ extern "C" int Task_Melee_Update(register Self *self)
                 AI_EnableBehavior(self->ai, 0xc);
         }
         if (!fn_804628AC(self->ai)) {
-            if (fn_800CCA58(*AI_GetActor(self->ai)) && !fn_8015F008(self->ai))
+            if (Controller_IsFlying(*AI_GetActor(self->ai)) && !fn_8015F008(self->ai))
                 AI_DisableBehavior(self->ai, 0xe);
             if (fn_800CCAE8(*AI_GetActor(self->ai)) && !fn_8015F008(self->ai))
                 AI_DisableBehavior(self->ai, 0x20);
@@ -1051,7 +1051,7 @@ extern "C" int Task_Ranged_Update(register RangedTask *self)
             }
             if (!fn_800860FC(AI_GetEntity(self->ai)))
                 w[6] = 0.0f;
-            if (fn_800CCA58(*AI_GetActor(self->ai)))
+            if (Controller_IsFlying(*AI_GetActor(self->ai)))
                 w[0] *= 2.0f;
             if (!fn_801368B8(self->ai) || !fn_8015F410(self->ai, 0.3f))
                 w[7] = 0.0f;
@@ -1209,7 +1209,7 @@ extern "C" {
 PEnt *fn_8044203CF(void *a) __asm__("AI_GetActor");
 int fn_800CD21CF(Ent &a) __asm__("fn_800CD21C");
 Ent *fn_800CD9B0F(Ent &a) __asm__("Controller_GetHeld");
-int fn_800CCA58F(Ent &a) __asm__("fn_800CCA58");
+int fn_800CCA58F(Ent &a) __asm__("Controller_IsFlying");
 PEnt *fn_8015F7A4F(PEnt *a, float f1, int kind, Vector *v, float f2) __asm__("fn_8015F7A4");
 void *fn_800B1478F(Ent &a) __asm__("gameThing_AsProp");
 int fn_800B13D8F(Ent &actor) __asm__("gameThing_GetHandle");
@@ -1476,7 +1476,7 @@ extern "C" int Task_CarryThrowable_Enter(register Self *self)
 
 extern "C" {
 void fn_80464040(char *mover, int v);
-void fn_800F8B90(SCtl *c);
+void Controller_ThrowHeld(SCtl *c);
 }
 
 // Rearms the ranged and melee timers.
@@ -1489,7 +1489,7 @@ extern "C" int Task_CarryThrowable_Exit(register Self *self)
     fn_80464208(self->ai, Clock_GetGameMs(lbl_80593BE8) + wait);
     fn_80464040(AI_GetMover(self->ai), 0);
     if (Controller_IsHolding(*AI_GetActor(self->ai)))
-        fn_800F8B90(AI_GetActor(self->ai));
+        Controller_ThrowHeld(AI_GetActor(self->ai));
     return 1;
 }
 
@@ -1567,7 +1567,7 @@ extern "C" int Task_CarryThrowable_Update(register Self *self)
 }
 
 extern "C" {
-Ent *fn_800E89B0(void *self, float a, float b, int c, Vector *dir, int d);
+Ent *Controller_FindTarget(void *self, float a, float b, int c, Vector *dir, int d);
 }
 
 // Done at once when the held actor is beyond 3 units.
@@ -1602,7 +1602,7 @@ extern "C" int Task_Wielding_Enter(register Self *self)
     AI_EnableBehavior(self->ai, 0x1a);
     AI_DisableBehavior(self->ai, 9);
     AI_DisableBehavior(self->ai, 0x13);
-    fn_800E89B0(AI_GetActor(self->ai), fn_800B1884(*AI_GetEntity(self->ai), 223), fn_800B1884(*AI_GetEntity(self->ai), 2), 0, 0, 0);
+    Controller_FindTarget(AI_GetActor(self->ai), fn_800B1884(*AI_GetEntity(self->ai), 223), fn_800B1884(*AI_GetEntity(self->ai), 2), 0, 0, 0);
     fn_801513D8(self->brain, 0);
     return 1;
 }
@@ -1872,7 +1872,7 @@ extern "C" int Task_MoveTo_Update(register MoveTo *self)
         }
         d = fn_8015E580V(fn_800B1724(*AI_GetEntity(self->ai)), &self->dest);
         if (d < 4.0f) {
-            if (fn_800CCA58(*AI_GetActor(self->ai)))
+            if (Controller_IsFlying(*AI_GetActor(self->ai)))
                 AI_DisableBehavior(self->ai, 0xe);
         }
         if (d < 8.0f) {
@@ -2301,7 +2301,7 @@ extern "C" {
 void *fn_80151C8C(void *brain);
 void BitSet_Set(void *set, int v);
 void BitSet_Clear(void *set, int v);
-void fn_800CD6C4(Ctl &c, int on);
+void Controller_SetRooted(Ctl &c, int on);
 void Controller_StartTimer2(void *ctl, int v);
 void fn_80429038V(Vector *out, Vec *a, Vector *b) __asm__("Vector_Sub");
 float fn_800B2670(Ent &e);
@@ -2326,13 +2326,13 @@ extern "C" int Task_RangedOnly_Enter(register RangedOnly *self)
     BitSet_ClearAll(fn_80151C8C(self->brain));
     fn_801513D8(self->brain, fn_800B18EC(*AI_GetEntity(self->ai), 0xb8));
     BitSet_Set(fn_80151C8C(self->brain), 1);
-    fn_800CD6C4(*AI_GetActor(self->ai), 1);
+    Controller_SetRooted(*AI_GetActor(self->ai), 1);
     return 1;
 }
 
 extern "C" int Task_RangedOnly_Exit(register RangedOnly *self)
 {
-    fn_800CD6C4(*AI_GetActor(self->ai), 0);
+    Controller_SetRooted(*AI_GetActor(self->ai), 0);
     return 1;
 }
 
