@@ -69,6 +69,8 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x20, +0x30, +0x34, +0x38 | a timed move with flag 0x8: the offset to the target, progress from 0 to 1, its rate (1 / the time) and a turn rate; `Controller_StartTimedMove` and `fn_800C82A8` start it, `Controller_StepTimedMove` and `fn_800C8358` step it, and a blocked step ends it |
 | +0xB0, +0xB4 | a value and the tick it ends at (`Controller_SetTimedValue`); the per-frame update clears it then |
 | +0xB8, +0xBC, +0xC0 | ticks tested against the clock by `Controller_IsTimerActive`, `fn_800CC338`, `fn_800CC440`; `Controller_StartTimer` and `Controller_StartTimer2` set the first two from a duration in ms over the actor's speed (`fn_80085A04`); `fn_800C7F98` pushes all three back by a duration |
+| +0xCC | tick HitReaction was entered at; its exit clears it |
+| +0xD0 | handle of what caused the reaction, slot `+0x130`'s sixth argument (`fn_800EADC0`) |
 | +0xD4 | tick before which `fn_800E4048` refuses to dodge; the Dodge exit sets it from tuning field 60 (`fn_800F3AE0`) |
 | +0xD8, +0xDC | height at take-off (Jump enter) and vertical speed (the Fall and Flail enters copy the actor's); in the air `+0xDC` drops by 20 x delta x speed squared, to -64 (`fn_800C5818`, `fn_800C60A4`), and the landing `Controller_Land` measures the fall from `+0xD8` |
 | +0xE4 | the actor |
@@ -92,6 +94,7 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x430 | the point DiveAttack dives to: the target, or 40 ahead and 40 down (`fn_800E339C`) |
 | +0x440 | vector copied from the actor by `fn_800CA8A0` |
 | +0x470 | direction `Controller_TurnTo` turns, and measures from, instead of the actor's while flag 0x1000000 is set |
+| +0x4E8 | in HitReaction, 1 once the actor has damaged a prop it was thrown into (`fn_800ECE1C`); both reaction enters clear it |
 | +0x4EC | pointer to member: when set, slot `+0x50` runs it instead of the state's shared handler |
 | +0x480, +0x520 | the entity attached with `fn_800A3CC8` and its position (`Controller_Attach`, which detaches the old one) |
 | +0x500, +0x510 | the flat direction and speed of the velocity at take-off (`Controller_SaveTakeoff`); `fn_800C9108` keeps the air velocity along it and within it |
@@ -173,7 +176,7 @@ One accessor per bit. Meanings are open ([`combat.md`](combat.md) section 6).
 | 0x2000 | `fn_800CC7FC` | `fn_800CD43C` | 0x40000000 | `fn_800CCAB8` | |
 | 0x4000 | `fn_800CC8BC` | `fn_800CD77C`, cleared by `fn_800CD7A8` | 0x80000000 | `fn_800CA834` | cleared by the Replay enter |
 | 0x8000 | `fn_800CCC28`, or clips 125-126 | `fn_800CD4CC` | 0x80 | inline: the dash attack and dive refuse while it is set (`fn_800E2970`, `fn_800E339C`) | inline: `fn_800E2970`, `fn_800E3934` |
-| 0x20000 | | inline: `fn_800E8628`, a broken block | | | |
+| 0x20000 | | inline: `fn_800E8628`, a broken block; HitReaction then refuses to block or walk out until action 0 (block) passes `fn_800CC0BC` (a guess: a new press, where `fn_800CC148` is the hold) (`fn_800EB3DC`) | 0x400000 | inline: `fn_800EB3DC` | HitReaction event 0x60, cleared by its enter: a throw can no longer be reversed |
 
 ### 4.4 Virtual slots
 
