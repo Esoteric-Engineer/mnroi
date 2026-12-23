@@ -43,7 +43,7 @@ All of it is `-O0` game code. It is six files, not one: every file that includes
 | Range | Contents | Rows |
 |---|---|---|
 | 0x80058C2C-0x8005A778 | **Event handlers.** Matched. `.rodata` 0x80486FC8-0x804871F8, `.sdata` `lbl_8066B82C`. The end: `fn_8005A778` lacks the [branch pair](prodg.md#the-function-end-branch-pair), though the `switch` in `fn_8005A6A8` before it clears the flag, so it most likely opens the next file | 2 |
-| 0x8005A778-0x8005AD18 | **Turning and moving helpers.** `.rodata` from 0x804871F8 (a zero no code reads), pool 0x804871FC-0x80487214, tail to 0x80487230. `fn_8005ACC0` reads none, but `switch`es on the entity's kind like `fn_8005ABF0` | 3 |
+| 0x8005A778-0x8005AD18 | **Turning and moving helpers.** Matched. `.rodata` 0x804871F8-0x80487230 | 3 |
 | 0x8005AD18-0x80061678 | **Constraints.** `.rodata` 0x80487230-0x804873E8: the `constraint_*` names, pool to 0x80487380, tail with the pools of the tail inlines `fn_8043BC48` to `fn_8043CCAC`, `"invalid"` last. Vtables from 0x804F3388. No `.ctors` entry | 4-5 |
 | 0x80061678-0x80070228 | **The physics core.** `.rodata` 0x804873E8-0x804877A8 from `"Havok:Stack"`, with `fn_8043CEE4`'s pool in the tail at 0x80487728. Static initializer `fn_8006FA84`, then the inline virtuals and accessors 0x8006FBE0-0x800701EC, then `_GLOBAL_.I` 0x800701EC (`.ctors` 0x804825F8). `.bss` 0x80544ED0-0x8054A130, `.sdata` 0x8066B830-0x8066B87C, vtables from 0x804F3FE8. No header tail falls inside it, so it is taken as one file | 6-12 |
 | 0x80070228-0x80074814 | **Ragdolls.** `.rodata` from 0x804877A8, pool to 0x80487870, tail with `fn_80440FFC`'s pool at 0x80487888. Static initializer `fn_800744E8`, the inline virtuals and accessors 0x80074584-0x800747D8, `_GLOBAL_.I` 0x800747D8 (`.ctors` 0x804825FC). `.bss` `lbl_8054A130` (0x3000), vtables from 0x804F4558 | 13 |
@@ -129,7 +129,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 |---|---|---|---|---|
 | 1 | Identify the edges | 0x80058C2C-0x8007608C | | Done (section 2) |
 | 2 | Event handlers | 0x80058C2C-0x8005A778 | `Game/fn_80058C2C.cpp` | Done |
-| 3 | Turning and moving helpers | 0x8005A778-0x8005AD18 | `Game/fn_8005A778.cpp` | 7 functions |
+| 3 | Turning and moving helpers | 0x8005A778-0x8005AD18 | `Game/fn_8005A778.cpp` | Done |
 | 4 | Constraint component | 0x8005AD18-0x8005E8B4 | `Game/fn_8005AD18.cpp` | 29 functions; `fn_8005B1B0` is 0xD2C |
 | 5 | Constraint classes | 0x8005E8B4-0x80061678 | row 4's | 74 functions, most of them near-identical accessors |
 | 6 | Worlds and stepping | 0x80061678-0x80061DF4 | `Game/fn_80061678.cpp` | 12 functions |
