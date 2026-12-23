@@ -174,9 +174,10 @@ One accessor per bit. Meanings are open ([`combat.md`](combat.md) section 6).
 | 0x400 | `fn_800CCA88` | `fn_800CD55C` | 0x10000000 | `fn_800CD2B8` | `fn_800CD67C` |
 | 0x1000 | | Replay event 0x40, cleared by 0x41 (`fn_800CACCC`) | 0x20000000 | `fn_800CD288` | `fn_800CD634`, while in Replay |
 | 0x2000 | `fn_800CC7FC` | `fn_800CD43C` | 0x40000000 | `fn_800CCAB8` | |
-| 0x4000 | `fn_800CC8BC` | `fn_800CD77C`, cleared by `fn_800CD7A8` | 0x80000000 | `fn_800CA834` | cleared by the Replay enter |
+| 0x4000 | `fn_800CC8BC` | `fn_800CD77C`, cleared by `fn_800CD7A8` | 0x80000000 | `fn_800CA834` | inline: HugeReaction's update (`fn_800ED808`); cleared by its exit and the Replay enter |
 | 0x8000 | `fn_800CCC28`, or clips 125-126 | `fn_800CD4CC` | 0x80 | inline: the dash attack and dive refuse while it is set (`fn_800E2970`, `fn_800E339C`) | inline: `fn_800E2970`, `fn_800E3934` |
 | 0x20000 | | inline: `fn_800E8628`, a broken block; HitReaction then refuses to block or walk out until action 0 (block) passes `fn_800CC0BC` (a guess: a new press, where `fn_800CC148` is the hold) (`fn_800EB3DC`) | 0x400000 | inline: `fn_800EB3DC` | HitReaction event 0x60, cleared by its enter: a throw can no longer be reversed |
+| 0x2000000 | | inline: HugeReaction's contact handler `fn_800EEE48`, on hitting the world or a thing `fn_800B2054` accepts; cleared by its enter | 0x4000000 | | the same handler, when the surface is a wall (normal z below 0.7); cleared by a floor hit and the enter |
 
 ### 4.4 Virtual slots
 
