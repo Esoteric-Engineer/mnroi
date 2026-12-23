@@ -38,7 +38,7 @@ All of it is `-O0` game code. Each file's `.rodata` is one run in `.text` order,
 | 0x800B94E8-0x800CE67C | **The controller**, one file: constructors, registration, per-frame code, the ground and air states, then the static initializer `fn_800CBFE8`, the in-class accessors and virtuals 0x800CC0BC-0x800CE638, and `_GLOBAL_.I` 0x800CE638 (`.ctors` 0x80482634). `.rodata` of the ordinary functions 0x8048C31C-0x8048CCE8; the accessors' pools follow at 0x8048CD58-0x8048CD78 | 3, 5-8 |
 | 0x800CE67C-0x800D93CC | **More states** (61 functions): ledge, walls, flight, swing, zipline, wire pickup, hover. `.rodata` 0x8048CD78-0x8048D2E8 without a jump, so one file; it opens with 0x21C unreferenced bytes (floats, then `"[MESHTYPEFLASH]"` and debris model names) before the pools from 0x8048CF94, and its doubles need that 8-aligned start. Static initializer `fn_800D9250`, one inline function `fn_800D9308`, `_GLOBAL_.I` 0x800D9388 (`.ctors` 0x80482638) | 9 |
 
-`GameFlow` (0x800B43F0-0x800B869C, [`versus.md`](versus.md) section 6) sits between the first two and is matched. The combat states follow from 0x800D93CC.
+`GameFlow` (0x800B43F0-0x800B869C, [`versus.md`](versus.md) section 6) sits between the first two and is matched. The combat states follow from 0x800D93CC ([`combat.md`](combat.md)).
 
 ---
 
@@ -151,7 +151,7 @@ Shared handler: `fn_800C753C` for WallClimb, WallRunHoriz, WallRunVert and Wallf
 
 ### 4.3 Flags at `+0x18`
 
-One accessor per bit. Meanings are open (section 7).
+One accessor per bit. Meanings are open ([`combat.md`](combat.md) section 6).
 
 | Bit | Test | Set | Bit | Test | Set |
 |---|---|---|---|---|---|
@@ -235,13 +235,12 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 7 | Ground and air states | 0x800C0F48-0x800C98BC | row 5's | Done |
 | 8 | Targets, replay and test states | 0x800C98BC-0x800CBFE8 | row 5's | Done |
 | 9 | More states | 0x800CE67C-0x800D93CC | `Game/fn_800CE67C.cpp` | Done |
-| 10 | Rename pass | the functions sections 1 and 4 describe | | Done for the entry points and every controller function with 5 or more calling functions and a known meaning (`config/GVLE69/renames.txt`); the `+0x18` flag accessors keep `fn_` until section 7 settles their bits |
+| 10 | Rename pass | the functions sections 1 and 4 describe | | Done for the entry points and every controller function with 5 or more calling functions and a known meaning (`config/GVLE69/renames.txt`); the `+0x18` flag accessors keep `fn_` until their bits are settled ([`combat.md`](combat.md) row 13) |
 
-Out of scope: the combat states from 0x800D93CC, the controller input (matched), and the physics part's own code (0x8005A534-0x80067148).
+Out of scope: the combat states from 0x800D93CC ([`combat.md`](combat.md)), the controller input (matched), and the physics part's own code (0x8005A534-0x80067148).
 
 ---
 
 ## 7. Open Questions
 
-- What do the `+0x18` flag bits mean? The setters' callers would say.
-- What does the 2 at `+0x50` of a state's entry mean?
+The two left, the `+0x18` flag bits and the 2 at a state entry's `+0x50`, are in [`combat.md`](combat.md) section 6: the combat states will settle them.
