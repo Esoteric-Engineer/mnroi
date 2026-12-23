@@ -131,7 +131,6 @@ All of it is `-O0` game code. It is six files, not one: every file that includes
 
 - **Every unit's `.rodata` claim must end on an 8-byte boundary** (matching note 28), and header data that no code reads has to be written out. `Game/fn_800D93CC.cpp` shows how a unit writes the opening and the tail.
 - **The inline virtuals follow the static initializer** in the core and ragdoll files, in vtable order ([`prodg.md`](prodg.md#inline-functions-and-the-tail-of-text)).
-- **`fn_8006348C` always returns 1**, whatever it is given.
 - **A matched unit sits inside the fourth file**, `Game/fn_80067050.cpp`. It claims 0x804874D4-0x804874E0.
 - **Havok calls** (0x802679C4-0x80411000) and most tail inlines are unmatched. Declare them; don't wait for them.
 
@@ -149,7 +148,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 4 | Constraint component | 0x8005AD18-0x8005E8B4 | `Game/fn_8005AD18.cpp` | Done |
 | 5 | Constraint classes | 0x8005E8B4-0x80061678 | row 4's | Done |
 | 6 | Worlds and stepping | 0x80061678-0x80061DF4 | `Game/fn_80061678.cpp` | Done |
-| 7 | The controller's character object, contacts and ledge test | 0x80061DF4-0x800634C0 | row 6's | 12 functions; `fn_80061DF4` is 0xBC0 |
+| 7 | The controller's character object, contacts and ledge test | 0x80061DF4-0x800634C0 | row 6's | Done |
 | 8 | The entity's physics part | 0x800634C0-0x800671B8 | row 6's | 39 functions; merge `Game/fn_80067050.cpp` |
 | 9 | Properties and components | 0x800671B8-0x800695B4 | row 6's | 26 functions |
 | 10 | Collision shapes (`"Physics:Objects"`, `.noc`) | 0x800695B4-0x8006B7DC | row 6's | 12 functions; `fn_8006A470` is 0xB20 |

@@ -83,7 +83,8 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x188 | set by the PickUpObject enter; cleared when the lift will miss (motions 0xE6 and 0xE8) |
 | +0x18C | set by `fn_800CD754`, tested by `fn_800CC338` |
 | +0x1A4 | the input object: AI subclass (0x5D0 bytes allocated) or pad subclass (0x8F0), by `Controller_IsAI` (`fn_800BAB70`) |
-| +0x1B0 | an object, constructor `fn_8006D418` |
+| +0x190, +0x194 | the actor's Havok body and phantom (`fn_80061DF4`) |
+| +0x1B0 | what the actor touches, constructor `fn_8006D418`: 10 records of 0x30 bytes, free while `+0x4` is 0; contact id `+0x0`, normal `+0x10`, the other body `+0x20`. `fn_8006D494` adds one, `fn_8006D648` removes it |
 | +0x3A0 | an effect handle ([`characters.md`](characters.md)); the Flying enter creates it from the actor's effect 0x65 (`fn_800D2DA8`); the Flying exit and the update's action 1 stop it (`fn_80393B28`, then its virtual `+0x1B8`) and clear it |
 | +0x3A4 | SuperBlock's effect handle, tuning field 203 (`fn_800E50AC`); its exit stops it |
 | +0x3AC | vptr |
@@ -216,6 +217,7 @@ Shared handler: `fn_800C753C` for WallClimb, WallRunHoriz, WallRunVert and Wallf
 | +0x70 | `fn_800BFA78` | death: drops the held object, enters Dead |
 | +0x78 | `fn_800BFC60` | pad rumble when hit (a guess) |
 | +0x80 | `fn_800BFE1C` | enters Stand, or Hover for an actor `fn_800861EC` accepts |
+| +0xA0, +0xA8 | `fn_80062C14`, `fn_80062E44` | a contact begins (the state's contact handler runs first and can take it), ends |
 | +0xE8 | `fn_800C01C4` | the same, or Fall off the ground |
 | +0xF0 | `fn_800CDC30` | the state is not HugeReaction |
 | +0x130 | `Controller_StartReaction` | starts a reaction: kind 0x6C (`fn_800C88E0`), 0x6F (`fn_800C89BC`) or 0x7F (`fn_800C8A94`, `fn_800C8B94`), two arguments and 1.0; those refuse while `Controller_GetState` is 1. They also test `fn_8006348C`, which always returns 1 |

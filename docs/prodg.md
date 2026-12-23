@@ -196,7 +196,9 @@ to the next, including inline functions that emit no code:
 - **Set by:** any constructor definition (`finish_ctor` returns `this`, a `PARM_DECL`), including an unused
   in-class inline one in a header such as `B() : y(1) {}`, and one the compiler synthesizes mid-file for a
   `new`. A class template's constructor counts from the function that first uses it, which loses its own pair too
-  (measured). Also set by a top-level `return this;`, `return <param>;`, `return <local>;` or
+  (measured); so does a function template that returns its parameter. That is how a function with a `switch` can
+  have no pair: put `sizeof(sn_return_template(1));`, which emits nothing, after the `case` labels, with
+  `template <class T> inline T sn_return_template(T a) { return a; }` above (`Game/fn_80061678.cpp`, `fn_80061DF4`). Also set by a top-level `return this;`, `return <param>;`, `return <local>;` or
   `return <global>;`, in an inline function too.
 - **Not set by:** a destructor, `return this->x;` or any other expression, a nested `return`, an enumerator,
   or a `static const` that folds.
