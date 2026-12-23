@@ -95,7 +95,7 @@ int fn_80444570(void *wp);
 int fn_804445D8(void *wp);
 int fn_804445A4(void *wp);
 int fn_80444D04(void *wp);
-unsigned int fn_800CC6DC(Ent &c);
+unsigned int Controller_GetState(Ent &c);
 void *fn_80444984(void *wp, int i);
 float Geom_ClosestOnSegment(Vector *p, Vector *a, Vector *b, Vector *out);
 int fn_80444E14(void *spot);
@@ -302,7 +302,7 @@ extern "C" int fn_8014C6D8(register Nav *self)
         Vector d;
         if (self->f98) {
             if (fn_80444570(wp) || fn_804445D8(wp) || fn_804445A4(wp)) {
-                switch (fn_800CC6DC(*AI_GetActor(self->f5C))) {
+                switch (Controller_GetState(*AI_GetActor(self->f5C))) {
                 case 2:
                 case 3:
                 case 4:
@@ -315,7 +315,7 @@ extern "C" int fn_8014C6D8(register Nav *self)
             spot = fn_80444984(wp, 0);
         } else {
             if (fn_80444570(wp) || fn_80444D04(wp) || fn_804445A4(wp)) {
-                switch (fn_800CC6DC(*AI_GetActor(self->f5C))) {
+                switch (Controller_GetState(*AI_GetActor(self->f5C))) {
                 case 2:
                 case 3:
                 case 4:

@@ -106,12 +106,12 @@ int fn_800B14A0_id(void *actor) __asm__("gameThing_AsActor");
 void fn_80042110(Node *node, int id);
 int fn_800B0C58_player(Player *player) __asm__("gameThing_IsActor");
 void *fn_80085928(Player *player);
-int fn_800CC6DC(void *ctl);
-int fn_800CC514(void *ctl);
+int Controller_GetState(void *ctl);
+int Controller_GetFlags(void *ctl);
 Body *gameThing_AsProp(void *actor);
 void fn_80045C28(Record *rec, Node *node);
-void *fn_80085954(int id);
-void *fn_800CD9B0(void *ctl);
+void *Actor_GetController(int id);
+void *Controller_GetHeld(void *ctl);
 int gameThing_IsActorK(void *actor);
 void fn_8004076C(void *owner, void *actor, int c, int d);
 
@@ -177,8 +177,8 @@ void fn_8003FE44(void *actor, int a, int b)
             Player *p = player;
             void *ctl = fn_80085928(p);
             if (ctl) {
-                node->snap.f40 = fn_800CC6DC(ctl);
-                node->snap.f3C = fn_800CC514(ctl);
+                node->snap.f40 = Controller_GetState(ctl);
+                node->snap.f3C = Controller_GetFlags(ctl);
                 node->flags |= 0x10;
             }
             node->snap.f48 = p->f31C;
@@ -193,10 +193,10 @@ void fn_8003FE44(void *actor, int a, int b)
     fn_80045C28(rec, node);
     if (gameThing_IsActor(actor)) {
         int x = fn_800B14A0_id(actor);
-        if (x && fn_80085954(x)) {
-            void *ctl = fn_80085954(x);
-            if (ctl && fn_800CD9B0(ctl)) {
-                void *held = fn_800CD9B0(ctl);
+        if (x && Actor_GetController(x)) {
+            void *ctl = Actor_GetController(x);
+            if (ctl && Controller_GetHeld(ctl)) {
+                void *held = Controller_GetHeld(ctl);
                 if (held && gameThing_IsActorK(held))
                     fn_8004076C(actor, held, 1, 0);
             }

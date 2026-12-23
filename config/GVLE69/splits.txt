@@ -407,6 +407,11 @@ Game/fn_800AC7F8.cpp:
 	.dtors      start:0x80482880 end:0x80482884
 	.rodata     start:0x8048B9E8 end:0x8048BA7C
 
+Game/fn_800B271C.cpp:
+	.text       start:0x800B271C end:0x800B43F0
+	.ctors      start:0x80482624 end:0x80482628
+	.rodata     start:0x8048BAE8 end:0x8048BBA0
+
 Game/fn_800B43F0.cpp:
 	.text       start:0x800B43F0 end:0x800B46B0
 	.rodata     start:0x8048BD3C end:0x8048BD44
@@ -439,119 +444,22 @@ Game/fn_800B7204.c:
 	.rodata     start:0x8048BF44 end:0x8048BF64
 	.sbss       start:0x8066D6BC end:0x8066D6CC
 
-Game/fn_800BA4D8.cpp:
-	.text       start:0x800BA4D8 end:0x800BA628
+Game/fn_800B869C.cpp:
+	.text       start:0x800B869C end:0x800B94E8
+	.ctors      start:0x80482630 end:0x80482634
+	.dtors      start:0x80482888 end:0x8048288C
+	.rodata     start:0x8048C010 end:0x8048C088
+	.sbss       start:0x8066D6CC end:0x8066D6E0
 
-Game/fn_800BD86C.cpp:
-	.text       start:0x800BD86C end:0x800BD908
+Game/fn_800B94E8.cpp:
+	.text       start:0x800B94E8 end:0x800CE67C
+	.ctors      start:0x80482634 end:0x80482638
+	.rodata     start:0x8048C318 end:0x8048CCD8
 
-Game/fn_800BDE44.cpp:
-	.text       start:0x800BDE44 end:0x800BED04
-	.rodata     start:0x8048C960 end:0x8048C974
-
-Game/fn_800BED04.cpp:
-	.text       start:0x800BED04 end:0x800BF7FC
-
-Game/fn_800BF7FC.cpp:
-	.text       start:0x800BF7FC end:0x800BFA78
-
-Game/fn_800BFC60.cpp:
-	.text       start:0x800BFC60 end:0x800BFE1C
-	.rodata     start:0x8048C988 end:0x8048C994
-
-Game/fn_800BFFC8.cpp:
-	.text       start:0x800BFFC8 end:0x800C00AC
-
-Game/fn_800C0F48.cpp:
-	.text       start:0x800C0F48 end:0x800C3658
-	.rodata     start:0x8048C9D0 end:0x8048CA20
-
-Game/fn_800C45B0.cpp:
-	.text       start:0x800C45B0 end:0x800C4CA4
-	.rodata     start:0x8048CA74 end:0x8048CA84
-
-Game/fn_800C509C.cpp:
-	.text       start:0x800C509C end:0x800C5618
-	.rodata     start:0x8048CA98 end:0x8048CAA0
-
-Game/fn_800C5618.cpp:
-	.text       start:0x800C5618 end:0x800C57B8
-
-Game/fn_800C5A84.cpp:
-	.text       start:0x800C5A84 end:0x800C5F18
-
-Game/fn_800C72B0.cpp:
-	.text       start:0x800C72B0 end:0x800C753C
-	.rodata     start:0x8048CB40 end:0x8048CB48
-
-Game/fn_800C7AD4.cpp:
-	.text       start:0x800C7AD4 end:0x800C7BEC
-
-Game/fn_800C86B8.cpp:
-	.text       start:0x800C86B8 end:0x800C88E0
-
-Game/fn_800C94C8.cpp:
-	.text       start:0x800C94C8 end:0x800C98BC
-
-Game/fn_800CC5E0.cpp:
-	.text       start:0x800CC5E0 end:0x800CC60C
-
-Game/fn_800CD9B0.cpp:
-	.text       start:0x800CD9B0 end:0x800CD9F4
-
-Game/fn_800CFD2C.cpp:
-	.text       start:0x800CFD2C end:0x800D0020
-	.rodata     start:0x8048D028 end:0x8048D02C
-
-Game/fn_800D0020.cpp:
-	.text       start:0x800D0020 end:0x800D0084
-
-Game/fn_800D0084.cpp:
-	.text       start:0x800D0084 end:0x800D10D0
-	.rodata     start:0x8048D02C end:0x8048D068
-
-Game/fn_800D10D0.cpp:
-	.text       start:0x800D10D0 end:0x800D14F0
-	.rodata     start:0x8048D068 end:0x8048D088
-
-Game/fn_800D2CF8.cpp:
-	.text       start:0x800D2CF8 end:0x800D2DA8
-
-Game/fn_800D3398.cpp:
-	.text       start:0x800D3398 end:0x800D39D0
-
-Game/fn_800D4970.cpp:
-	.text       start:0x800D4970 end:0x800D4DCC
-	.rodata     start:0x8048D1A0 end:0x8048D1B0
-
-Game/fn_800D532C.cpp:
-	.text       start:0x800D532C end:0x800D5514
-	.rodata     start:0x8048D1D0 end:0x8048D1D8
-
-Game/fn_800D5514.cpp:
-	.text       start:0x800D5514 end:0x800D569C
-
-Game/fn_800D579C.cpp:
-	.text       start:0x800D579C end:0x800D58B0
-
-Game/fn_800D5DC8.cpp:
-	.text       start:0x800D5DC8 end:0x800D5FEC
-	.rodata     start:0x8048D1F4 end:0x8048D1FC
-
-Game/fn_800D5FEC.cpp:
-	.text       start:0x800D5FEC end:0x800D6974
-	.rodata     start:0x8048D1FC end:0x8048D21C
-
-Game/fn_800D6AFC.cpp:
-	.text       start:0x800D6AFC end:0x800D7370
-	.rodata     start:0x8048D228 end:0x8048D238
-
-Game/fn_800D73F0.cpp:
-	.text       start:0x800D73F0 end:0x800D7CDC
-	.rodata     start:0x8048D238 end:0x8048D260
-
-Game/fn_800D80B4.cpp:
-	.text       start:0x800D7CDC end:0x800D8D00
+Game/fn_800CE67C.cpp:
+	.text       start:0x800CE67C end:0x800D93CC
+	.ctors      start:0x80482638 end:0x8048263C
+	.rodata     start:0x8048CD78 end:0x8048D2E8
 
 Game/fn_800DA254.cpp:
 	.text       start:0x800DA254 end:0x800DA5F8

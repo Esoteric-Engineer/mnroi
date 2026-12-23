@@ -52,8 +52,8 @@ extern const float lbl_80485CE8[3]; // per fn_80085A5C of the attacker
 extern "C" {
 int gameThing_IsPlayerChar(void *e);
 Act *gameThing_AsPlayerChar(void *e);
-Obj *fn_80085954(void *p);
-unsigned int fn_800CC514(void *c);
+Obj *Actor_GetController(void *p);
+unsigned int Controller_GetFlags(void *c);
 int fn_800CCA08(void *c);
 int fn_8008627C(void *a);
 int gameThing_IsActor(void *e);
@@ -94,8 +94,8 @@ extern "C" float fn_8002FD50(register Act *self, Ent *src, int kind, int type, f
     float f3C = 1.0f;
     if (gameThing_IsPlayerChar(self)) {
         Act *f40 = gameThing_AsPlayerChar(self);
-        Obj *f44 = fn_80085954(f40);
-        if (fn_800CC514(f44) & 0x20000000)
+        Obj *f44 = Actor_GetController(f40);
+        if (Controller_GetFlags(f44) & 0x20000000)
             return 0.0f;
         if (fn_800CCA08(f44)) {
             if (fn_8008627C(f40) && kind == 1 && src && gameThing_IsActor(src))
@@ -162,20 +162,20 @@ extern "C" float fn_8002FD50(register Act *self, Ent *src, int kind, int type, f
         gameThing_AsPlayerChar(self)->f3DC->s14(src, kind, type, f38, p20, p24, flags, p2C);
     self->s29(src, kind, type, f38, p20, p24, flags, f30, p2C, pC0, pC4);
     if (flags & 0x1F00) {
-        if (!fn_800CD0EC(*fn_80085954(self))) {
+        if (!fn_800CD0EC(*Actor_GetController(self))) {
             float f50 = f38 * 0.02f;
             f50 = f50 >= 0.8f ? (f50 <= 1.0f ? f50 : 1.0f) : 0.8f;
             int f44 = 1;
             if (flags & 0x100)
                 f44 = fn_80031434(self, p20, flags, flags & 0x40, flags & 0x10, pBC);
             else if (flags & 0x800)
-                fn_80085954(self)->s37(0x7F, p20, 1, 1.0f, 0, 0, 0, 0);
+                Actor_GetController(self)->s37(0x7F, p20, 1, 1.0f, 0, 0, 0, 0);
             else if (flags & 0x200)
                 f44 = fn_80031248(self, p20, flags & 0x40, flags & 0x10, pBC);
             else if (flags & 0x400)
-                fn_80085954(self)->s37(0x72, p20, 1, 1.0f, 0, 0, 0, 0);
+                Actor_GetController(self)->s37(0x72, p20, 1, 1.0f, 0, 0, 0, 0);
             else if (flags & 0x1000)
-                fn_80085954(self)->s37(0x69, p20, 1, 1.0f, 0, 0, 0, 0);
+                Actor_GetController(self)->s37(0x69, p20, 1, 1.0f, 0, 0, 0, 0);
             fn_80041588(self, src, kind);
         }
     }

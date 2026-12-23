@@ -9,7 +9,7 @@ struct PEnt : Ent {
 };
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
+PEnt *Controller_GetActor(void *self);
 void fn_8009AEC8(Ent &actor, int v);
 void fn_800CD77C(void *self);
 
@@ -20,7 +20,7 @@ int fn_800F31BC(register void *self, int ch, int type, int value, int extra)
         fn_800CD77C(self);
         break;
     case 0x14:
-        fn_8009AEC8(*Entity_GetActor(self), 0);
+        fn_8009AEC8(*Controller_GetActor(self), 0);
         break;
     default:
         return 0;

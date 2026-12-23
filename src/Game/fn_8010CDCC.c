@@ -19,7 +19,7 @@ int gameThing_HasModel(void *c);
 int gameThing_IsPlayerChar(void *c);
 void *gameThing_AsModel(void *c);
 void *gameThing_AsPlayerChar(void *c);
-void *fn_80085954(void *p);
+void *Actor_GetController(void *p);
 int fn_800CCA08(void *p);
 int fn_800CCA88(void *p);
 int fn_800CC9D8(void *p);
@@ -44,7 +44,7 @@ int fn_8010CDCC(register void *self, int event, void *target, int a3, int a4, in
     voice = fn_8009ABEC(self);
     if (target && gameThing_HasModel(target)) {
         if (gameThing_IsPlayerChar(target) && fn_8009ABEC(gameThing_AsModel(target)) == 0x11) {
-            p = fn_80085954(gameThing_AsPlayerChar(target));
+            p = Actor_GetController(gameThing_AsPlayerChar(target));
             if (fn_800CCA08(p) || fn_800CCA88(p)) {
                 lbl_8066F060 = 0;
             }
@@ -88,7 +88,7 @@ int fn_8010D050(register void *self, int event, int bank, int a2, int a3, void *
     if (target && gameThing_HasModel(target)) {
         lbl_8066F054 = fn_8009ABEC(gameThing_AsModel(target));
         if (gameThing_IsPlayerChar(target)) {
-            p = fn_80085954(gameThing_AsPlayerChar(target));
+            p = Actor_GetController(gameThing_AsPlayerChar(target));
             if (fn_800CCA08(p) && lbl_8066F054 != 0x11) {
                 lbl_8066F060 = 3;
             } else if (fn_800CC9D8(p)) {

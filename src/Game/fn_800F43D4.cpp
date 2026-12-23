@@ -141,11 +141,11 @@ extern int lbl_8066BA84;
 extern char lbl_80552110[];
 extern char lbl_80593BE8[];
 
-void *Entity_GetActor(void *self);
+void *Controller_GetActor(void *self);
 int fn_800CE554(void *self);
 float fn_800CE584(void *self);
-int fn_800CDA20(void *self);
-void *fn_800CD9B0(void *self);
+int Controller_IsHolding(void *self);
+void *Controller_GetHeld(void *self);
 void *gameThing_AsProp(void *a);
 int fn_800A4130(void *a);
 void *fn_8009AD80(void *a);
@@ -231,12 +231,12 @@ void fn_800F4664(register Volume *self, Vector *from, Vector *to)
 
 int fn_800F46D8(register Volume *self)
 {
-    void *actor = Entity_GetActor(self->owner);
+    void *actor = Controller_GetActor(self->owner);
     Vector from;
     Vector to;
     unsigned char tier = fn_800CE554(self->owner);
-    if (fn_800CDA20(self->owner) && fn_800A4130(gameThing_AsProp(fn_800CD9B0(self->owner)))) {
-        void *held = gameThing_AsProp(fn_800CD9B0(self->owner));
+    if (Controller_IsHolding(self->owner) && fn_800A4130(gameThing_AsProp(Controller_GetHeld(self->owner)))) {
+        void *held = gameThing_AsProp(Controller_GetHeld(self->owner));
         if (!fn_801A5104(fn_8009AD80(held), self->fromKind, fn_8009AB64(held), &from, 0))
             return 0;
         if (!fn_801A5104(fn_8009AD80(held), self->toKind, fn_8009AB64(held), &to, 0))
@@ -285,15 +285,15 @@ int fn_800F46D8(register Volume *self)
 
 int fn_800F4B58(register Volume *self)
 {
-    void *actor = Entity_GetActor(self->owner);
+    void *actor = Controller_GetActor(self->owner);
     void *held = 0;
     int tier = fn_800CE554(self->owner);
     if (tier > 4)
         tier = 0;
     Vector from;
     Vector to;
-    if (fn_800CDA20(self->owner) && fn_800CD9B0(self->owner) && fn_800A4130(gameThing_AsProp(fn_800CD9B0(self->owner)))) {
-        held = gameThing_AsProp(fn_800CD9B0(self->owner));
+    if (Controller_IsHolding(self->owner) && Controller_GetHeld(self->owner) && fn_800A4130(gameThing_AsProp(Controller_GetHeld(self->owner)))) {
+        held = gameThing_AsProp(Controller_GetHeld(self->owner));
         if (!fn_801A5104(fn_8009AD80(held), self->fromKind, fn_8009AB64(held), &from, 0))
             return 0;
         if (!fn_801A5104(fn_8009AD80(held), self->toKind, fn_8009AB64(held), &to, 0))

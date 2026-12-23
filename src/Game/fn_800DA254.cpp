@@ -80,7 +80,7 @@ struct Obj {
 };
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
+PEnt *Controller_GetActor(void *self);
 void fn_800DA134(void *self);
 int fn_800ACD20(Ent &actor, int id);
 Handle *fn_80393D0C(Ent &actor, int id, int a, int b);
@@ -90,23 +90,23 @@ extern "C" void fn_800DA254(register Obj *self, int on, unsigned char a, unsigne
 {
     if (on) {
         fn_800DA134(self);
-        int p = fn_800ACD20(*Entity_GetActor(self), 0x4A);
-        int q = fn_800ACD20(*Entity_GetActor(self), 0x4B);
-        self->h0 = fn_80393D0C(*Entity_GetActor(self), p, 0xFF, 0xFF);
+        int p = fn_800ACD20(*Controller_GetActor(self), 0x4A);
+        int q = fn_800ACD20(*Controller_GetActor(self), 0x4B);
+        self->h0 = fn_80393D0C(*Controller_GetActor(self), p, 0xFF, 0xFF);
         if (self->h0)
             self->h0->s58();
-        self->h1 = fn_80393D0C(*Entity_GetActor(self), q, 0xFF, 0xFF);
+        self->h1 = fn_80393D0C(*Controller_GetActor(self), q, 0xFF, 0xFF);
         if (self->h1)
             self->h1->s58();
         self->flags |= 0x80;
     } else if (!on) {
         fn_800DA134(self);
-        int q = fn_800ACD20(*Entity_GetActor(self), 0x43);
-        int p = fn_800ACD20(*Entity_GetActor(self), 0x44);
-        self->h0 = fn_80393D0C(*Entity_GetActor(self), q, 0xFF, 0xFF);
+        int q = fn_800ACD20(*Controller_GetActor(self), 0x43);
+        int p = fn_800ACD20(*Controller_GetActor(self), 0x44);
+        self->h0 = fn_80393D0C(*Controller_GetActor(self), q, 0xFF, 0xFF);
         if (self->h0)
             self->h0->s58();
-        self->h1 = fn_80393D0C(*Entity_GetActor(self), p, 0xFF, 0xFF);
+        self->h1 = fn_80393D0C(*Controller_GetActor(self), p, 0xFF, 0xFF);
         if (self->h1)
             self->h1->s58();
         self->flags &= ~0x80;

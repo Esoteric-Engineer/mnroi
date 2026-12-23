@@ -48,11 +48,11 @@ struct Obj {
 };
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
-ActBase *Entity_GetActorV(void *self) __asm__("Entity_GetActor");
+PEnt *Controller_GetActor(void *self);
+ActBase *Entity_GetActorV(void *self) __asm__("Controller_GetActor");
 int fn_8009B04C(Ent &actor);
 int gameThing_IsProp(void *actor);
-PEnt *fn_800C9FD0(void *self);
+PEnt *Controller_GetTarget(void *self);
 int fn_800CD064(void *self);
 void *fn_80436684(void *p);
 void *fn_804366AC(void *p);
@@ -63,8 +63,8 @@ void fn_800E893C(void *self);
 
 extern "C" int fn_800E2788(register Obj *self, PEnt *other, Contact *c, int a, int b)
 {
-    int f20 = fn_8009B04C(*Entity_GetActor(self));
-    if (other && gameThing_IsProp(other) && other == fn_800C9FD0(self) && !fn_800CD064(self) && Entity_GetActorV(self)->s57(0.15f))
+    int f20 = fn_8009B04C(*Controller_GetActor(self));
+    if (other && gameThing_IsProp(other) && other == Controller_GetTarget(self) && !fn_800CD064(self) && Entity_GetActorV(self)->s57(0.15f))
         self->f18 |= 0x100000;
     if (self->f3F4 & 8 && other) {
         Vector v28;

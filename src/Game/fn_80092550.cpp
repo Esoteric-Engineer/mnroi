@@ -77,7 +77,7 @@ void HandleList_Invoke(void *p, int v);
 float fn_80086614(Actor *a);
 float fn_80086640(Actor *a);
 Actor *fn_80085928(Actor *a);
-int fn_800CDA20(Actor *a);
+int Controller_IsHolding(Actor *a);
 void fn_800F9754(Actor *a);
 void fn_800CD4CC(Actor *a, int v);
 void fn_800CD5EC(Actor *a, int v);
@@ -143,7 +143,7 @@ extern "C" void fn_80092550(register GameState *self, int unused)
             fn_8008643C(actor);
         }
         p = fn_80085928(actor);
-        if (p != 0 && fn_800CDA20(p) != 0)
+        if (p != 0 && Controller_IsHolding(p) != 0)
             fn_800F9754(p);
         if (p != 0) {
             fn_800CD4CC(p, 0);

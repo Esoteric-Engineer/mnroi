@@ -19,7 +19,7 @@ extern char lbl_80593BE8[];
 extern char lbl_8057210C[];
 extern GState lbl_80552110;
 
-extern void *fn_80085954(void *actor);
+extern void *Actor_GetController(void *actor);
 extern void fn_800CD67C(void *p, int a);
 extern unsigned int Clock_GetGameMs(void *g);
 extern int fn_800B18EC(void *self, int id);
@@ -34,8 +34,8 @@ void fn_8009DF60(register Actor *self, int arg)
 
     self->flags |= 0x1000;
     self->flags &= ~0x2000;
-    if (fn_80085954(self) != 0 && arg == 0) {
-        p = fn_80085954(self);
+    if (Actor_GetController(self) != 0 && arg == 0) {
+        p = Actor_GetController(self);
         fn_800CD67C(p, 1);
     }
     self->f334 = (unsigned int)(Clock_GetGameMs(lbl_80593BE8) + fn_800B18EC(self, 0xC0));

@@ -128,7 +128,7 @@ extern "C" Obj92 *fn_804583C8(register int handle, register int index)
 }
 
 extern "C" int gameThing_IsPlayerChar(void *actor);
-extern "C" void *fn_80085954(void *entity);
+extern "C" void *Actor_GetController(void *entity);
 extern "C" int fn_800CCA08(void *p);
 extern int lbl_8066BD30;
 
@@ -140,7 +140,7 @@ extern "C" int fn_8045849C(register void *actor, register int index)
     if (gameThing_IsPlayerChar(actor)) {
         register void *p;
         register unsigned int found = 0;
-        if (lbl_8066BD30 != 0 || (p = fn_80085954(gameThing_AsPlayerChar(actor)), fn_800CCA08(p))) {
+        if (lbl_8066BD30 != 0 || (p = Actor_GetController(gameThing_AsPlayerChar(actor)), fn_800CCA08(p))) {
             found = 1;
         }
         int result = found;
@@ -236,7 +236,7 @@ extern "C" int fn_804588AC(register void *actor, register int index)
         return 0;
     }
     if (actor != 0 && gameThing_IsPlayerChar(actor)) {
-        register void *p = fn_80085954(gameThing_AsPlayerChar(actor));
+        register void *p = Actor_GetController(gameThing_AsPlayerChar(actor));
         return fn_800CCA88(p) != 0 ? 1 : 0;
     }
     return 0;
@@ -278,7 +278,7 @@ extern "C" int fn_80458A5C(register void *actor, register int index)
     if (actor != 0 && gameThing_IsPlayerChar(actor)) {
         register void *p;
         register unsigned int found = 0;
-        p = fn_80085954(gameThing_AsPlayerChar(actor));
+        p = Actor_GetController(gameThing_AsPlayerChar(actor));
         if (fn_800CCAB8(p) != 0) {
             register float a = fn_80086730(gameThing_AsPlayerChar(actor));
             if (a < fn_8008677C(gameThing_AsPlayerChar(actor))) {

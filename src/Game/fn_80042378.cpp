@@ -34,7 +34,7 @@ int fn_800479D0(int a);
 int fn_800419AC(void);
 int gameThing_IsPlayerChar(void *self);
 Actor *gameThing_AsPlayerChar(void *self);
-void *fn_80085954(Actor *actor);
+void *Actor_GetController(Actor *actor);
 int fn_800CD2B8(void *ctrl);
 void fn_800CD67C(void *ctrl, int a);
 int fn_800436CC(void *self, int n, Move **moves);
@@ -75,7 +75,7 @@ extern "C" int fn_80042378(void *self, MoveList *list, int value, int extra)
         if (!skip) {
             skip = 1;
             if (gameThing_IsPlayerChar(self)) {
-                void *ctrl = fn_80085954(gameThing_AsPlayerChar(self));
+                void *ctrl = Actor_GetController(gameThing_AsPlayerChar(self));
                 if (ctrl && fn_800CD2B8(ctrl) && (gameThing_AsPlayerChar(self)->flags & 0x1000)) {
                     skip = 0;
                     fn_800CD67C(ctrl, 0);

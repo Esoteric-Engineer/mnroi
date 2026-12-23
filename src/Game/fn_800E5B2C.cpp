@@ -85,15 +85,15 @@ extern void *lbl_8066C6C8; // the GLOBALS record
 extern char lbl_8064AA80[];
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
-Target *Entity_GetActorT(void *self) __asm__("Entity_GetActor");
+PEnt *Controller_GetActor(void *self);
+Target *Entity_GetActorT(void *self) __asm__("Controller_GetActor");
 void *fn_800B1724(Ent &actor);
 float Vector_Distance(void *a, void *b);
-int fn_800CC60C(void *self);
+int Controller_IsAI(void *self);
 void *fn_80085980(void *actor);
 int AI_IsBehaviorEnabled(void *o, unsigned int bit);
 int fn_800CCF60(void *self);
-int fn_800CC6DC(void *e);
+int Controller_GetState(void *e);
 int gameThing_IsProp(Ent *a);
 int fn_8008572C(void *a, void *b);
 int fn_8008615C(void *actor);
@@ -108,34 +108,34 @@ void fn_800F8190(void *self, void *other);
 void fn_80066604(Ent &actor);
 int fn_800A43A0(void *c);
 int fn_80097CE8(Ent &actor, int a, int mode, float speed, void *set, float blend, float f);
-void fn_800BD2D0(void *self, int handle);
+void Controller_StartTimer(void *self, int handle);
 void fn_803A0588(char *tbl, int a, int b, void *n1, void *n2, int d, void *e, unsigned char fl);
 }
 
 extern "C" int fn_800E5B2C(register Obj *self, Ent *other, int d, void *e, float f, int u1, int u2)
 {
-    int near = Vector_Distance(fn_800B1724(*other), fn_800B1724(*Entity_GetActor(self))) < 2.0f;
-    if ((fn_800CC60C(self) && AI_IsBehaviorEnabled(fn_80085980(Entity_GetActor(self)), 7) && near && fn_800CCF60(self))
-        || fn_800CC6DC(self) == 0x22) {
+    int near = Vector_Distance(fn_800B1724(*other), fn_800B1724(*Controller_GetActor(self))) < 2.0f;
+    if ((Controller_IsAI(self) && AI_IsBehaviorEnabled(fn_80085980(Controller_GetActor(self)), 7) && near && fn_800CCF60(self))
+        || Controller_GetState(self) == 0x22) {
         Ent *x = other;
         if (gameThing_IsProp(x)
-            && (fn_8008572C(Entity_GetActor(self), x) || (fn_8008615C(Entity_GetActor(self)) && fn_800CCA88(self)))
+            && (fn_8008572C(Controller_GetActor(self), x) || (fn_8008615C(Controller_GetActor(self)) && fn_800CCA88(self)))
             && !fn_800A4130(x)) {
-            if (fn_8009AC94(x) != gameThing_GetHandle(*Entity_GetActor(self)))
-                fn_80086818(Entity_GetActor(self), fn_80433D20(lbl_8066C6C8, 7, 0));
+            if (fn_8009AC94(x) != gameThing_GetHandle(*Controller_GetActor(self)))
+                fn_80086818(Controller_GetActor(self), fn_80433D20(lbl_8066C6C8, 7, 0));
             fn_800CD894(self, gameThing_GetHandle(*x), 0);
             fn_800F8190(self, x);
             self->s5(0x13);
             fn_80066604(*x);
             int clip;
             if (!fn_800A43A0(x))
-                clip = fn_80097CE8(*Entity_GetActor(self), 0xE1, 0, 30.0f, 0, 7.5f, -1.0f);
+                clip = fn_80097CE8(*Controller_GetActor(self), 0xE1, 0, 30.0f, 0, 7.5f, -1.0f);
             else
-                clip = fn_80097CE8(*Entity_GetActor(self), 0xE0, 0, 30.0f, 0, 7.5f, -1.0f);
+                clip = fn_80097CE8(*Controller_GetActor(self), 0xE0, 0, 30.0f, 0, 7.5f, -1.0f);
             if (!Entity_GetActorT(self)->s57(0.15f))
-                clip = fn_80097CE8(*Entity_GetActor(self), 0xE2, 0, 30.0f, 0, 7.5f, -1.0f);
+                clip = fn_80097CE8(*Controller_GetActor(self), 0xE2, 0, 30.0f, 0, 7.5f, -1.0f);
             if (clip > 0)
-                fn_800BD2D0(self, clip);
+                Controller_StartTimer(self, clip);
             fn_803A0588(lbl_8064AA80, 0, 0, 0, 0, d, e, 0);
             return 1;
         }

@@ -29,7 +29,7 @@ struct PEnt : Ent { // matching_notes 44
 struct Base {
     int pad;
 };
-struct Body : Base { // fn_80085954's result
+struct Body : Base { // Actor_GetController's result
     char d[0x3A8];
     virtual void v0();
     virtual void v1();
@@ -166,7 +166,7 @@ void fn_8015105C(BrainSelf *brain, int id);
 int fn_8009B04C(Ent &e);
 void fn_80136214(void *ai, int bit);
 void *gameThing_AsActor(Ent &e);
-Body *fn_80085954(void *p);
+Body *Actor_GetController(void *p);
 int fn_800CCBD8(Base &b);
 int gameThing_IsProp(Ent &e);
 void *gameThing_AsProp(Ent &e);
@@ -678,7 +678,7 @@ extern "C" int fn_80161D18(register TaskSelf *self)
         fn_801513D8(self->brain, fn_800B18EC(*AI_GetEntity(self->ai), 0xB8));
         BitSet_Set(fn_80151C8C(self->brain), 1);
     }
-    if (gameThing_IsActor(*t) && (fn_80085954(gameThing_AsActor(*t))->v42() || fn_800CCBD8(*fn_80085954(gameThing_AsActor(*t)))))
+    if (gameThing_IsActor(*t) && (Actor_GetController(gameThing_AsActor(*t))->v42() || fn_800CCBD8(*Actor_GetController(gameThing_AsActor(*t)))))
         AI_DisableBehavior(self->ai, 0x28);
     else
         AI_EnableBehavior(self->ai, 0x28);
@@ -1077,7 +1077,7 @@ extern "C" int fn_80162F80(register TaskSelf *self)
                                              fn_800B1CC8(*AI_GetEntity(self->ai)), 0, 3);
                     int hidden = 0;
                     if (gameThing_IsActor(*fn_80134870(self->ai))
-                        && fn_800CCA08(*fn_80085954(gameThing_AsActor(*fn_80134870(self->ai)))))
+                        && fn_800CCA08(*Actor_GetController(gameThing_AsActor(*fn_80134870(self->ai)))))
                         hidden = 1;
                     if (clear && !hidden)
                         AI_EnableBehavior(self->ai, 9);

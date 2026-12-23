@@ -63,7 +63,7 @@ extern "C" {
 Actor *gameThing_FromHandle(int id);
 int gameThing_IsPlayerChar(Actor *actor);
 int gameThing_AsPlayerChar(Actor *actor);
-void *fn_80085954(int id);
+void *Actor_GetController(int id);
 int fn_800CD288(void *ctl);
 void fn_800CD634(void *ctl, int on);
 void fn_80044014(int force);
@@ -87,13 +87,13 @@ void fn_800449EC(int a)
     if (lbl_8066B798) {
         Actor *actor = gameThing_FromHandle(lbl_8066B798->first);
         if (actor && gameThing_IsPlayerChar(actor)) {
-            void *ctl = fn_80085954(gameThing_AsPlayerChar(actor));
+            void *ctl = Actor_GetController(gameThing_AsPlayerChar(actor));
             if (ctl && fn_800CD288(ctl))
                 fn_800CD634(ctl, 0);
         }
         actor = gameThing_FromHandle(lbl_8066B798->second);
         if (actor && gameThing_IsPlayerChar(actor)) {
-            void *ctl = fn_80085954(gameThing_AsPlayerChar(actor));
+            void *ctl = Actor_GetController(gameThing_AsPlayerChar(actor));
             if (ctl && fn_800CD288(ctl))
                 fn_800CD634(ctl, 0);
         }

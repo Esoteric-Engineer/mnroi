@@ -8,9 +8,11 @@
 # Literals loaded with lfs or lfd are supported, and string literals whose address is formed with addi (4-aligned in both copies).
 # A pool entry of the original that no code in the unit loads is written in the source as the word 0x6F727068 ("orph"), one per 4 bytes;
 # zero padding on either side of a run of them is skipped, so an unreferenced 0.0f is written as "orph" too.
+# With --claimed, the unit claims the start of its .rodata at that address: the part below the pool's address stays,
+# and only the literals after it are pointed at the original.
 #
 # Usage:
-#   python3 tools/extern_pool.py build/GVLE69/src/file.o orig/GVLE69/sys/main.dol 0x8048DEA8
+#   python3 tools/extern_pool.py build/GVLE69/src/file.o orig/GVLE69/sys/main.dol 0x8048DEA8 [--claimed 0x8048D000]
 ###
 
 import argparse
@@ -114,7 +116,7 @@ def c_string(table: bytes, offset: int) -> str:
     return table[offset : table.index(b"\0", offset)].decode()
 
 
-def extern_pool(path: str, dol_path: str, address: int) -> None:
+def extern_pool(path: str, dol_path: str, address: int, claimed: Optional[int] = None) -> None:
     with open(path, "rb") as f:
         data = f.read()
     if data[:4] != b"\x7fELF" or data[4] != 1 or data[5] != 2:
@@ -139,6 +141,10 @@ def extern_pool(path: str, dol_path: str, address: int) -> None:
     if pool_index is None or not sections[pool_index].data:
         raise SystemExit(f"{path}: no .rodata literal pool to point at 0x{address:08X}")
     pool = sections[pool_index]
+    # Bytes at the start of the pool that the unit claims, left in place
+    keep = 0 if claimed is None else address - claimed
+    if not 0 <= keep < len(pool.data):
+        raise SystemExit(f"{path}: 0x{address:08X} is not inside a .rodata claimed from 0x{claimed:08X}")
 
     symtab = next((s for s in sections if s.type == SHT_SYMTAB), None)
     if symtab is None:
@@ -174,7 +180,13 @@ def extern_pool(path: str, dol_path: str, address: int) -> None:
         if section.type != SHT_RELA:
             continue
         if section.info == pool_index:
-            raise SystemExit(f"{path}: .rodata has relocations of its own, so it is not a literal pool")
+            # Relocations of the claimed part (jump tables, pointers to member) stay with it
+            for i in range(0, len(section.data), RELA.size):
+                r_offset, r_info, r_addend = RELA.unpack_from(section.data, i)
+                symbol = symbols[r_info >> 8]
+                if r_offset >= keep or (symbol[5] == pool_index and symbol[1] + r_addend >= keep):
+                    raise SystemExit(f"{path}: .rodata has relocations of its own, so it is not a literal pool")
+            continue
         code = sections[section.info].data
         for i in range(0, len(section.data), RELA.size):
             r_offset, r_info, r_addend = RELA.unpack_from(section.data, i)
@@ -182,13 +194,16 @@ def extern_pool(path: str, dol_path: str, address: int) -> None:
             if symbol[5] != pool_index:
                 continue
             target = symbol[1] + r_addend
+            if target < keep:
+                continue
+            target -= keep
             references.append((section, i, target))
             if r_info & 0xFF != R_PPC_ADDR16_LO:
                 continue
             (instruction,) = struct.unpack_from(">I", code, r_offset - 2)
             size = LOAD_SIZES.get(instruction >> 26)
             if instruction >> 26 == ADDI:
-                size = pool.data.index(b"\0", target) + 1 - target
+                size = pool.data.index(b"\0", keep + target) + 1 - target - keep
                 aligns[target] = STRING_ALIGN
             elif size is None:
                 raise SystemExit(f"{path}: 0x{r_offset - 2:X} reads .rodata with something other than lfs, lfd or addi")
@@ -196,7 +211,10 @@ def extern_pool(path: str, dol_path: str, address: int) -> None:
                 raise SystemExit(f"{path}: .rodata+0x{target:X} is loaded as both a float and a double")
 
     # The pool must be the original's before anything refers to the original's copy
-    mapping = map_pool(path, bytes(pool.data), sizes, Dol(dol_path), address, aligns)
+    for i, symbol in enumerate(symbols):
+        if i and symbol[5] == pool_index and symbol[1] >= keep and symbol[3] & 0xF != 3:
+            raise SystemExit(f"{path}: a symbol is defined in the part of .rodata that goes")
+    mapping = map_pool(path, bytes(pool.data[keep:]), sizes, Dol(dol_path), address, aligns)
 
     for section, i, target in references:
         r_offset, r_info, _ = RELA.unpack_from(section.data, i)
@@ -206,8 +224,9 @@ def extern_pool(path: str, dol_path: str, address: int) -> None:
         RELA.pack_into(section.data, i, r_offset, (index << 8) | (r_info & 0xFF), 0)
 
     symtab.data = bytearray(b"".join(SYM.pack(*symbol) for symbol in symbols))
-    pool.data = bytearray()
-    pool.addralign = 1
+    pool.data = pool.data[:keep]
+    if not keep:
+        pool.addralign = 1
 
     # Lay the file out again: header, section contents, section headers
     out = bytearray(data[:EHDR_SIZE])
@@ -247,8 +266,13 @@ def main() -> None:
     parser.add_argument("object", help="ProDG object to fix up in place")
     parser.add_argument("dol", help="original DOL the pool is checked against")
     parser.add_argument("address", type=lambda s: int(s, 0), help="the pool's address in the original")
+    parser.add_argument(
+        "--claimed",
+        type=lambda s: int(s, 0),
+        help="address of the unit's claimed .rodata, which holds the start of the pool up to `address`",
+    )
     args = parser.parse_args()
-    extern_pool(args.object, args.dol, args.address)
+    extern_pool(args.object, args.dol, args.address, args.claimed)
 
 
 if __name__ == "__main__":

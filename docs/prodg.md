@@ -22,6 +22,7 @@ The evidence: 11,679 of the game's 16,181 functions set up a GCC frame pointer (
 | `cflags_prodg_lib` | SN's prebuilt Newlib/libgcc |
 | `ProDGLibObject(...)` | One ProDG object inside a library whose other objects are still MWCC asm (`Runtime.PPCEABI.H/strlen.c`) |
 | `Object(..., extern_pool=0x8048DEA8)` | A unit whose float pool has to stay in the original's `.rodata` (see [Inline functions](#inline-functions-and-the-tail-of-text)) |
+| `Object(..., extern_pool=..., extern_pool_claimed=0x8048C318)` | The same for a unit that claims the start of its `.rodata` from that address: only the literals from `extern_pool` on stay in the original's |
 
 The `prodg` rule in `tools/project.py`:
 
@@ -281,7 +282,9 @@ after `Game/fn_8010611C.cpp` by `.text` and before it by `.rodata`, and mwld has
 `Object(Matching, "Game/fn_80447830.cpp", extern_pool=0x8048DEA8)`, the address of its first literal in the
 original. `tools/extern_pool.py` then runs on the compiled object: it checks the object's literals against
 the original DOL from that address on, retargets each relocation against the pool to the `lbl_<address>`
-symbol dtk gave that literal, and empties the section. The literals stay in dtk's unclaimed `.rodata`, the
+symbol dtk gave that literal, and empties the section. With `extern_pool_claimed=<address>` (the unit's
+`.rodata` claim in `splits.txt` ends at the `extern_pool` address) the claimed part and its relocations stay,
+and the section is cut where the extern part begins (`Game/fn_800B94E8.cpp`). The literals stay in dtk's unclaimed `.rodata`, the
 code is what the literal form compiles to, and the relocations equal the original's. A literal that does not
 match the original fails the build with its offset and the two values.
 

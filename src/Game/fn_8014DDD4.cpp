@@ -140,7 +140,7 @@ float Vector_Distance(void *a, void *b);
 int fn_80463994(void *ai, int bit);
 int gameThing_IsActor(Ent &e);
 void *gameThing_AsActor(Ent &e);
-Ctrl *fn_80085954(void *e);
+Ctrl *Actor_GetController(void *e);
 int fn_800CC9D8(Ent &e);
 int fn_800CCA58(Ent &e);
 int fn_800CCC28(Ent &e);
@@ -177,8 +177,8 @@ int fn_800CCB38(Ent &e);
 int fn_800CCEEC(Ent &e);
 int fn_800CCE78(Ent &e);
 void *AI_GetEvents(void *ai);
-int fn_800CDA20(Ent &e);
-Ent *fn_800CD9B0(Ent &e);
+int Controller_IsHolding(Ent &e);
+Ent *Controller_GetHeld(Ent &e);
 int fn_800A4130(void *p);
 int fn_8013338C(void *e);
 int gameThing_IsPlayerChar(Ent &e);
@@ -389,7 +389,7 @@ extern "C" void fn_8014E648(register Self *self)
         }
         if (fn_80463994(self->f0, 5)) {
             if (gameThing_IsActor(*target)) {
-                Ctrl *ctrl = fn_80085954(gameThing_AsActor(*target));
+                Ctrl *ctrl = Actor_GetController(gameThing_AsActor(*target));
                 if (ctrl) {
                     if (ctrl->s42())
                         AI_SetCondition(self->f0, 0x25);
@@ -558,8 +558,8 @@ extern "C" void fn_8014E648(register Self *self)
     if (fn_800CCE78(*fn_8044203C_S(self->f0))
         || (BitSet_Test(AI_GetEvents(self->f0), 7) && BitSet_Test(AI_GetEvents(self->f0), 8)))
         AI_SetCondition(self->f0, 0x1F);
-    if (fn_800CDA20(*fn_8044203C_S(self->f0))) {
-        if (fn_800A4130(gameThing_AsProp(*fn_800CD9B0(*fn_8044203C_S(self->f0)))))
+    if (Controller_IsHolding(*fn_8044203C_S(self->f0))) {
+        if (fn_800A4130(gameThing_AsProp(*Controller_GetHeld(*fn_8044203C_S(self->f0)))))
             AI_SetCondition(self->f0, 0xE);
         else
             AI_SetCondition(self->f0, 0xC);

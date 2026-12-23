@@ -104,14 +104,14 @@ struct Obj {
 };
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
+PEnt *Controller_GetActor(void *self);
 char *fn_8009AF80(Ent &actor);
 Table *fn_804355C0(void *p);
 int fn_800ACD20(Ent &actor, int id);
 Handle *fn_80393D0C(Ent &actor, int id, int a, int b);
 int fn_800B18EC(Ent &actor, int id);
 float fn_800B1884(Ent &actor, int id);
-void *fn_800CD9B0(void *self);
+void *Controller_GetHeld(void *self);
 int gameThing_IsProp(void *c);
 void *gameThing_AsProp(void *c);
 float fn_800A4620(void *p);
@@ -131,121 +131,121 @@ extern "C" void fn_800DA884(register Obj *self, int motion)
     self->f3F4 = 0x50;
     self->f404 = 1.0f;
     self->b408 = 0;
-    self->b3EF = fn_800B18EC(*Entity_GetActor(self), 0xA9);
+    self->b3EF = fn_800B18EC(*Controller_GetActor(self), 0xA9);
     self->f414 = 0.0f;
     self->f418 = 0.0f;
-    self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x17);
+    self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x17);
     switch (motion) {
     case 0x2F:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x18);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x18);
         self->f3FC = 0x6C;
         self->f400 = 0x28;
         attack = 1;
         break;
     case 0x30:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x18);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x18);
         self->f3FC = 0x6F;
         self->f400 = 0x29;
         attack = 1;
         break;
     case 0x31:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x19);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x19);
         self->f3FC = 0x6F;
         self->f400 = 0x2A;
         self->f3F4 |= 0x2000;
         attack = 1;
         break;
     case 0x32:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x19);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x19);
         self->f3FC = 0x6F;
         self->f3F4 |= 0x2000;
         attack = 1;
         break;
     case 0x35:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x18);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x18);
         self->f3FC = 0x76;
         self->f400 = 0x28;
         attack = 1;
-        self->f414 = fn_800B1884(*Entity_GetActor(self), 0x24);
-        self->f418 = fn_800B1884(*Entity_GetActor(self), 0xBF);
+        self->f414 = fn_800B1884(*Controller_GetActor(self), 0x24);
+        self->f418 = fn_800B1884(*Controller_GetActor(self), 0xBF);
         break;
     case 0x40:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x18);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x18);
         self->f3FC = 0x6C;
         attack = 1;
         break;
     case 0x33:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x19);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x19);
         self->f3FC = 0x6F;
         self->f400 = 0x28;
         attack = 1;
         break;
     case 0x3B:
-        self->f414 = fn_800B1884(*Entity_GetActor(self), 0x23);
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x19);
+        self->f414 = fn_800B1884(*Controller_GetActor(self), 0x23);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x19);
         self->f3FC = 0x7F;
         attack = 1;
         break;
     case 0x34:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x1A);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x1A);
         self->f3FC = 0x7E;
-        self->f414 = fn_800B1884(*Entity_GetActor(self), 0xBB);
+        self->f414 = fn_800B1884(*Controller_GetActor(self), 0xBB);
         attack = 1;
         break;
     case 0x36:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x1A);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x1A);
         self->f3FC = 0x84;
         attack = 1;
-        self->f414 = fn_800B1884(*Entity_GetActor(self), 0xE3);
+        self->f414 = fn_800B1884(*Controller_GetActor(self), 0xE3);
         break;
     case 0xA2:
     case 0xA3:
     case 0xA4:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x19);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x19);
         self->f3FC = 0;
         attack = 1;
         break;
     case 0x9F:
     case 0xA0:
     case 0xA1:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x18);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x18);
         self->f3FC = 0;
         break;
     case 0xAC:
     case 0xAD:
     case 0xAE:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x17);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x17);
         self->f3FC = 0;
         break;
     case 0xB3:
     case 0xB4:
     case 0xB5:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x19);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x19);
         self->f3FC = 0;
         attack = 1;
-        self->f414 = fn_800B1884(*Entity_GetActor(self), 0xE5);
+        self->f414 = fn_800B1884(*Controller_GetActor(self), 0xE5);
         break;
     case 0x27:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x17);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x17);
         self->f3FC = 0x6C;
         self->f400 = 0x28;
         break;
     case 0x28:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x17);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x17);
         self->f3FC = 0x6F;
         self->f400 = 0x29;
         break;
     case 0x29:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x17);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x17);
         self->f3FC = 0x7F;
         self->f400 = 0x2A;
         break;
     case 0x2A:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x17);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x17);
         self->f3FC = 0x7F;
         break;
     case 0x3E:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x17);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x17);
         self->f3FC = 0x6C;
         self->f3F4 |= 0x8;
         break;
@@ -257,130 +257,130 @@ extern "C" void fn_800DA884(register Obj *self, int motion)
         self->f3FC = 0;
         break;
     case 0x37:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x18);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x18);
         self->f3FC = 0x6C;
         self->f400 = 0x38;
         break;
     case 0x42:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x19);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x19);
         self->f3FC = 0x7F;
         self->f404 = 0.75f;
         self->f3F4 |= 0x8;
         break;
     case 0x39:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x17);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x17);
         self->f3FC = 0x7F;
         self->f404 = 0.75f;
         self->f3F4 |= 0x8;
         break;
     case 0x48:
     case 0x4A:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x18);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x18);
         self->f3FC = 0x7F;
         self->f404 = 0.75f;
         self->f3F4 |= 0x8;
         break;
     case 0x45:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x1A);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x1A);
         self->f3FC = 0x7F;
         self->f404 = 1.5f;
         attack = 1;
         self->f3F4 |= 0x8;
-        self->f418 = fn_800B1884(*Entity_GetActor(self), 0xBF);
-        self->f414 = fn_800B1884(*Entity_GetActor(self), 0xE2);
+        self->f418 = fn_800B1884(*Controller_GetActor(self), 0xBF);
+        self->f414 = fn_800B1884(*Controller_GetActor(self), 0xE2);
         self->f3F4 |= 0x2000;
         break;
     case 0x3C:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x18);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x18);
         self->f3FC = 0x7F;
         self->f404 = 1.5f;
         attack = 1;
-        self->f414 = fn_800B1884(*Entity_GetActor(self), 0xE1);
+        self->f414 = fn_800B1884(*Controller_GetActor(self), 0xE1);
         break;
     case 0x49:
     case 0x4B:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x19);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x19);
         self->f3FC = 0x7F;
         self->f404 = 1.5f;
         attack = 1;
-        self->f414 = fn_800B1884(*Entity_GetActor(self), 0xE6);
+        self->f414 = fn_800B1884(*Controller_GetActor(self), 0xE6);
         break;
     case 0x2D:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x16);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x16);
         self->f3FC = 0x75;
         self->f400 = 0x28;
-        self->f418 = fn_800B1884(*Entity_GetActor(self), 0xBF);
+        self->f418 = fn_800B1884(*Controller_GetActor(self), 0xBF);
         break;
     case 0x5C:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x18);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x18);
         self->f3FC = 0x72;
         break;
     case 0x5D:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x19);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x19);
         self->f3FC = 0x72;
         attack = 1;
-        self->f414 = fn_800B1884(*Entity_GetActor(self), 0xE4);
+        self->f414 = fn_800B1884(*Controller_GetActor(self), 0xE4);
         self->f3F4 |= 0x2000;
         break;
     case 0x38:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x18);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x18);
         self->f3FC = 0x80;
         break;
     case 0x2C:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x19);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x19);
         self->f3FC = 0x7D;
         break;
     case 0x2E:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x18);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x18);
         self->f3FC = 0x72;
         break;
     case 0x2B:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x17);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x17);
         self->f3FC = 0x6F;
         self->f400 = 0x28;
         self->f3F4 |= 0x8;
         break;
     case 0x3F:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x18);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x18);
         self->f3FC = 0x6F;
         self->f3F4 |= 0x8;
         break;
     case 0xF0:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x18);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x18);
         self->f3FC = 0x7F;
-        self->f418 = fn_800B1884(*Entity_GetActor(self), 0xBE);
-        if (fn_800CD9B0(self) && gameThing_IsProp(fn_800CD9B0(self)))
-            self->f3F8 = fn_800A4620(gameThing_AsProp(fn_800CD9B0(self)));
+        self->f418 = fn_800B1884(*Controller_GetActor(self), 0xBE);
+        if (Controller_GetHeld(self) && gameThing_IsProp(Controller_GetHeld(self)))
+            self->f3F8 = fn_800A4620(gameThing_AsProp(Controller_GetHeld(self)));
         break;
     case 0xEC:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x19);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x19);
         self->f3FC = 0x7F;
         self->f400 = 0xED;
-        self->f418 = fn_800B1884(*Entity_GetActor(self), 0xBE);
-        if (fn_800CD9B0(self) && gameThing_IsProp(fn_800CD9B0(self)))
-            self->f3F8 = fn_800A4620(gameThing_AsProp(fn_800CD9B0(self)));
+        self->f418 = fn_800B1884(*Controller_GetActor(self), 0xBE);
+        if (Controller_GetHeld(self) && gameThing_IsProp(Controller_GetHeld(self)))
+            self->f3F8 = fn_800A4620(gameThing_AsProp(Controller_GetHeld(self)));
         break;
     case 0xF7:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x19);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x19);
         self->f3FC = 0x7F;
-        self->f418 = fn_800B1884(*Entity_GetActor(self), 0xBE);
-        if (fn_800CD9B0(self) && gameThing_IsProp(fn_800CD9B0(self)))
-            self->f3F8 = fn_800A4620(gameThing_AsProp(fn_800CD9B0(self)));
+        self->f418 = fn_800B1884(*Controller_GetActor(self), 0xBE);
+        if (Controller_GetHeld(self) && gameThing_IsProp(Controller_GetHeld(self)))
+            self->f3F8 = fn_800A4620(gameThing_AsProp(Controller_GetHeld(self)));
         break;
     case 0xED:
         self->f400 = 0xEC;
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x19);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x19);
         self->f3FC = 0x7F;
-        self->f418 = fn_800B1884(*Entity_GetActor(self), 0xBE);
-        if (fn_800CD9B0(self) && gameThing_IsProp(fn_800CD9B0(self)))
-            self->f3F8 = fn_800A4620(gameThing_AsProp(fn_800CD9B0(self)));
+        self->f418 = fn_800B1884(*Controller_GetActor(self), 0xBE);
+        if (Controller_GetHeld(self) && gameThing_IsProp(Controller_GetHeld(self)))
+            self->f3F8 = fn_800A4620(gameThing_AsProp(Controller_GetHeld(self)));
         break;
     case 0xF1:
-        self->f3F8 = fn_800B1884(*Entity_GetActor(self), 0x18);
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x18);
         self->f3FC = 0x7E;
-        self->f418 = fn_800B1884(*Entity_GetActor(self), 0xBE);
-        if (fn_800CD9B0(self) && gameThing_IsProp(fn_800CD9B0(self)))
-            self->f3F8 = fn_800A4620(gameThing_AsProp(fn_800CD9B0(self)));
+        self->f418 = fn_800B1884(*Controller_GetActor(self), 0xBE);
+        if (Controller_GetHeld(self) && gameThing_IsProp(Controller_GetHeld(self)))
+            self->f3F8 = fn_800A4620(gameThing_AsProp(Controller_GetHeld(self)));
         break;
     case 0xE3:
         self->f3F8 = 0.0f;
@@ -397,29 +397,29 @@ extern "C" void fn_800DA884(register Obj *self, int motion)
         self->f10 &= ~0x1000;
         self->f10 |= 0x80;
         if (self->f414 == 0.0f)
-            self->f414 = fn_800B1884(*Entity_GetActor(self), 0x1F);
+            self->f414 = fn_800B1884(*Controller_GetActor(self), 0x1F);
         if (self->f418 == 0.0f)
-            self->f418 = fn_800B1884(*Entity_GetActor(self), 0xBD);
-        if (fn_80086B6C(Entity_GetActor(self)))
+            self->f418 = fn_800B1884(*Controller_GetActor(self), 0xBD);
+        if (fn_80086B6C(Controller_GetActor(self)))
             self->f414 = 0.0f;
         if (self->f3F4 & 8) {
-            fn_80084A60(Entity_GetActor(self), self->f414);
+            fn_80084A60(Controller_GetActor(self), self->f414);
             self->f414 = 0.0f;
         }
     } else {
-        if (fn_80085D3C(Entity_GetActor(self)) || fn_80095608(*Entity_GetActor(self)))
+        if (fn_80085D3C(Controller_GetActor(self)) || fn_80095608(*Controller_GetActor(self)))
             self->f3F4 |= 1;
         self->f10 &= ~0x80;
         if (self->f418 == 0.0f)
-            self->f418 = fn_800B1884(*Entity_GetActor(self), 0xBC);
+            self->f418 = fn_800B1884(*Controller_GetActor(self), 0xBC);
     }
-    fn_800D9538(Entity_GetActor(self), motion, self->f3F8, self->f3F4, self->f3FC);
+    fn_800D9538(Controller_GetActor(self), motion, self->f3F8, self->f3F4, self->f3FC);
     fn_800DA254(self, attack, 0xFF, 0xFF, 0xFF, 0xFF);
 }
 
 extern "C" void fn_800DBC90(register Obj *self, int flag)
 {
-    Table *t = fn_804355C0(fn_8009AF80(*Entity_GetActor(self)) + 0x2C);
+    Table *t = fn_804355C0(fn_8009AF80(*Controller_GetActor(self)) + 0x2C);
     int idx = 0;
     if (self->h) {
         self->h->s54();
@@ -458,7 +458,7 @@ extern "C" void fn_800DBC90(register Obj *self, int flag)
             break;
     }
     if (idx) {
-        self->h = fn_80393D0C(*Entity_GetActor(self), fn_800ACD20(*Entity_GetActor(self), idx + 0xAF), 0xFF, 0xFF);
+        self->h = fn_80393D0C(*Controller_GetActor(self), fn_800ACD20(*Controller_GetActor(self), idx + 0xAF), 0xFF, 0xFF);
         if (self->h)
             self->h->s58();
     }

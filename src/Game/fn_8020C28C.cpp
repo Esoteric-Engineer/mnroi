@@ -50,7 +50,7 @@ struct EObj {
     char pad0[0x3AC];
 };
 
-struct Obj : EObj { // what fn_80085954 returns
+struct Obj : EObj { // what Actor_GetController returns
     virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3(); virtual void s4();
     virtual void s5(int a); // +0x30
     virtual void s6(); virtual void s7(); virtual void s8(); virtual void s9(); virtual void s10(); virtual void s11();
@@ -177,16 +177,16 @@ void fn_80081918(int x);
 int fn_80085AF0(int actor);
 int fn_80085EEC(int actor);
 int fn_80085F1C(int actor);
-int fn_80085954(int actor);
+int Actor_GetController(int actor);
 int fn_80085928(int actor);
 int fn_80085D3C(int actor);
 void fn_80086CDC(int actor, int on);
 int fn_800CD064(int x);
 int fn_800CE1B0(int x);
 int fn_800CC70C(int x);
-int fn_800C9FD0(int x);
+int Controller_GetTarget(int x);
 int fn_800CD0EC(int x);
-int fn_800CDA20(int x);
+int Controller_IsHolding(int x);
 void fn_800F9754(int x);
 int gameThing_AsPlayerChar(int x);
 int gameThing_IsPlayerChar(int x);
@@ -406,9 +406,9 @@ void fn_8020C508(register cRegionDamage *self, int a, int id, int c) // slot 14
         fn_80086CDC(actor, 1);
         if (fn_80085EEC(actor))
             return;
-        int x = fn_80085954(actor);
+        int x = Actor_GetController(actor);
         if (x && fn_800CD064(x) && fn_800CE1B0(x) && !fn_800CC70C(x)) {
-            int rider = gameThing_AsPlayerChar(fn_800C9FD0(x));
+            int rider = gameThing_AsPlayerChar(Controller_GetTarget(x));
             if (rider && gameThing_IsPlayerChar(rider) && fn_80085928(rider) && fn_800CD0EC(fn_80085928(rider))) {
                 if ((fn_80426AB0(lbl_80552110) && fn_80085D3C(rider)) || fn_80085AF0(rider)) {
                     fn_80086CDC(actor, 0);
@@ -431,7 +431,7 @@ void fn_8020C508(register cRegionDamage *self, int a, int id, int c) // slot 14
             else if (r < 0.66f)
                 flags |= 0x100;
             int y = fn_80085928(actor);
-            if (y && fn_800CDA20(y))
+            if (y && Controller_IsHolding(y))
                 fn_800F9754(y);
             fn_800528EC();
             fn_800578E4(fn_800ACD20(actor, 0xdc), self, 0, actor, flags, 0, 999);
@@ -630,7 +630,7 @@ void fn_8020D31C(register cRegionDamage *self, int id, int y)
                 else if (r < 0.66f)
                     flags |= 0x100;
                 int veh = fn_80085928(actor);
-                if (veh && fn_800CDA20(veh))
+                if (veh && Controller_IsHolding(veh))
                     fn_800F9754(veh);
                 int body = fn_8009AC68(actor);
                 fn_800528EC();
@@ -691,12 +691,12 @@ void fn_8020D31C(register cRegionDamage *self, int id, int y)
                 Vector_AddScaled(&pos, fn_800B1724(to), &dir, -1.0f);
         } else if (kind > 0) {
             if (fn_800809CC(ev1) && fn_80080A44(ev1) && (!stricmp(lbl_805526EC, "Ironman_1") || !stricmp(lbl_805526EC, "Venom_1"))) {
-                int x = fn_80085954(fn_800809CC(ev1));
+                int x = Actor_GetController(fn_800809CC(ev1));
                 if (x && fn_800CD064(x) && fn_800CE1B0(x)) {
-                    ((Act *)fn_80085954(fn_800809CC(ev1)))->s5(2);
-                    if (fn_800C9FD0(x) && gameThing_IsPlayerChar(fn_800C9FD0(x))) {
-                        int rider = gameThing_AsPlayerChar(fn_800C9FD0(x));
-                        ((Act *)fn_80085954(rider))->s5(2);
+                    ((Act *)Actor_GetController(fn_800809CC(ev1)))->s5(2);
+                    if (Controller_GetTarget(x) && gameThing_IsPlayerChar(Controller_GetTarget(x))) {
+                        int rider = gameThing_AsPlayerChar(Controller_GetTarget(x));
+                        ((Act *)Actor_GetController(rider))->s5(2);
                         fn_80030930(rider, 0, 0, 0, 9999.0f, 0, 0, 0, 1, 0.0f);
                     }
                 }
@@ -750,7 +750,7 @@ void fn_8020E058(register cRegionDamage *self)
             char owner[8];
             fn_8046B6C8(owner, Script_GetOwner(self));
             fn_80082440(owner, &pos);
-            ((Obj *)fn_80085954(fn_800809CC(ev)))->s37(0x6f, &pos, 1, 1.0f, 0, 0, 1, 0);
+            ((Obj *)Actor_GetController(fn_800809CC(ev)))->s37(0x6f, &pos, 1, 1.0f, 0, 0, 1, 0);
             Script_QueueMessage(self, 0.5f, 0x28, 0.0f, 0.0f, 0.0f, 0.0f, fn_804425F8((Ref8 *)ev));
         }
     }

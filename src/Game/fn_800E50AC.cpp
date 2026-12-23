@@ -135,7 +135,7 @@ struct Obj {
 };
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
+PEnt *Controller_GetActor(void *self);
 int fn_80097CE8(Ent &actor, int a, int mode, float speed, void *set, float blend, float f);
 void fn_80066604(Ent &actor);
 void fn_8006645C(Ent &actor, int a);
@@ -152,7 +152,7 @@ float Clock_GetGameDelta(void *g);
 int fn_80084A60(void *actor, float f);
 int fn_800C388C(void *self, int a, int b, float f, int c);
 int fn_800CC148(void *self, int id);
-int fn_800CC60C(void *self);
+int Controller_IsAI(void *self);
 void fn_8009AEC8(Ent &actor, int v);
 unsigned int fn_804324EC(void *g);
 int fn_8008627C(void *actor);
@@ -168,15 +168,15 @@ void *fn_80434C2C(Slot *s);
 int gameThing_IsActor(void *c);
 void *gameThing_AsActor(void *c);
 int fn_8003119C(void *p);
-ESub *fn_80085954(void *p);
-PEnt *fn_80085954P(void *p) __asm__("fn_80085954");
-EBase *fn_80085954E(void *p) __asm__("fn_80085954");
+ESub *Actor_GetController(void *p);
+PEnt *fn_80085954P(void *p) __asm__("Actor_GetController");
+EBase *fn_80085954E(void *p) __asm__("Actor_GetController");
 int fn_800CD21C(void *e);
 int fn_800CCC28(void *e);
 void fn_800CD4CC(void *e, int v);
 int fn_8010CDCC(Ent &actor, int event, void *target, int a3, int a4, int a5, int a6);
 void fn_800CD484(void *self, int a);
-void *fn_800C9FD0(void *self);
+void *Controller_GetTarget(void *self);
 int gameThing_IsPlayerChar(void *c);
 void *gameThing_AsPlayerChar(void *c);
 int fn_800CCCBC(Ent &e);
@@ -195,20 +195,20 @@ extern "C" int fn_800E50AC(register Obj *self, int unused)
 {
     self->fC8 = 1;
     self->fC4 = 0;
-    fn_80097CE8(*Entity_GetActor(self), 0x55, 0, 30.0f, 0, 7.5f, -1.0f);
-    fn_80097CE8(*Entity_GetActor(self), 0x55, 1, 30.0f, 0, 7.5f, -1.0f);
+    fn_80097CE8(*Controller_GetActor(self), 0x55, 0, 30.0f, 0, 7.5f, -1.0f);
+    fn_80097CE8(*Controller_GetActor(self), 0x55, 1, 30.0f, 0, 7.5f, -1.0f);
     self->flags = 0x80;
-    fn_80066604(*Entity_GetActor(self));
-    fn_8006645C(*Entity_GetActor(self), 1);
+    fn_80066604(*Controller_GetActor(self));
+    fn_8006645C(*Controller_GetActor(self), 1);
     self->flags |= 0x80;
     fn_800BED04(self, 1, 1);
     fn_800C05BC(self);
-    self->h = fn_80393D0C(*Entity_GetActor(self), fn_800ACD20(*Entity_GetActor(self), 0xCB), 0xFF, 0xFF);
+    self->h = fn_80393D0C(*Controller_GetActor(self), fn_800ACD20(*Controller_GetActor(self), 0xCB), 0xFF, 0xFF);
     if (self->h)
         self->h->s56();
-    self->p534 = fn_80114950(gameThing_GetHandle(*Entity_GetActor(self)), 0x35);
+    self->p534 = fn_80114950(gameThing_GetHandle(*Controller_GetActor(self)), 0x35);
     fn_80114D70(self->p534, 1000);
-    Handle *h = fn_80393D0C(*Entity_GetActor(self), fn_800ACD20(*Entity_GetActor(self), 0xCC), 0xFF, 0xFF);
+    Handle *h = fn_80393D0C(*Controller_GetActor(self), fn_800ACD20(*Controller_GetActor(self), 0xCC), 0xFF, 0xFF);
     if (h)
         h->s56();
     return 1;
@@ -216,10 +216,10 @@ extern "C" int fn_800E50AC(register Obj *self, int unused)
 
 extern "C" void fn_800E5308(register State *self)
 {
-    float scale = fn_800B1884(*Entity_GetActor(self), 0x26);
-    if (fn_800861BC(Entity_GetActor(self)))
+    float scale = fn_800B1884(*Controller_GetActor(self), 0x26);
+    if (fn_800861BC(Controller_GetActor(self)))
         scale = 0.0f;
-    if (!fn_80084A60(Entity_GetActor(self), Clock_GetGameDelta(lbl_80593BE8) * scale)) {
+    if (!fn_80084A60(Controller_GetActor(self), Clock_GetGameDelta(lbl_80593BE8) * scale)) {
         self->s5(2);
         return;
     }
@@ -228,16 +228,16 @@ extern "C" void fn_800E5308(register State *self)
         return;
     }
     int ok;
-    ok = fn_800CC148(self, 0) && ((fn_800CC148(self, 7) && !fn_800CC60C(self)) || fn_800CC148(self, 0x17));
-    if (fn_800861BC(Entity_GetActor(self)))
+    ok = fn_800CC148(self, 0) && ((fn_800CC148(self, 7) && !Controller_IsAI(self)) || fn_800CC148(self, 0x17));
+    if (fn_800861BC(Controller_GetActor(self)))
         ok = fn_800CC148(self, 0);
     if (!ok) {
-        fn_8009AEC8(*Entity_GetActor(self), 0);
+        fn_8009AEC8(*Controller_GetActor(self), 0);
         self->s5(2);
         return;
     }
     self->fC8 += fn_804324EC(lbl_80593BE8);
-    if (!(lbl_8066C7D8 & 3) && fn_8008627C(Entity_GetActor(self))) {
+    if (!(lbl_8066C7D8 & 3) && fn_8008627C(Controller_GetActor(self))) {
         Query q;
         void *e;
         unsigned int i;
@@ -247,29 +247,29 @@ extern "C" void fn_800E5308(register State *self)
         fn_80434CDC(&q, 0);
         fn_80434CDC(&q, 7);
         fn_80434CDC(&q, 4);
-        fn_80434D18(&q, Entity_GetActor(self));
-        fn_8004E4B4(&q, fn_800B1724(*Entity_GetActor(self)), 1.5f, fn_800B1CC8(*Entity_GetActor(self)));
+        fn_80434D18(&q, Controller_GetActor(self));
+        fn_8004E4B4(&q, fn_800B1724(*Controller_GetActor(self)), 1.5f, fn_800B1CC8(*Controller_GetActor(self)));
         for (i = 0; i < q.count; i++) {
             e = fn_80434C2C(&q.slot[i]);
-            if (gameThing_IsActor(e) && fn_8003119C(gameThing_AsActor(e)) && fn_80085954(gameThing_AsActor(e))) {
-                other = fn_80085954(gameThing_AsActor(e));
+            if (gameThing_IsActor(e) && fn_8003119C(gameThing_AsActor(e)) && Actor_GetController(gameThing_AsActor(e))) {
+                other = Actor_GetController(gameThing_AsActor(e));
                 if (!fn_800CD21C(other)
-                    && fn_80085954E(gameThing_AsActor(e))->s37(0x6F, fn_800B1724(*Entity_GetActor(self)), 1, 1.0f, 0, 0, 0, 0)
+                    && fn_80085954E(gameThing_AsActor(e))->s37(0x6F, fn_800B1724(*Controller_GetActor(self)), 1, 1.0f, 0, 0, 0, 0)
                     && fn_800CCC28(other))
                     fn_800CD4CC(other, 0);
             }
             lbl_8066F060 = 3;
-            fn_8010CDCC(*Entity_GetActor(self), 0xE, 0, 0, 100, 0, 0);
+            fn_8010CDCC(*Controller_GetActor(self), 0xE, 0, 0, 100, 0, 0);
         }
     }
     fn_800CD484(self, 1);
-    void *t = fn_800C9FD0(self);
+    void *t = Controller_GetTarget(self);
     if (t && gameThing_IsPlayerChar(t) && !fn_800CCCBC(*fn_80085954P(gameThing_AsPlayerChar(t)))) {
         Vector v;
-        Vector_Sub(&v, fn_800B1724P(t), fn_800B1724(*Entity_GetActor(self)));
+        Vector_Sub(&v, fn_800B1724P(t), fn_800B1724(*Controller_GetActor(self)));
         v.z = 0.0f;
         Vector_Normalize(&v);
-        if (Vector_Dot(fn_800B1750(*Entity_GetActor(self)), &v) > 0.0f)
-            fn_8005A828(*Entity_GetActor(self), fn_800B1724P(t));
+        if (Vector_Dot(fn_800B1750(*Controller_GetActor(self)), &v) > 0.0f)
+            fn_8005A828(*Controller_GetActor(self), fn_800B1724P(t));
     }
 }

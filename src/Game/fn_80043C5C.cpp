@@ -25,8 +25,8 @@ void fn_80043EA4(void *move, void *self, int a);
 Scene &fn_80430050(void *p);
 int gameThing_GetHandle(void *self);
 void *gameThing_AsPlayerChar(void *self);
-void *fn_80085954(void *actor);
-Node *fn_800CD9B0(void *ctrl);
+void *Actor_GetController(void *actor);
+Node *Controller_GetHeld(void *ctrl);
 Node *fn_800B1AC4(Node *node);
 extern void *lbl_8066B74C;
 extern Clock *lbl_8066B798;
@@ -56,9 +56,9 @@ extern "C" int fn_80043C5C(void *self, void *list)
             if (!(node->flags & 2) && gameThing_IsPlayerChar(node) && node != self && lbl_8066B7B0 < 32) {
                 lbl_8053F0D8[lbl_8066B7B0++] = gameThing_GetHandle(node);
                 node->flags |= 2;
-                ctrl = fn_80085954(gameThing_AsPlayerChar(node));
+                ctrl = Actor_GetController(gameThing_AsPlayerChar(node));
                 if (ctrl) {
-                    held = fn_800CD9B0(ctrl);
+                    held = Controller_GetHeld(ctrl);
                     if (held && lbl_8066B7B0 < 32) {
                         lbl_8053F0D8[lbl_8066B7B0++] = gameThing_GetHandle(held);
                         held->flags |= 2;

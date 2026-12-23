@@ -61,7 +61,7 @@ extern char lbl_8064AA80[];
 extern char lbl_80593DD0[];
 
 extern "C" {
-PEnt *Entity_GetActor(void *self);
+PEnt *Controller_GetActor(void *self);
 int fn_800A4468(void *p);
 int fn_800E5F04(void *self, void *other);
 int fn_800CCA88(void *self);
@@ -92,7 +92,7 @@ void Vector_Copy(Vector *dst, void *src);
 int fn_80171F8C(void);
 void fn_803190C4(void *a, Vector *v);
 int gameThing_GetHandle(void *self);
-void fn_800CDD84(void *self, int a, int b);
+void Controller_SetTimedValue(void *self, int a, int b);
 void *fn_800B14A0E(Ent &actor) __asm__("gameThing_AsActor");
 int fn_8009ABC0(Ent &actor);
 void Vector_Negate(Vector *v, void *e);
@@ -115,11 +115,11 @@ extern "C" int fn_800E6094(register void *self, Other *other)
     if (!fn_800E5F04(self, other))
         return 0;
     if (fn_800CCA88(self)) {
-        f14 = fn_800B1884(*Entity_GetActor(self), base + 0x7D);
-        f10 = fn_800B1884(*Entity_GetActor(self), base + 0x7A);
+        f14 = fn_800B1884(*Controller_GetActor(self), base + 0x7D);
+        f10 = fn_800B1884(*Controller_GetActor(self), base + 0x7A);
     } else {
-        f10 = fn_800B1884(*Entity_GetActor(self), base + 0x74);
-        f14 = fn_800B1884(*Entity_GetActor(self), base + 0x77);
+        f10 = fn_800B1884(*Controller_GetActor(self), base + 0x74);
+        f14 = fn_800B1884(*Controller_GetActor(self), base + 0x77);
     }
     if (other->f2D4) {
         fn_80393938(other, fn_803A20D8(lbl_8064AA80, 0, other, 0, other->f2D4, 0, 0, 0.0f), 1);
@@ -130,7 +130,7 @@ extern "C" int fn_800E6094(register void *self, Other *other)
     fn_8006645C(other, 0);
     fn_800A2B3C(other, 1, 0, 0, 0);
     if (f10 != 0.0f)
-        p = fn_800E9630(self, f10, fn_800B1750(*Entity_GetActor(self)), other, other);
+        p = fn_800E9630(self, f10, fn_800B1750(*Controller_GetActor(self)), other, other);
     if (p) {
         Vector v20;
         float f30;
@@ -161,11 +161,11 @@ extern "C" int fn_800E6094(register void *self, Other *other)
         }
         ret = 1;
         if (gameThing_IsActor(p) && fn_80085928(gameThing_AsActor(p)))
-            fn_800B9CE8(fn_80085928(gameThing_AsActor(p)), 2, other, Entity_GetActor(self));
+            fn_800B9CE8(fn_80085928(gameThing_AsActor(p)), 2, other, Controller_GetActor(self));
     } else {
     steer:
         Vector v70;
-        Vector_Copy(&v70, fn_800B1750(*Entity_GetActor(self)));
+        Vector_Copy(&v70, fn_800B1750(*Controller_GetActor(self)));
         v70.z += 0.7f;
         v70.x += (float)fn_80171F8C() * 4.656612873077393e-10f * 0.4f - 0.2f;
         Vector_Normalize(&v70);
@@ -177,7 +177,7 @@ extern "C" int fn_800E6094(register void *self, Other *other)
         Vec4 w((float)fn_80171F8C() * 4.656612873077393e-10f * 15.0f, 0.0f, (float)fn_80171F8C() * 4.656612873077393e-10f * 20.0f, 0.0f);
         fn_803190C4(fn_800B24AC(other), (Vector *)&w);
     }
-    fn_800CDD84(self, gameThing_GetHandle(other), 1000);
+    Controller_SetTimedValue(self, gameThing_GetHandle(other), 1000);
     return ret;
 }
 
@@ -188,7 +188,7 @@ extern "C" void fn_800E673C(register Obj *self, int a, int b, void *c, int d, vo
     if (f2 && !(self->f18 & 0x1000))
         return;
     fl = 0;
-    x = fn_8009ABC0(*Entity_GetActor(self));
+    x = fn_8009ABC0(*Controller_GetActor(self));
     Vector v;
     Vector *pv = 0;
     if (e) {
@@ -196,27 +196,27 @@ extern "C" void fn_800E673C(register Obj *self, int a, int b, void *c, int d, vo
         pv = &v;
     }
     if (c && gameThing_IsActor(c)) {
-        PEnt *act = Entity_GetActor(self);
+        PEnt *act = Controller_GetActor(self);
         int g = ((Actor *)act)->f3DC;
         if (g) {
             if (fn_800CCA88(self))
                 fl |= 1;
-            if (fn_80086B6C(Entity_GetActor(self)))
+            if (fn_80086B6C(Controller_GetActor(self)))
                 fl |= 2;
         }
         if (self->b408 && !(flags & 8))
-            fn_8039F4D8(lbl_8064AA80, fn_800ACD20(*Entity_GetActor(self), self->b408 + 0x4F), gameThing_AsActor(c), d, e, 1, 0.0f, -99999.0f, 0, 0, 0.0f);
+            fn_8039F4D8(lbl_8064AA80, fn_800ACD20(*Controller_GetActor(self), self->b408 + 0x4F), gameThing_AsActor(c), d, e, 1, 0.0f, -99999.0f, 0, 0, 0.0f);
         if (flags & 0x10)
-            fn_803A0588(lbl_8064AA80, a, b, fn_800B14A0E(*Entity_GetActor(self)), gameThing_AsActor(c), d, e, fl);
+            fn_803A0588(lbl_8064AA80, a, b, fn_800B14A0E(*Controller_GetActor(self)), gameThing_AsActor(c), d, e, fl);
         else if (flags & 0x20)
-            fn_803A0674(lbl_8064AA80, a, b, fn_800B14A0E(*Entity_GetActor(self)), gameThing_AsActor(c), d, e, fl);
+            fn_803A0674(lbl_8064AA80, a, b, fn_800B14A0E(*Controller_GetActor(self)), gameThing_AsActor(c), d, e, fl);
         else if ((flags & 8) || (flags & 2))
-            fn_803A07C4(lbl_8064AA80, a, b, fn_800B14A0E(*Entity_GetActor(self)), gameThing_AsActor(c), d, e, fl);
+            fn_803A07C4(lbl_8064AA80, a, b, fn_800B14A0E(*Controller_GetActor(self)), gameThing_AsActor(c), d, e, fl);
     } else {
         if (fn_800CCA88(self))
             fl |= 1;
-        if (fn_80086B6C(Entity_GetActor(self)))
+        if (fn_80086B6C(Controller_GetActor(self)))
             fl |= 2;
-        fn_8039FF60(lbl_8064AA80, a, b, fn_800B14A0E(*Entity_GetActor(self)), c, d, e, fl, f2);
+        fn_8039FF60(lbl_8064AA80, a, b, fn_800B14A0E(*Controller_GetActor(self)), c, d, e, fl, f2);
     }
 }

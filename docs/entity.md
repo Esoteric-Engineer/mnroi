@@ -133,7 +133,7 @@ What this range reads of them; `Game/fn_800A4DF8.cpp` fills them in from the sce
 | Sector +0xD8 | stamp of the last flood that reached it (`lbl_8066B7D0`) |
 | Sector +0xEC, +0xF0 | stamp of the last visibility pass (`lbl_8066B9D0`) and its index in that pass's list |
 | Visible list | count, then 0x34-byte entries: sector, screen rectangle `+0x20`, portal depth `+0x30` |
-| Sector +0x110 | list of 0xC-byte `"Game:Scene:Objects"` nodes `{object, previous, next}` |
+| Sector +0x110, +0x114 | two lists of 0xC-byte `"Game:Scene:Objects"` nodes `{object, previous, next}`; `fn_800B3FD4` and `fn_800B3E68` take an object out of every sector's |
 
 ### 4.5 Virtual slots (`lbl_804F5268`)
 
@@ -167,7 +167,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 6 | Last tail inline | `fn_80430858`, 0x80430858-0x804308AC | `Game/fn_804306D8.c` | Done |
 | 7 | Rename pass | the functions sections 1 and 4 describe | | Done for section 1's entry points and every described function of this range with 5 or more calling functions, except `fn_800B0DDC` (what sets kind 8 apart is unknown), by [`core.md`](core.md) row 20's rules; the rest keeps `fn_` |
 
-Out of scope: the derived classes above, the `Game:World` file from 0x800B271C, the actor controller and its states to 0x800D0084, and the physics part's own code (0x800634C0).
+Out of scope: the derived classes above, the `Game:World` file from 0x800B271C and the actor controller and its states ([`controller.md`](controller.md)), and the physics part's own code (0x800634C0).
 
 ---
 

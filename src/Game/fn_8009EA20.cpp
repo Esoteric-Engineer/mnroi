@@ -47,7 +47,7 @@ void fn_8009F010(void *self, void *v);
 int fn_8009FF54(void *self, void *p, int type, int b, void *a, void *c, void *d, float f1, int two, float f2, int e, int f, int g, int h, int i, int *out);
 int gameThing_IsActor(void *a);
 void *gameThing_AsActor(void *a);
-void *fn_80085954(void *p);
+void *Actor_GetController(void *p);
 int fn_800CCA08(void *p);
 void Vector_Copy(void *dst, void *src);
 void Vector_Sub(void *out, void *a, void *b);
@@ -92,8 +92,8 @@ extern "C" int fn_8009EA20(register Obj *self, Obj *a, int b, int c)
                          self->f29C, self->f2A0, b, c, 0, &out);
 
     if (out != 0) {
-        if (gameThing_IsActor(a) != 0 && fn_80085954(gameThing_AsActor(a)) != 0 &&
-            (t = fn_80085954(gameThing_AsActor(a)), fn_800CCA08(t) != 0)) {
+        if (gameThing_IsActor(a) != 0 && Actor_GetController(gameThing_AsActor(a)) != 0 &&
+            (t = Actor_GetController(gameThing_AsActor(a)), fn_800CCA08(t) != 0)) {
             if (fn_8009ACC0(self) != 0) {
                 Vector v40;
                 Vector v50;
