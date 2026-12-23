@@ -42,7 +42,7 @@ Ent *fn_80134870(void *a);
 int fn_801332C0(Ent &a);
 void fn_80149270(void *a, float f, Vector *v);
 Sub *Actor_GetController(Ent &a);
-int fn_800CCA58(Ent &a);
+int Controller_IsFlying(Ent &a);
 int fn_800CCAE8(Ent &a);
 }
 
@@ -162,7 +162,7 @@ extern "C" void fn_8014A574(Ent *self, Ent *target, Vector *out)
         int t = fn_801332C0(*self);
         if (t)
             fn_80149270(fn_80085980(*self), d, &a);
-        if (fn_800CCA58(*Actor_GetController(*self)) || fn_800CCAE8(*Actor_GetController(*self)))
+        if (Controller_IsFlying(*Actor_GetController(*self)) || fn_800CCAE8(*Actor_GetController(*self)))
             a.z = fn_800B1724(*target)->z;
     }
     Vector_Copy(out, &a);
@@ -300,7 +300,7 @@ float Clock_GetGameDelta(void *clock);
 void Vector_Scale(Vector *out, Vector *v, float s);
 void *AI_GetMoverAI(Mover *self);
 Sub *AI_GetActor(void *ai);
-int fn_800CCC28(Ent &e);
+int Controller_IsDown(Ent &e);
 int AI_IsBehaviorEnabled(void *ai, int bit);
 int fn_800CD0EC(Ent &e);
 int fn_800CD064(Ent &e);
@@ -354,7 +354,7 @@ extern "C" void fn_8014ADB0(register Mover *self)
     float speed = fn_80434040(&vel);
     Vector_Scale(&self->f2D0, &self->fE0, Clock_GetGameDelta(lbl_80593BE8) * 30.0f * speed);
     Vector_AddTo(&self->f2D0, fn_800B1724(*AI_GetMoverEntity(self)));
-    int a = fn_800CCC28(*AI_GetActor(AI_GetMoverAI(self)));
+    int a = Controller_IsDown(*AI_GetActor(AI_GetMoverAI(self)));
     int b = AI_IsBehaviorEnabled(AI_GetMoverAI(self), 7);
     int c = AI_IsBehaviorEnabled(AI_GetMoverAI(self), 25);
     int d = fn_800CD0EC(*AI_GetActor(AI_GetMoverAI(self))) || fn_800CD064(*AI_GetActor(AI_GetMoverAI(self)));
@@ -377,7 +377,7 @@ extern "C" void fn_8014ADB0(register Mover *self)
 
 extern "C" {
 Ent *fn_80085928(Ent *a);
-int fn_800CC9D8(Ent *a);
+int Controller_IsBlocking(Ent *a);
 }
 
 // Push a point into the 24-entry ring at +0xF0 that the update averages into the heading +0xE0.
@@ -390,7 +390,7 @@ extern "C" void fn_8014B420(register Mover *self, Vector *v)
         self->f270 = 0;
     if (self->f274 < 24)
         self->f274++;
-    if (fn_800CC9D8(fn_80085928(AI_GetEntity(AI_GetMoverAI(self)))) && fn_80434040(v) > 0.1f) {
+    if (Controller_IsBlocking(fn_80085928(AI_GetEntity(AI_GetMoverAI(self)))) && fn_80434040(v) > 0.1f) {
         int unused = 0;
     }
 }

@@ -183,11 +183,11 @@ int fn_80085D3C(int actor);
 void fn_80086CDC(int actor, int on);
 int fn_800CD064(int x);
 int fn_800CE1B0(int x);
-int fn_800CC70C(int x);
+int Controller_IsMotionEnding(int x);
 int Controller_GetTarget(int x);
 int fn_800CD0EC(int x);
 int Controller_IsHolding(int x);
-void fn_800F9754(int x);
+void Controller_RemoveHeld(int x);
 int gameThing_AsPlayerChar(int x);
 int gameThing_IsPlayerChar(int x);
 int gameThing_GetHandle(int actor);
@@ -407,7 +407,7 @@ void fn_8020C508(register cRegionDamage *self, int a, int id, int c) // slot 14
         if (fn_80085EEC(actor))
             return;
         int x = Actor_GetController(actor);
-        if (x && fn_800CD064(x) && fn_800CE1B0(x) && !fn_800CC70C(x)) {
+        if (x && fn_800CD064(x) && fn_800CE1B0(x) && !Controller_IsMotionEnding(x)) {
             int rider = gameThing_AsPlayerChar(Controller_GetTarget(x));
             if (rider && gameThing_IsPlayerChar(rider) && fn_80085928(rider) && fn_800CD0EC(fn_80085928(rider))) {
                 if ((fn_80426AB0(lbl_80552110) && fn_80085D3C(rider)) || fn_80085AF0(rider)) {
@@ -432,7 +432,7 @@ void fn_8020C508(register cRegionDamage *self, int a, int id, int c) // slot 14
                 flags |= 0x100;
             int y = fn_80085928(actor);
             if (y && Controller_IsHolding(y))
-                fn_800F9754(y);
+                Controller_RemoveHeld(y);
             fn_800528EC();
             fn_800578E4(fn_800ACD20(actor, 0xdc), self, 0, actor, flags, 0, 999);
             fn_80432DF8(lbl_80571FA0);
@@ -631,7 +631,7 @@ void fn_8020D31C(register cRegionDamage *self, int id, int y)
                     flags |= 0x100;
                 int veh = fn_80085928(actor);
                 if (veh && Controller_IsHolding(veh))
-                    fn_800F9754(veh);
+                    Controller_RemoveHeld(veh);
                 int body = fn_8009AC68(actor);
                 fn_800528EC();
                 if (body == 0)

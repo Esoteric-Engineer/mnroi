@@ -64,8 +64,8 @@ Actor *gameThing_FromHandle(int id);
 int gameThing_IsPlayerChar(Actor *actor);
 int gameThing_AsPlayerChar(Actor *actor);
 void *Actor_GetController(int id);
-int fn_800CD288(void *ctl);
-void fn_800CD634(void *ctl, int on);
+int Controller_IsReplaying(void *ctl);
+void Controller_SetReplaying(void *ctl, int on);
 void fn_80044014(int force);
 void fn_800458EC(Rec *rec, int a);
 int gameThing_IsProp(Actor *actor);
@@ -88,14 +88,14 @@ void fn_800449EC(int a)
         Actor *actor = gameThing_FromHandle(lbl_8066B798->first);
         if (actor && gameThing_IsPlayerChar(actor)) {
             void *ctl = Actor_GetController(gameThing_AsPlayerChar(actor));
-            if (ctl && fn_800CD288(ctl))
-                fn_800CD634(ctl, 0);
+            if (ctl && Controller_IsReplaying(ctl))
+                Controller_SetReplaying(ctl, 0);
         }
         actor = gameThing_FromHandle(lbl_8066B798->second);
         if (actor && gameThing_IsPlayerChar(actor)) {
             void *ctl = Actor_GetController(gameThing_AsPlayerChar(actor));
-            if (ctl && fn_800CD288(ctl))
-                fn_800CD634(ctl, 0);
+            if (ctl && Controller_IsReplaying(ctl))
+                Controller_SetReplaying(ctl, 0);
         }
         lbl_8066B790 = 0;
         lbl_8066B798->flags &= ~1;

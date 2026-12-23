@@ -186,7 +186,7 @@ void fn_80066604(SObj *o);
 void fn_80066794(SObj *o, int v);
 int fn_80393D0C(SObj *o, char *name, int a, int b);
 void *fn_80085928(void *p);
-void fn_800CD6C4(void *c, int on);
+void Controller_SetRooted(void *c, int on);
 void Script_TriggerEntity(void *ev, int h, int owner, int kind, float a, float b, float c, float d);
 void fn_80082440(void *ev, Vector *out);
 void fn_800824AC(void *ev, Vector *at);
@@ -721,7 +721,7 @@ float fn_801E623C(register cRoekelFacility_ThingBoss *self, int h, int node, int
         fn_8046B710(&self->core, fn_80082190(&self->r98, "pwrplantsupcorefx"));
         Script_QueueMessage(self, 1.0f, 26, 0.0f, 0.0f, 0.0f, 0.0f, 0);
         if (fn_8007C034(&self->boss))
-            fn_800CD6C4(fn_80085928((void *)fn_8007C034(&self->boss)), 1);
+            Controller_SetRooted(fn_80085928((void *)fn_8007C034(&self->boss)), 1);
         fn_801E6544(self);
     }
     return -1.0f;
@@ -738,7 +738,7 @@ void fn_801E63E8(register cRoekelFacility_ThingBoss *self)
         Script_TriggerEntity(&ev, fn_804425F8(&ev), Script_GetOwner(self), 0, 0.0f, 0.0f, 0.0f, 0.0f);
     }
     if (fn_8007C034(&self->boss))
-        fn_800CD6C4(fn_80085928((void *)fn_8007C034(&self->boss)), 0);
+        Controller_SetRooted(fn_80085928((void *)fn_8007C034(&self->boss)), 0);
     fn_8007A4FC(fn_804425F8(&self->boss));
     self->fB8 = 0;
     Script_QueueMessage(self, 20.0f, 1, 0.0f, 0.0f, 0.0f, 0.0f, 0);

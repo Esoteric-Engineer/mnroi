@@ -62,7 +62,7 @@ struct Slot {
     char pad24[0xC];
 };
 
-struct Query { // as in Game/fn_800F43D4.cpp
+struct Query { // as in Game/fn_800D93CC.cpp
     char pad0[0x40];
     Slot slot[0x80];    // +0x40
     unsigned int count; // +0x1840
@@ -141,9 +141,9 @@ int fn_80463994(void *ai, int bit);
 int gameThing_IsActor(Ent &e);
 void *gameThing_AsActor(Ent &e);
 Ctrl *Actor_GetController(void *e);
-int fn_800CC9D8(Ent &e);
-int fn_800CCA58(Ent &e);
-int fn_800CCC28(Ent &e);
+int Controller_IsBlocking(Ent &e);
+int Controller_IsFlying(Ent &e);
+int Controller_IsDown(Ent &e);
 int fn_800CD064(Ent &e);
 int fn_800CD0EC(Ent &e);
 int fn_800CCAE8(Ent &e);
@@ -393,11 +393,11 @@ extern "C" void fn_8014E648(register Self *self)
                 if (ctrl) {
                     if (ctrl->s42())
                         AI_SetCondition(self->f0, 0x25);
-                    if (fn_800CC9D8(*ctrl))
+                    if (Controller_IsBlocking(*ctrl))
                         AI_SetCondition(self->f0, 0x26);
-                    if (fn_800CCA58(*ctrl))
+                    if (Controller_IsFlying(*ctrl))
                         AI_SetCondition(self->f0, 0x27);
-                    if (fn_800CCC28(*ctrl))
+                    if (Controller_IsDown(*ctrl))
                         AI_SetCondition(self->f0, 0x28);
                     if (fn_800CD064(*ctrl) || fn_800CD0EC(*ctrl))
                         AI_SetCondition(self->f0, 0x29);
@@ -475,7 +475,7 @@ extern "C" void fn_8014E648(register Self *self)
     else
         self->fEC = 0;
     if (fn_80463994(self->f0, 3)) {
-        if (fn_800CCC28(*fn_8044203C_S(self->f0))) {
+        if (Controller_IsDown(*fn_8044203C_S(self->f0))) {
             AI_SetCondition(self->f0, 15);
             if (!fn_80462880(self->f0))
                 fn_804639E4(self->f0, Clock_GetGameMs(lbl_80593BE8));
@@ -483,7 +483,7 @@ extern "C" void fn_8014E648(register Self *self)
             fn_804639E4(self->f0, 0);
         }
     }
-    if (fn_800CCA58(*fn_8044203C_S(self->f0)))
+    if (Controller_IsFlying(*fn_8044203C_S(self->f0)))
         AI_SetCondition(self->f0, 0x1B);
     if (fn_800861EC(AI_GetEntity(self->f0)) || fn_801368B8(self->f0))
         AI_SetCondition(self->f0, 0x1A);

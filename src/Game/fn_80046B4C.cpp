@@ -209,7 +209,7 @@ Clip *fn_804355C0(void *ch);
 void Controller_StartTimer(Ctl *c, int ms);
 void fn_8019BA58(Anim *a, int force, int root, int noTargets);
 void fn_8019C408(Anim *a);
-void fn_800CD70C(Ctl *c, unsigned int on);
+void Controller_SetSkippedToImpact(Ctl *c, unsigned int on);
 void fn_80048274(int actor, unsigned int color, float f, int a);
 
 void fn_80046B4C(int actor, Node *node, Rec *rec, int kind)
@@ -360,7 +360,7 @@ void fn_80046B4C(int actor, Node *node, Rec *rec, int kind)
                     fn_8019C408(an);
                     if ((kind & 4) && (node->flags & 0x10)) {
                         c->s5(s.f40);
-                        fn_800CD70C(c, s.f3C & 4);
+                        Controller_SetSkippedToImpact(c, s.f3C & 4);
                     }
                 }
             }

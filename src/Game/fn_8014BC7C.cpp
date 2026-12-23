@@ -99,7 +99,7 @@ unsigned int Controller_GetState(Ent &c);
 void *fn_80444984(void *wp, int i);
 float Geom_ClosestOnSegment(Vector *p, Vector *a, Vector *b, Vector *out);
 int fn_80444E14(void *spot);
-int fn_800CCA58(Ent &c);
+int Controller_IsFlying(Ent &c);
 int fn_800861EC(void *actor);
 float fn_800B1884(Ent &actor, int id);
 int fn_8015ED50(void *ai, Vector *v);
@@ -334,7 +334,7 @@ extern "C" int fn_8014C6D8(register Nav *self)
         }
         Vector_Copy(&c, fn_80444688(spot));
         int flag = 0;
-        if (!fn_80444E14(spot) && fn_800CCA58(*AI_GetActor(self->f5C))) {
+        if (!fn_80444E14(spot) && Controller_IsFlying(*AI_GetActor(self->f5C))) {
             flag = 1;
         } else if (fn_800861EC(AI_GetEntity(self->f5C))) {
             if (fn_800B1724(*AI_GetEntity(self->f5C))->z >= c.z - 1.0f) {
@@ -392,7 +392,7 @@ extern "C" int fn_8014C6D8(register Nav *self)
                            ? -(fn_800B1724(*AI_GetEntity(self->f5C))->z - self->f80.z)
                            : fn_800B1724(*AI_GetEntity(self->f5C))->z - self->f80.z;
             ret = 1;
-            if (fn_800CCA58(*AI_GetActor(self->f5C)) && dz > 3.0f)
+            if (Controller_IsFlying(*AI_GetActor(self->f5C)) && dz > 3.0f)
                 ret = 0;
         } else {
             ret = fn_804341BC(fn_800B1724(*AI_GetEntity(self->f5C)), &self->f80) < 1.0f;

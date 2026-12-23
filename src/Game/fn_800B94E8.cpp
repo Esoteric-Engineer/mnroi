@@ -424,7 +424,7 @@ public:
     int fn_800DA5F8(int state) __asm__("fn_800DA5F8");
     void fn_800DBF1C() __asm__("fn_800DBF1C");
     int fn_800E1570(int state) __asm__("fn_800E1570");
-    void fn_800E2788() __asm__("fn_800E2788");
+    void Controller_AttackContact() __asm__("Controller_AttackContact");
     int fn_800E3720(int state) __asm__("fn_800E3720");
     void fn_800E3934() __asm__("fn_800E3934");
     int fn_800E3FC8(int state) __asm__("fn_800E3FC8");
@@ -478,8 +478,8 @@ public:
     int fn_800D5DC8(void *ch, int type, int value, int extra) __asm__("fn_800D5DC8");
     int fn_800D73F0(void *ch, int type, int value, int extra) __asm__("fn_800D73F0");
     int fn_800D8DF8(void *ch, int type, int value, int extra) __asm__("fn_800D8DF8");
-    int fn_800E1788(void *ch, int type, int value, int extra) __asm__("fn_800E1788");
-    int fn_800E4FCC(void *ch, int type, int value, int extra) __asm__("fn_800E4FCC");
+    int Controller_AttackEvent(void *ch, int type, int value, int extra) __asm__("Controller_AttackEvent");
+    int Controller_BlockEvent(void *ch, int type, int value, int extra) __asm__("Controller_BlockEvent");
     int fn_800EA408(void *ch, int type, int value, int extra) __asm__("fn_800EA408");
     int fn_800EE060(void *ch, int type, int value, int extra) __asm__("fn_800EE060");
     int fn_800F257C(void *ch, int type, int value, int extra) __asm__("fn_800F257C");
@@ -654,28 +654,28 @@ int Controller_IsAI(Controller *self);
 void fn_800CC684(Controller *self, Actor *actor);
 int fn_800CC6AC(Controller *self);
 int Controller_GetState(Controller *self);
-int fn_800CC70C(Controller *self);
-int fn_800CC73C(Controller *self);
+int Controller_IsMotionEnding(Controller *self);
+int Controller_IsMoving(Controller *self);
 int Controller_IsTimedMove(Controller *self);
-int fn_800CC79C(Controller *self);
+int Controller_HasSkippedToImpact(Controller *self);
 int fn_800CC7CC(Controller *self);
 int fn_800CC7FC(Controller *self);
-int fn_800CC82C(Controller *self);
-int fn_800CC85C(Controller *self);
-int fn_800CC88C(Controller *self);
-int fn_800CC8BC(Controller *self);
+int Controller_IsInvulnerable(Controller *self);
+int Controller_IsRooted(Controller *self);
+int Controller_IsUninterruptible(Controller *self);
+int Controller_CanCancel(Controller *self);
 int fn_800CC8EC(Controller *self);
 int fn_800CC96C(Controller *self);
-int fn_800CC9D8(Controller *self);
+int Controller_IsBlocking(Controller *self);
 int fn_800CCA08(Controller *self);
-int fn_800CCA58(Controller *self);
-int fn_800CCA88(Controller *self);
-int fn_800CCAB8(Controller *self);
+int Controller_IsFlying(Controller *self);
+int Controller_IsPowered(Controller *self);
+int Controller_IsPowerStanding(Controller *self);
 int fn_800CCAE8(Controller *self);
 int fn_800CCB38(Controller *self);
 int fn_800CCB88(Controller *self);
 int fn_800CCBD8(Controller *self);
-int fn_800CCC28(Controller *self);
+int Controller_IsDown(Controller *self);
 int fn_800CCCBC(Controller *self);
 int fn_800CCD8C(Controller *self);
 int fn_800CCE00(Controller *self);
@@ -689,27 +689,27 @@ int fn_800CD0EC(Controller *self);
 int fn_800CD0ECR(Controller &c) __asm__("fn_800CD0EC");
 int fn_800CD174(Controller *self);
 int fn_800CD21C(Controller *self);
-int fn_800CD288(Controller *self);
+int Controller_IsReplaying(Controller *self);
 int fn_800CD2B8(Controller *self);
 int fn_800CD2E8(Controller *self);
-void fn_800CD364(Controller *self, int on);
-void fn_800CD3AC(Controller *self, int on);
-void fn_800CD3F4(Controller *self, int on);
+void Controller_SetMotionEnding(Controller *self, int on);
+void Controller_SetAttacking(Controller *self, int on);
+void Controller_SetMoving(Controller *self, int on);
 void fn_800CD43C(Controller *self, int on);
-void fn_800CD484(Controller *self, int on);
-void fn_800CD4CC(Controller *self, int on);
-void fn_800CD514(Controller *self, int on);
-void fn_800CD55C(Controller *self, int on);
-void fn_800CD5A4(Controller *self, int on);
-void fn_800CD5EC(Controller *self, int on);
-void fn_800CD634(Controller *self, int on);
+void Controller_SetBlocking(Controller *self, int on);
+void Controller_SetDown(Controller *self, int on);
+void Controller_SetFlying(Controller *self, int on);
+void Controller_SetPowered(Controller *self, int on);
+void Controller_SetUninterruptible(Controller *self, int on);
+void Controller_SetInvulnerable(Controller *self, int on);
+void Controller_SetReplaying(Controller *self, int on);
 void fn_800CD67C(Controller *self, int on);
-void fn_800CD6C4(Controller *self, int on);
-void fn_800CD70C(Controller *self, int on);
+void Controller_SetRooted(Controller *self, int on);
+void Controller_SetSkippedToImpact(Controller *self, int on);
 void fn_800CD754(Controller *self, int a);
-void fn_800CD77C(Controller *self);
-void fn_800CD7A8(Controller *self);
-int fn_800CD7D4(Controller *self);
+void Controller_AllowCancel(Controller *self);
+void Controller_DenyCancel(Controller *self);
+int Controller_IsSuspended(Controller *self);
 int fn_800CD804(Controller *self);
 Controller *fn_800CD834(Controller *self);
 int fn_800CD85C(Controller *self);
@@ -837,7 +837,7 @@ void fn_80070228(void *actor, int a, float b, int c, int d, int e);
 void fn_8007072C(void *actor);
 ActorController *Actor_GetController(void *actor);
 void fn_80065AF8(Ent &actor, int a, int b);
-void fn_800F880C(void *self, void *thing, int a, int b);
+void Controller_DropHeld(void *self, void *thing, int a, int b);
 int fn_80446530(void *axis);
 void fn_804464A8(void *axis);
 int fn_804464DC(void *axis);
@@ -932,9 +932,9 @@ int fn_8008618C(void *actor);
 float fn_80086730(void *actor);
 int fn_800CBF20(ActorController *self);
 int fn_800C388C(ActorController *self, Vector *dir, Vector *out, float f, Vector *outPos);
-void fn_800F8B90(void *self);
+void Controller_ThrowHeld(void *self);
 int Controller_TryJump(ActorController *self, int a);
-int fn_800DDCB4(void *self, int a, int b);
+int Controller_StartAttack(void *self, int a, int b);
 int fn_800DF03C(void *self, int a, int b);
 int fn_800860CC(void *actor);
 int fn_80084B68(void *actor, float f);
@@ -987,9 +987,9 @@ void fn_800C7C8C(ActorController *self, float f, int a);
 void fn_80061CFC(void *actor);
 int fn_800CF584(void *self, Vector *v);
 void Controller_StartWallflip(void *self, Vector *v, int mode);
-int fn_800E07A4(void *self, int v);
+int Controller_TryAirThrow(void *self, int v);
 int fn_8008606C(void *actor);
-int fn_800E2970(void *self, int v);
+int Controller_TryJumpAttack(void *self, int v);
 int fn_8006348C(void *p, int a);
 extern Vector lbl_80593DF0;
 extern char lbl_8064AA80[];
@@ -1280,9 +1280,9 @@ int Controller_TurnTo(register ActorController *self, Vector *dir, float rate, i
 
 __asm__(".section .rodata\n\t.float 0.0\n\t.long 0x3C360B61\n\t.float 0.25\n\t.float 1.0\n\t.float 0.0\n\t.long 0x3C360B61\n\t.float 0.25\n\t.float 1.0\n\t.text"); // 0x8048C33C-0x8048C35C, no code loads them
 
-int fn_800BA0F8(register ActorController *self)
+int Controller_Suspend(register ActorController *self)
 {
-    if (fn_800CD7D4(self)) {
+    if (Controller_IsSuspended(self)) {
         return 0;
     }
     if (fn_8009AD80(*Controller_GetActor(self))) {
@@ -1303,7 +1303,7 @@ int fn_800BA0F8(register ActorController *self)
     return 1;
 }
 
-void fn_800BA2B8(register ActorController *self)
+void Controller_Resume(register ActorController *self)
 {
     self->flags &= ~0x10000;
     if (Controller_GetState(self) == 0x17 || (fn_80085F7C(Controller_GetActor(self)) && fn_800CC148(self, 9) && !Controller_GetActor(self)->v1D0(0.15f))) {
@@ -1485,7 +1485,7 @@ void fn_800BADE8(register Controller *self, Vector *out, unsigned int index)
 {
     if (index >= fn_801A4B84(fn_8009AD80(*Controller_GetActor(self)), 0xE) || !fn_801A5104(fn_8009AD80(*Controller_GetActor(self)), 0xE, index, out, fn_800B1668(*Controller_GetActor(self)))) {
         Vector_Copy(out, fn_800B1724(*Controller_GetActor(self)));
-        if (!fn_800CCC28(self)) {
+        if (!Controller_IsDown(self)) {
             out->z += gameThing_GetHeight(*Controller_GetActor(self)) * 0.5f;
         }
     }
@@ -1569,11 +1569,11 @@ void Controller_RegisterStates(void)
     Controller_RegisterState(0x19, &ActorController::fn_800D199C, &ActorController::fn_800D1BEC, &ActorController::fn_800C753C, "WallRunHoriz", &ActorController::fn_800D23E0, 0, 0);
     Controller_RegisterState(0x1A, &ActorController::fn_800D244C, &ActorController::fn_800D25CC, &ActorController::fn_800C753C, "WallRunVert", &ActorController::fn_800D2C98, 0, 0);
     Controller_RegisterState(0x1B, &ActorController::fn_800CFBDC, &ActorController::fn_800CFD2C, &ActorController::fn_800C753C, "Wallflip", &ActorController::fn_800CFC54, &ActorController::fn_800D0020, 0);
-    Controller_RegisterState(0xB, &ActorController::fn_800DA5F8, &ActorController::fn_800DBF1C, &ActorController::fn_800C72B0, "Melee", &ActorController::fn_800E1570, &ActorController::fn_800E1788, &ActorController::fn_800E2788);
-    Controller_RegisterState(0x11, &ActorController::fn_800E3720, &ActorController::fn_800E3934, &ActorController::fn_800C72B0, "DiveAttack", &ActorController::fn_800E3FC8, &ActorController::fn_800E1788, &ActorController::fn_800E2788);
-    Controller_RegisterState(0x15, &ActorController::fn_800E4268, &ActorController::fn_800E44DC, &ActorController::fn_800C72B0, "Block", &ActorController::fn_800E4F3C, &ActorController::fn_800E4FCC, 0);
-    Controller_RegisterState(0x16, &ActorController::fn_800E50AC, &ActorController::fn_800E5308, &ActorController::fn_800C72B0, "SuperBlock", &ActorController::fn_800E592C, &ActorController::fn_800E4FCC, 0);
-    Controller_RegisterState(0x18, &ActorController::fn_800F0780, &ActorController::fn_800F095C, &ActorController::fn_800C72B0, "Ranged", &ActorController::fn_800F0A3C, &ActorController::fn_800E1788, 0);
+    Controller_RegisterState(0xB, &ActorController::fn_800DA5F8, &ActorController::fn_800DBF1C, &ActorController::fn_800C72B0, "Melee", &ActorController::fn_800E1570, &ActorController::Controller_AttackEvent, &ActorController::Controller_AttackContact);
+    Controller_RegisterState(0x11, &ActorController::fn_800E3720, &ActorController::fn_800E3934, &ActorController::fn_800C72B0, "DiveAttack", &ActorController::fn_800E3FC8, &ActorController::Controller_AttackEvent, &ActorController::Controller_AttackContact);
+    Controller_RegisterState(0x15, &ActorController::fn_800E4268, &ActorController::fn_800E44DC, &ActorController::fn_800C72B0, "Block", &ActorController::fn_800E4F3C, &ActorController::Controller_BlockEvent, 0);
+    Controller_RegisterState(0x16, &ActorController::fn_800E50AC, &ActorController::fn_800E5308, &ActorController::fn_800C72B0, "SuperBlock", &ActorController::fn_800E592C, &ActorController::Controller_BlockEvent, 0);
+    Controller_RegisterState(0x18, &ActorController::fn_800F0780, &ActorController::fn_800F095C, &ActorController::fn_800C72B0, "Ranged", &ActorController::fn_800F0A3C, &ActorController::Controller_AttackEvent, 0);
     Controller_RegisterState(0xC, &ActorController::fn_800EA2F8, &ActorController::fn_800EB3DC, &ActorController::fn_800C72B0, "HitReaction", &ActorController::fn_800ECD1C, &ActorController::fn_800EA408, &ActorController::fn_800ECE1C);
     Controller_RegisterState(0xD, &ActorController::fn_800ED448, &ActorController::fn_800ED808, &ActorController::fn_800C72B0, "HugeReaction", &ActorController::fn_800F02E8, &ActorController::fn_800EE060, &ActorController::fn_800EEE48);
     Controller_RegisterState(0xE, &ActorController::fn_800F1D8C, &ActorController::fn_800F21C0, &ActorController::fn_800C72B0, "Strafe", &ActorController::fn_800F218C, &ActorController::fn_800F257C, 0);
@@ -1634,7 +1634,7 @@ void fn_800BCF64(register ActorController *self)
     self->f40C = 0x15;
     self->f410 = 0xD3;
     self->f414 = 0.0f;
-    fn_800CD55C(self, 0);
+    Controller_SetPowered(self, 0);
     Controller_SetTarget(self, 0, 1);
     self->f480 = 0;
     self->state = 3;
@@ -1647,7 +1647,7 @@ void fn_800BCF64(register ActorController *self)
     }
     fn_8009AEC8(*Controller_GetActor(self), 0);
     fn_80097CE8(*Controller_GetActor(self), 1, 1, 30.0f, 0, 7.5f, -1.0f);
-    fn_800CD3F4(self, 0);
+    Controller_SetMoving(self, 0);
     self->f488 = 0.0f;
     fn_8044667C(fn_8009AD80(*Controller_GetActor(self))->fB0 + 0x94, 0, 0.0f, 0.0f, 0);
     fn_800B9C28(self);
@@ -2003,12 +2003,12 @@ int fn_800BED04(register ActorController *self, int a, int b)
     } else if (self->flags & 0x40000000) {
         fn_800BEC14(self);
     }
-    if (a && !fn_800CCA88(self)) {
+    if (a && !Controller_IsPowered(self)) {
         self->f390 = fn_80393D0C(*Controller_GetActor(self), fn_800ACD20(*Controller_GetActor(self), 0x62), 0xFF, 0xFF);
         fn_80393D0C(*Controller_GetActor(self), fn_800ACD20(*Controller_GetActor(self), 0x63), 0xFF, 0xFF);
         if (self->f390)
             self->f390->s56();
-        fn_800CD55C(self, 1);
+        Controller_SetPowered(self, 1);
         fn_80114950(gameThing_GetHandle(*Controller_GetActor(self)), 0x37);
         int start = b;
         if (Controller_IsAI(self) && !fn_80446E8C(fn_80085980(Controller_GetActor(self))))
@@ -2022,7 +2022,7 @@ int fn_800BED04(register ActorController *self, int a, int b)
                 fn_80066604(*Controller_GetActor(self));
                 h = fn_80097CE8(*Controller_GetActor(self), 0x1B, 0, 30.0f, 0, 7.5f, -1.0f);
                 if (h > 0) {
-                    fn_800CD7A8(self);
+                    Controller_DenyCancel(self);
                     Controller_StartTimer(self, h);
                     Controller_StartTimer2(self, h);
                 }
@@ -2042,12 +2042,12 @@ int fn_800BED04(register ActorController *self, int a, int b)
     done:
         fn_800BE9AC(Controller_GetActor(self), 1);
         fn_8001C258(Controller_GetActor(self), 1);
-    } else if (!a && fn_800CCA88(self)) {
+    } else if (!a && Controller_IsPowered(self)) {
         self->f390 = fn_80393B28(*Controller_GetActor(self), self->f390);
         if (self->f390)
             self->f390->s54();
         fn_80393798(*Controller_GetActor(self), fn_800ACD20(*Controller_GetActor(self), 0x63));
-        fn_800CD55C(self, 0);
+        Controller_SetPowered(self, 0);
         int h;
         if (Controller_GetState(self) == 2 && !Controller_GetHeld(self)) {
             h = fn_80097CE8(*Controller_GetActor(self), 0x1C, 0, 30.0f, 0, 7.5f, -1.0f);
@@ -2080,7 +2080,7 @@ void Controller_Update(register ActorController *self)
         v = fn_800BA628(self);
         if (v != 0)
             return;
-    } else if (fn_800CD7D4(self) != 0) {
+    } else if (Controller_IsSuspended(self) != 0) {
         if (fn_80432844(&lbl_80552110) != 0 || fn_80432870(&lbl_80552110) != 0) {
             if (fn_80085EEC(Controller_GetActor(self)) != 0)
                 fn_80092550(&lbl_80552110, 0);
@@ -2133,7 +2133,7 @@ void fn_800BFA78(register ActorController *self, int a, int b, int c, float d, i
     if (Controller_IsHolding(self)) {
         Actor *held = Controller_GetHeld(self);
         if (held && gameThing_IsActorK(held)) {
-            fn_800F880C(self, gameThing_AsActorK(held), 0, 0);
+            Controller_DropHeld(self, gameThing_AsActorK(held), 0, 0);
         }
     }
     if (fn_800CD064(self)) {
@@ -2187,7 +2187,7 @@ int fn_800BFF08(register ActorController *self, int state)
 void fn_800BFFC8(register ActorController *self)
 {
     if (fn_80432844(&lbl_80552110) || fn_80432870(&lbl_80552110)) {
-        if (fn_800CD7D4(self) != 0 || fn_800CC498(self) > 2000) {
+        if (Controller_IsSuspended(self) != 0 || fn_800CC498(self) > 2000) {
             fn_80092550(&lbl_80552110, 0);
         } else if (lbl_80552110.f760 != 0xD) {
             lbl_80552110.f768 = lbl_80552110.f768 + Clock_GetGameDeltaMs(lbl_80593BE8);
@@ -2198,8 +2198,8 @@ void fn_800BFFC8(register ActorController *self)
 int fn_800C00AC(register ActorController *self, int state)
 {
     fn_8007072C(Controller_GetActor(self));
-    fn_800CD4CC(self, 0);
-    fn_800CD5EC(self, 0);
+    Controller_SetDown(self, 0);
+    Controller_SetInvulnerable(self, 0);
     return 1;
 }
 
@@ -2267,7 +2267,7 @@ void fn_800C05BC(register ActorController *self)
     Clip *clip = fn_8008FCEC(set, 0x137, 0, -1.0f);
     if (clip) {
         int on = 0;
-        if (fn_800CCA88(self)) {
+        if (Controller_IsPowered(self)) {
             on = 1;
         }
         if (on) {
@@ -2460,7 +2460,7 @@ void fn_800C0F48(register ActorController *self)
         case 0x1B:
         case 0x1C:
             f44 = 0;
-            if (f60 > 0.1f && !fn_800CC338(self) && !fn_800CD288(self)) {
+            if (f60 > 0.1f && !fn_800CC338(self) && !Controller_IsReplaying(self)) {
                 fn_8009AEC8(*Controller_GetActor(self), 0);
                 fn_800CC3A4(self);
             }
@@ -2477,7 +2477,7 @@ void fn_800C0F48(register ActorController *self)
     } else {
         self->flags &= ~0x1000000;
     }
-    if (fn_800CC338(self) || fn_800CD288(self) || fn_800419E8(1) == 3)
+    if (fn_800CC338(self) || Controller_IsReplaying(self) || fn_800419E8(1) == 3)
         return;
     if (fn_8008618C(Controller_GetActor(self)) && fn_80086730(Controller_GetActor(self)) < fn_800B1884(*Controller_GetActor(self), 0xDE)
         && Controller_GetActor(self)->v1D0(0.15f)) {
@@ -2514,7 +2514,7 @@ void fn_800C0F48(register ActorController *self)
     if (Controller_IsHolding(self)) {
         if (!fn_800A4130(gameThing_AsProp(Controller_GetHeld(self)))) {
             if (fn_800CC0BC(self, 0xA) || fn_800CC0BC(self, 6)) {
-                fn_800F8B90(self);
+                Controller_ThrowHeld(self);
                 return;
             }
             if (fn_800CC0BC(self, 5) && Controller_TryJump(self, 0))
@@ -2523,11 +2523,11 @@ void fn_800C0F48(register ActorController *self)
             if (fn_800CC0BC(self, 5) && Controller_TryJump(self, 0))
                 return;
             if (fn_800CC0BC(self, 6)) {
-                fn_800F8B90(self);
+                Controller_ThrowHeld(self);
                 return;
             }
         }
-        if (fn_800CC0BC(self, 2) && fn_800DDCB4(self, 0, 0))
+        if (fn_800CC0BC(self, 2) && Controller_StartAttack(self, 0, 0))
             return;
     } else {
         if (fn_800CC0BC(self, 0x12)) {
@@ -2552,7 +2552,7 @@ void fn_800C0F48(register ActorController *self)
         if (fn_800CC0BC(self, 4)) {
             if (fn_800BD480(self))
                 return;
-            if (fn_800860FC(Controller_GetActor(self)) && fn_800CCA88(self) && fn_800D5FEC(self, 0))
+            if (fn_800860FC(Controller_GetActor(self)) && Controller_IsPowered(self) && fn_800D5FEC(self, 0))
                 return;
         }
         if (self->flags & 0x20000) {
@@ -2571,7 +2571,7 @@ void fn_800C0F48(register ActorController *self)
             Controller_TryJump(self, 0);
             return;
         }
-        if (fn_800CC0BC(self, 2) && fn_800DDCB4(self, 0, 0))
+        if (fn_800CC0BC(self, 2) && Controller_StartAttack(self, 0, 0))
             return;
         if (fn_800CC0BC(self, 1) && fn_800F0328(self))
             return;
@@ -2755,7 +2755,7 @@ void fn_800C0F48(register ActorController *self)
                     f98 = 0xD0;
             }
             fn_80097CE8(*Controller_GetActor(self), f98, 1, 30.0f, 0, 7.5f, -1.0f);
-        } else if (fn_800CCA88(self)) {
+        } else if (Controller_IsPowered(self)) {
             fn_80097CE8(*Controller_GetActor(self), 0x1D, 1, 30.0f, 0, 7.5f, -1.0f);
         } else {
             fn_80097CE8(*Controller_GetActor(self), 4, 1, 30.0f, 0, 7.5f, -1.0f);
@@ -2859,7 +2859,7 @@ int fn_800C3658(register ActorController *self, void *ch, int type, int value, i
         break;
     }
     case 0x12:
-        fn_800CD77C(self);
+        Controller_AllowCancel(self);
         Controller_StartTimer2(self, 0);
         break;
     default:
@@ -2905,8 +2905,8 @@ int fn_800C3B44(register ActorController *self, int prev)
     if (!Controller_IsHolding(self)) {
         *(unsigned int *)(fn_8009AF80(*Controller_GetActor(self)) + 0x220) &= ~4;
     }
-    fn_800CD7A8(self);
-    fn_800CD4CC(self, 0);
+    Controller_DenyCancel(self);
+    Controller_SetDown(self, 0);
     fn_80097C4C(*Controller_GetActor(self), 0);
     fn_800C059C(self);
     if (Controller_IsHolding(self)) {
@@ -2928,7 +2928,7 @@ int fn_800C3B44(register ActorController *self, int prev)
     } else {
         fn_80097CE8(*Controller_GetActor(self), 2, 1, 30.0f, 0, 7.5f, -1.0f);
     }
-    fn_800CD3F4(self, 1);
+    Controller_SetMoving(self, 1);
     return 1;
 }
 
@@ -2954,7 +2954,7 @@ int fn_800C3E74(register ActorController *self, int prev)
         *(unsigned int *)(fn_8009AF80(*Controller_GetActor(self)) + 0x220) &= ~4;
     }
     self->flags &= ~0x4000;
-    fn_800CD4CC(self, 0);
+    Controller_SetDown(self, 0);
     fn_80097C4C(*Controller_GetActor(self), 0);
     self->f55C = 0;
     fn_800C059C(self);
@@ -2974,7 +2974,7 @@ int fn_800C3E74(register ActorController *self, int prev)
         fn_80097CE8(*Controller_GetActor(self), 1, 1, 30.0f, 0, 7.5f, -1.0f);
     }
     Controller_Attach(self, 0, 0);
-    fn_800CD3F4(self, 1);
+    Controller_SetMoving(self, 1);
     return 1;
 }
 
@@ -2991,7 +2991,7 @@ int fn_800C40A8(register ActorController *self, int prev)
         *(unsigned int *)(fn_8009AF80(*Controller_GetActor(self)) + 0x220) &= ~4;
     }
     fn_800CA8A0(self);
-    fn_800CD4CC(self, 0);
+    Controller_SetDown(self, 0);
     self->flags &= ~0x4000;
     fn_80097C4C(*Controller_GetActor(self), 0);
     if (Controller_IsHolding(self)) {
@@ -3006,13 +3006,13 @@ int fn_800C40A8(register ActorController *self, int prev)
             }
         }
         fn_80097CE8(*Controller_GetActor(self), anim, 1, 30.0f, 0, 7.5f, -1.0f);
-    } else if (fn_800CCA88(self)) {
+    } else if (Controller_IsPowered(self)) {
         fn_80097CE8(*Controller_GetActor(self), 0x1D, 1, 30.0f, 0, 7.5f, -1.0f);
     } else {
         fn_80097CE8(*Controller_GetActor(self), 4, 1, 30.0f, 0, 7.5f, -1.0f);
     }
     Controller_Attach(self, 0, 0);
-    fn_800CD3F4(self, 0);
+    Controller_SetMoving(self, 0);
     fn_8006668C(*Controller_GetActor(self), 4.0f);
     self->f488 = 0.0f;
     fn_8044667C(fn_8009AD80(*Controller_GetActor(self))->fB0 + 0x94, 0, 0.0f, 0.0f, 0);
@@ -3070,7 +3070,7 @@ int Controller_TryJump(register ActorController *self, int a)
     } else if (a) {
         anim = a;
     } else {
-        if (fn_800CCA88(self) && !Controller_GetHeld(self)) {
+        if (Controller_IsPowered(self) && !Controller_GetHeld(self)) {
             if (fn_80084A60(Controller_GetActor(self), fn_800B1884(*Controller_GetActor(self), 0x22)))
                 moving = 1;
         }
@@ -3145,7 +3145,7 @@ int Controller_TryJump(register ActorController *self, int a)
 int fn_800C4CA4(register ActorController *self, int prev)
 {
     self->flags &= ~0x1000000;
-    fn_800CD7A8(self);
+    Controller_DenyCancel(self);
     self->f10 = 0;
     self->f5 = self->state;
     fn_80065AF8(*Controller_GetActor(self), 0, 0);
@@ -3221,25 +3221,25 @@ void fn_800C509C(register ActorController *self)
     }
     if (Controller_IsHolding(self) && Controller_GetHeld(self) && gameThing_IsProp(Controller_GetHeld(self))) {
         if (fn_800CC0BC(self, 2) && fn_800A4130(gameThing_AsProp(Controller_GetHeld(self)))) {
-            fn_800DDCB4(self, 0xF0, 0);
+            Controller_StartAttack(self, 0xF0, 0);
             return;
         }
         if (fn_800CC0BC(self, 1) || fn_800CC0BC(self, 6)) {
-            fn_800F8B90(self);
+            Controller_ThrowHeld(self);
             return;
         }
     } else {
-        if (fn_800CC0BC(self, 0x12) && fn_800E07A4(self, 0))
+        if (fn_800CC0BC(self, 0x12) && Controller_TryAirThrow(self, 0))
             return;
         if (fn_800CC0BC(self, 9))
             self->f10 |= 0x100;
-        if (fn_800CC8BC(self) && fn_8008606C(Controller_GetActor(self)) && (self->f10 & 0x100)
+        if (Controller_CanCancel(self) && fn_8008606C(Controller_GetActor(self)) && (self->f10 & 0x100)
             && fn_80084B68(Controller_GetActor(self), fn_800B1884(*Controller_GetActor(self), 0x1E))) {
             self->v30(0x1E);
             return;
         }
         if (fn_800CC0BC(self, 2) || (self->f10 & 0x80)) {
-            if (!fn_800E2970(self, 0))
+            if (!Controller_TryJumpAttack(self, 0))
                 self->f10 |= 0x80;
             return;
         }
@@ -3286,7 +3286,7 @@ int fn_800C5618(register ActorController *self, int ch, int type, int value, int
         self->f10 &= ~0x1;
         break;
     case 0x12:
-        fn_800CD77C(self);
+        Controller_AllowCancel(self);
         break;
     case 0x2C:
         self->f10 |= 0x10;
@@ -3363,11 +3363,11 @@ void fn_800C5A84(register ActorController *self)
     }
     if (Controller_IsHolding(self) && Controller_GetHeld(self) && gameThing_IsProp(Controller_GetHeld(self))) {
         if (fn_800CC0BC(self, 2) && fn_800A4130(gameThing_AsProp(Controller_GetHeld(self)))) {
-            fn_800DDCB4(self, 0xF0, 0);
+            Controller_StartAttack(self, 0xF0, 0);
             return;
         }
         if (fn_800CC0BC(self, 1) || fn_800CC0BC(self, 6)) {
-            fn_800F8B90(self);
+            Controller_ThrowHeld(self);
             return;
         }
         return;
@@ -3379,7 +3379,7 @@ void fn_800C5A84(register ActorController *self)
     }
     if (fn_800CC0BC(self, 2)) {
         self->f10 |= 0x40;
-        fn_800E2970(self, 0);
+        Controller_TryJumpAttack(self, 0);
         fn_80065AF8(*Controller_GetActor(self), 1, 1);
         return;
     }
@@ -3408,7 +3408,7 @@ void fn_800C5A84(register ActorController *self)
 
 int fn_800C5F18(register ActorController *self, int prev)
 {
-    fn_800CD514(self, 0);
+    Controller_SetFlying(self, 0);
     fn_8009AEC8(*Controller_GetActor(self), 0);
     fn_80097CE8(*Controller_GetActor(self), 0xC, 1, 30.0f, 0, 7.5f, -1.0f);
     self->f514 = fn_80086D54(Controller_GetActor(self));
@@ -3491,7 +3491,7 @@ void Controller_Land(register ActorController *self, float vz)
         Vector dir;
         scale = scale >= 1.0f ? (scale <= 2.0f ? scale : 2.0f) : 1.0f;
         float dmg;
-        if (fn_800CCA88(self)) {
+        if (Controller_IsPowered(self)) {
             dmg = fn_800B1884(*Controller_GetActor(self), 0xA6) * scale;
         } else {
             dmg = fn_800B1884(*Controller_GetActor(self), 0xA5) * scale;
@@ -3533,7 +3533,7 @@ void Controller_Land(register ActorController *self, float vz)
             } else {
                 clip = fn_80097CE8(*Controller_GetActor(self), 0xD5, 0, 30.0f, 0, 7.5f, -1.0f);
             }
-        } else if (fn_800CCA88(self)) {
+        } else if (Controller_IsPowered(self)) {
             clip = fn_80097CE8(*Controller_GetActor(self), 0x11, 0, 30.0f, 0, 7.5f, -1.0f);
         } else {
             clip = fn_80097CE8(*Controller_GetActor(self), 0xE, 0, 30.0f, 0, 7.5f, -1.0f);
@@ -3547,7 +3547,7 @@ void Controller_Land(register ActorController *self, float vz)
             } else {
                 clip = fn_80097CE8(*Controller_GetActor(self), 0xD8, 0, 30.0f, 0, 7.5f, -1.0f);
             }
-        } else if (fn_800CCA88(self)) {
+        } else if (Controller_IsPowered(self)) {
             clip = fn_80097CE8(*Controller_GetActor(self), 0x12, 0, 30.0f, 0, 7.5f, -1.0f);
         } else {
             clip = fn_80097CE8(*Controller_GetActor(self), 0xF, 0, fn_80086D54(Controller_GetActor(self)) * 3.1771247f, 0, 7.5f, -1.0f);
@@ -3572,7 +3572,7 @@ void Controller_Land(register ActorController *self, float vz)
 int fn_800C6FF8(register ActorController *self, int prev)
 {
     self->flags &= ~0x1000000;
-    fn_800CD514(self, 0);
+    Controller_SetFlying(self, 0);
     if (Controller_GetHeld(self)) {
         if (fn_800A4130(gameThing_AsProp(Controller_GetHeld(self)))) {
             fn_80097CE8(*Controller_GetActor(self), 0xF9, 1, 30.0f, 0, 7.5f, -1.0f);
@@ -3620,7 +3620,7 @@ void fn_800C72B0(register ActorController *self)
         flags |= 0x400000;
     if (self->state == 7)
         flags |= 0x40;
-    if (fn_800CC73C(self) && !fn_800CC7CC(self))
+    if (Controller_IsMoving(self) && !fn_800CC7CC(self))
         flags |= 0x40000;
     if (Controller_IsHolding(self)) {
         fn_80446DE8(fn_800CE5F4(self), fn_80433D20(lbl_8066C6C8, 0x13, 0) * fn_80433D20(lbl_8066C6C8, 0x43, 0));
@@ -3642,7 +3642,7 @@ void fn_800C753C(register ActorController *self)
     fn_80446D88(fn_800CE5F4(self), fn_80433D20(lbl_8066C6C8, 0x16, 0) * a * Clock_GetRealDelta(lbl_80593BE8));
     fn_80446D28(fn_800CE5F4(self), fn_80433D20(lbl_8066C6C8, 0x16, 0) * b * Clock_GetRealDelta(lbl_80593BE8));
     flags = 0x18;
-    if (fn_800CC73C(self) && !fn_800CC7CC(self))
+    if (Controller_IsMoving(self) && !fn_800CC7CC(self))
         flags |= 0x40000;
     fn_800396A8(fn_800CE5F4(self), flags, 15.0f);
     fn_8003C69C(fn_800CE5F4(self));
@@ -3677,7 +3677,7 @@ void fn_800C76B8(register ActorController *self)
     fn_80446D28(fn_800CE5F4(self), fn_80433D20(lbl_8066C6C8, 0x17, 0) * b * Clock_GetRealDelta(lbl_80593BE8));
     int flags = 0x18;
     if (!fn_800CC7CC(self)) {
-        if (fn_800CC73C(self))
+        if (Controller_IsMoving(self))
             flags |= 0x40000;
         else if (fn_800CC7FC(self))
             flags |= 0x40040;
@@ -3988,7 +3988,7 @@ void fn_800C92C4(register ActorController *self)
 
 int fn_800C9300(register ActorController *self)
 {
-    int r = fn_800BA0F8(self);
+    int r = Controller_Suspend(self);
     switch (self->state) {
     case 7:
         fn_80066604(*Controller_GetActor(self));
@@ -4096,7 +4096,7 @@ void fn_80068578(void *p, int a, int b);
 void fn_803934E4(Ent &actor, int on);
 void fn_8003FC9C(int handle);
 int fn_8003F61C(int handle);
-int fn_800E0458(void *self);
+int Controller_SkipToImpact(void *self);
 void fn_8006645C(Ent &actor, int a);
 void fn_8006683C(Ent &actor, void *thing);
 int fn_80085FAC(void *actor);
@@ -4335,7 +4335,7 @@ void fn_800CA7C4(register ActorController *self)
         fn_80068578(p, 9, 1);
 }
 
-int fn_800CA834(register ActorController *self)
+int Controller_IsAirborne(register ActorController *self)
 {
     return (self->flags & 0x80000000) || !(fn_800CC4E8(self) & 2);
 }
@@ -4353,7 +4353,7 @@ int fn_800CA8F8(register ActorController *self, int state)
     fn_8044667C(fn_8009AD80(*Controller_GetActor(self))->fB0 + 0x94, 0, 0.0f, 0.0f, 0);
     fn_803934E4(*Controller_GetActor(self), 1);
     self->flags &= ~0x80000000;
-    fn_800CD634(self, 1);
+    Controller_SetReplaying(self, 1);
     self->f55C = 0;
     fn_8007072C(Controller_GetActor(self));
     return 1;
@@ -4363,7 +4363,7 @@ int fn_800CA9E8(register ActorController *self, int state)
 {
     fn_8006668C(*Controller_GetActor(self), 0.0f);
     fn_8003FC9C(gameThing_GetHandle(*Controller_GetActor(self)));
-    fn_800CD634(self, 0);
+    Controller_SetReplaying(self, 0);
     return 1;
 }
 
@@ -4390,7 +4390,7 @@ void fn_800CAA6C(register ActorController *self)
             case 0xB3:
             case 0xB4:
             case 0xB5:
-                if (fn_800C4D70(self, 1, 0.0f, 0) && !fn_800E0458(self)) {
+                if (fn_800C4D70(self, 1, 0.0f, 0) && !Controller_SkipToImpact(self)) {
                     fn_800CC540(self);
                     Vector vel;
                     fn_80067050(*Controller_GetActor(self), &vel);
@@ -4477,7 +4477,7 @@ int fn_800CACCC(register ActorController *self, void *ch, int type, int value, i
 
 int fn_800CB25C(register ActorController *self, int state)
 {
-    fn_800CD3F4(self, 0);
+    Controller_SetMoving(self, 0);
     fn_8006668C(*Controller_GetActor(self), 4.0f);
     self->f488 = 0.0f;
     fn_8044667C(fn_8009AD80(*Controller_GetActor(self))->fB0 + 0x94, 0, 0.0f, 0.0f, 0);
@@ -4498,7 +4498,7 @@ void fn_800CB324(register ActorController *self)
     float d = fn_800CC1D4(self, 0, &v);
     if (d > 0.1f)
         self->v30(2);
-    if (fn_800CC0BC(self, 2) && fn_800DDCB4(self, 0, 0))
+    if (fn_800CC0BC(self, 2) && Controller_StartAttack(self, 0, 0))
         return;
     if (fn_800CC0BC(self, 1) && fn_800F0328(self))
         return;
@@ -4507,7 +4507,7 @@ void fn_800CB324(register ActorController *self)
 int fn_800CB454(register ActorController *self, int state)
 {
     fn_8006645C(*Controller_GetActor(self), 1);
-    fn_800CD3F4(self, 0);
+    Controller_SetMoving(self, 0);
     fn_8006668C(*Controller_GetActor(self), 4.0f);
     self->f488 = 0.0f;
     fn_8044667C(fn_8009AD80(*Controller_GetActor(self))->fB0 + 0x94, 0, 0.0f, 0.0f, 0);
@@ -4528,7 +4528,7 @@ void fn_800CB534(register ActorController *self)
     float d = fn_800CC1D4(self, 0, &v);
     if (d > 0.1f)
         self->v30(2);
-    if (fn_800CC0BC(self, 2) && fn_800DDCB4(self, 0, 0))
+    if (fn_800CC0BC(self, 2) && Controller_StartAttack(self, 0, 0))
         return;
     if (fn_800CC0BC(self, 1) && fn_800F0328(self))
         return;
@@ -4564,7 +4564,7 @@ int fn_800CB7A0(register ActorController *self)
             if (fn_800CC0BC(self, 5) && Controller_TryJump(self, 0))
                 return 1;
             if (fn_800CC0BC(self, 1) || fn_800CC0BC(self, 6)) {
-                fn_800F8B90(self);
+                Controller_ThrowHeld(self);
                 return 1;
             }
             if (!fn_800CC148(self, 0)) {
@@ -4583,7 +4583,7 @@ int fn_800CB7A0(register ActorController *self)
     if (Controller_GetActor(self)->v1D0(0.15f) || fn_8009B04C(*Controller_GetActor(self)) == 0x95) {
         if (fn_800CC0BC(self, 0x12) && fn_800DF03C(self, 0, 0))
             return 1;
-        if (fn_800CC0BC(self, 2) && fn_800DDCB4(self, 0, 0))
+        if (fn_800CC0BC(self, 2) && Controller_StartAttack(self, 0, 0))
             return 1;
         if (fn_800CC0BC(self, 1) && fn_800F0328(self))
             return 1;
@@ -4619,11 +4619,11 @@ int fn_800CB7A0(register ActorController *self)
             fn_800CC3A4(self);
             return 1;
         }
-        if (fn_800CC0BC(self, 0x12) && fn_800E07A4(self, 0))
+        if (fn_800CC0BC(self, 0x12) && Controller_TryAirThrow(self, 0))
             return 1;
         if (fn_800CC0BC(self, 2)) {
             self->f10 |= 0x40;
-            fn_800E2970(self, 0);
+            Controller_TryJumpAttack(self, 0);
             return 1;
         }
     }
@@ -4795,12 +4795,12 @@ int Controller_GetState(register Controller *self)
     return self->state;
 }
 
-int fn_800CC70C(register Controller *self)
+int Controller_IsMotionEnding(register Controller *self)
 {
     return self->flags & 0x1;
 }
 
-int fn_800CC73C(register Controller *self)
+int Controller_IsMoving(register Controller *self)
 {
     return self->flags & 0x10;
 }
@@ -4810,7 +4810,7 @@ int Controller_IsTimedMove(register Controller *self)
     return self->flags & 0x8;
 }
 
-int fn_800CC79C(register Controller *self)
+int Controller_HasSkippedToImpact(register Controller *self)
 {
     return self->flags & 0x4;
 }
@@ -4825,22 +4825,22 @@ int fn_800CC7FC(register Controller *self)
     return self->flags & 0x2000;
 }
 
-int fn_800CC82C(register Controller *self)
+int Controller_IsInvulnerable(register Controller *self)
 {
     return self->flags & 0x80000;
 }
 
-int fn_800CC85C(register Controller *self)
+int Controller_IsRooted(register Controller *self)
 {
     return self->flags & 0x100000;
 }
 
-int fn_800CC88C(register Controller *self)
+int Controller_IsUninterruptible(register Controller *self)
 {
     return self->flags & 0x200000;
 }
 
-int fn_800CC8BC(register Controller *self)
+int Controller_CanCancel(register Controller *self)
 {
     return self->flags & 0x4000;
 }
@@ -4855,7 +4855,7 @@ int fn_800CC96C(register Controller *self)
     return Controller_GetState(self) == 0x19 || Controller_GetState(self) == 0x1A;
 }
 
-int fn_800CC9D8(register Controller *self)
+int Controller_IsBlocking(register Controller *self)
 {
     return self->flags & 0x100;
 }
@@ -4865,17 +4865,17 @@ int fn_800CCA08(register Controller *self)
     return Controller_GetState(self) == 0x16;
 }
 
-int fn_800CCA58(register Controller *self)
+int Controller_IsFlying(register Controller *self)
 {
     return self->flags & 0x200;
 }
 
-int fn_800CCA88(register Controller *self)
+int Controller_IsPowered(register Controller *self)
 {
     return self->flags & 0x400;
 }
 
-int fn_800CCAB8(register Controller *self)
+int Controller_IsPowerStanding(register Controller *self)
 {
     return self->flags & 0x40000000;
 }
@@ -4900,7 +4900,7 @@ int fn_800CCBD8(register Controller *self)
     return Controller_GetState(self) == 0x7;
 }
 
-int fn_800CCC28(register Controller *self)
+int Controller_IsDown(register Controller *self)
 {
     return self->flags & 0x8000 || fn_8009B04C(*Controller_GetActor(self)) == 0x7E || fn_8009B04C(*Controller_GetActor(self)) == 0x7D;
 }
@@ -4973,7 +4973,7 @@ int fn_800CD21C(register Controller *self)
     return Controller_GetState(self) == 0xC || Controller_GetState(self) == 0xD;
 }
 
-int fn_800CD288(register Controller *self)
+int Controller_IsReplaying(register Controller *self)
 {
     return self->flags & 0x20000000;
 }
@@ -4989,7 +4989,7 @@ int fn_800CD2E8(register Controller *self)
     return Controller_GetState(self) == 0xC && clip == 0x50;
 }
 
-void fn_800CD364(register Controller *self, register int on)
+void Controller_SetMotionEnding(register Controller *self, register int on)
 {
     if (on) {
         self->flags |= 0x1;
@@ -4998,7 +4998,7 @@ void fn_800CD364(register Controller *self, register int on)
     }
 }
 
-void fn_800CD3AC(register Controller *self, register int on)
+void Controller_SetAttacking(register Controller *self, register int on)
 {
     if (on) {
         self->flags |= 0x2;
@@ -5007,7 +5007,7 @@ void fn_800CD3AC(register Controller *self, register int on)
     }
 }
 
-void fn_800CD3F4(register Controller *self, register int on)
+void Controller_SetMoving(register Controller *self, register int on)
 {
     if (on) {
         self->flags |= 0x10;
@@ -5025,7 +5025,7 @@ void fn_800CD43C(register Controller *self, register int on)
     }
 }
 
-void fn_800CD484(register Controller *self, register int on)
+void Controller_SetBlocking(register Controller *self, register int on)
 {
     if (on) {
         self->flags |= 0x100;
@@ -5034,7 +5034,7 @@ void fn_800CD484(register Controller *self, register int on)
     }
 }
 
-void fn_800CD4CC(register Controller *self, register int on)
+void Controller_SetDown(register Controller *self, register int on)
 {
     if (on) {
         self->flags |= 0x8000;
@@ -5043,7 +5043,7 @@ void fn_800CD4CC(register Controller *self, register int on)
     }
 }
 
-void fn_800CD514(register Controller *self, register int on)
+void Controller_SetFlying(register Controller *self, register int on)
 {
     if (on) {
         self->flags |= 0x200;
@@ -5052,7 +5052,7 @@ void fn_800CD514(register Controller *self, register int on)
     }
 }
 
-void fn_800CD55C(register Controller *self, register int on)
+void Controller_SetPowered(register Controller *self, register int on)
 {
     if (on) {
         self->flags |= 0x400;
@@ -5061,7 +5061,7 @@ void fn_800CD55C(register Controller *self, register int on)
     }
 }
 
-void fn_800CD5A4(register Controller *self, register int on)
+void Controller_SetUninterruptible(register Controller *self, register int on)
 {
     if (on) {
         self->flags |= 0x200000;
@@ -5070,7 +5070,7 @@ void fn_800CD5A4(register Controller *self, register int on)
     }
 }
 
-void fn_800CD5EC(register Controller *self, register int on)
+void Controller_SetInvulnerable(register Controller *self, register int on)
 {
     if (on) {
         self->flags |= 0x80000;
@@ -5079,7 +5079,7 @@ void fn_800CD5EC(register Controller *self, register int on)
     }
 }
 
-void fn_800CD634(register Controller *self, register int on)
+void Controller_SetReplaying(register Controller *self, register int on)
 {
     if (on) {
         self->flags |= 0x20000000;
@@ -5097,7 +5097,7 @@ void fn_800CD67C(register Controller *self, register int on)
     }
 }
 
-void fn_800CD6C4(register Controller *self, register int on)
+void Controller_SetRooted(register Controller *self, register int on)
 {
     if (on) {
         self->flags |= 0x100000;
@@ -5106,7 +5106,7 @@ void fn_800CD6C4(register Controller *self, register int on)
     }
 }
 
-void fn_800CD70C(register Controller *self, register int on)
+void Controller_SetSkippedToImpact(register Controller *self, register int on)
 {
     if (on) {
         self->flags |= 0x4;
@@ -5120,17 +5120,17 @@ void fn_800CD754(register Controller *self, register int a)
     self->f18C = a;
 }
 
-void fn_800CD77C(register Controller *self)
+void Controller_AllowCancel(register Controller *self)
 {
     self->flags |= 0x4000;
 }
 
-void fn_800CD7A8(register Controller *self)
+void Controller_DenyCancel(register Controller *self)
 {
     self->flags &= ~0x4000;
 }
 
-int fn_800CD7D4(register Controller *self)
+int Controller_IsSuspended(register Controller *self)
 {
     return self->flags & 0x10000;
 }

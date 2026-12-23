@@ -65,7 +65,7 @@ struct Target {
 
 struct EObj {
     char d[0x3AC];
-    int mb() __asm__("fn_800CC9D8");
+    int mb() __asm__("Controller_IsBlocking");
     int kind() __asm__("Controller_GetState");
 };
 
@@ -109,7 +109,7 @@ PEnt *fn_800B14C8P(void *c) __asm__("gameThing_AsPlayerChar");
 int fn_800CD21C(void *p);
 int fn_8009B04C(void *actor);
 int fn_800A0E94(void *p);
-int fn_800CC82C(void *p);
+int Controller_IsInvulnerable(void *p);
 void fn_8002FD50(void *a, void *b, int c, int d, float f, Vector *g, void *h, int i, int j, float k, int *l, int m, int n, int o);
 void fn_80086A2C(void *p, float f);
 void *fn_80085AF0(void *p);
@@ -265,7 +265,7 @@ extern "C" int fn_800A0488(void *a0, void *a1, int a2, void *a3, Vector *a4, voi
                 p50->play(0x7F, fn_800B1724(*(Ent *)p70), 1, 1.0f, 0, 0, 0, 0);
             }
         }
-        if (!fn_800A0E94(a0) && !fn_800CC82C(p50))
+        if (!fn_800A0E94(a0) && !Controller_IsInvulnerable(p50))
             fn_8002FD50(a3, a0 ? a0 : a1, a7, a8, f6, a4, a5, s0, s1, f9, s3, 0, 0xFF, 0xFF);
         if (p70) {
             fn_80086A2C(p70, fn_800B1884(*fn_800B14C8P(fn_8009ACC0(a0)), 0xBD));

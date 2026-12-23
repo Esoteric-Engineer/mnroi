@@ -1150,7 +1150,7 @@ void *fn_8009C55C(Vector *pos, int n, unsigned int mask, float r, SpotTest test,
 int Controller_IsHolding(Ent &actor);
 Ent *Controller_GetHeld(Ent &actor);
 Ent *gameThing_AsActorK(Ent &actor);
-void fn_800F880C(Ent &actor, Ent *other, int a, int b);
+void Controller_DropHeld(Ent &actor, Ent *other, int a, int b);
 int fn_80393D0C(Ent &actor, const char *name, int a, int b);
 void Matrix_Identity(Matrix *m);
 void fn_8043432C(Matrix *m, Vector *pos);
@@ -1182,7 +1182,7 @@ extern "C" int fn_80134D64(register AIObject *self)
     lbl_8066BF54 = 0;
     if (spot) {
         if (Controller_IsHolding(*AI_GetActor(self))) {
-            fn_800F880C(*AI_GetActor(self), gameThing_AsActorK(*Controller_GetHeld(*AI_GetActor(self))), 0, 0);
+            Controller_DropHeld(*AI_GetActor(self), gameThing_AsActorK(*Controller_GetHeld(*AI_GetActor(self))), 0, 0);
             return 0;
         }
         self->f550 = fn_80393D0C(*AI_GetEntity(self), "peonTeleQuick", 0xff, 0xff);
@@ -1217,7 +1217,7 @@ extern "C" {
 int fn_800865B4(void *actor);
 int fn_8015F384(AIObject *ai);
 int fn_800CE4D0(void *actor);
-int fn_800CCC28(Ent &actor);
+int Controller_IsDown(Ent &actor);
 }
 
 extern "C" int fn_8013513C(register AIObject *self)
@@ -1246,7 +1246,7 @@ extern "C" int fn_8013513C(register AIObject *self)
             return 0;
         }
     }
-    if (fn_800CCC28(*AI_GetActor(self))) {
+    if (Controller_IsDown(*AI_GetActor(self))) {
         return 0;
     }
     return 1;

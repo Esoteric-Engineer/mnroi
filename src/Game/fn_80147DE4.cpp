@@ -133,7 +133,7 @@ void fn_8008656C(void *e, int v);
 void *Actor_GetController(void *e);
 void *Controller_GetTarget(void *e);
 float fn_800B1884(void *e, int id);
-void fn_800E89B0(void *e, float a, float b, int c, int d, int e2);
+void Controller_FindTarget(void *e, float a, float b, int c, int d, int e2);
 float Vector_Distance(void *a, void *b);
 Ctl *fn_80085954c(void *e) __asm__("Actor_GetController");
 int fn_800B18ECv(void *e, int id) __asm__("fn_800B18EC");
@@ -298,7 +298,7 @@ extern "C" void fn_80148178(register AiObj *self)
         if (!Controller_GetTarget(Actor_GetController(e58))) {
             register void *v27 = Actor_GetController(e58);
             register float f31 = fn_800B1884(e58, 0xDF);
-            fn_800E89B0(v27, f31, fn_800B1884(e58, 2), 0, 0, 0);
+            Controller_FindTarget(v27, f31, fn_800B1884(e58, 2), 0, 0, 0);
         }
     }
 }

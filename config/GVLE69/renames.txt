@@ -214,3 +214,59 @@ fn_800D14F0 Controller_FindRunWall
 
 # Game:World (docs/controller.md row 2); module from the DOL tag "Game:World"
 fn_800B271C World_Load
+
+# Combat states (docs/combat.md sections 1 and 3)
+fn_800D9E7C CombatLog_Add
+fn_800DDCB4 Controller_StartAttack
+fn_800DA884 Controller_SetupHit
+fn_800E0458 Controller_SkipToImpact
+fn_800E07A4 Controller_TryAirThrow
+fn_800E1788 Controller_AttackEvent
+fn_800E2788 Controller_AttackContact
+fn_800E2970 Controller_TryJumpAttack
+fn_800E4FCC Controller_BlockEvent
+fn_800E5F04 Controller_CanSwat
+fn_800E7A4C Controller_LandHit
+fn_800E8768 Controller_StartVolume
+fn_800E893C Controller_StopVolumes
+fn_800E89B0 Controller_FindTarget
+fn_800E9AF8 Controller_FindRangedTarget
+fn_800EADC0 Controller_StartReaction
+fn_800F43D4 AttackVolume_Init
+fn_800F4B58 AttackVolume_Test
+fn_800F880C Controller_DropHeld
+fn_800F8B90 Controller_ThrowHeld
+fn_800F9754 Controller_RemoveHeld
+
+# Controller flags at +0x18 (docs/controller.md section 4.3)
+fn_800CC70C Controller_IsMotionEnding
+fn_800CD364 Controller_SetMotionEnding
+fn_800CD3AC Controller_SetAttacking
+fn_800CC79C Controller_HasSkippedToImpact
+fn_800CD70C Controller_SetSkippedToImpact
+fn_800CC73C Controller_IsMoving
+fn_800CD3F4 Controller_SetMoving
+fn_800CC9D8 Controller_IsBlocking
+fn_800CD484 Controller_SetBlocking
+fn_800CCA58 Controller_IsFlying
+fn_800CD514 Controller_SetFlying
+fn_800CCA88 Controller_IsPowered
+fn_800CD55C Controller_SetPowered
+fn_800CC8BC Controller_CanCancel
+fn_800CD77C Controller_AllowCancel
+fn_800CD7A8 Controller_DenyCancel
+fn_800CCC28 Controller_IsDown
+fn_800CD4CC Controller_SetDown
+fn_800CD7D4 Controller_IsSuspended
+fn_800BA0F8 Controller_Suspend
+fn_800BA2B8 Controller_Resume
+fn_800CC82C Controller_IsInvulnerable
+fn_800CD5EC Controller_SetInvulnerable
+fn_800CC85C Controller_IsRooted
+fn_800CD6C4 Controller_SetRooted
+fn_800CC88C Controller_IsUninterruptible
+fn_800CD5A4 Controller_SetUninterruptible
+fn_800CD288 Controller_IsReplaying
+fn_800CD634 Controller_SetReplaying
+fn_800CCAB8 Controller_IsPowerStanding
+fn_800CA834 Controller_IsAirborne

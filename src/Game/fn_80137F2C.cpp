@@ -419,10 +419,10 @@ int fn_800A4538(void *p);
 int fn_800A3EE4(void *p);
 int fn_800A3F44(void *p);
 int fn_8015E764(void *ai, Vector *p);
-int fn_800E5F04(Base &c, void *other);
+int Controller_CanSwat(Base &c, void *other);
 int fn_801368B8(void *ai);
 int AI_GetMoverDestThing(char *mover);
-int fn_800CCC28(Base &c);
+int Controller_IsDown(Base &c);
 int AI_GetMoverSpotKind(char *mover);
 int fn_8015F008(void *ai);
 int fn_80462880(void *ai);
@@ -459,7 +459,7 @@ unsigned int fn_804627D4(void *ai);
 VEnt *fn_80442080V(void *ai) __asm__("AI_GetEntity");
 Vector *fn_800CE230(SCtl &c);
 void fn_80435530(Vector *v, float s);
-int fn_800CCA58(Base &c);
+int Controller_IsFlying(Base &c);
 int fn_800CCAE8(Base &c);
 void AI_SetActionWeight(AIAction *a, float v);
 void fn_8014F7B0(void *list, int mode);
@@ -480,7 +480,7 @@ unsigned int fn_800CC2B4(Base &c);
 float fn_80462A5C(void *ai);
 float fn_80462A88(void *ai);
 void fn_80461E58(void *ai, Vector *v);
-int fn_800CCC28(Base &c);
+int Controller_IsDown(Base &c);
 int gameThing_IsPlayerChar(Ent *e);
 int fn_801500C4(void *list);
 Ent *fn_801500F0(void *list, int i);
@@ -1190,7 +1190,7 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
                      !fn_8015E764(ai, fn_800B1724(*e)) || fn_800A4130(gameThing_AsProp(e)))) {
                 } else if (!AI_TestCondition(ai, 0x40)) {
                     fn_80138A24(h, 2);
-                    if (fn_800E5F04(*AI_GetActor(ai), gameThing_AsProp(e))) {
+                    if (Controller_CanSwat(*AI_GetActor(ai), gameThing_AsProp(e))) {
                         fn_80138A24(h, 0x19);
                     }
                 }
@@ -1209,7 +1209,7 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
                 fn_80138B7C(h, 1, 0x1f4, 0);
                 done = 1;
             } else if (!fn_80085D3C(AI_GetEntity(ai)) && !fn_800861EC(AI_GetEntity(ai)) && fn_80134870(ai) &&
-                       gameThing_IsActor(fn_80134870(ai)) && !fn_800CCC28(*Actor_GetController(gameThing_AsActor(fn_80134870(ai)))) &&
+                       gameThing_IsActor(fn_80134870(ai)) && !Controller_IsDown(*Actor_GetController(gameThing_AsActor(fn_80134870(ai)))) &&
                        len < 4.0f && fn_8015F07C(ai)) {
                 fn_80138A24(h, 0xb);
                 fn_80138B7C(h, 1, 0x1f4, 0);
@@ -1238,7 +1238,7 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
 // PRONE (docs/ai.md section 4.3).
 extern "C" AIAction *fn_8013B0F4(void *ai, AIBehavior *rec)
 {
-    if (fn_800CCC28(*AI_GetActor(ai))) {
+    if (Controller_IsDown(*AI_GetActor(ai))) {
         unsigned int dt = Clock_GetGameMs(lbl_80593BE8) - fn_80462880(ai);
         if ((float)dt <= fn_80462954(ai)) {
             fn_8014B900(AI_GetMover(ai));
@@ -1434,7 +1434,7 @@ extern "C" AIAction *fn_8013BCE8(void *ai, AIBehavior *rec)
         dist = fn_8015E580(fn_800B1724(*AI_GetEntity(ai)), &goal);
     }
     float reach = 2.0f;
-    if (fn_800CCA58(*AI_GetActor(ai))) {
+    if (Controller_IsFlying(*AI_GetActor(ai))) {
         reach = 4.0f;
     } else if (fn_800CCAE8(*AI_GetActor(ai))) {
         reach = 8.0f;
@@ -1910,7 +1910,7 @@ extern "C" AIAction *fn_8013DA7C(void *ai, AIBehavior *rec)
 // ATTACK_MELEE (docs/ai.md section 4.3).
 extern "C" AIAction *fn_8013E0C4(void *ai, AIBehavior *rec)
 {
-    if (fn_800CCC28(*AI_GetActor(ai))) {
+    if (Controller_IsDown(*AI_GetActor(ai))) {
         return 0;
     }
     if ((!fn_8015F384(ai) && !AI_TestCondition(ai, 0x35) && fn_80134870(ai) && gameThing_IsPlayerChar(fn_80134870(ai))) ||
@@ -2487,7 +2487,7 @@ extern "C" AIAction *fn_801414C8(void *ai, AIBehavior *rec)
     float reach = 2.5f; // dead: the Vector_AddScaled call below takes the literal
     if (fn_800CCAE8(*AI_GetActor(ai))) {
         reach = 6.0f;
-    } else if (fn_800CCA58(*AI_GetActor(ai))) {
+    } else if (Controller_IsFlying(*AI_GetActor(ai))) {
         reach = 4.0f;
     }
     Vector_AddScaled(&dir, &pos, &fwd, 2.5f);
@@ -2546,7 +2546,7 @@ extern "C" AIAction *fn_801414C8(void *ai, AIBehavior *rec)
             if (h) {
                 fn_80138AE0(h, 0, &out, 1.0f);
                 AI_SetActionPriority(h, 5);
-                if (fn_800CCC28(*AI_GetActor(ai))) {
+                if (Controller_IsDown(*AI_GetActor(ai))) {
                     fn_80138A24(h, 5);
                 }
                 return h;
@@ -2563,7 +2563,7 @@ extern "C" AIAction *fn_801414C8(void *ai, AIBehavior *rec)
             if (h) {
                 fn_80138AE0(h, 0, &away, 1.0f);
                 AI_SetActionPriority(h, 5);
-                if (fn_800CCC28(*AI_GetActor(ai))) {
+                if (Controller_IsDown(*AI_GetActor(ai))) {
                     fn_80138A24(h, 5);
                 }
                 return h;
@@ -2611,7 +2611,7 @@ extern "C" AIAction *fn_801414C8(void *ai, AIBehavior *rec)
 // DEFEND_REGIONS (docs/ai.md section 4.3).
 extern "C" AIAction *fn_80141D78(void *ai, AIBehavior *rec)
 {
-    if (fn_800CCC28(*AI_GetActor(ai))) {
+    if (Controller_IsDown(*AI_GetActor(ai))) {
         return 0;
     }
     Vector pos, dir, fwd;
@@ -2760,7 +2760,7 @@ extern "C" AIAction *fn_801426A0(void *ai, AIBehavior *rec)
         !AI_TestCondition(ai, 0x18)) {
         return 0;
     }
-    if (fn_800CCC28(*AI_GetActor(ai))) {
+    if (Controller_IsDown(*AI_GetActor(ai))) {
         return 0;
     }
     if (AI_TestCondition(ai, 0x34) && AI_TestCondition(ai, 0x14) && !AI_TestCondition(ai, 0x3d)) {
@@ -3216,7 +3216,7 @@ extern "C" AIAction *fn_80144628(void *ai, AIBehavior *rec)
 // ROOFTOP_REGIONS (docs/ai.md section 4.3).
 extern "C" AIAction *fn_8014470C(void *ai, AIBehavior *rec)
 {
-    if (fn_800CCC28(*AI_GetActor(ai))) {
+    if (Controller_IsDown(*AI_GetActor(ai))) {
         return 0;
     }
     Vector pos;

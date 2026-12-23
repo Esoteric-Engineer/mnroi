@@ -21,8 +21,8 @@ void *gameThing_AsModel(void *c);
 void *gameThing_AsPlayerChar(void *c);
 void *Actor_GetController(void *p);
 int fn_800CCA08(void *p);
-int fn_800CCA88(void *p);
-int fn_800CC9D8(void *p);
+int Controller_IsPowered(void *p);
+int Controller_IsBlocking(void *p);
 void fn_80115154(int bank, int event);
 void fn_800B0958(void *self, void *rec);
 
@@ -45,7 +45,7 @@ int fn_8010CDCC(register void *self, int event, void *target, int a3, int a4, in
     if (target && gameThing_HasModel(target)) {
         if (gameThing_IsPlayerChar(target) && fn_8009ABEC(gameThing_AsModel(target)) == 0x11) {
             p = Actor_GetController(gameThing_AsPlayerChar(target));
-            if (fn_800CCA08(p) || fn_800CCA88(p)) {
+            if (fn_800CCA08(p) || Controller_IsPowered(p)) {
                 lbl_8066F060 = 0;
             }
         } else if (fn_8009ABEC(self) == 0x11) {
@@ -91,9 +91,9 @@ int fn_8010D050(register void *self, int event, int bank, int a2, int a3, void *
             p = Actor_GetController(gameThing_AsPlayerChar(target));
             if (fn_800CCA08(p) && lbl_8066F054 != 0x11) {
                 lbl_8066F060 = 3;
-            } else if (fn_800CC9D8(p)) {
+            } else if (Controller_IsBlocking(p)) {
                 lbl_8066F060 = 1;
-            } else if (fn_800CCA88(p) && lbl_8066F054 != 0x11) {
+            } else if (Controller_IsPowered(p) && lbl_8066F054 != 0x11) {
                 lbl_8066F060 = 2;
             }
         }

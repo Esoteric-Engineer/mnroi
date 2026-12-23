@@ -104,7 +104,7 @@ Handle *fn_80393D0C(void *a, int id, int x, int y);
 Handle *fn_80393A60(void *a, int id, int x);
 int fn_8008600C(void *a);
 void *Actor_GetController(void *a);
-int fn_800CCA88(void *p);
+int Controller_IsPowered(void *p);
 float fn_80086614(void *a);
 float fn_80086640(void *a);
 void fn_80084958(void *a, float f);
@@ -147,7 +147,7 @@ extern "C" void fn_8009D818(register Actor *self)
     }
     if (fn_8008600C(self)) {
         register void *s = Actor_GetController(self);
-        if (!fn_800CCA88(s) && fn_80086614(self) >= 0.0f) {
+        if (!Controller_IsPowered(s) && fn_80086614(self) >= 0.0f) {
             if (fn_80086614(self) < fn_80086640(self) || self->f3C4 < 0.0f) {
                 if (fn_80086730(self) >= fn_800B1884(self, 0x1F)) {
                     fn_80084958(self, fn_80086614(self) + self->f3C4 * dt);

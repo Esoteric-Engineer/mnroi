@@ -176,7 +176,7 @@ int fn_8007C034(void *ev);
 SActor *fn_8007C034S(void *ev) __asm__("fn_8007C034");
 SCtl *fn_80085928(void *p);
 Obj *Actor_GetController(int actor);
-void fn_800CD6C4(void *c, int on);
+void Controller_SetRooted(void *c, int on);
 void fn_800CD754(void *c, int on);
 int fn_800CD0EC(void *c);
 int fn_800CD21C(void *c);
@@ -188,7 +188,7 @@ void fn_8006645CR(SObj &o, int a) __asm__("fn_8006645C");
 void fn_80066604(SObj *o);
 void fn_8006668C(SObj &o, float v);
 int fn_80097CE8(SObj &actor, int a, int mode, float speed, void *set, float blend, float f);
-void fn_800F9754(EBase &e);
+void Controller_RemoveHeld(EBase &e);
 void fn_8008643C(int actor);
 void fn_80086410(int actor);
 void Script_TriggerEntity(void *ev, int h, int owner, int kind, float a, float b, float c, float d);
@@ -420,7 +420,7 @@ void fn_801C5E0C(register cAvengersMansion_ParadoxBoss *self)
     self->fB4 = 0;
     self->fC0 = 0;
     if (fn_8007C034(&self->boss)) {
-        fn_800CD6C4(fn_80085928((void *)fn_8007C034(&self->boss)), 0);
+        Controller_SetRooted(fn_80085928((void *)fn_8007C034(&self->boss)), 0);
         fn_800CD754(fn_80085928((void *)fn_8007C034(&self->boss)), 0);
         Actor_GetController(fn_8007C034(&self->boss))->s5(2);
         fn_80082014(&self->boss, 2);
@@ -478,7 +478,7 @@ void fn_801C60E4(register cAvengersMansion_ParadoxBoss *self, unsigned char kind
     }
     case 45:
         if (fn_8007C034(&self->boss)) {
-            fn_800CD6C4(fn_80085928((void *)fn_8007C034(&self->boss)), 1);
+            Controller_SetRooted(fn_80085928((void *)fn_8007C034(&self->boss)), 1);
             fn_800CD754(fn_80085928((void *)fn_8007C034(&self->boss)), 1);
         }
         fn_8007ABE8(fn_804425F8(&self->boss), fn_80080B34());
@@ -512,7 +512,7 @@ void fn_801C60E4(register cAvengersMansion_ParadoxBoss *self, unsigned char kind
             self->fC0 = 0;
             self->teleports = 0;
             if (fn_8007C034(&self->boss)) {
-                fn_800CD6C4(fn_80085928((void *)fn_8007C034(&self->boss)), 1);
+                Controller_SetRooted(fn_80085928((void *)fn_8007C034(&self->boss)), 1);
                 fn_800CD754(fn_80085928((void *)fn_8007C034(&self->boss)), 1);
                 Actor_GetController(fn_8007C034(&self->boss))->s5(2);
                 fn_80097CE8(*fn_8007C034S(&self->boss), 0x158, 0, 30.0f, 0, 7.5f, -1.0f);
@@ -548,7 +548,7 @@ void fn_801C60E4(register cAvengersMansion_ParadoxBoss *self, unsigned char kind
         fn_8007D8B0(self);
         self->fC0 = 0;
         if (fn_8007C034(&self->boss)) {
-            fn_800CD6C4(fn_80085928((void *)fn_8007C034(&self->boss)), 0);
+            Controller_SetRooted(fn_80085928((void *)fn_8007C034(&self->boss)), 0);
             fn_800CD754(fn_80085928((void *)fn_8007C034(&self->boss)), 0);
         }
         fn_801C5E0C(self);
@@ -658,11 +658,11 @@ void fn_801C6D4C(register cAvengersMansion_ParadoxBoss *self, int n)
     self->teleports++;
     if (n != 5) {
         fn_800803DC(&self->boss, 0xc5, 30.0f);
-        fn_800CD6C4(fn_80085928((void *)fn_8007C034(&self->boss)), 1);
+        Controller_SetRooted(fn_80085928((void *)fn_8007C034(&self->boss)), 1);
         fn_800CD754(fn_80085928((void *)fn_8007C034(&self->boss)), 1);
     }
     fn_80082E90(&self->boss, "winkTeleportIn", 0xff, 0xff);
-    fn_800F9754(*Actor_GetController(fn_8007C034(&self->boss)));
+    Controller_RemoveHeld(*Actor_GetController(fn_8007C034(&self->boss)));
     fn_800820A0(&self->boss, 0);
     fn_80081F8C(&self->boss, 2);
     SObj *o = (SObj *)fn_8007C034(&self->boss);
@@ -1155,7 +1155,7 @@ void fn_801C94D4(register cAvengersMansion_IronManSAC *self)
     fn_8007AA8C(fn_804425F8(&self->boss), fn_80080B34());
     fn_8046B638(&r, fn_804425F8(&self->boss));
     if (fn_800809CC(&r))
-        fn_800CD6C4(fn_80085928(fn_800809CC(&r)), 1);
+        Controller_SetRooted(fn_80085928(fn_800809CC(&r)), 1);
     Script_QueueMessage(self, self->f88, 15, 0.0f, 0.0f, 0.0f, 0.0f, 0);
 }
 
@@ -1171,7 +1171,7 @@ void fn_801C95F0(register cAvengersMansion_IronManSAC *self)
     fn_8007B288(fn_804425F8(&self->boss));
     fn_8046B638(&r, fn_804425F8(&self->boss));
     if (fn_800809CC(&r))
-        fn_800CD6C4(fn_80085928(fn_800809CC(&r)), 0);
+        Controller_SetRooted(fn_80085928(fn_800809CC(&r)), 0);
 }
 
 void fn_801C96C8(register cAvengersMansion_IronManSAC *self)

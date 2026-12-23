@@ -281,7 +281,7 @@ int fn_80097CE8(Ent &actor, int anim, int mode, float speed, int set, float blen
 void Controller_StartTimer(ActorController *self, unsigned int ms);
 void fn_80066604(Ent &actor);
 void fn_8006645C(Ent &actor, int a);
-void fn_800CD7A8(Controller *self);
+void Controller_DenyCancel(Controller *self);
 int Controller_IsAI(Controller *self);
 void *fn_800CE5F4(ActorController *self);
 Vector *fn_80430F74(void *body);
@@ -298,7 +298,7 @@ void fn_800C7BEC(ActorController *self);
 int Controller_IsTimedMove(Controller *self);
 void fn_800C8358(ActorController *self);
 void fn_800BDF20(ActorController *self);
-int fn_800CC8BC(Controller *self);
+int Controller_CanCancel(Controller *self);
 int fn_800CB7A0(ActorController *self);
 void fn_80065AF8(Ent &actor, int a, int b);
 void fn_8009AEC8(Ent &actor, int v);
@@ -306,7 +306,7 @@ int fn_8004B940(void *actor, Vector *dir, float *out, float a, float b, float c,
 Actor60 *fn_8009AF80(Ent &actor);
 void fn_8019A988(void *anim);
 int fn_800C388C(ActorController *self, Vector *dir, Vector *out, float f, Vector *outPos);
-void fn_800CD77C(Controller *self);
+void Controller_AllowCancel(Controller *self);
 int fn_8008603C(void *actor);
 int fn_800CC440(Controller *self);
 int fn_80067050(Ent &actor, Vector *vel);
@@ -321,14 +321,14 @@ void fn_800BEAC0(void *self, int v);
 int fn_800C4D70(void *self, int a, float f, int b);
 void fn_80061CFC(void *actor);
 int fn_800CC0BC(void *self, int id);
-void fn_800E2970(void *self, int v);
-int fn_800E07A4(void *self, int v);
+void Controller_TryJumpAttack(void *self, int v);
+int Controller_TryAirThrow(void *self, int v);
 int fn_800CBF20(void *self);
 int fn_800CC148(void *self, int id);
 int fn_800D2CF8(ActorController *self);
 int fn_800861EC(void *actor);
 Actor *Controller_GetHeld(Controller *self);
-void fn_800CD514(Controller *self, int on);
+void Controller_SetFlying(Controller *self, int on);
 int Controller_GetState(void *e);
 int fn_800A4130(void *p);
 int fn_800A4438(void *e);
@@ -375,8 +375,8 @@ unsigned int fn_80048C14(Placement *p, int v);
 char *fn_8043289C(char *g);
 float Clock_GetGameDelta(void *g);
 int fn_80084A60(void *actor, float f);
-int fn_800CCA88(void *self);
-void fn_800DA884(void *self, int motion);
+int Controller_IsPowered(void *self);
+void Controller_SetupHit(void *self, int motion);
 void fn_8005AB90(Ent &actor, Vector *v);
 int fn_800E339C(void *self);
 void Controller_Land(void *self, float z);
@@ -395,14 +395,14 @@ void *fn_80444904(void *spot, int i);
 void *fn_80444984(void *spot, int i);
 Vector *fn_80444688(void *node);
 float fn_80434040(Vector *v);
-void fn_800CD364(Controller *self, int on);
+void Controller_SetMotionEnding(Controller *self, int on);
 void Controller_SaveTakeoff(ActorController *self);
 void fn_8006668C(Ent &actor, float v);
 float fn_8042FBB8(void *clock);
 void Math_SinCosDeg(float deg, float *s, float *c);
 void Vector_AddScaled(void *out, void *a, void *b, float s);
 void Vector_Cross(void *out, void *a, void *b);
-int fn_800CC70C(Controller *self);
+int Controller_IsMotionEnding(Controller *self);
 int fn_8019E2CC(void *anim);
 void *fn_800CE5B0(ActorController *self);
 int fn_8043B2C8(void *slot);
@@ -413,25 +413,25 @@ void fn_80065CB0(Ent &actor, Vector *v);
 int fn_800CC338(Controller *self);
 void fn_800C7BEC(ActorController *self);
 void Controller_StepTimedMove(ActorController *self);
-void fn_800CD3F4(Controller *self, int on);
+void Controller_SetMoving(Controller *self, int on);
 void fn_800E8884(void *self);
 void fn_800BE638(void *self);
 int fn_8009AFC8(Ent &a);
 int gameThing_IsActorK(void *thing);
-void fn_800F8B90(void *self);
+void Controller_ThrowHeld(void *self);
 int fn_800860FC(void *actor);
 int fn_800D5FEC(ActorController *self, int a);
-Actor *fn_800E9AF8(void *self, float a, float b, float c, int d, Vector *dir);
+Actor *Controller_FindRangedTarget(void *self, float a, float b, float c, int d, Vector *dir);
 void fn_8003EE24(int id, int other, int a, int b);
 unsigned int Clock_GetGameMs(void *clock);
 void fn_8003F488(int id, int a, unsigned int ms);
 void fn_8005A828(Ent &actor, Vector *p);
 void Controller_StartTimer2(void *self, unsigned int ms);
 void fn_800F1644(void *self);
-Actor *fn_800E89B0(void *self, float a, float b, int c, int d, int e);
+Actor *Controller_FindTarget(void *self, float a, float b, int c, int d, int e);
 float Vector_Distance(Vector *a, Vector *b);
-void fn_800DDCB4(void *self, int a, int b);
-void fn_800E8768(void *self, int index);
+void Controller_StartAttack(void *self, int a, int b);
+void Controller_StartVolume(void *self, int index);
 void fn_800E880C(void *self, int index);
 void fn_800CC578(Controller *self, int a, int b);
 unsigned int fn_80097CE8U(Ent &actor, int anim, int mode, float speed, int set, float blend, float f) __asm__("fn_80097CE8");
@@ -467,7 +467,7 @@ void Controller_SetTarget(void *self, void *node, int v);
 int fn_8009B234(void *p);
 void *AI_GetTargetList(void *p);
 void fn_801501AC(void *a, void *b);
-int fn_800CCA58(void *self);
+int Controller_IsFlying(void *self);
 Act *Entity_GetActorA(void *self) __asm__("Controller_GetActor");
 Prop *fn_800CE0FCP(void *self) __asm__("fn_800CE0FC");
 void *fn_800B24ACP(void *p) __asm__("fn_800B24AC");
@@ -483,7 +483,7 @@ void fn_800B0738(void *p);
 float fn_8043D930(void *p);
 void fn_8007FD34(void *a, void *b);
 double __ieee754_sqrt(double x);
-int fn_800E9AF8I(void *self, float a, float b, float c, int d, int e) __asm__("fn_800E9AF8");
+int fn_800E9AF8I(void *self, float a, float b, float c, int d, int e) __asm__("Controller_FindRangedTarget");
 void fn_8014BB4C(void *p, Vector *v);
 int fn_80133630();
 Tgt *Controller_GetTarget(void *self);
@@ -581,7 +581,7 @@ extern "C" int fn_800CED68(register ActorController *self, int from)
     int ms = fn_80097CE8(*Controller_GetActor(self), 0x11C, 1, 30.0f, 0, 7.5f, -1.0f);
     fn_80066604(*Controller_GetActor(self));
     fn_8006645C(*Controller_GetActor(self), 1);
-    fn_800CD7A8(self);
+    Controller_DenyCancel(self);
     if (ms > 0)
         Controller_StartTimer(self, ms);
     if (!Controller_IsAI(self) && fn_800CE5F4(self)) {
@@ -621,8 +621,8 @@ extern "C" void fn_800CF058(register ActorController *self)
         fn_800C8358(self);
     if (Controller_IsTimerActive(self)) {
         fn_800BDF20(self);
-        if (fn_800CC8BC(self) && fn_800CB7A0(self)) {
-            fn_800CD7A8(self);
+        if (Controller_CanCancel(self) && fn_800CB7A0(self)) {
+            Controller_DenyCancel(self);
             fn_80065AF8(*Controller_GetActor(self), 1, 0);
         }
     } else {
@@ -681,10 +681,10 @@ extern "C" int fn_800CF4FC(register ActorController *self, int a, int type, int 
 {
     switch (type) {
     case 0x10:
-        fn_800CD77C(self);
+        Controller_AllowCancel(self);
         break;
     case 0x12:
-        fn_800CD77C(self);
+        Controller_AllowCancel(self);
         break;
     default:
         return 0;
@@ -821,7 +821,7 @@ extern "C" void fn_800CFD2C(register ActorController *self)
         }
         return;
     }
-    if (fn_800CC8BC(self) != 0) {
+    if (Controller_CanCancel(self) != 0) {
         fn_80061CFC(Controller_GetActor(self));
         if (fn_800CC0BC(self, 5) != 0) {
             Vector v;
@@ -831,10 +831,10 @@ extern "C" void fn_800CFD2C(register ActorController *self)
             }
         }
         if (fn_800CC0BC(self, 2) != 0) {
-            fn_800E2970(self, 1);
+            Controller_TryJumpAttack(self, 1);
             return;
         }
-        if (fn_800CC0BC(self, 0x12) != 0 && fn_800E07A4(self, 0) != 0) {
+        if (fn_800CC0BC(self, 0x12) != 0 && Controller_TryAirThrow(self, 0) != 0) {
             return;
         }
         if (fn_800CBF20(self) != 0 && fn_800CC148(self, 9) != 0 && fn_800D2CF8(self) != 0) {
@@ -916,7 +916,7 @@ extern "C" int fn_800D0454(register ActorController *self, int unused)
     fn_80097CE8(*Controller_GetActor(self), 0x122, 1, 30.0f, 0, 7.5f, -1.0f);
     fn_80065AF8(*Controller_GetActor(self), 0, 0);
     fn_800CC3A4(self);
-    fn_800CD7A8(self);
+    Controller_DenyCancel(self);
     return 1;
 }
 
@@ -1003,10 +1003,10 @@ extern "C" void fn_800D05BC(register ActorController *self)
         return;
     }
     if (fn_800CC0BC(self, 2)) {
-        if (fn_80086374(Controller_GetActor(self)) && fn_800CCA88(self)) {
+        if (fn_80086374(Controller_GetActor(self)) && Controller_IsPowered(self)) {
             if (Controller_IsTimerActive(self))
                 return;
-            fn_800DA884(self, 0x64);
+            Controller_SetupHit(self, 0x64);
             if (!fn_80084B68(Controller_GetActor(self), self->f414)) {
                 fn_8005AB90(*Controller_GetActor(self), fn_800B1750(*Controller_GetActor(self)));
                 fn_800E339C(self);
@@ -1028,7 +1028,7 @@ extern "C" void fn_800D05BC(register ActorController *self)
         fn_800E339C(self);
         return;
     }
-    if (!Controller_IsTimerActive(self) || fn_800CC8BC(self)) {
+    if (!Controller_IsTimerActive(self) || Controller_CanCancel(self)) {
         if (fabsf(fB8) > fabs(fBC)) {
             if (fB8 < -0.1f)
                 f40 = 0x11E;
@@ -1043,7 +1043,7 @@ extern "C" void fn_800D05BC(register ActorController *self)
         if (f40)
             f3C = fn_80097CE8(*Controller_GetActor(self), f40, 0, 30.0f, 0, 7.5f, -1.0f);
         if (f3C > 0) {
-            fn_800CD7A8(self);
+            Controller_DenyCancel(self);
             Controller_StartTimer(self, f3C);
             if (fn_800664C0(*Controller_GetActor(self)))
                 fn_8006645C(*Controller_GetActor(self), 0);
@@ -1092,7 +1092,7 @@ extern "C" int fn_800D10D0(register ActorController *self, Channel *ch, int type
         self->b409 = (unsigned int)(value - 1) < 3 ? (unsigned int)(value - 1) : 3;
         break;
     case 0x12:
-        fn_800CD77C(self);
+        Controller_AllowCancel(self);
         break;
     case 0x4:
         fn_800F0C70(self, 0, 1, 1, 0);
@@ -1187,7 +1187,7 @@ extern "C" int Controller_FindRunWall(register ActorController *self)
 
 extern "C" int fn_800D199C(register ActorController *self, int unused)
 {
-    fn_800CD364(self, 0);
+    Controller_SetMotionEnding(self, 0);
     Controller_SaveTakeoff(self);
     fn_80065AF8(*Controller_GetActor(self), 0, 0);
     fn_8006668C(*Controller_GetActor(self), 0.0f);
@@ -1232,7 +1232,7 @@ extern "C" void fn_800D1BEC(register ActorController *self)
         Controller_Land(self, vel.z);
         return;
     }
-    if (fn_800CC70C(self)) {
+    if (Controller_IsMotionEnding(self)) {
         if (fn_8019E2CC(fn_8009AF80(*Controller_GetActor(self))))
             self->v30(5);
         return;
@@ -1246,7 +1246,7 @@ extern "C" void fn_800D1BEC(register ActorController *self)
             fn_8019DB24(ch, t);
             fn_8019BA58(fn_8009AF80(*Controller_GetActor(self)), 1, 1, 0);
             ((Actor1F0 *)fn_8009AF80(*Controller_GetActor(self)))->clear();
-            fn_800CD364(self, 1);
+            Controller_SetMotionEnding(self, 1);
             return;
         }
     }
@@ -1358,7 +1358,7 @@ extern "C" void fn_800D25CC(register ActorController *self)
     Vector_Negate(&normal, &self->f920);
     if (self->f948 < 8.0f && fn_800CC148(self, 7) && fn_8008603C(Controller_GetActor(self))) {
         fn_800BEAC0(self, 0);
-        if (fn_800CCA88(self)) {
+        if (Controller_IsPowered(self)) {
             self->v30(8);
             return;
         }
@@ -1436,7 +1436,7 @@ extern "C" int fn_800D2DA8(register ActorController *self, int unused)
     int anim = 0x21;
     Ent *held = (Ent *)Controller_GetHeld(self);
     self->f18 &= ~0x1000000;
-    fn_800CD514(self, 1);
+    Controller_SetFlying(self, 1);
     fn_80065AF8(*Controller_GetActor(self), 0, 0);
     fn_8009AEC8(*Controller_GetActor(self), 0);
     self->f10 = 0;
@@ -1584,9 +1584,9 @@ extern "C" int fn_800D39D0(register ActorController *self)
     Vector v20;
     int f30 = 0;
     float f34 = fn_800B1884(*Controller_GetActor(self), 0xC9);
-    if (!(self->f10 & 1) || (fn_800CC8BC(self) && fn_800CC148(self, 0x10))) {
+    if (!(self->f10 & 1) || (Controller_CanCancel(self) && fn_800CC148(self, 0x10))) {
         f30 = fn_800D3398(self);
-        fn_800CD7A8(self);
+        Controller_DenyCancel(self);
         self->f10 &= ~1;
     }
     if (Controller_IsTimerActive(self))
@@ -1646,7 +1646,7 @@ extern "C" void fn_800D3DC0(register ActorController *self)
         Controller_StepTimedMove(self);
     f8 = fn_800D39D0(self);
     fc = fn_800CC148(self, 9);
-    fn_800CD3F4(self, f8);
+    Controller_SetMoving(self, f8);
     if (!fn_800861EC(Controller_GetActor(self)) && (!fn_80084A60(Controller_GetActor(self), f28) || !fc)
         && (fn_8009B04C(*Controller_GetActor(self)) != 0x63 || !Controller_IsTimerActive(self))) {
         self->v30(5);
@@ -1659,7 +1659,7 @@ extern "C" void fn_800D3DC0(register ActorController *self)
     }
     if (Controller_IsHolding(self)) {
         if (fn_800A4130(gameThing_AsProp(Controller_GetHeld(self))) && fn_800CC0BC(self, 2)) {
-            fn_800DA884(self, 0xF7);
+            Controller_SetupHit(self, 0xF7);
             f10 = fn_80097CE8(*Controller_GetActor(self), 0xF7, 0, 30.0f, 0, 7.5f, -1.0f);
             Controller_StartTimer(self, f10);
             if (fn_8009AFC8(*Controller_GetActor(self)) != 0xF6)
@@ -1669,20 +1669,20 @@ extern "C" void fn_800D3DC0(register ActorController *self)
         if (fn_800CC0BC(self, 10) || fn_800CC0BC(self, 6)) {
             Actor *f2c = Controller_GetHeld(self);
             if (f2c && gameThing_IsActorK(f2c)) {
-                fn_800F8B90(self);
+                Controller_ThrowHeld(self);
                 return;
             }
         }
     } else {
-        if (fn_800CC0BC(self, 0x12) && fn_800E07A4(self, 0))
+        if (fn_800CC0BC(self, 0x12) && Controller_TryAirThrow(self, 0))
             return;
-        if (fn_800CC0BC(self, 4) && fn_800860FC(Controller_GetActor(self)) && fn_800CCA88(self) && fn_800D5FEC(self, 0))
+        if (fn_800CC0BC(self, 4) && fn_800860FC(Controller_GetActor(self)) && Controller_IsPowered(self) && fn_800D5FEC(self, 0))
             return;
     }
     if (fn_800CC0BC(self, 1) && !Controller_IsHolding(self)) {
         self->f10 &= ~1;
         if (fn_800861EC(Controller_GetActor(self))
-            || (fn_800CCA88(self) && fn_80084A60(Controller_GetActor(self), fn_800B1884(*Controller_GetActor(self), 0x20)))) {
+            || (Controller_IsPowered(self) && fn_80084A60(Controller_GetActor(self), fn_800B1884(*Controller_GetActor(self), 0x20)))) {
             Vector v18;
             Vector v30;
             float f40 = fn_800CC1D4(self, 0, &v30);
@@ -1690,7 +1690,7 @@ extern "C" void fn_800D3DC0(register ActorController *self)
                 Vector_Copy(&v18, &v30);
             else
                 Vector_Copy(&v18, fn_800B1750(*Controller_GetActor(self)));
-            Actor *f2c = fn_800E9AF8(self, fn_800B1884(*Controller_GetActor(self), 0xE), fn_800B1884(*Controller_GetActor(self), 0xD),
+            Actor *f2c = Controller_FindRangedTarget(self, fn_800B1884(*Controller_GetActor(self), 0xE), fn_800B1884(*Controller_GetActor(self), 0xD),
                                      fn_800B1884(*Controller_GetActor(self), 0x14), 0, &v18);
             int f44 = 0;
             if (f2c)
@@ -1720,7 +1720,7 @@ extern "C" void fn_800D3DC0(register ActorController *self)
         }
     }
     if (fn_800CC0BC(self, 2) && !Controller_IsHolding(self)) {
-        Actor *f44 = fn_800E89B0(self, fn_800B1884(*Controller_GetActor(self), 0xEA), fn_800B1884(*Controller_GetActor(self), 4), 1, 0, 0);
+        Actor *f44 = Controller_FindTarget(self, fn_800B1884(*Controller_GetActor(self), 0xEA), fn_800B1884(*Controller_GetActor(self), 4), 1, 0, 0);
         Vector v30;
         int f2c = 0x3E;
         self->f10 &= ~1;
@@ -1731,7 +1731,7 @@ extern "C" void fn_800D3DC0(register ActorController *self)
             fn_8005A828(*Controller_GetActor(self), &v30);
         }
         fn_80066604(*Controller_GetActor(self));
-        fn_800DDCB4(self, f2c, 0);
+        Controller_StartAttack(self, f2c, 0);
     }
     if (!fc && Controller_GetActor(self)->v1D0(0.15f))
         self->v30(5);
@@ -1739,7 +1739,7 @@ extern "C" void fn_800D3DC0(register ActorController *self)
 
 extern "C" int fn_800D4870(register ActorController *self, int to)
 {
-    fn_800CD514(self, 0);
+    Controller_SetFlying(self, 0);
     self->f3A0 = fn_80393B28(*Controller_GetActor(self), self->f3A0);
     if (self->f3A0) {
         self->f3A0->s54();
@@ -1792,15 +1792,15 @@ extern "C" int fn_800D4970(register ActorController *self, Channel *ch, int type
         break;
     case 0x18:
         if (self->f18 & 0x1000)
-            fn_800E8768(self, 0);
+            Controller_StartVolume(self, 0);
         else
-            fn_800E8768(self, 2);
+            Controller_StartVolume(self, 2);
         break;
     case 0x39:
         if (self->f18 & 0x1000)
-            fn_800E8768(self, 1);
+            Controller_StartVolume(self, 1);
         else
-            fn_800E8768(self, 3);
+            Controller_StartVolume(self, 3);
         break;
     case 0x19:
         if (self->f18 & 0x1000)
@@ -1815,7 +1815,7 @@ extern "C" int fn_800D4970(register ActorController *self, Channel *ch, int type
             fn_800E880C(self, 3);
         break;
     case 0x12:
-        fn_800CD77C(self);
+        Controller_AllowCancel(self);
         break;
     default:
         return 0;
@@ -1834,7 +1834,7 @@ extern "C" int fn_800D4DCC(register ActorController *self, int from)
     Controller_StartTimer(self, ms);
     self->fD8 = fn_800B1724(*Controller_GetActor(self))->z;
     Controller_SaveTakeoff(self);
-    fn_800CD7A8(self);
+    Controller_DenyCancel(self);
     fn_8010CDCC(*Controller_GetActor(self), 0x2F, 0, 0, 0, 0, 0);
     return 1;
 }
@@ -1859,7 +1859,7 @@ extern "C" void fn_800D4F20(register ActorController *self)
     fn_800C7BEC(self);
     if ((!fn_80084A60(Controller_GetActor(self), fn_800B1884(*Controller_GetActor(self), 0x1E) * Clock_GetGameDelta(lbl_80593BE8))
          || !fn_800CC148(self, 9))
-        && fn_800CC8BC(self)) {
+        && Controller_CanCancel(self)) {
         self->v30(5);
         return;
     }
@@ -1869,7 +1869,7 @@ extern "C" void fn_800D4F20(register ActorController *self)
         Controller_Land(self, v20.z);
         return;
     }
-    if (fn_800CC8BC(self) && fn_800CC0BC(self, 5) && Controller_TryJump(self, 0))
+    if (Controller_CanCancel(self) && fn_800CC0BC(self, 5) && Controller_TryJump(self, 0))
         return;
     if (fn_800CC148(self, 7) && fn_8008603C(Controller_GetActor(self))) {
         switch (Controller_FindRunWall(self)) {
@@ -1880,10 +1880,10 @@ extern "C" void fn_800D4F20(register ActorController *self)
         }
     }
     if (self->f10 & 1) {
-        if (fn_800CC0BC(self, 0x12) && fn_800E07A4(self, 0))
+        if (fn_800CC0BC(self, 0x12) && Controller_TryAirThrow(self, 0))
             return;
         if (fn_800CC0BC(self, 2) || (self->f10 & 2)) {
-            fn_800E2970(self, 0);
+            Controller_TryJumpAttack(self, 0);
             return;
         }
     } else if (fn_800CC0BC(self, 2)) {
@@ -1959,7 +1959,7 @@ extern "C" int fn_800D579C(register ActorController *self, int unused)
         return 0;
     fn_80084A60(Controller_GetActor(self), fn_800B1884(*Controller_GetActor(self), 0xC4));
     Controller_StartTimer(self, 0x3E8);
-    fn_800CD7A8(self);
+    Controller_DenyCancel(self);
     fn_8010CDCC(*Controller_GetActor(self), 0x77, 0, 0, 0, 0, 0);
     return 1;
 }
@@ -1970,7 +1970,7 @@ extern "C" void fn_800D58B0(register ActorController *self)
         return;
     if (Controller_IsTimedMove(self))
         Controller_StepTimedMove(self);
-    if (fn_800CC8BC(self) && !fn_800CC148(self, 9)) {
+    if (Controller_CanCancel(self) && !fn_800CC148(self, 9)) {
         self->v30(5);
         return;
     }
@@ -1984,10 +1984,10 @@ extern "C" void fn_800D58B0(register ActorController *self)
     fn_800C7BEC(self);
     fn_800BEAC0(self, 0);
     if (self->f10 & 1) {
-        if (fn_800CC0BC(self, 0x12) && fn_800E07A4(self, 0))
+        if (fn_800CC0BC(self, 0x12) && Controller_TryAirThrow(self, 0))
             return;
         if (fn_800CC0BC(self, 2) || (self->f10 & 0x80)) {
-            fn_800E2970(self, 0);
+            Controller_TryJumpAttack(self, 0);
             return;
         }
     } else if (fn_800CC0BC(self, 2)) {
@@ -2165,7 +2165,7 @@ extern "C" int fn_800D5FEC(register ActorController *self, int mode)
     fn_8005A828(*Controller_GetActor(self), fn_800B1724(*f1878));
     if (Controller_IsAI(self))
         fn_801501AC(AI_GetTargetList(Entity_GetActorA(self)->f380), f1878);
-    if (fn_800CCA58(self)) {
+    if (Controller_IsFlying(self)) {
         self->v30(0x22);
         self->f10 |= 1;
         fn_80097CE8(*Controller_GetActor(self), 0x116, 0, 30.0f, 0, 7.5f, -1.0f);
@@ -2191,7 +2191,7 @@ extern "C" int fn_800D6974(register ActorController *self, int from)
     if (!(self->f10 & 1))
         fn_80097CE8(*Controller_GetActor(self), 4, 1, 30.0f, 0, 7.5f, -1.0f);
     Controller_StartTimer(self, ms);
-    fn_800CD7A8(self);
+    Controller_DenyCancel(self);
     return 1;
 }
 
@@ -2203,7 +2203,7 @@ extern "C" void fn_800D6AFC(register ActorController *self)
         fn_800BDFFC(self);
     } else {
         fn_80066604(*Controller_GetActor(self));
-        fn_800CD77C(self);
+        Controller_AllowCancel(self);
     }
     Prop &obj = *fn_800CE0FCP(self);
     if (!&obj || !gameThing_IsProp(&obj) || gameThing_IsDisabled(&obj) || fn_8009B234(&obj)) {
@@ -2281,7 +2281,7 @@ extern "C" void fn_800D6AFC(register ActorController *self)
             return;
         }
     }
-    if (fn_800CC8BC(self) && fn_800CB7A0(self))
+    if (Controller_CanCancel(self) && fn_800CB7A0(self))
         return;
     fn_800C7BEC(self);
     if (Controller_GetHeld(self) || !Controller_IsTimerActive(self)) {
@@ -2408,8 +2408,8 @@ extern "C" int fn_800D7CDC(register ActorController *self, int unused)
     int f0c = 0x21;
     Actor &f10 = *Controller_GetHeld(self);
     self->f18 &= ~0x1000000;
-    fn_800CD514(self, 1);
-    fn_800CD3F4(self, 1);
+    Controller_SetFlying(self, 1);
+    Controller_SetMoving(self, 1);
     fn_80065AF8(*Controller_GetActor(self), 0, 0);
     fn_8009AEC8(*Controller_GetActor(self), 0);
     fn_8006645C(*Controller_GetActor(self), 0);
@@ -2572,7 +2572,7 @@ extern "C" void fn_800D875C(register ActorController *self)
             fn_8005A828(*Controller_GetActor(self), &v20);
         }
         fn_80066604(*Controller_GetActor(self));
-        fn_800DDCB4(self, f1c, 0);
+        Controller_StartAttack(self, f1c, 0);
     }
     f18 = 3.4028235e38f;
     if (f14)
@@ -2598,7 +2598,7 @@ extern "C" void fn_800D875C(register ActorController *self)
 
 extern "C" int fn_800D8D00(register ActorController *self, int to)
 {
-    fn_800CD514(self, 0);
+    Controller_SetFlying(self, 0);
     self->f3A0 = fn_80393B28(*Controller_GetActor(self), self->f3A0);
     if (self->f3A0) {
         self->f3A0->s54();
@@ -2653,15 +2653,15 @@ extern "C" int fn_800D8DF8(register ActorController *self, Channel *ch, int type
         break;
     case 0x18:
         if (self->f18 & 0x1000)
-            fn_800E8768(self, 0);
+            Controller_StartVolume(self, 0);
         else
-            fn_800E8768(self, 2);
+            Controller_StartVolume(self, 2);
         break;
     case 0x39:
         if (self->f18 & 0x1000)
-            fn_800E8768(self, 1);
+            Controller_StartVolume(self, 1);
         else
-            fn_800E8768(self, 3);
+            Controller_StartVolume(self, 3);
         break;
     case 0x19:
         if (self->f18 & 0x1000)

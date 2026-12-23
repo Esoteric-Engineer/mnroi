@@ -78,9 +78,9 @@ float fn_80086614(Actor *a);
 float fn_80086640(Actor *a);
 Actor *fn_80085928(Actor *a);
 int Controller_IsHolding(Actor *a);
-void fn_800F9754(Actor *a);
-void fn_800CD4CC(Actor *a, int v);
-void fn_800CD5EC(Actor *a, int v);
+void Controller_RemoveHeld(Actor *a);
+void Controller_SetDown(Actor *a, int v);
+void Controller_SetInvulnerable(Actor *a, int v);
 void fn_800CC540(Actor *a);
 int fn_800ACD20(Actor *a, int id);
 void *fn_80393D0C(Actor *a, int id, int x, int y);
@@ -144,10 +144,10 @@ extern "C" void fn_80092550(register GameState *self, int unused)
         }
         p = fn_80085928(actor);
         if (p != 0 && Controller_IsHolding(p) != 0)
-            fn_800F9754(p);
+            Controller_RemoveHeld(p);
         if (p != 0) {
-            fn_800CD4CC(p, 0);
-            fn_800CD5EC(p, 0);
+            Controller_SetDown(p, 0);
+            Controller_SetInvulnerable(p, 0);
             fn_800CC540(p);
         }
         fn_80393D0C(actor, fn_800ACD20(actor, 0xCA), 0xFF, 0xFF);
