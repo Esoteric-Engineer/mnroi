@@ -69,6 +69,7 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x20, +0x30, +0x34, +0x38 | a timed move with flag 0x8: the offset to the target, progress from 0 to 1, its rate (1 / the time) and a turn rate; `Controller_StartTimedMove` and `fn_800C82A8` start it, `Controller_StepTimedMove` and `fn_800C8358` step it, and a blocked step ends it |
 | +0xB0, +0xB4 | a value and the tick it ends at (`Controller_SetTimedValue`); the per-frame update clears it then |
 | +0xB8, +0xBC, +0xC0 | ticks tested against the clock by `Controller_IsTimerActive`, `fn_800CC338`, `fn_800CC440`; `Controller_StartTimer` and `Controller_StartTimer2` set the first two from a duration in ms over the actor's speed (`fn_80085A04`); `fn_800C7F98` pushes all three back by a duration |
+| +0xD4 | tick before which `fn_800E4048` refuses to dodge; the Dodge exit sets it from tuning field 60 (`fn_800F3AE0`) |
 | +0xD8, +0xDC | height at take-off (Jump enter) and vertical speed (the Fall and Flail enters copy the actor's); in the air `+0xDC` drops by 20 x delta x speed squared, to -64 (`fn_800C5818`, `fn_800C60A4`), and the landing `Controller_Land` measures the fall from `+0xD8` |
 | +0xE4 | the actor |
 | +0xE8, +0xEC | handle and a second value set by `fn_800CD894`; `fn_800CD930` resolves the handle |
@@ -87,6 +88,7 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x420 | target handle: `Controller_SetTarget` sets it, `Controller_GetTarget` resolves it (36). `fn_800CA034` picks it: the current target while it stays within the state's distance, facing and height limits (`fn_800C9968`, wider for a thing `fn_80095608` accepts), else the best fit in a query of 1.5 x that distance |
 | +0x424 | stored target handle, the object to pick up: `fn_800CE158` sets it, `fn_800CE0FC` resolves it |
 | +0x428 | handle of the entity the head and torso turn to (guess: clips 0x12A-0x12D, blended by yaw and pitch over 45 degrees, `fn_800C0784`). Its only writer found, `fn_800C949C`, zeroes it just before that call each frame, so the turn looks disabled |
+| +0x430 | the point DiveAttack dives to: the target, or 40 ahead and 40 down (`fn_800E339C`) |
 | +0x440 | vector copied from the actor by `fn_800CA8A0` |
 | +0x470 | direction `Controller_TurnTo` turns, and measures from, instead of the actor's while flag 0x1000000 is set |
 | +0x4EC | pointer to member: when set, slot `+0x50` runs it instead of the state's shared handler |
@@ -96,6 +98,7 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x534 | a handle, `fn_80114950(actor's handle, 0x34)`, from the Flying enter; the Flying update sets it to 1000 x the effect level (`fn_80114D70`) |
 | +0x540 | velocity of the spinning prop underfoot, added to the actor's own (`fn_800C02FC`) |
 | +0x558 | tick of the last pad rumble; `fn_800BFC60` rumbles only past it |
+| +0x55C | in DiveAttack, the tick the actor stopped moving at, or 0; after 3 s the update drops to Flail (`fn_800E3934`) |
 | +0x560, +0x564 | two flags (`fn_800CE334`, `fn_800CE360`) that `fn_800CA578` passes to `fn_801A57F4` as ids 1 and 2; `fn_800CA754` and `fn_800CA7C4` set and clear `+0x564` and switch slot 9 of the actor's `fn_800690DC` object the other way |
 | +0x580 | the seven attack volumes, 0x80 bytes each, constructor `fn_80446E10`; `fn_800F43D4` sets them up ([`characters.md`](characters.md) section 4) |
 | +0x900 | an object the destructor releases with `fn_802368C4` |
@@ -168,7 +171,7 @@ One accessor per bit. Meanings are open ([`combat.md`](combat.md) section 6).
 | 0x1000 | | Replay event 0x40, cleared by 0x41 (`fn_800CACCC`) | 0x20000000 | `fn_800CD288` | `fn_800CD634`, while in Replay |
 | 0x2000 | `fn_800CC7FC` | `fn_800CD43C` | 0x40000000 | `fn_800CCAB8` | |
 | 0x4000 | `fn_800CC8BC` | `fn_800CD77C`, cleared by `fn_800CD7A8` | 0x80000000 | `fn_800CA834` | cleared by the Replay enter |
-| 0x8000 | `fn_800CCC28`, or clips 125-126 | `fn_800CD4CC` | | | |
+| 0x8000 | `fn_800CCC28`, or clips 125-126 | `fn_800CD4CC` | 0x80 | inline: the dash attack and dive refuse while it is set (`fn_800E2970`, `fn_800E339C`) | inline: `fn_800E2970`, `fn_800E3934` |
 
 ### 4.4 Virtual slots
 

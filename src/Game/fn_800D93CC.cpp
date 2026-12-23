@@ -143,9 +143,12 @@ public:
     unsigned int f10;
     char pad14[4];
     unsigned int f18;
-    char pad1C[0xB8 - 0x1C];
+    char pad1C[0x3C - 0x1C];
+    int f3C;
+    char pad40[0xB8 - 0x40];
     unsigned int fB8; // a time on the Clock_GetGameMs clock
-    char padBC[0xD8 - 0xBC];
+    char padBC[0xD4 - 0xBC];
+    unsigned int fD4; // no dodge before this Clock_GetGameMs time
     float fD8;
     float fDC;
     unsigned int fE0; // a time on the Clock_GetGameMs clock
@@ -188,8 +191,12 @@ public:
     int f410;
     float f414; // energy cost of the motion
     float f418; // rage points of the motion
-    char pad41C[0x4E4 - 0x41C];
+    char pad41C[0x430 - 0x41C];
+    Vector f430; // the point DiveAttack dives to
+    char pad440[0x4E4 - 0x440];
     int f4E4; // id of the grabbed entity
+    char pad4E8[0x55C - 0x4E8];
+    unsigned int f55C; // in DiveAttack, when the actor stopped moving
 };
 
 struct Projectile {
@@ -336,12 +343,11 @@ void fn_8005A9B8(Ent &actor, Vector *dir);
 int Controller_GetState(Controller &c);
 void fn_80065E54(void *p, Vector *v);
 void fn_80065CB0(void *p, Vector *v);
-void fn_800E8884(void *self);
+int fn_800E8884(void *self);
 int fn_800CC0BC(void *self, int id);
 int Controller_TryJump(void *self, int v);
 int fn_800CC8BC(void *self);
 int Controller_IsHolding(void *self);
-int fn_800E4048(void *self);
 float fn_800CC1D4(void *self, int id, Vector *v);
 int fn_800CBF20(void *self);
 void *gameThing_FromHandle(int handle);
@@ -465,6 +471,23 @@ HandleSub *Controller_GetTargetH(void *self) __asm__("Controller_GetTarget");
 int fn_8008618C(void *actor);
 void fn_800BED04(void *self, int a, int b);
 void *fopen(const char *path, const char *mode);
+void fn_800CD55C(void *self, int v);
+int fn_80095608A(void *actor) __asm__("fn_80095608");
+void fn_80065CB0A(Ent &actor, Vector *v) __asm__("fn_80065CB0");
+void *fn_80085980(void *actor);
+Ent *fn_80134870(void *a);
+float fn_8015F538(void *a, Vector *pos, Vector *dir);
+Ent *fn_800E906C(void *self, int a, int b);
+void fn_800B16D8(Ent *e, Vector *out);
+float fn_80440EDC(Vector *v);
+void fn_800BDF20(void *self);
+int fn_800419AC(void);
+int fn_80041F00(int v);
+void fn_80040CE0(void *actor, Vector *v, float f, int z);
+float fn_80434040(Vector *v);
+float fn_800B2670(Ent &actor);
+void fn_80435530(Vector *v, float s);
+Vector *fn_800B17A8(Ent &actor);
 
 void fn_800D9E7C(const char *text, unsigned int color);
 void fn_800DD3F8(ActorController *self);
@@ -472,6 +495,7 @@ int fn_800DDCB4(ActorController *self, int motion, int retarget);
 int fn_800DF03C(ActorController *self, int super, int retarget);
 int fn_800E0458(ActorController *self);
 int fn_800E07A4(ActorController *self, int retarget);
+int fn_800E4048(ActorController *self);
 
 void fn_800D93CC(void)
 {
@@ -2400,5 +2424,323 @@ int fn_800E2788(register ActorController *self, Ent *other, Contact *c, int a, i
         return 1;
     }
     return 0;
+}
+
+int fn_800E2970(register ActorController *self, int a)
+{
+    int air = (self->f10 & 0x40) || a;
+    int motion;
+    float f14 = fn_800B1884(*Controller_GetActor(self), 1);
+    int f18 = 0;
+    int f1C = 0;
+    if (self->f18 & 0x80)
+        return 0;
+    fn_800BEAC0(self, 1);
+    fn_800C05BC(self);
+    self->f3C = 0;
+    if (fn_800CCA88(self)) {
+        if (Controller_GetState(*self) == 0x1E || fn_8009AFC8(*Controller_GetActor(self)) == 0x119) {
+            motion = 0x49;
+            air = 1;
+            f18 = 1;
+            if (!fn_80084B68(Controller_GetActor(self), fn_800B1884(*Controller_GetActor(self), 0xE6))) {
+                f1C = 1;
+                fn_800CD55C(self, 0);
+            }
+        } else if (Controller_GetState(*self) == 0x21) {
+            motion = 0x4B;
+            f14 = fn_800B1884(*Controller_GetActor(self), 2);
+            air = 1;
+            f18 = 1;
+            if (!fn_80084B68(Controller_GetActor(self), fn_800B1884(*Controller_GetActor(self), 0xE6))) {
+                f1C = 1;
+                fn_800CD55C(self, 0);
+            }
+        } else if (air) {
+            motion = 0x3C;
+            if (!fn_80084B68(Controller_GetActor(self), fn_800B1884(*Controller_GetActor(self), 0xE1))) {
+                f1C = 1;
+                fn_800CD55C(self, 0);
+            }
+        } else {
+            if (!(self->f10 & 0x20))
+                return 0;
+            motion = 0x3B;
+            if (!fn_80084B68(Controller_GetActor(self), fn_800B1884(*Controller_GetActor(self), 0x23))) {
+                f1C = 1;
+                fn_800CD55C(self, 0);
+            }
+        }
+    }
+    if (!fn_800CCA88(self) || f1C) {
+        if (Controller_GetState(*self) == 0x1E || fn_8009AFC8(*Controller_GetActor(self)) == 0x119) {
+            motion = 0x48;
+            air = 1;
+            f18 = 1;
+        } else if (Controller_GetState(*self) == 0x21) {
+            motion = 0x4A;
+            f14 = fn_800B1884(*Controller_GetActor(self), 2);
+            air = 1;
+            f18 = 1;
+        } else if (air) {
+            motion = 0x39;
+        } else {
+            if (!(self->f10 & 0x20))
+                return 0;
+            motion = 0x37;
+        }
+        if (f1C) {
+            self->f414 = 0.0f;
+            if (!fn_8008582C(Controller_GetActor(self)))
+                HandleList_Invoke(lbl_8057217C, fn_8043B31C(fn_800CE5B0(self)));
+        }
+    }
+    Vector v20;
+    Vector v30;
+    float f40 = fn_800CC1D4(self, 0, &v20);
+    Ent *target;
+    float dist;
+    if (f40 > 0.2f && !Controller_IsAI(self)) {
+        Vector_Copy(&v30, &v20);
+    } else if (Controller_IsAI(self)) {
+        target = fn_80134870(fn_80085980(Controller_GetActor(self)));
+        if (target && gameThing_IsActor(target))
+            dist = fn_8015F538(fn_80085980(Controller_GetActor(self)), fn_800B1724(*target), &v30);
+        else
+            Vector_Copy(&v30, fn_800B1750(*Controller_GetActor(self)));
+    } else {
+        Vector_Copy(&v30, fn_800B1750(*Controller_GetActor(self)));
+    }
+    if ((motion == 0x3B || motion == 0x3C) && fn_80086374(Controller_GetActor(self)))
+        target = fn_800E9AF8(self, fn_800B1884(*Controller_GetActor(self), 0xA), fn_800B1884(*Controller_GetActor(self), 9),
+                             fn_800B1884(*Controller_GetActor(self), 0x14), 0, &v30);
+    else
+        target = fn_800E906C(self, air, f18);
+    if (!target && Controller_IsAI(self) && fn_80134870(fn_80085980(Controller_GetActor(self)))
+        && gameThing_IsActor(fn_80134870(fn_80085980(Controller_GetActor(self)))))
+        target = fn_80134870(fn_80085980(Controller_GetActor(self)));
+    if (target) {
+        Vector v50;
+        Vector v60;
+        fn_800B16D8(target, &v50);
+        Vector_Sub(&v60, &v50, fn_800B1724(*Controller_GetActor(self)));
+        v60.z = 0.0f;
+        dist = Vector_NormalizeLen(&v60);
+        fn_8005A828(*Controller_GetActor(self), &v50);
+        if (gameThing_IsActor(target) && fn_80085928(gameThing_AsActor(target)))
+            fn_800B9CE8(fn_80085928(gameThing_AsActor(target)), 4, 0, Controller_GetActor(self));
+        float reach = fn_8008FD58(fn_8009AE00(*Controller_GetActor(self)), motion);
+        if ((reach - dist < 0.0f ? -(reach - dist) : reach - dist) < 0.5f) {
+            Vector v78;
+            Vector_AddScaled(&v78, fn_800B1724(*Controller_GetActor(self)), &v60, dist - reach);
+            v78.z = fn_800B1724(*Controller_GetActor(self))->z;
+            Controller_StartTimedMove(*self, &v78, 0.1f);
+        }
+        Controller_SetTarget(self, target, 1);
+    } else {
+        Controller_SetTarget(self, 0, 1);
+    }
+    self->f18 |= 0x80;
+    if (air)
+        fn_80065AF8(*Controller_GetActor(self), 1, 0);
+    else
+        fn_80065AF8(*Controller_GetActor(self), 0, 0);
+    fn_800DDCB4(self, motion, 1);
+    return 1;
+}
+
+int fn_800E339C(register ActorController *self)
+{
+    Ent *node = fn_800E89B0(self, fn_800B1884(*Controller_GetActor(self), 0xEC), fn_800B1884(*Controller_GetActor(self), 0x4C), 0, 0, 1);
+    if (self->f18 & 0x80)
+        return 0;
+    fn_800BEAC0(self, 0);
+    fn_800C05BC(self);
+    Vector_Copy(&self->f430, fn_800B1724(*Controller_GetActor(self)));
+    self->f430.z = self->f430.z - 40.0f;
+    Vector_AddScaledTo(&self->f430, fn_800B1750(*Controller_GetActor(self)), 40.0f);
+    if (node) {
+        Vector v10;
+        Vector v20;
+        fn_800B16D8(node, &v10);
+        Vector_Sub(&v20, &v10, fn_800B1724(*Controller_GetActor(self)));
+        float f30;
+        float f34 = v20.z;
+        v20.z = 0.0f;
+        f30 = Vector_NormalizeLen(&v20);
+        if (f34 < -2.0f && f30 > 2.0f) {
+            if (gameThing_IsActor(node) && fn_80085928(gameThing_AsActor(node))) {
+                fn_800B9CE8(fn_80085928(gameThing_AsActor(node)), 4, 0, Controller_GetActor(self));
+            }
+            fn_8005A828(*Controller_GetActor(self), &v10);
+            Vector_Copy(&self->f430, &v10);
+        }
+    }
+    int state = 0x42;
+    if (fn_800CCA88(self)) {
+        if (fn_80084B68(Controller_GetActor(self), fn_800B1884(*Controller_GetActor(self), 0x23)))
+            state = 0x45;
+    }
+    self->v30(0x11);
+    int handle = fn_80097CE8(*Controller_GetActor(self), state, 0, 30.0f, 0, 7.5f, -1.0f);
+    if (handle > 0)
+        Controller_StartTimer(self, handle);
+    fn_800DA884(self, state);
+    return 1;
+}
+
+int fn_800E3720(register ActorController *self, int unused)
+{
+    self->f55C = 0;
+    fn_800BEAC0(self, 0);
+    fn_800C05BC(self);
+    fn_800CC578(self, 0, 0);
+    fn_800CC3CC(self);
+    self->f10 = 0;
+    fn_800CD3AC(self, 1);
+    fn_800DA254(self, fn_800CCA88(self), 255, 255, 255, 255);
+    if (fn_800CCA88(self)) {
+        self->f10 |= 0x80;
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x18);
+        self->f3FC = 0x6F;
+    } else {
+        self->f3F8 = fn_800B1884(*Controller_GetActor(self), 0x17);
+        self->f3FC = 0x6C;
+    }
+    Actor *a = Controller_GetActor(self);
+    Ent *c = Controller_GetTarget(self);
+    if (fn_80095608A(a) || fn_80085D3C(a)) {
+        if (c && gameThing_IsActor(c)) {
+            void *d = gameThing_AsActor(c);
+            if (d && (fn_80085D3C(d) || fn_80095608A(d)))
+                fn_8003EE24(gameThing_GetHandle(*Controller_GetActor(self)), gameThing_GetHandle(*c), 0, 0);
+        }
+    }
+    return 1;
+}
+
+void fn_800E3934(register ActorController *self)
+{
+    int f8 = 0;
+    int type = fn_8009B04C(*Controller_GetActor(self));
+    int isFlag = type == 0x45;
+    int f14 = 0;
+    Vector v18;
+    fn_80067050(*Controller_GetActor(self), &v18);
+    if (fn_80440EDC(&v18) < 1.0f) {
+        if (self->f55C == 0)
+            self->f55C = Clock_GetGameMs(lbl_80593BE8);
+    } else {
+        self->f55C = 0;
+    }
+    if (self->f55C != 0 && self->f55C + 3000 < Clock_GetGameMs(lbl_80593BE8)) {
+        fn_8009AEC8(*Controller_GetActor(self), 0);
+        self->v30(6);
+        return;
+    }
+    if (Controller_IsTimerActive(self)) {
+        fn_800BDF20(self);
+        switch (type) {
+        case 0x42:
+        case 0x45:
+            f14 = fn_800C4D70(self, 1, 0.0f, 0);
+            break;
+        }
+    }
+    if (!Controller_IsTimerActive(self)) {
+        switch (type) {
+        case 0x45:
+            fn_80097CE8(*Controller_GetActor(self), 0x47, 0, 30.0f, 0, 7.5f, -1.0f);
+            if (fn_800419AC()) {
+                if (fn_80041F00(gameThing_GetHandle(*Controller_GetActor(self)))) {
+                    float f28;
+                    if (isFlag)
+                        f28 = fn_800B1884(*Controller_GetActor(self), 0xA1);
+                    else
+                        f28 = fn_800B1884(*Controller_GetActor(self), 0xA0);
+                    fn_80040CE0(Controller_GetActor(self), &self->f430, f28, 0);
+                }
+            }
+            break;
+        case 0x42:
+            fn_80097CE8(*Controller_GetActor(self), 0x44, 0, 30.0f, 0, 7.5f, -1.0f);
+            break;
+        case 0x43:
+        case 0x46:
+            fn_8009AEC8(*Controller_GetActor(self), 0);
+            self->v30(2);
+            return;
+        }
+        f14 = fn_800C4D70(self, 1, 0.0f, 1);
+        Vector v30;
+        Vector_Sub(&v30, &self->f430, fn_800B1724(*Controller_GetActor(self)));
+        Vector v40;
+        Vector_Copy(&v40, &v30);
+        v40.z = 0.0f;
+        float f28 = fn_80434040(&v40);
+        f28 = f28 - fn_800B2670(*Controller_GetActor(self));
+        Vector_Normalize(&v30);
+        if (f28 > 0.1f && Vector_Dot(&v30, fn_800B1750(*Controller_GetActor(self))) > 0.0f) {
+            if (isFlag)
+                fn_80435530(&v30, fn_800B1884(*Controller_GetActor(self), 0xA1));
+            else
+                fn_80435530(&v30, fn_800B1884(*Controller_GetActor(self), 0xA0));
+            fn_80065CB0A(*Controller_GetActor(self), &v30);
+            fn_8005A828(*Controller_GetActor(self), &self->f430);
+        } else {
+            f14 = 1;
+        }
+    }
+    f8 = fn_800E8884(self);
+    if (f14) {
+        int handle;
+        Controller_StartTimer(self, 0);
+        if (type == 0x47)
+            handle = fn_80097CE8(*Controller_GetActor(self), 0x46, 0, 30.0f, 0, 7.5f, -1.0f);
+        else
+            handle = fn_80097CE8(*Controller_GetActor(self), 0x43, 0, 30.0f, 0, 7.5f, -1.0f);
+        Controller_StartTimer(self, handle);
+        self->f18 |= 0x80;
+        return;
+    } else if (f8) {
+        fn_8009AEC8(*Controller_GetActor(self), 0);
+        self->v30(5);
+    }
+}
+
+int fn_800E3FC8(register ActorController *self, int next)
+{
+    fn_800DA134(self);
+    fn_800E893C(self);
+    fn_800CD3AC(self, 0);
+    fn_80041E80(gameThing_GetHandle(*Controller_GetActor(self)));
+    return 1;
+}
+
+int fn_800E4048(register ActorController *self)
+{
+    if (Clock_GetGameMs(lbl_80593BE8) < self->fD4)
+        return 0;
+    Vector dir;
+    float len = fn_800CC1D4(self, 0, &dir);
+    if (len < 0.1f)
+        return 0;
+    float fwd = Vector_Dot(&dir, fn_800B1750(*Controller_GetActor(self)));
+    float side = Vector_Dot(&dir, fn_800B17A8(*Controller_GetActor(self)));
+    int motion;
+    if ((fwd < 0.0f ? -fwd : fwd) > (side < 0.0f ? -side : side)) {
+        if (fwd > 0.0f)
+            motion = 0x56;
+        else
+            motion = 0x5A;
+    } else {
+        if (side < 0.0f)
+            motion = 0x58;
+        else
+            motion = 0x59;
+    }
+    self->v30(0x1C);
+    Controller_StartTimer(self, fn_80097CE8(*Controller_GetActor(self), motion, 1, 30.0f, 0, 7.5f, -1.0f));
+    return 1;
 }
 }
