@@ -146,7 +146,7 @@ For an unlinked object, raw objdump output is noisy. This tool wraps the bundled
 python3 tools/objdiff_mismatches.py Game/fn_800092CC __static_initialization_and_destruction_0
 ```
 
-It is stricter than the progress numbers. `report.json` runs objdiff with the default `functionRelocDiffs=none`, which flags a relocation only when the other side has none, so a reloc to the wrong symbol or addend still counts as 100% there. After renaming, splitting or resizing a symbol that matched units reference, check those units with this tool, or run `build/tools/objdiff-cli report generate --config functionRelocDiffs=all -o <file>` and look for anything below 100%. Some matched functions already score below 100% this way (81 in December 2026, with `main.dol` matching), so compare against a report built from the clean tree (`git stash -u`) rather than reading the new one alone.
+It is stricter than the progress numbers. `report.json` runs objdiff with the default `functionRelocDiffs=none`, which flags a relocation only when the other side has none, so a reloc to the wrong symbol or addend still counts as 100% there. After renaming, splitting or resizing a symbol that matched units reference, check those units with this tool, or run `build/tools/objdiff-cli report generate --config functionRelocDiffs=all -o <file>` and look for anything below 100%. Some matched functions already score below 100% this way (92 in December 2026, with `main.dol` matching), so compare against a report built from the clean tree (`git stash -u`) rather than reading the new one alone.
 
 ### Decoding a data constant before you use it
 
@@ -166,7 +166,7 @@ Most of the 17,161 functions are still `fn_XXXXXXXX`. Naming is a large part of 
 
 - **Work outward from a matched unit.** Pick the unclaimed function right before or after one you've matched, which keeps each unit's range contiguous. A `_GLOBAL_.I.<name>` function marks the end of a source file ([`prodg.md`](prodg.md#c)).
 - **Expect `-O0` first.** Game code has `-O0`'s shape: arguments spilled through `r31` and `this` kept in `r30`. A function with no frame pointer is middleware (RealCore, Apt, Havok, ...), built at `-O2`: [`prodg.md`](prodg.md#flags) has the ranges and `python3 tools/flavor_map.py <address>` classifies one. For a C++ unit that is 8 bytes over per function, see the function-end branch pair in [`prodg.md`](prodg.md#the-function-end-branch-pair) and `python3 tools/pair_map.py <address>`.
-- **The combat states are next.** [`combat.md`](combat.md) maps the actor controller's combat states, and gives a target order (section 5). With no function named, take the first unfinished row there.
+- **The combat states are mapped.** [`combat.md`](combat.md) maps the actor controller's attack, block, reaction, pickup and throw states, and the attack volumes.
 - **The actor controller is mapped.** [`controller.md`](controller.md) maps the state machine that drives every actor, and the `Game:World` file.
 - **The entity layer is mapped.** [`entity.md`](entity.md) maps the base class of every actor, prop and projectile, and the scene sectors.
 - **The core layer is mapped.** [`core.md`](core.md) maps the memory manager, the file layer and `CLASH.BIG`, the containers, `stdVar`, the geometry helpers and the shared classes' inline functions.
