@@ -1,4 +1,38 @@
-// The entity event dispatcher: passes an event from the target's controller (Controller_AttackEvent, or its virtual handler), then handles the effect, sound, hit and weapon events itself.
+// The entity event handlers: the dispatcher, the cut player's handler and their registration (docs/physics.md row 2).
+
+inline int sn_return_decl(int a) { return a; }
+
+// .rodata 0x80486FC8-0x80487174: no code reads it
+__asm__(".section .rodata\n\t.balign 8\n\t.type debris_names,@object\ndebris_names:\n"
+        "\t.asciz \"deb_gib0\"\n\t.balign 4\n"
+        "\t.asciz \"deb_gib1\"\n\t.balign 4\n"
+        "\t.asciz \"deb_gib2\"\n\t.balign 4\n"
+        "\t.asciz \"deb_gib3\"\n\t.balign 4\n"
+        "\t.asciz \"deb_gib4\"\n\t.balign 4\n"
+        "\t.asciz \"deb_rock0\"\n\t.balign 4\n"
+        "\t.asciz \"deb_rock1\"\n\t.balign 4\n"
+        "\t.asciz \"deb_rock2\"\n\t.balign 4\n"
+        "\t.asciz \"deb_rock3\"\n\t.balign 4\n"
+        "\t.asciz \"deb_rock4\"\n\t.balign 4\n"
+        "\t.asciz \"cel_ConcreteChunk_01\"\n\t.balign 4\n"
+        "\t.asciz \"cel_ConcreteChunk_02\"\n\t.balign 4\n"
+        "\t.asciz \"cel_ConcreteChunk_03\"\n\t.balign 4\n"
+        "\t.asciz \"cel_ConcreteChunk_04\"\n\t.balign 4\n"
+        "\t.asciz \"cel_ConcreteChunk_05\"\n\t.balign 4\n"
+        "\t.asciz \"deb_ConcreteChunk_01\"\n\t.balign 4\n"
+        "\t.asciz \"deb_ConcreteChunk_02\"\n\t.balign 4\n"
+        "\t.asciz \"deb_ConcreteChunk_03\"\n\t.balign 4\n"
+        "\t.asciz \"deb_wood1\"\n\t.balign 4\n"
+        "\t.asciz \"deb_wood2\"\n\t.balign 4\n"
+        "\t.asciz \"deb_wood3\"\n\t.balign 4\n"
+        "\t.asciz \"deb_wood4\"\n\t.balign 4\n"
+        "\t.asciz \"deb_wood5\"\n\t.balign 4\n"
+        "\t.asciz \"rock_debris\"\n\t.balign 4\n"
+        "\t.asciz \"cellConc\"\n\t.balign 4\n"
+        "\t.asciz \"debConc\"\n\t.balign 4\n"
+        "\t.asciz \"generic_gibs\"\n\t.balign 4\n"
+        "\t.asciz \"debWood\"\n\t.balign 4\n"
+        "\t.size debris_names,0x1AC\n\t.text");
 
 class Vector
 {
@@ -86,6 +120,10 @@ struct Mgr {
 extern State lbl_80552110; // the game-state object G
 extern int lbl_8066F05C;
 
+int lbl_8066B82C = 0;
+
+typedef void EventHandler(Src *from, Src *to, int type, float f, unsigned int value, int extra);
+
 extern "C" {
 Ent *gameThing_FromHandle(int handle);
 int gameThing_IsPlayerChar(void *e);
@@ -112,7 +150,6 @@ int gameThing_IsProjectile(void *e);
 void *gameThing_AsProjectile(void *e);
 int fn_800A0E64(void *p);
 void fn_8009F010(void *p, int v);
-int fn_8005A534(unsigned int v);
 int fn_800ACD20(Ent &e, int id);
 Handle *fn_80393D0C(Ent &e, int id, int a, int b);
 Handle *fn_80393A60(Ent &e, int id, int a);
@@ -149,6 +186,23 @@ void fn_8008643C(void *e);
 void *fn_8009AD80(void *e);
 void fn_8043B244(void *p, unsigned char v);
 void fn_8043B284(void *p, unsigned char v);
+void fn_8019E4F4(EventHandler *f);
+void fn_8019E524(EventHandler *f);
+int fn_8043B208(Src *p);
+void fn_8007F958(void *p, float f, unsigned int value, int extra);
+EventHandler fn_80058C94;
+EventHandler fn_8005A6A8;
+int fn_8005A534(unsigned int v);
+
+int fn_80058C2C()
+{
+    if (lbl_8066B82C)
+        return 0;
+    fn_8019E4F4(fn_80058C94);
+    fn_8019E524(fn_8005A6A8);
+    lbl_8066B82C = 1;
+    return 1;
+}
 }
 
 extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int value, int extra)
@@ -441,3 +495,78 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
         break;
     }
 }
+
+extern "C" int fn_8005A534(unsigned int v)
+{
+    int id;
+    v = (v - 1) <? 0x19;
+    switch (v) {
+    case 0 ... 9:
+        id = v + 0x50;
+        break;
+    case 10:
+        id = 0x62;
+        break;
+    case 11:
+        id = 0x63;
+        break;
+    case 12:
+        id = 0x64;
+        break;
+    case 13:
+        id = 0x65;
+        break;
+    case 14:
+        id = 0x66;
+        break;
+    case 15 ... 18:
+        id = v + 0x4F;
+        break;
+    case 19:
+        id = 0x47;
+        break;
+    case 20 ... 21:
+        id = v + 0xD9;
+        break;
+    case 22:
+        id = 0xF2;
+        break;
+    case 23:
+        id = 0xF3;
+        break;
+    case 24:
+        id = 0xF8;
+        break;
+    case 25:
+        id = 0xF9;
+        break;
+    default:
+        id = 0x50;
+    }
+    return id;
+}
+
+extern "C" void fn_8005A6A8(Src *from, Src *to, int type, float f, unsigned int value, int extra)
+{
+    if (fn_8043B208(from)) {
+        switch (type) {
+        case 0xD:
+        case 0xE:
+        case 0xF: {
+            Mgr *mgr = fn_800531AC();
+            if (mgr && mgr->f78 && mgr->f88)
+                fn_8007F958(mgr->f88, f, value, extra);
+            break;
+        }
+        default:
+            break;
+        }
+    }
+}
+
+// .rodata 0x804871AC-0x804871F8: the static block of a shared header
+__asm__(".section .rodata\n\t.type unused_rodata,@object\nunused_rodata:\n"
+        "\t.4byte 0x3F800000, 0x00000000, 0x3F800000, 0x00000000, 0x3F800000\n"
+        "\t.4byte 0x3F800000, 0x3F99999A, 0x3F4CCCCD, 0x40000000, 0x3F000000, 0x3F4CCCCD, 0x3F4CCCCD\n"
+        "\t.4byte 0x3F800000, 0x3FA00000, 0x3F400000, 0x000007D0, 0x3F000000, 0x3FC00000, 0x00000000\n"
+        "\t.size unused_rodata,0x4C\n\t.text");
