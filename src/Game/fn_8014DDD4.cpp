@@ -62,7 +62,7 @@ struct Slot {
     char pad24[0xC];
 };
 
-struct Query { // as in Game/fn_800F43D4.cpp
+struct Query { // as in Game/fn_800D93CC.cpp
     char pad0[0x40];
     Slot slot[0x80];    // +0x40
     unsigned int count; // +0x1840

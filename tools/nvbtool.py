@@ -153,6 +153,7 @@ FIELD_NAMES = {
         160: "length the unit direction is scaled to by fn_80435530 before fn_80065CB0 moves the actor toward the target, when the clip type is not 0x45 (fn_800E3934)",
         161: "as 160, when the clip type is 0x45; also the float argument of fn_80040CE0 in the 0x45 case (fn_800E3934)",
         162: "distance below which fn_800DDCB4 picks motion 0x34 (0x2C without the energy of field 31) for a target with gameThing_IsPlayerChar and fn_800CCC28 set and under 0.5 apart in height",
+        163: "distance below which an attack out of Prone (fn_800F2780) turns the actor to its target",
         167: "returned by the getter fn_80086DE4; callers not yet decompiled; the ground state's move threshold: at or above this speed states 2 and 3 go to state 4, and state 4 drops to 3 below it while the stick is under 0.7 (fn_800C0F48)",
         168: "effect name, also made by fn_800E1788 (the animation event handler), fn_800D532C, fn_800D5DC8 and fn_800D73F0 (Daredevil: his wire, from the mod tests); in fn_800D5514 made with fn_80393A60 (flag 0); fn_8039D3C0 true attaches it to the actor, then vtable slots 20 and 44 run, and slot 22 when fn_80067050 gives a position (fn_800D5514)",
         169: "byte at +0x3EF for every motion (fn_800DA884, the motion's hit setup); animation event 0x58 overrides it with min(value, 4) (fn_800E1788)",

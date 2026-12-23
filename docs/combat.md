@@ -40,17 +40,18 @@ Neighbours: the more-states file's header tail, 0x8048D2E8-0x8048D350, is unclai
 |---|---|
 | `lbl_80552C00` (`.bss`, 0x410) | The combat log's ring of 10 lines (`LogLine` in `Game/fn_800D93CC.cpp`) |
 | 0x8066BA88-0x8066BA9C (`.sdata`) | The log's file, next slot, oldest slot, count and enable flag. All start at 0, and nothing in the DOL sets the flag or opens the file, so the retail log never records or prints. The unread `"log"` and `"wa"` at 0x8048D8CC are the strings of an uncalled inline, which presumably opened it |
+| `lbl_8066BA84` (`.sdata`) | 1, and nothing writes it: the attack volumes (`fn_800F4B58`) then test a target's body directly instead of calling its virtual sweep |
+| 0x8066BAA0 (`.sdata`) | 0x33826, unread; 0x8066BA7C, just before the file's `.sdata`, holds the same word, so it may be header data that ends each file's `.sdata` (a guess) |
 | `lbl_80552BE0`, `lbl_80552BF0` (`.bss`, 0x10 each) | Two `Float4`s that the static initializer `fn_800F5BDC` sets to (0, 0, 0, 1) |
 
 ---
 
 ## 4. Notes
 
-- **5 small units are left to merge** (4 in the first file, `Game/fn_800F97F4.cpp` in the second), matched before files were mapped. `fn_800F43D4` and `fn_800F97F4` read their pools through `extern_pool`; `fn_800F30E8` claims a slice of `.rodata`. Merging them into the file's unit replaces both with the unit's own `.rodata`.
+- **One small unit is left to merge**, `Game/fn_800F97F4.cpp` in the second file. It reads its pool through `extern_pool`, which the file's own `.rodata` replaces. Its header misnames it: by the registration (`Game/fn_800B94E8.cpp`) it is ThrowObject's event handler.
 - **The unit's `.rodata` claim must end on an 8-byte boundary**, or `main.dol` comes out 32 bytes long with every function at 100% (matching note 28). A run can only stop at a function whose pool ends on one.
-- **Some unit headers misname their function.** The registration (`Game/fn_800B94E8.cpp`, the `Controller_RegisterState` calls) is the authority: `fn_800F30E8` is Prone's exit, `fn_800F3AE0` Dodge's exit, and `fn_800F97F4` ThrowObject's event handler.
-- **The `.rodata` opening and tail are header data that no code reads**, except `"invalid"` at 0x8048D3DC, which `fn_800D9538`, `fn_800D96A0`, `fn_800D99AC` and `fn_800D9D68` read. `Game/fn_800CE67C.cpp` shows how a unit writes such a block.
-- **The tail inlines `fn_80447670`** (accessors of the object `fn_80446E10` resets, the attack volume) **and `fn_80447830`** (`unpack__6Packed`) are matched, and read their pools from the first file's tail at 0x8048DE6C and 0x8048DEA8. So that tail must keep those bytes where they are.
+- **The `.rodata` opening and tail are header data that no code reads**, except `"invalid"` at 0x8048D3DC, which `fn_800D9538`, `fn_800D96A0`, `fn_800D99AC` and `fn_800D9D68` read. `Game/fn_800D93CC.cpp` shows how a unit writes the opening, the tail (after a hand-written static initializer, since cc1plus emits a generated one after every top-level `__asm__`) and the `.sdata` and `.bss`.
+- **The tail inlines `fn_80447670`** (accessors of the object `fn_80446E10` resets, the attack volume) **and `fn_80447830`** (`unpack__6Packed`) are matched, and read their pools from the first file's tail at 0x8048DE6C and 0x8048DEA8. The unit exports `lbl_8048DE6C`, `lbl_8048DEA8` and `lbl_8048DEB0` for them.
 - **Unmatched physics helpers** (`fn_8006645C`, `fn_80066604`, `fn_8006683C`, `fn_80065CB0`) are again the most common outside calls. Declare them; don't wait for them.
 
 ---
@@ -70,8 +71,8 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 7 | HitReaction | 0x800EA2F8-0x800ED448 | row 2's | Done |
 | 8 | HugeReaction | 0x800ED448-0x800F0780 | row 2's | Done |
 | 9 | Ranged | 0x800F0780-0x800F1D8C | row 2's | Done |
-| 10 | Strafe, Prone, Dodge, Prone | 0x800F1D8C-0x800F43D4 | row 2's | Strafe done, to 0x800F25D8. Match 10 functions; merge `fn_800F30E8`, `fn_800F31BC` and `fn_800F3AE0` |
-| 11 | Attack volumes and the file's end | 0x800F43D4-0x800F5CC8 | row 2's | Merge `fn_800F43D4`; match `fn_800F5BDC` and `fn_800F5C8C`; claim the `.ctors`, `.sdata`, `.bss` and `.rodata` tail (section 2) |
+| 10 | Strafe, Prone, Dodge, Prone | 0x800F1D8C-0x800F43D4 | row 2's | Done |
+| 11 | Attack volumes and the file's end | 0x800F43D4-0x800F5CC8 | row 2's | Done |
 | 12 | Pickup and throw | 0x800F5CC8-0x800F9F88 | `Game/fn_800F5CC8.cpp` | Match 23 functions; merge `fn_800F97F4` |
 | 13 | Rename pass | the functions sections 1 and 3 describe | | After rows 2-12. It includes the `+0x18` flag accessors that [`controller.md`](controller.md) row 10 left as `fn_`, once section 6 settles their bits |
 
