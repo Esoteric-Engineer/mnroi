@@ -48,7 +48,6 @@ Neighbours: the more-states file's header tail, 0x8048D2E8-0x8048D350, is unclai
 
 ## 4. Notes
 
-- **One small unit is left to merge**, `Game/fn_800F97F4.cpp` in the second file. It reads its pool through `extern_pool`, which the file's own `.rodata` replaces. Its header misnames it: by the registration (`Game/fn_800B94E8.cpp`) it is ThrowObject's event handler.
 - **The unit's `.rodata` claim must end on an 8-byte boundary**, or `main.dol` comes out 32 bytes long with every function at 100% (matching note 28). A run can only stop at a function whose pool ends on one.
 - **The `.rodata` opening and tail are header data that no code reads**, except `"invalid"` at 0x8048D3DC, which `fn_800D9538`, `fn_800D96A0`, `fn_800D99AC` and `fn_800D9D68` read. `Game/fn_800D93CC.cpp` shows how a unit writes the opening, the tail (after a hand-written static initializer, since cc1plus emits a generated one after every top-level `__asm__`) and the `.sdata` and `.bss`.
 - **The tail inlines `fn_80447670`** (accessors of the object `fn_80446E10` resets, the attack volume) **and `fn_80447830`** (`unpack__6Packed`) are matched, and read their pools from the first file's tail at 0x8048DE6C and 0x8048DEA8. The unit exports `lbl_8048DE6C`, `lbl_8048DEA8` and `lbl_8048DEB0` for them.
@@ -73,7 +72,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 9 | Ranged | 0x800F0780-0x800F1D8C | row 2's | Done |
 | 10 | Strafe, Prone, Dodge, Prone | 0x800F1D8C-0x800F43D4 | row 2's | Done |
 | 11 | Attack volumes and the file's end | 0x800F43D4-0x800F5CC8 | row 2's | Done |
-| 12 | Pickup and throw | 0x800F5CC8-0x800F9F88 | `Game/fn_800F5CC8.cpp` | Match 23 functions; merge `fn_800F97F4` |
+| 12 | Pickup and throw | 0x800F5CC8-0x800F9F88 | `Game/fn_800F5CC8.cpp` | Done |
 | 13 | Rename pass | the functions sections 1 and 3 describe | | After rows 2-12. It includes the `+0x18` flag accessors that [`controller.md`](controller.md) row 10 left as `fn_`, once section 6 settles their bits |
 
 Out of scope: the template registry file from 0x800F9F88 ([`versus.md`](versus.md) section 5), the controller and its other states ([`controller.md`](controller.md)), and the physics part's own code (0x8005A534-0x80067148).

@@ -64,7 +64,7 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x06, +0x07 | two `u8` set together by `fn_800CC578`; slot `+0x8` returns the first |
 | +0x08 | `u8` current state (section 4.2) |
 | +0x0C | tick `fn_800CC498` measures from (when the state was entered) |
-| +0x10 | the air states' flag word, cleared by the Jump and LedgeHang enters; LedgeHang sets 0x4 when `fn_80085F4C(actor)` holds, else calls `fn_80086410`, and its exit calls `fn_8008643C` unless 0x4 is set; 0x1, 0x10, 0x20, 0x40 are set and cleared by events 0xE-0x33 (`fn_800C5618`); 0x100 is set by action 9 in Jump and gates the swing, 0x80 when action 2's `fn_800E2970` refuses there, which retries it each frame (`fn_800C509C`); Fall sets 0x40 on action 2 (`fn_800C5A84`); WallRunHoriz's enter stores 1 in it when `fn_800B17A8(actor)` points along `+0x920`, else 0, and its update picks the run direction from it (`fn_800D199C`, `fn_800D1BEC`); in Melee, 0x4 is the window for the next move (events 0x2C-0x30), 0x800, 0x8 and 0x20000 hold an attack, jump or grab pressed before it, 0x400 carries the target along (event 0x59) and 0x1000 means the energy is paid; Swing and Zipline use 0x1, 0x2, 0x4 and 0x80 ([`characters.md`](characters.md)) |
+| +0x10 | the air states' flag word, cleared by the Jump and LedgeHang enters; LedgeHang sets 0x4 when `fn_80085F4C(actor)` holds, else calls `fn_80086410`, and its exit calls `fn_8008643C` unless 0x4 is set; 0x1, 0x10, 0x20, 0x40 are set and cleared by events 0xE-0x33 (`fn_800C5618`); 0x100 is set by action 9 in Jump and gates the swing, 0x80 when action 2's `fn_800E2970` refuses there, which retries it each frame (`fn_800C509C`); Fall sets 0x40 on action 2 (`fn_800C5A84`); WallRunHoriz's enter stores 1 in it when `fn_800B17A8(actor)` points along `+0x920`, else 0, and its update picks the run direction from it (`fn_800D199C`, `fn_800D1BEC`); in Melee, 0x4 is the window for the next move (events 0x2C-0x30), 0x800, 0x8 and 0x20000 hold an attack, jump or grab pressed before it, 0x400 carries the target along (event 0x59) and 0x1000 means the energy is paid; in PickUpObject, 0x2 is the grab event, 0x1 means it was handled and 0x4 that the thing is blending into the hand (`fn_800F6960`); Swing and Zipline use 0x1, 0x2, 0x4 and 0x80 ([`characters.md`](characters.md)) |
 | +0x14, +0x18 | the state's `+0x50` from the table, copied on entry; the flag word (section 4.3). `fn_800CC4E8` and `Controller_GetFlags` return them |
 | +0x20, +0x30, +0x34, +0x38 | a timed move with flag 0x8: the offset to the target, progress from 0 to 1, its rate (1 / the time) and a turn rate; `Controller_StartTimedMove` and `fn_800C82A8` start it, `Controller_StepTimedMove` and `fn_800C8358` step it, and a blocked step ends it |
 | +0xB0, +0xB4 | a value and the tick it ends at (`Controller_SetTimedValue`); the per-frame update clears it then |
@@ -74,10 +74,13 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0xD4 | tick before which `fn_800E4048` refuses to dodge; the Dodge exit sets it from tuning field 60 (`fn_800F3AE0`) |
 | +0xD8, +0xDC | height at take-off (Jump enter) and vertical speed (the Fall and Flail enters copy the actor's); in the air `+0xDC` drops by 20 x delta x speed squared, to -64 (`fn_800C5818`, `fn_800C60A4`), and the landing `Controller_Land` measures the fall from `+0xD8` |
 | +0xE4 | the actor |
-| +0xE8, +0xEC | handle and a second value set by `fn_800CD894`; `fn_800CD930` resolves the handle |
+| +0xE8, +0xEC | handle of the thing to pick up and a flag, set by `fn_800CD894`; `fn_800CD930` resolves the handle. The flag takes an actor `fn_80085EBC` accepts instead of a prop (`fn_800F61B4`), but `fn_800F64F0` always passes 0 and refuses such an actor |
 | +0xF0, +0xF4 | handle of a linked entity and a second value (`Controller_SetHeld`). `Controller_IsHolding` tests the handle and clears it when dead, `Controller_GetHeld` resolves it |
 | +0xF8 | 4x4 matrix, identity at construction |
 | +0x138, +0x13C | how the held object (`+0xF0`) sits in the hand: the index of the attachment on its model it is held by, and the yaw used when the model has none (`fn_800BA730`) |
+| +0x140, +0x150 | the angles and position of the thing when PickUpObject's grab event took it (`fn_800F6960`) |
+| +0x170-+0x184 | start and end ticks of its three blends into the hand: height (`+0x170`, `+0x174`), x and y (`+0x178`, `+0x17C`) and angles (`+0x180`, `+0x184`). They come from the clip's events 0x2C and 0x2D, 0x2F and 0x30, 0x32 and 0x33 |
+| +0x188 | set by the PickUpObject enter; cleared when the lift will miss (motions 0xE6 and 0xE8) |
 | +0x18C | set by `fn_800CD754`, tested by `fn_800CC338` |
 | +0x1A4 | the input object: AI subclass (0x5D0 bytes allocated) or pad subclass (0x8F0), by `Controller_IsAI` (`fn_800BAB70`) |
 | +0x1B0 | an object, constructor `fn_8006D418` |
@@ -164,7 +167,7 @@ One accessor per bit. Meanings are open ([`combat.md`](combat.md) section 6).
 | Bit | Test | Set | Bit | Test | Set |
 |---|---|---|---|---|---|
 | 0x1 | `fn_800CC70C` | `fn_800CD364` | 0x10000 | `fn_800CD7D4` | `fn_800BA0F8`, cleared by `fn_800BA2B8` |
-| 0x2 | | `fn_800CD3AC` | 0x40000 | `fn_800CD804` | |
+| 0x2 | | `fn_800CD3AC` | 0x40000 | `fn_800CD804` | inline: `fn_800F6960`, while the thing picked up blends into the hand; cleared when it arrives and by the PickUpObject exit |
 | 0x4 | `fn_800CC79C` | `fn_800CD70C` | 0x80000 | `fn_800CC82C` | `fn_800CD5EC` |
 | 0x8 | `Controller_IsTimedMove` | timed move (section 4.1), `Controller_StartTimedMove`; cleared by `fn_800CC540` | 0x100000 | `fn_800CC85C` | `fn_800CD6C4` |
 | 0x10 | `fn_800CC73C` | `fn_800CD3F4` | 0x200000 | `fn_800CC88C` | `fn_800CD5A4` |
