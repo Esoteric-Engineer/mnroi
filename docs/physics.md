@@ -16,7 +16,7 @@ See also:
 ## 1. Entry Points
 
 - **Per frame**, from `fn_8002BD34`, in this order: `fn_80074814` (first pass over the entities), `fn_80061A10` (steps the main world), `fn_800748A4` (second pass; copies bodies back to entities, a guess), `fn_80061B44` (steps the second world).
-- **Setup and teardown.** `fn_80061678` at boot, `fn_8006185C` from `World_Load` (makes both worlds), `fn_80061940` at unload (a guess).
+- **Setup and teardown.** `fn_80061678` at boot, `fn_8006185C` from `World_Load` (makes both worlds), `fn_80061940` deletes them, from the teardown `fn_8002CD84`.
 - **An entity's body.** `fn_80063BCC(entity, flag)` makes it, `fn_800657E0` releases it (a guess). `fn_80067248` sets the `PHYSICS_*` properties. `fn_80067478(entity, PHYSMODEL)` makes the components (section 3).
 - **The helpers matched code calls most.** Those that act on the body do nothing without one:
 
@@ -148,7 +148,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 3 | Turning and moving helpers | 0x8005A778-0x8005AD18 | `Game/fn_8005A778.cpp` | Done |
 | 4 | Constraint component | 0x8005AD18-0x8005E8B4 | `Game/fn_8005AD18.cpp` | Done |
 | 5 | Constraint classes | 0x8005E8B4-0x80061678 | row 4's | Done |
-| 6 | Worlds and stepping | 0x80061678-0x80061DF4 | `Game/fn_80061678.cpp` | 12 functions |
+| 6 | Worlds and stepping | 0x80061678-0x80061DF4 | `Game/fn_80061678.cpp` | Done |
 | 7 | The controller's character object, contacts and ledge test | 0x80061DF4-0x800634C0 | row 6's | 12 functions; `fn_80061DF4` is 0xBC0 |
 | 8 | The entity's physics part | 0x800634C0-0x800671B8 | row 6's | 39 functions; merge `Game/fn_80067050.cpp` |
 | 9 | Properties and components | 0x800671B8-0x800695B4 | row 6's | 26 functions |
