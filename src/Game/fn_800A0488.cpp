@@ -146,9 +146,9 @@ float fn_800B24D8(void *a);
 void fn_80069254(void *a, Vector *c, void *d, float f, Vector *v, int flag);
 void fn_800A2F94(void *a, void *b, int c, int d, float f, Vector *g, void *h, float k, int l);
 void fn_800A140C(void *a, void *b, Vector *c, void *d, float f);
-int fn_800664C0(void *a);
-void fn_80066DC4(void *a, Vector *v, int b, int c, int d);
-void fn_80066794(void *a, int v);
+int Physics_IsKeyframed(void *a);
+void Physics_ApplyImpulse(void *a, Vector *v, int b, int c, int d);
+void Physics_SetActive(void *a, int v);
 void fn_803A0B74(void *table, int a, int b, void *c, Vector *d, void *e);
 int fn_800A0488(void *a0, void *a1, int a2, void *a3, Vector *a4, void *a5, float f6, int a7, int a8, float f9, int s0, int s1, int s2, int *s3);
 void fn_800A09C0(void *self, void *a, Vector *c, void *d, float f2, int two, int f, int flag);
@@ -300,15 +300,15 @@ extern "C" int fn_800A0B48(void *self, void *p, int type, void *x, Vector *c, vo
         fn_800A2F94(x, self ? self : p, two, e, f1, c, d, f2, 0);
         fn_800A140C(x, self ? self : p, c, d, f2);
     }
-    if (f2 > 0.0f && fn_800B24AC(x) && !fn_800B2234(x) && !fn_800664C0(x)) {
+    if (f2 > 0.0f && fn_800B24AC(x) && !fn_800B2234(x) && !Physics_IsKeyframed(x)) {
         if (!fn_800B24AC(x)->byte91().test()) {
             Vector v;
             if (self && fn_800B24AC(self))
                 fn_80434BA4(&v, fn_80318EB4(fn_800B24AC(self)));
             else
                 Vector_Scale(&v, d, f2);
-            fn_80066DC4(x, &v, 0, 0, 0);
-            fn_80066794(x, 1);
+            Physics_ApplyImpulse(x, &v, 0, 0, 0);
+            Physics_SetActive(x, 1);
         }
     }
     if (!self && !(i & 2))

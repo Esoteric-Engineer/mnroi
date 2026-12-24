@@ -111,7 +111,7 @@ The casts 0x800B1478-0x800B15E0 are identity functions, one per test: the `gameT
 | +0x164 | `float` `THING_FARZDIST`, 30 at construction |
 | +0x16C, +0x170 | tuning record and slot ([`characters.md`](characters.md), "Tuning records") |
 | +0x174 | `PHYSMODEL` |
-| +0x178 | physics part, constructor `fn_800634C0`: flags `+0x178` and `+0x17C` (accessors 0x800B2024-0x800B24AC), Havok rigid body `+0x180`, mass `+0x184`, and the rest to `+0x190` ([`physics.md`](physics.md) section 3) |
+| +0x178 | physics part, constructor `PhysicsPart_Init`: flags `+0x178` and `+0x17C` (accessors 0x800B2024-0x800B24AC), Havok rigid body `+0x180`, mass `+0x184`, and the rest to `+0x190` ([`physics.md`](physics.md) section 3) |
 | +0x198 | vptr |
 
 ### 4.3 Handles

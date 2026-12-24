@@ -39,7 +39,7 @@ Matrix *fn_800B1668(Ent &e);
 void fn_80434368(Vector *out, Vector *v, Matrix *m);
 float fn_8043B3B0(void *clock);
 void fn_80435530(Vector *v, float s);
-void fn_80065CB0(Ent &e, Vector *v);
+void Physics_SetVelocity(Ent &e, Vector *v);
 float *fn_8042FB28(Vector *v);
 float &fn_8042DC3C(Matrix *m, int row, int col);
 float fn_8043B348(Vector *v);
@@ -68,10 +68,10 @@ void fn_8005A778(register Ent &e)
     fn_8019C3AC(fn_8009AF80(e), &v, 0);
     fn_80434368(&vel, &v, fn_800B1668(e));
     fn_80435530(&vel, fn_8043B3B0(lbl_80593BE8));
-    fn_80065CB0(e, &vel);
+    Physics_SetVelocity(e, &vel);
 }
 
-void fn_8005A828(register Ent &e, Vector *p)
+void gameThing_FacePoint(register Ent &e, Vector *p)
 {
     Vector v;
     v.x = fn_8042FB28(p)[0] - fn_8042DC3C(&e.m, 3, 0);
@@ -90,7 +90,7 @@ void fn_8005A828(register Ent &e, Vector *p)
 
 __asm__(".section .rodata\n\t.float 0.0\n\t.text");
 
-void fn_8005A9B8(register Ent &e, Vector *dir)
+void gameThing_FaceDir(register Ent &e, Vector *dir)
 {
     Vec2_Copy(fn_800B1750(e), dir);
     fn_8042DC3C(&e.m, 1, 2) = 0.0f;
@@ -109,11 +109,11 @@ void fn_8005AAA0(register Ent &e, Vector *dir)
     Vector_Cross(fn_800B177C(e), fn_800B17A8(e), fn_800B1750(e));
 }
 
-void fn_8005AB90(register Ent &e, Vector *dir)
+void gameThing_FaceAway(register Ent &e, Vector *dir)
 {
     Vector v;
     Vector_Negate(&v, dir);
-    fn_8005A9B8(e, &v);
+    gameThing_FaceDir(e, &v);
 }
 
 int fn_8005ABF0(register Ent &e)

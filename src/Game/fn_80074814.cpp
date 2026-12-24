@@ -226,12 +226,12 @@ void fn_8004E9C8(Query *q);
 int fn_8005287C();
 void fn_8005A778(Ent *e);
 int fn_8005ABF0(Ent *e);
-void fn_800657E0(Ent *e, int a);
+void Physics_ReleaseBody(Ent *e, int a);
 void fn_800661EC(Ent *e, Row *out);
-void fn_8006668C(Ent *e, float f);
-float fn_800670CC(Ent &e);
+void Physics_SetFriction(Ent *e, float f);
+float Physics_GetSpeed(Ent &e);
 void fn_80069124(Ent *e);
-void *fn_800707CC(Ent *e);
+void *Ragdoll_Find(Ent *e);
 void fn_8007233C(void *ragdoll);
 void fn_8007E564(Ent *e, Ent *other);
 int fn_80085AF0(Actor *a);
@@ -305,7 +305,7 @@ void fn_80075DCC(register Ent *self);
 void fn_80075E60(register Ent *self);
 void fn_80076060(register Ent *self, void *a, void *b, int c);
 
-void fn_80074814(register World *self)
+void World_UpdateEntities(register World *self)
 {
     lbl_8066B87C = 0;
     Ent *e;
@@ -318,7 +318,7 @@ void fn_80074814(register World *self)
     }
 }
 
-void fn_800748A4(register World *self)
+void World_MoveEntities(register World *self)
 {
     Ent *e;
     Ent *next;
@@ -364,7 +364,7 @@ void fn_80074954(register Ent *self)
             if (self->world)
                 fn_800AF6C8(self);
             fn_803934E4(self, 0);
-            fn_800657E0(self, 1);
+            Physics_ReleaseBody(self, 1);
         }
         return;
     }
@@ -407,7 +407,7 @@ void fn_80074D64(register Ent *self)
     Rig *rig;
     Model *model = gameThing_AsModel(self);
     if (gameThing_HasModel(self) && (rig = fn_8009AD80(model))) {
-        if (lbl_8066B63C && fn_8005ABF0(self) && fn_800670CC(*gameThing_AsModel(self)) > fn_8010C7EC(&lbl_8066D808, 1, 101) &&
+        if (lbl_8066B63C && fn_8005ABF0(self) && Physics_GetSpeed(*gameThing_AsModel(self)) > fn_8010C7EC(&lbl_8066D808, 1, 101) &&
             fn_800B1724(self)->z > -30.0f && !self->f168) {
             int now = Clock_GetGameMs(lbl_80593BE8);
             if (now - lbl_8066B880[0] > 500) {
@@ -425,7 +425,7 @@ void fn_80074D64(register Ent *self)
             break;
         case 1:
             if (gameThing_IsActor(self) && fn_80085EBC(gameThing_AsActor(self))) {
-                fn_8007233C(fn_800707CC(gameThing_AsActor(self)));
+                fn_8007233C(Ragdoll_Find(gameThing_AsActor(self)));
                 fn_800AECF4(self, fn_8004DCA0(fn_800B1CC8(self), fn_800B1724(self)), 0);
                 fn_800758B0(self);
             } else if (!fn_80433EE0(&lbl_8066D568) && fn_800B24AC(self)) {
@@ -493,7 +493,7 @@ void fn_80074D64(register Ent *self)
         Prop *prop = gameThing_AsProp(self);
         fn_800A3C14(prop);
         if ((prop->f290 & 0x20000) && prop->frictionTime < Clock_GetGameMs(lbl_80593BE8)) {
-            fn_8006668C(prop, prop->friction);
+            Physics_SetFriction(prop, prop->friction);
             prop->f290 &= ~0x20000;
         }
     }

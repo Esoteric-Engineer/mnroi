@@ -389,7 +389,7 @@ int fn_80085D3C(void *e);
 void fn_80138B7C(AIAction *a, int k, int b, int c);
 void Vector_Sub(Vector *out, Vector *a, Vector *b);
 float Vector_NormalizeLen(Vector *v);
-void fn_80067050(Ent &e, Vector *out);
+void Physics_GetVelocity(Ent &e, Vector *out);
 float fn_8015F538(void *ai, Vector *p, Vector *out);
 int fn_801369B0(void *ai);
 float fn_8015E8A8(void *ai, Vector *p);
@@ -1065,7 +1065,7 @@ extern "C" AIAction *fn_801399CC(void *ai, AIBehavior *rec)
                     have = 1;
                 }
                 if (!have) {
-                    fn_80067050(*AI_GetEntity(ai), &v);
+                    Physics_GetVelocity(*AI_GetEntity(ai), &v);
                     v.z = 0.0f;
                     float len = Vector_NormalizeLen(&v);
                     if (len < 0.1f) {
@@ -1412,7 +1412,7 @@ extern "C" AIAction *fn_8013BCE8(void *ai, AIBehavior *rec)
         AIAction *h = fn_80138738(-1, 0, 0);
         if (h) {
             Vector v;
-            fn_80067050(*AI_GetEntity(ai), &v);
+            Physics_GetVelocity(*AI_GetEntity(ai), &v);
             v.z = 0.0f;
             Vector_Normalize(&v);
             Vector_SubFrom(&v, fn_800CE230(*AI_GetActor(ai)));
@@ -1662,7 +1662,7 @@ extern "C" AIAction *fn_8013CD40(void *ai, AIBehavior *rec)
             return 0;
         }
         if (dt < 500 && dt > 150) {
-            fn_80067050(*AI_GetEntity(ai), &v);
+            Physics_GetVelocity(*AI_GetEntity(ai), &v);
             int below = 0;
             int above = 0;
             int level = 0;
@@ -1759,7 +1759,7 @@ extern "C" AIAction *fn_8013D464(void *ai, AIBehavior *rec)
             return 0;
         }
         if (dt) {
-            fn_80067050(*AI_GetEntity(ai), &v);
+            Physics_GetVelocity(*AI_GetEntity(ai), &v);
             int below = 0;
             int above = 0;
             int level = 0;
@@ -1845,7 +1845,7 @@ extern "C" AIAction *fn_8013DA7C(void *ai, AIBehavior *rec)
             return 0;
         }
         if (Controller_GetState(*AI_GetActor(ai)) == 5 || dt < 150) {
-            fn_80067050(*AI_GetEntity(ai), &v);
+            Physics_GetVelocity(*AI_GetEntity(ai), &v);
             AIAction *h = fn_80138738(-1, 0, 0);
             if (h) {
                 Vector p;
@@ -2478,7 +2478,7 @@ extern "C" AIAction *fn_801414C8(void *ai, AIBehavior *rec)
 {
     Vector pos, dir, fwd;
     Vector_Copy(&pos, fn_800B1724(*AI_GetEntity(ai)));
-    fn_80067050(*AI_GetEntity(ai), &fwd);
+    Physics_GetVelocity(*AI_GetEntity(ai), &fwd);
     fwd.z = 0.0f;
     float len = Vector_NormalizeLen(&fwd);
     if (len < 0.1f) {
@@ -2616,7 +2616,7 @@ extern "C" AIAction *fn_80141D78(void *ai, AIBehavior *rec)
     }
     Vector pos, dir, fwd;
     Vector_Copy(&pos, fn_800B1724(*AI_GetEntity(ai)));
-    fn_80067050(*AI_GetEntity(ai), &fwd);
+    Physics_GetVelocity(*AI_GetEntity(ai), &fwd);
     fwd.z = 0.0f;
     float len = Vector_NormalizeLen(&fwd);
     if (len < 0.1f) {
@@ -2842,7 +2842,7 @@ extern "C" AIAction *fn_80142B04(void *ai, AIBehavior *rec)
     }
     float dz = pos.z - goal.z;
     Vector fwd;
-    fn_80067050(*p, &fwd);
+    Physics_GetVelocity(*p, &fwd);
     float speed = Vector_NormalizeLen(&fwd);
     if (speed > 1.0f && AI_TestCondition(ai, 0x3d)) {
         return 0;

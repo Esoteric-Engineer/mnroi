@@ -338,7 +338,7 @@ public:
     int blending;              // +0x31C
     unsigned short f320;       // picks the clip that follows the blend
     unsigned short frames;     // +0x322
-    Ragdoll(Ent *e, Skeleton *skel) __asm__("fn_80070BB0");
+    Ragdoll(Ent *e, Skeleton *skel) __asm__("Ragdoll_Init");
 };
 
 class World;
@@ -393,23 +393,23 @@ unsigned short fn_80060DE4(Def *self);
 void *fn_80060E6C(Def *self);
 unsigned short fn_80060E98(Def *self);
 int fn_80060EFC(Def *self);
-int fn_80060FCC(Def *self);
+int ConstraintDef_IsRagdollOnly(Def *self);
 int fn_80061000(Def *self);
 void *fn_80064A68(void *tmpl, Ent *e, void *mesh, unsigned char part, Shape *shape, Row *mtx, Extent *extent, int still, int a, int b, int c);
-void fn_8006645C(Ent *e, int on);
-int fn_80067050(Ent *e, Vector *v);
-ComponentBase *fn_800671B8(Ent *e, int type);
+void Physics_SetKeyframed(Ent *e, int on);
+int Physics_GetVelocity(Ent *e, Vector *v);
+ComponentBase *Physics_FindComponent(Ent *e, int type);
 void fn_80067790(ComponentBase *self);
-void fn_800691B4(Ent *e, int event);
-Shape *fn_8006AF90(Bone *bone, int center, void *scale);
-void fn_8006B7DC(Body *b);
-void fn_8006B8D8(Body *b);
-void fn_8006BA2C(Constraint *c);
-int fn_8006BAE4(Constraint *c);
-void fn_8006BC68(Body *b, Ent *e);
-Ent *fn_8006BD78(Body *b);
+void Physics_SendEvent(Ent *e, int event);
+Shape *Shape_FromPart(Bone *bone, int center, void *scale);
+void Body_RemoveFromWorld(Body *b);
+void Body_Destroy(Body *b);
+void Constraint_RemoveFromWorld(Constraint *c);
+int Constraint_IsInWorld(Constraint *c);
+void Body_SetEntity(Body *b, Ent *e);
+Ent *Body_GetEntity(Body *b);
 void fn_8006BE20(Body *b, int v);
-void fn_8006C028(Vector *out, ContactEvent *event, int side, int c);
+void Contact_GetNormal(Vector *out, ContactEvent *event, int side, int c);
 void fn_8006EBFC(Body *b, void *m, float down, float dt);
 void *fn_800775B4(char *name, int flag, unsigned short cap);
 void *fn_8007766C(char *name, int create, int flag, unsigned short cap);
@@ -521,20 +521,20 @@ void fn_80441788(BodyArray *a, int count);
 void fn_80441810(BodyArray *a, BodyBase *const &b);
 BodyBase **fn_80441894(BodyArray *a, int i);
 
-Ragdoll *fn_800707CC(register Ent *self);
+Ragdoll *Ragdoll_Find(register Ent *self);
 void fn_80070D4C(register Ragdoll *self);
 int fn_80070EF4(register Ragdoll *self);
 void fn_80071C9C(register Ragdoll *self);
 void fn_80071F60(register Ragdoll *self);
 void fn_80072034(register Ragdoll *self, Rig *rig);
-Ragdoll *fn_80072B00(Ent *e, Ent *from, float force, Vector *pos, Vector *dir);
+Ragdoll *Ragdoll_Create(Ent *e, Ent *from, float force, Vector *pos, Vector *dir);
 void fn_80073240(register Ragdoll *self, Rig *rig);
 int fn_80073B68(register Ragdoll *self, Vector *a, Vector *dir, Vector *from, unsigned short kind, char *name);
 void fn_80073ECC(register Ragdoll *self, Vector *v);
 void fn_80074000(register Ragdoll *self);
 int fn_80074678(register Ragdoll *self);
 
-int fn_80070228(register Ent *self, Ent *from, float force, Vector *pos, Vector *dir, Vector *vel)
+int Ragdoll_Start(register Ent *self, Ent *from, float force, Vector *pos, Vector *dir, Vector *vel)
 {
     if (fn_80085EBC(self))
         return 1;
@@ -543,10 +543,10 @@ int fn_80070228(register Ent *self, Ent *from, float force, Vector *pos, Vector 
     if (vel)
         Vector_Copy(&carried, vel);
     else
-        fn_80067050(self, &carried);
-    Ragdoll *rag = fn_800707CC(self);
+        Physics_GetVelocity(self, &carried);
+    Ragdoll *rag = Ragdoll_Find(self);
     if (!rag) {
-        rag = fn_80072B00(self, from, force, pos, dir);
+        rag = Ragdoll_Create(self, from, force, pos, dir);
         if (!rag)
             return 0;
     } else {
@@ -574,28 +574,28 @@ int fn_80070228(register Ent *self, Ent *from, float force, Vector *pos, Vector 
     }
     if (carried.x != 0.0f || carried.y != 0.0f || carried.z != 0.0f)
         rag->Impulse(&carried, 1, 0);
-    fn_800691B4(self, 5);
+    Physics_SendEvent(self, 5);
     return 1;
 }
 
-void fn_8007072C(register Ent *self)
+void Ragdoll_End(register Ent *self)
 {
     if (!fn_80085EBC(self))
         return;
-    Ragdoll *rag = fn_800707CC(self);
+    Ragdoll *rag = Ragdoll_Find(self);
     if (!rag)
         return;
     rag->Event(4);
 }
 
-Ragdoll *fn_800707CC(register Ent *self)
+Ragdoll *Ragdoll_Find(register Ent *self)
 {
-    return (Ragdoll *)fn_800671B8(self, 3);
+    return (Ragdoll *)Physics_FindComponent(self, 3);
 }
 
 void fn_80070814(register Actor *self)
 {
-    Ragdoll *rag = fn_800707CC(self);
+    Ragdoll *rag = Ragdoll_Find(self);
     if (!rag)
         return;
     fn_80072034(rag, self->rig);
@@ -626,12 +626,12 @@ void fn_80070870(register Ent *self)
         if (fn_80236760(bone->def) != 0xF)
             continue;
         def = bone->def;
-        if (!fn_80060FCC(def))
+        if (!ConstraintDef_IsRagdollOnly(def))
             continue;
         flag = 0;
         def->GetFlags(bone, &flag);
         if (fn_80060EFC(def)) {
-            shape = fn_8006AF90(bone, flag, 0);
+            shape = Shape_FromPart(bone, flag, 0);
         } else {
             SphereShape *sphere = new SphereShape(fn_801A02EC(bone));
             if (flag) {
@@ -654,7 +654,7 @@ void fn_80070870(register Ent *self)
     }
 }
 
-Ragdoll *fn_80070BB0(register Ragdoll *self, Ent *e, Skeleton *skel)
+Ragdoll *Ragdoll_Init(register Ragdoll *self, Ent *e, Skeleton *skel)
 {
     fn_8043BFBC(self);
     fn_8043C4A0(*self);
@@ -695,16 +695,16 @@ void fn_80070D4C(register Ragdoll *self)
     for (i = 0; i < self->count; i++) {
         item = &self->items[i];
         if (item->constraint) {
-            if (fn_8006BAE4(item->constraint))
-                fn_8006BA2C(item->constraint);
+            if (Constraint_IsInWorld(item->constraint))
+                Constraint_RemoveFromWorld(item->constraint);
             fn_8043B878(item->constraint);
         }
     }
     for (i = 0; i < self->count; i++) {
         item = &self->items[i];
-        fn_8006B8D8(item->body);
+        Body_Destroy(item->body);
         if (item->body2)
-            fn_8006B8D8(item->body2);
+            Body_Destroy(item->body2);
     }
     self->count = 0;
 }
@@ -776,7 +776,7 @@ int fn_80070EF4(register Ragdoll *self)
         fn_8005E85C(item);
         item->body = body;
         item->bone = bone;
-        fn_8006BC68(body, self->ent);
+        Body_SetEntity(body, self->ent);
         fn_8006BE20(body, self->count);
         def->BodyMade(*self, item);
         type = self->skel->nodes[bone->index].type;
@@ -855,15 +855,15 @@ void fn_80071AE4(register Ragdoll *self)
     unsigned short i;
     for (i = 0; i < self->count; i++) {
         item = &self->items[i];
-        if (item->constraint && fn_8006BAE4(item->constraint))
-            fn_8006BA2C(item->constraint);
+        if (item->constraint && Constraint_IsInWorld(item->constraint))
+            Constraint_RemoveFromWorld(item->constraint);
     }
     for (i = 0; i < self->count; i++) {
         item = &self->items[i];
         if (item->body && fn_8043C074(item->body))
-            fn_8006B7DC(item->body);
+            Body_RemoveFromWorld(item->body);
         if (item->body2 && fn_8043C074(item->body2))
-            fn_8006B7DC(item->body2);
+            Body_RemoveFromWorld(item->body2);
     }
     if (fn_8009AD80(gameThing_AsModel(self->ent)))
         fn_80441370(fn_8009AD80(gameThing_AsModel(self->ent)), 0);
@@ -874,13 +874,13 @@ void fn_80071C9C(register Ragdoll *self)
     if (!self->on)
         return;
     fn_80073ECC(self, 0);
-    fn_8006645C(self->ent, 0);
+    Physics_SetKeyframed(self->ent, 0);
     fn_800B0738(self->ent);
     self->ent->flags |= 0x80000;
     fn_80071AE4(self);
     gameThing_AsActor(self->ent)->f304 &= ~0x10000;
     self->on = 0;
-    fn_800691B4(fn_8043C048(self), 6);
+    Physics_SendEvent(fn_8043C048(self), 6);
 }
 
 void fn_80071D5C(register Ragdoll *self)
@@ -911,11 +911,11 @@ void fn_80071F60(register Ragdoll *self)
     gameThing_AsActor(self->ent)->f304 |= 0x10000;
     gameThing_AsActor(self->ent)->f304 &= ~0x20;
     fn_80071D5C(self);
-    fn_8006645C(self->ent, 1);
+    Physics_SetKeyframed(self->ent, 1);
     fn_800B07DC(self->ent, 0);
     self->ent->flags &= ~0x80000;
     self->on = 1;
-    fn_800691B4(fn_8043C048(self), 5);
+    Physics_SendEvent(fn_8043C048(self), 5);
 }
 
 void fn_80072034(register Ragdoll *self, Rig *rig)
@@ -1059,7 +1059,7 @@ int fn_80072960(register Ragdoll *self, Vector *from, Vector *dir, float len, Ve
     return hit;
 }
 
-Ragdoll *fn_80072B00(Ent *e, Ent *from, float force, Vector *pos, Vector *dir)
+Ragdoll *Ragdoll_Create(Ent *e, Ent *from, float force, Vector *pos, Vector *dir)
 {
     if (!e->physModel || !fn_80085D6C(e))
         return 0;
@@ -1068,7 +1068,7 @@ Ragdoll *fn_80072B00(Ent *e, Ent *from, float force, Vector *pos, Vector *dir)
         fn_8043DFDC(rag, e);
         ((Actor *)e)->f304 |= 0x10000;
         ((Actor *)e)->f304 &= ~0x20;
-        fn_8006645C(e, 1);
+        Physics_SetKeyframed(e, 1);
         fn_800B07DC(e, 0);
         e->flags &= ~0x80000;
         return rag;
@@ -1189,7 +1189,7 @@ void fn_80073240(register Ragdoll *self, Rig *rig)
     }
 }
 
-int fn_80073780(register Ragdoll *self, Ent *by, int bone, unsigned short point, Vector *a, Vector *dir, Vector *from, unsigned short kind, char *name)
+int Ragdoll_AttachToHand(register Ragdoll *self, Ent *by, int bone, unsigned short point, Vector *a, Vector *dir, Vector *from, unsigned short kind, char *name)
 {
     if (fn_80074678(self))
         return 0;
@@ -1291,11 +1291,11 @@ void fn_80073ECC(register Ragdoll *self, Vector *v)
         fn_80435530(v, fn_80318E1C(body));
         fn_80318ECC(body, Vec4(v));
     }
-    if (fn_8006BAE4(self->grip))
-        fn_8006BA2C(self->grip);
+    if (Constraint_IsInWorld(self->grip))
+        Constraint_RemoveFromWorld(self->grip);
     fn_8043B878(self->grip);
     self->grip = 0;
-    fn_8006B8D8(self->gripBody);
+    Body_Destroy(self->gripBody);
     self->gripBody = 0;
     self->holder = 0;
     if (self->f308)
@@ -1339,12 +1339,12 @@ void fn_80074218(register Listener *self, ContactEvent *event)
     Body *body;
     Body *mine;
     int side;
-    Ent *other = fn_8006BD78((Body *)fn_804367A8(fn_80436754(event->a)));
+    Ent *other = Body_GetEntity((Body *)fn_804367A8(fn_80436754(event->a)));
     if (other == self->ent) {
         side = 1;
         mine = (Body *)fn_804367A8(fn_80436754(event->a));
         body = (Body *)fn_804367A8(fn_80436754(event->b));
-        other = fn_8006BD78(body);
+        other = Body_GetEntity(body);
     } else {
         side = 0;
         mine = (Body *)fn_804367A8(fn_80436754(event->b));
@@ -1359,7 +1359,7 @@ void fn_80074218(register Listener *self, ContactEvent *event)
     } else {
         Vector pos;
         Vector normal;
-        fn_8006C028(&normal, event, side, 0);
+        Contact_GetNormal(&normal, event, side, 0);
         fn_80434BA4(&pos, fn_80436684(event->point));
         Vector_AddScaledTo(&pos, &normal, -0.1f);
         Placement p;

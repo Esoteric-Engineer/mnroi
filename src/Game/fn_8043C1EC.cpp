@@ -304,14 +304,14 @@ void fn_8043CB5C(register void *self, register int a, register int b)
 }
 }
 
-extern "C" void fn_8005E8B4(void *self);
+extern "C" void ConstraintDef_Init(void *self);
 extern "C" void fn_800613E4(void *self);
 extern char lbl_804F3EA8[];
 extern char lbl_804F3D68[];
 
 ObjA::ObjA()
 {
-    fn_8005E8B4(this);
+    ConstraintDef_Init(this);
     *(char **)((char *)this + 0x58) = lbl_804F3EA8;
     *(int *)((char *)this + 0x5C) = 1;
 }

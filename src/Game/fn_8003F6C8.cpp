@@ -69,8 +69,8 @@ void Vector_Normalize(Vector *v);
 void *fn_800B1750(int actor);
 float Vector_Dot(Vector *v, void *b);
 void fn_80435530(Vector *v, float f);
-void fn_80065CB0(int actor, Vector *v);
-void fn_8005A828(int actor, Vector *v);
+void Physics_SetVelocity(int actor, Vector *v);
+void gameThing_FacePoint(int actor, Vector *v);
 int gameThing_IsActor(int actor);
 int gameThing_AsActor(int actor);
 Tmpl *fn_8009AF80(int x);
@@ -132,8 +132,8 @@ int fn_8003F6C8(Rec *p)
         Vector_Normalize(&v);
         if (d > 0.1f && Vector_Dot(&v, fn_800B1750(actor)) > 0.0f) {
             fn_80435530(&v, p->radius);
-            fn_80065CB0(actor, &v);
-            fn_8005A828(actor, &p->pos);
+            Physics_SetVelocity(actor, &v);
+            gameThing_FacePoint(actor, &p->pos);
         }
     }
     p->last = now;

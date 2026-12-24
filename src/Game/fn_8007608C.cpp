@@ -167,7 +167,7 @@ extern char lbl_804F47E8[];
 
 extern "C" {
 
-void fn_8006668C(SObj *o, float f);
+void Physics_SetFriction(SObj *o, float f);
 void *fn_80077064(MemRaw *self, int size, int k);
 void fn_80077330(MemRaw *self, int size, int align);
 void fn_80077358(MemRaw *self, int size, int align);
@@ -230,7 +230,7 @@ void fn_8042D7B0(SMat4 *m);
 void fn_8006EB5C(float *q, SMat4 *m);
 void fn_80385F34(float f, ShapeXf *xf);
 void fn_80436878(float *out, float *v);
-void *fn_8006EEDC(void *file);
+void *Shape_Read(void *file);
 int fn_804405E0(IntArr *a);
 int &fn_80441894(IntArr *a, int i);
 int fn_80441EC8(IntArr *a, const int &v);
@@ -247,7 +247,7 @@ void fn_8007608C(register SObj *o)
     if (!fn_800B24AC(*o))
         return;
     fn_8043BF78(fn_8032A228(*fn_800B24AC(*o)), 2);
-    fn_8006668C(o, 0.8f);
+    Physics_SetFriction(o, 0.8f);
     fn_8043C0C8(fn_800B24AC(*o));
 }
 
@@ -876,7 +876,7 @@ int fn_8007810C(register Shape *self, void *file)
     stdFile_Read(&self->f28, 4, 1, file);
     stdFile_Read(&self->scale, 4, 1, file);
     stdFile_Read(&self->mat, 0x40, 1, file);
-    self->handle = fn_8006EEDC(file);
+    self->handle = Shape_Read(file);
     return self->handle != 0;
 }
 

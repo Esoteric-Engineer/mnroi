@@ -237,7 +237,7 @@ public:
     Array<unsigned short> ids; // +0xC, the contact points on the body
     Array<int> points;         // +0x18
     virtual ~CharacterBody();
-    CharacterBody(Body *body) __asm__("fn_8006CFE8");
+    CharacterBody(Body *body) __asm__("CharacterBody_Init");
 };
 
 // Cancels gravity on a body
@@ -427,7 +427,7 @@ class CollideComponent : public ComponentBase
 public:
     Body *body;         // +0x14
     unsigned char bone; // +0x18
-    CollideComponent(SkelPart *part, Ent *e, int i) __asm__("fn_80067850");
+    CollideComponent(SkelPart *part, Ent *e, int i) __asm__("CollideComponent_Init");
 };
 
 class PlatformComponent : public ComponentBase
@@ -436,7 +436,7 @@ public:
     Body *body;         // +0x14
     unsigned char bone; // +0x18
     Prop *prop;         // +0x1C
-    PlatformComponent(SkelPart *part, Ent *e, int i) __asm__("fn_80067CEC");
+    PlatformComponent(SkelPart *part, Ent *e, int i) __asm__("PlatformComponent_Init");
 };
 
 class HitRegions : public ComponentBase
@@ -447,14 +447,14 @@ public:
     unsigned int off; // +0x1C, a bit per region
     int material;     // +0x20, -1 for each part's own
     int frame;
-    HitRegions(Skeleton *skel, Ent *e) __asm__("fn_80068150");
+    HitRegions(Skeleton *skel, Ent *e) __asm__("HitRegions_Init");
 };
 
 class ConstraintComponent : public ComponentBase
 {
 public:
     char d[0x300 - 0x14];
-    ConstraintComponent(Skeleton *skel, Ent *e) __asm__("fn_8005AE38");
+    ConstraintComponent(Skeleton *skel, Ent *e) __asm__("ConstraintComponent_Init");
 };
 
 // PHYSICS_* property
@@ -886,7 +886,7 @@ void *fn_800B1750(Ent *e);
 
 int fn_8003FD60(int a, int b);
 int fn_8004B940(Ent *e, void *dir, float *height, float a, float b, float c, float d);
-void fn_8006C4C4();
+void PhysQueue_Run();
 int fn_8006E100();
 int fn_8006E250();
 int fn_8006E334(World *world, Filter **filter);
@@ -922,13 +922,13 @@ void fn_80064580(Ent &e, int a);
 int fn_80064E64(Ent &e, Shape *shape, Extent *extent, int useProps, int fixed, Row *mtx, int still);
 void fn_80065120(Ent &e);
 void fn_800654E4(Ent &e);
-void fn_80065AF8(Ent &e, int on, int force);
-void fn_80065CB0(Ent &e, Vector *v);
-void fn_80065D60(Ent &e, Vector *v);
-void fn_80065E54(Ent &e, void *pos);
-void fn_8006645C(Ent &e, int on);
-void fn_80066794(Ent &e, int on);
-int fn_80067050(Ent &e, Vector *v);
+void Physics_SetGravity(Ent &e, int on, int force);
+void Physics_SetVelocity(Ent &e, Vector *v);
+void Physics_SetAngularVelocity(Ent &e, Vector *v);
+void Physics_SetPosition(Ent &e, void *pos);
+void Physics_SetKeyframed(Ent &e, int on);
+void Physics_SetActive(Ent &e, int on);
+int Physics_GetVelocity(Ent &e, Vector *v);
 
 void *memset(void *dst, int c, unsigned long n);
 void Controller_SetHeld(Controller *self, int handle, int b, int notify);
@@ -956,18 +956,18 @@ Shape *fn_800698C4(Vector *box, Vector *rigBox, float *offset);
 Shape *fn_80069B10(Capsule *collide);
 Shape *fn_8006A240(Rig *rig);
 Shape *fn_8006A470(Skeleton *skel, int fixed, int a);
-int fn_8006B7DC(Body *b);
-void fn_8006B8D8(Body *b);
+int Body_RemoveFromWorld(Body *b);
+void Body_Destroy(Body *b);
 void fn_8006B960(GravityAction *a);
 void fn_8006B9D8(GravityAction *a);
-void fn_8006BE88(Body *b, int a, int c);
+void Body_UpdateFilter(Body *b, int a, int c);
 int fn_8006C240(Body *b);
-void fn_8006C304(PhysEvent *ev);
+void PhysQueue_Add(PhysEvent *ev);
 void fn_8006D388(CharacterBody *c, float friction);
 void fn_8006FE10(Filter *filter, Body *a, Body *b);
 void fn_8006FE5C(Filter *filter, Body *a, Body *b);
 int fn_8006FEA8(Filter *filter, Body *a, Body *b);
-Ragdoll *fn_800707CC(Ent *e);
+Ragdoll *Ragdoll_Find(Ent *e);
 void fn_8007608C(Ent *e);
 int fn_80085D0C(Ent *e);
 int fn_80085EBC(Ent *e);
@@ -1033,7 +1033,7 @@ void fn_804363F0(void *dst, const Vec4 &v);
 void fn_80436454(Vec4 *v, float s);
 void fn_804364BC(void *v, float s, const Vec4 &dir);
 void fn_80436878(void *dst, void *src);
-int fn_80436964();
+int Physics_IsLocked();
 void fn_8043B284(Rig *rig, int a);
 Vec4 &fn_8043B4A4();
 void fn_8043BB40(void *dst, void *src);
@@ -1057,7 +1057,7 @@ void fn_8043E4D4(Body *b);
 int fn_8043E664(SkelPart *part);
 int fn_8043E690(SkelPart *part);
 float *fn_8043EB4C(SkelPart *part, unsigned int i);
-void *fn_8006A05C(Vector *points, unsigned short count);
+void *Shape_FromPoints(Vector *points, unsigned short count);
 Shape *fn_8006B738(void *e, int a);
 int fn_8006D494(ContactSet *set, ContactAddedEvent *event, int side, int onShape);
 void fn_8006D648(ContactSet *set, unsigned short id, int a);
@@ -1116,12 +1116,12 @@ char *strlwr(char *s);
 char *strstr(const char *s, const char *sub);
 int strcmp(const char *a, const char *b);
 void fn_8004D224(Body *b);
-int fn_8005B1B0(ComponentBase *self);
+int ConstraintComponent_MakeBodies(ComponentBase *self);
 unsigned char fn_8006883C(register HitRegions *self, SkelPart *part);
 void fn_800685F0(register HitRegions *self);
 int fn_80068B9C(register HitRegions *self, void *from, void *dir, float len, Placement *out);
 Shape *fn_8006A294(Skeleton *skel, Vector *scale);
-Shape *fn_8006AF90(SkelPart *part, int center, Vector *scale);
+Shape *Shape_FromPart(SkelPart *part, int center, Vector *scale);
 Shape *fn_8006B278(Skeleton *skel, int named, Vector *scale, int thin, unsigned char kind);
 Skeleton *fn_8006B4DC(register Model &m);
 void fn_8006B5AC(register Model &m, Skeleton *skel, int all);
@@ -1217,7 +1217,7 @@ void fn_8043E5DC(Placement *hit, int region);
 void fn_80064540(Body *b);
 void fn_8004D290(Body *b);
 void fn_8006B99C(GravityAction *a);
-Ent *fn_8006BD78(Body *b);
+Ent *Body_GetEntity(Body *b);
 void fn_8006BF30(Body *b, int a, int c);
 void fn_8006C2A8(int type, Body *b);
 void fn_8006C3F0(int type, Body *b);
@@ -1343,7 +1343,7 @@ int fn_800B21D4(Ent *e);
 int fn_80062EF8(register Controller *self, void *event, int side, Ent *other);
 int fn_80062F34(register Controller *self, void *event, int side, Ent *other);
 
-int fn_80061678()
+int Physics_Init()
 {
     if (lbl_8066B860)
         return 0;
@@ -1380,7 +1380,7 @@ int fn_800617A8()
     return 1;
 }
 
-int fn_8006185C(int a)
+int Physics_CreateWorlds(int a)
 {
     lbl_8066B864 = 1;
     if (fn_80433EE0(&lbl_8066D568))
@@ -1398,9 +1398,9 @@ int fn_8006185C(int a)
     return 1;
 }
 
-void fn_80061940()
+void Physics_DeleteWorlds()
 {
-    fn_8006C4C4();
+    PhysQueue_Run();
     fn_8043B878(lbl_8066B834);
     lbl_8066B834 = 0;
     fn_8043B878(lbl_8066B83C);
@@ -1418,16 +1418,16 @@ void fn_800619C0()
 {
     fn_80327EC4(lbl_8066B834, 0.01f);
     fn_80327EC4(lbl_8066B840, 0.01f);
-    fn_8006C4C4();
+    PhysQueue_Run();
 }
 
-void fn_80061A10()
+void Physics_StepMain()
 {
     if (fn_80433EE0(&lbl_8066D568))
         return;
     if (Clock_GetGameDelta(lbl_80593BE8) == 0.0f)
         return;
-    fn_8006C4C4();
+    PhysQueue_Run();
     lbl_8066B848 += Clock_GetGameDelta(lbl_80593BE8);
     if (fn_8003FD60(0, 1))
         lbl_8066B848 = 0.0f;
@@ -1438,12 +1438,12 @@ void fn_80061A10()
         float dt = lbl_8066B830 < lbl_8066B848 ? lbl_8066B830 : lbl_8066B848;
         fn_80327EC4(lbl_8066B834, dt);
         lbl_8066B854 = 0;
-        fn_8006C4C4();
+        PhysQueue_Run();
         lbl_8066B848 -= dt;
     } while (lbl_8066B848 >= lbl_8066B830);
 }
 
-void fn_80061B44()
+void Physics_StepSecond()
 {
     if (fn_80433EE0(&lbl_8066D568))
         return;
@@ -1485,7 +1485,7 @@ void fn_80061CFC(Ent *e)
         return;
 }
 
-void fn_80061DF4(register Controller *self)
+void Controller_CreateCharacterBody(register Controller *self)
 {
     Controller_GetActor(self)->physics.mass = 50.0f;
     BodyInfo info;
@@ -1553,7 +1553,7 @@ void fn_80061DF4(register Controller *self)
                 points[8] = Vector(-diagonal, -diagonal, lower, 1.0f);
                 points[4] = Vector(0.0f, -radius, lower, 1.0f);
                 points[7] = Vector(diagonal, -diagonal, lower, 1.0f);
-                cone = (Shape *)fn_8006A05C(points, count);
+                cone = (Shape *)Shape_FromPoints(points, count);
             }
             fn_8043EE0C(&shapes, cone);
             Vec4 top(0.0f, 0.0f, height - radius, 0.0f);
@@ -1586,7 +1586,7 @@ void fn_80061DF4(register Controller *self)
         fn_8043C18C(self->body, 0);
     fn_800654E4(*Controller_GetActor(self));
     if (!fn_800B2144(*Controller_GetActor(self)))
-        fn_80065AF8(*Controller_GetActor(self), 0, 0);
+        Physics_SetGravity(*Controller_GetActor(self), 0, 0);
     Controller_GetActor(self)->physics.flags |= 0x80000000;
 }
 
@@ -1657,7 +1657,7 @@ int fn_80062F34(register Controller *self, void *event, int side, Ent *other)
             if (gameThing_IsProp(other)) {
             } else if (gameThing_IsActor(other) && fn_8008582C(gameThing_AsActor(other))) {
                 Vector vel;
-                fn_80067050(*self->actor, &vel);
+                Physics_GetVelocity(*self->actor, &vel);
                 if (fn_8042FB28(&vel)[2] < 0.0f)
                     Actor_GetController(gameThing_AsActor(other))->v130(0x69, fn_800B1724(*Controller_GetActor(self)), 1, 1.0f, 0, 0, 0, 0);
             }
@@ -1681,7 +1681,7 @@ int fn_80063128(register Controller *self, Contact *contact)
     }
     if ((fn_800CC6AC(self) == 3 || fn_800CC6AC(self) == 4) && !contact->f24) {
         Vector vel;
-        fn_80067050(*Controller_GetActor(self), &vel);
+        Physics_GetVelocity(*Controller_GetActor(self), &vel);
         float speed = Vector_NormalizeLen(&vel);
         float into = -Vector_Dot(&vel, &contact->normal);
         if (into >= 0.0f) {
@@ -1696,7 +1696,7 @@ int fn_80063128(register Controller *self, Contact *contact)
             if (into > 0.95f)
                 speed *= 1.0f - (into - 0.95f) / (1.0f - 0.95f);
             fn_80435530(&dir, speed);
-            fn_80065CB0(*Controller_GetActor(self), &dir);
+            Physics_SetVelocity(*Controller_GetActor(self), &dir);
         }
     }
     return 0;
@@ -1723,7 +1723,7 @@ int fn_8006348C(register Controller *self, int a)
     return 1;
 }
 
-PhysicsPart *fn_800634C0(register PhysicsPart *self)
+PhysicsPart *PhysicsPart_Init(register PhysicsPart *self)
 {
     self->flags = 0;
     self->stateFlags = 0;
@@ -1805,17 +1805,17 @@ void fn_80063A5C(Ent *e, int inactive, int fixed, int still)
     if (!inactive) {
         fn_80064580(*e, still);
         if (!fixed && fn_8031903C(body) != 6 && !(e->physics.flags & 1))
-            fn_80065AF8(*e, 0, 0);
+            Physics_SetGravity(*e, 0, 0);
     }
     if (!fixed && fn_8031903C(body) != 6) {
         if (lbl_80544F00.x != 0.0f || lbl_80544F00.y != 0.0f || lbl_80544F00.z != 0.0f) {
-            fn_80065CB0(*e, &lbl_80544F00);
-            fn_80065D60(*e, &lbl_80544F10);
+            Physics_SetVelocity(*e, &lbl_80544F00);
+            Physics_SetAngularVelocity(*e, &lbl_80544F10);
         }
     }
 }
 
-void fn_80063BCC(register Ent &e, int inactive)
+void Physics_CreateBody(register Ent &e, int inactive)
 {
     int perScene;
     float offset = 0.0f;
@@ -1946,9 +1946,9 @@ void fn_80064580(register Ent &e, int still)
     if (!(e.physics.flags & 0x2000))
         fn_8043C18C(fn_800B24AC(e), 0);
     if (fn_8043D59C(&e.physics))
-        fn_80066794(e, 0);
+        Physics_SetActive(e, 0);
     if (!still && fn_800B23BC(e))
-        fn_8006645C(e, 1);
+        Physics_SetKeyframed(e, 1);
     fn_80064428(&e);
     e.physics.flags |= 0x80000000;
 }
@@ -1990,7 +1990,7 @@ void *fn_80064670(Skeleton *skel, unsigned char id, int shrink)
             Vector_AddScaledTo(&lbl_80547F30[i], &dir, len > 0.1f ? 0.1f : len);
         }
     }
-    return fn_8006A05C(lbl_80547F30, count);
+    return Shape_FromPoints(lbl_80547F30, count);
 }
 
 Shape *fn_800649F4(void *a, unsigned char b)
@@ -2044,7 +2044,7 @@ Model *fn_80064A68(void *tmpl, Ent *e, void *mesh, unsigned char part, Shape *sh
     fn_80434BA4(&m->box[0], bounds.min);
     fn_80434BA4(&m->box[1], bounds.max);
     if (fn_800B23BC(*m))
-        fn_8006645C(*m, 1);
+        Physics_SetKeyframed(*m, 1);
     fn_80064428(m);
     m->physics.flags |= 0x80000000;
     if (fn_800419AC())
@@ -2185,16 +2185,16 @@ void fn_8006577C(Body *body, int keep)
     if (!body)
         return;
     if (keep)
-        fn_8006B7DC(body);
+        Body_RemoveFromWorld(body);
     else
-        fn_8006B8D8(body);
+        Body_Destroy(body);
 }
 
-void fn_800657E0(register Ent &e, int keep)
+void Physics_ReleaseBody(register Ent &e, int keep)
 {
     fn_80065634(e);
     if (e.physics.antiGravity)
-        fn_80065AF8(e, 1, 0);
+        Physics_SetGravity(e, 1, 0);
     if (e.physics.character) {
         delete e.physics.character;
         e.physics.character = 0;
@@ -2215,10 +2215,10 @@ void fn_8006593C(register ChunkOwner *self)
         chunk = &self->chunks[i];
         if (chunk->body) {
             if (fn_8043C074(chunk->body))
-                fn_8006B7DC(chunk->body);
+                Body_RemoveFromWorld(chunk->body);
             owner = fn_80434ED0(fn_80435340(fn_8032A228(*chunk->body)));
             fn_80089C38(owner);
-            fn_8006B8D8(chunk->body);
+            Body_Destroy(chunk->body);
             chunk->body = 0;
         }
     }
@@ -2227,7 +2227,7 @@ void fn_8006593C(register ChunkOwner *self)
 void fn_80065A38(register Controller *self)
 {
     if (Controller_GetActor(self)->physics.antiGravity)
-        fn_80065AF8(*Controller_GetActor(self), 1, 1);
+        Physics_SetGravity(*Controller_GetActor(self), 1, 1);
     Controller_SetHeld(self, 0, 0, 1);
     if (self->phantom) {
         fn_8043B878(self->phantom);
@@ -2238,7 +2238,7 @@ void fn_80065A38(register Controller *self)
     Controller_GetActor(self)->physics.body = 0;
 }
 
-void fn_80065AF8(register Ent &e, int on, int force)
+void Physics_SetGravity(register Ent &e, int on, int force)
 {
     if (!force) {
         if ((on != 0) != ((e.physics.flags >> 1) & 1))
@@ -2267,7 +2267,7 @@ void fn_80065AF8(register Ent &e, int on, int force)
     }
 }
 
-void fn_80065CB0(register Ent &e, Vector *v)
+void Physics_SetVelocity(register Ent &e, Vector *v)
 {
     if (!fn_800B24AC(e))
         return;
@@ -2276,7 +2276,7 @@ void fn_80065CB0(register Ent &e, Vector *v)
         fn_8003FE44(e, 0, 0);
 }
 
-void fn_80065D60(register Ent &e, Vector *v)
+void Physics_SetAngularVelocity(register Ent &e, Vector *v)
 {
     if (!fn_800B24AC(e))
         return;
@@ -2287,20 +2287,20 @@ void fn_80065D60(register Ent &e, Vector *v)
 
 void fn_80065E10(register Ent &e, void *pos)
 {
-    fn_80065E54(e, pos);
+    Physics_SetPosition(e, pos);
     return;
 }
 
-void fn_80065E54(register Ent &e, void *pos)
+void Physics_SetPosition(register Ent &e, void *pos)
 {
     if (!fn_800B24AC(e))
         return;
-    if (fn_80436964()) {
+    if (Physics_IsLocked()) {
         PhysEvent ev;
         ev.type = 7;
         ev.body = fn_800B24AC(e);
         fn_80436878(ev.pos, pos);
-        fn_8006C304(&ev);
+        PhysQueue_Add(&ev);
     } else {
         fn_80319204(fn_800B24AC(e), Vec4(pos));
     }
@@ -2308,7 +2308,7 @@ void fn_80065E54(register Ent &e, void *pos)
 
 __asm__(".section .rodata\n\t.float 0\n\t.text");
 
-void fn_80065F28(register Ent &e, Row *mtx)
+void Physics_SetMatrix(register Ent &e, Row *mtx)
 {
     if (!fn_800B24AC(e))
         return;
@@ -2324,13 +2324,13 @@ void fn_80065F28(register Ent &e, Row *mtx)
         rot.Set(Vec4(&m.r[0]), Vec4(&m.r[1]), Vec4(&m.r[2]));
         fn_8037BA8C(&q, rot);
     }
-    if (fn_80436964()) {
+    if (Physics_IsLocked()) {
         PhysEvent ev;
         ev.type = 8;
         ev.body = fn_800B24AC(e);
         fn_80436878(ev.pos, &mtx[3]);
         fn_8043D424(ev.rot, q);
-        fn_8006C304(&ev);
+        PhysQueue_Add(&ev);
     } else {
         fn_80319204(fn_800B24AC(e), Vec4(&mtx[3]));
         fn_80319250(fn_800B24AC(e), q);
@@ -2356,28 +2356,28 @@ void fn_800662CC(Body *body, int on)
         return;
     if (fn_8006C240(body))
         return;
-    if (fn_80436964()) {
+    if (Physics_IsLocked()) {
         PhysEvent ev;
         ev.type = on ? 5 : 6;
         ev.body = body;
-        fn_8006C304(&ev);
+        PhysQueue_Add(&ev);
     } else if (on) {
         fn_80319120(body, 6, 1, 0);
-        fn_8006BE88(body, 1, 1);
+        Body_UpdateFilter(body, 1, 1);
     } else {
         fn_80319120(body, fn_80319184(body)->GetType(), 1, 0);
-        fn_8006BE88(body, 0, 0);
+        Body_UpdateFilter(body, 0, 0);
     }
 }
 
-void fn_8006645C(register Ent &e, int on)
+void Physics_SetKeyframed(register Ent &e, int on)
 {
     if (!fn_800B24AC(e))
         return;
     fn_800662CC(fn_800B24AC(e), on);
 }
 
-int fn_800664C0(register Ent &e)
+int Physics_IsKeyframed(register Ent &e)
 {
     if (!fn_800B24AC(e))
         return 0;
@@ -2396,7 +2396,7 @@ int fn_800665B4(register Ent &e)
     return fn_80066538(fn_800B24AC(e));
 }
 
-void fn_80066604(register Ent &e)
+void Physics_ZeroVelocity(register Ent &e)
 {
     if (!fn_800B24AC(e))
         return;
@@ -2404,16 +2404,16 @@ void fn_80066604(register Ent &e)
     fn_803190C4(fn_800B24AC(e), fn_8043B4A4());
 }
 
-void fn_8006668C(register Ent &e, float friction)
+void Physics_SetFriction(register Ent &e, float friction)
 {
     if (!fn_800B24AC(e))
         return;
-    if (fn_80436964()) {
+    if (Physics_IsLocked()) {
         PhysEvent ev;
         ev.type = 11;
         ev.handle = gameThing_GetHandle(e);
         ev.value = friction;
-        fn_8006C304(&ev);
+        PhysQueue_Add(&ev);
     } else {
         if (friction == fn_8043D930(fn_80317958(*fn_800B24AC(e))))
             return;
@@ -2423,7 +2423,7 @@ void fn_8006668C(register Ent &e, float friction)
     }
 }
 
-void fn_80066794(register Ent &e, int on)
+void Physics_SetActive(register Ent &e, int on)
 {
     if (!fn_800B24AC(e))
         return;
@@ -2435,7 +2435,7 @@ void fn_80066794(register Ent &e, int on)
         fn_80317CEC(*fn_800B24AC(e));
 }
 
-void fn_8006683C(register Ent &a, Ent *b)
+void Physics_DisableCollision(register Ent &a, Ent *b)
 {
     if (!lbl_8066B83C || !a.vB0() || !b->vB0())
         return;
@@ -2444,10 +2444,10 @@ void fn_8006683C(register Ent &a, Ent *b)
     if (fn_80041F00(gameThing_GetHandle(a)))
         fn_8004125C(0, &a, b);
     fn_8006FE5C(lbl_8066B83C, a.vB0(), b->vB0());
-    fn_8006BE88(fn_800B24AC(a), 1, 1);
+    Body_UpdateFilter(fn_800B24AC(a), 1, 1);
 }
 
-void fn_80066A48(register Ent &a, Ent *b)
+void Physics_EnableCollision(register Ent &a, Ent *b)
 {
     if (!lbl_8066B83C || !a.vB0() || !b->vB0())
         return;
@@ -2457,7 +2457,7 @@ void fn_80066A48(register Ent &a, Ent *b)
         fn_8004125C(1, &a, b);
     fn_8006FE10(lbl_8066B83C, a.vB0(), b->vB0());
     int more = fn_8043C1EC(a.vB0()) || fn_8043C1EC(b->vB0());
-    fn_8006BE88(fn_800B24AC(a), 0, !more);
+    Body_UpdateFilter(fn_800B24AC(a), 0, !more);
 }
 
 void fn_80066D04(register Ent &e, int filter)
@@ -2467,16 +2467,16 @@ void fn_80066D04(register Ent &e, int filter)
     if (fn_8043D858(fn_8032A228(*fn_800B24AC(e))) == filter)
         return;
     fn_8043BF78(fn_8032A228(*fn_800B24AC(e)), filter);
-    fn_8006BE88(fn_800B24AC(e), 0, 0);
+    Body_UpdateFilter(fn_800B24AC(e), 0, 0);
 }
 
-void fn_80066DC4(register Ent &e, void *impulse, int timesMass, int regions, void *at)
+void Physics_ApplyImpulse(register Ent &e, void *impulse, int timesMass, int regions, void *at)
 {
     if (regions)
         fn_80069394(e, impulse, timesMass, at);
     if (gameThing_IsActor(&e) && fn_80085EBC(gameThing_AsActor(&e))) {
         if (!regions)
-            fn_800707CC(gameThing_AsActor(&e))->Impulse(impulse, timesMass, at);
+            Ragdoll_Find(gameThing_AsActor(&e))->Impulse(impulse, timesMass, at);
         return;
     }
     if (!fn_800665B4(e))
@@ -2502,7 +2502,7 @@ void fn_80066F74(register Ent &e, void *impulse, int timesMass)
     fn_80318F74(fn_800B24AC(e), v);
 }
 
-int fn_80067050(register Ent &e, Vector *v)
+int Physics_GetVelocity(register Ent &e, Vector *v)
 {
     if (!fn_800B24AC(e))
         return 0;
@@ -2510,7 +2510,7 @@ int fn_80067050(register Ent &e, Vector *v)
     return 1;
 }
 
-float fn_800670CC(register Ent &e)
+float Physics_GetSpeed(register Ent &e)
 {
     if (!fn_800B24AC(e))
         return 0.0f;
@@ -2526,7 +2526,7 @@ void fn_80067148(register Ent &e, void *out)
     fn_80434BA4(out, fn_80318EC0(fn_800B24AC(e)));
 }
 
-ComponentBase *fn_800671B8(Ent *e, int type)
+ComponentBase *Physics_FindComponent(Ent *e, int type)
 {
     ComponentBase *c = e->components;
     while (c) {
@@ -2537,7 +2537,7 @@ ComponentBase *fn_800671B8(Ent *e, int type)
     return 0;
 }
 
-int fn_80067248(register Ent &e, Property *p, int a)
+int Physics_ApplyProp(register Ent &e, Property *p, int a)
 {
     PhysicsPart *part = &e.physics;
     switch (p->id) {
@@ -2575,7 +2575,7 @@ int fn_80067248(register Ent &e, Property *p, int a)
     return 1;
 }
 
-void fn_80067478(register Ent &e, Skeleton *skel)
+void Physics_CreateComponents(register Ent &e, Skeleton *skel)
 {
     if (!skel)
         return;
@@ -2609,7 +2609,7 @@ void fn_80067478(register Ent &e, Skeleton *skel)
     }
     if (hasConstraints) {
         if ((c = new ConstraintComponent(skel, &e))) {
-            if (fn_8005B1B0(c))
+            if (ConstraintComponent_MakeBodies(c))
                 fn_8043DFDC(c, &e);
             else
                 delete c;
@@ -2636,14 +2636,14 @@ void fn_80067790(register ComponentBase *self)
     }
 }
 
-CollideComponent *fn_80067850(register CollideComponent *self, SkelPart *part, Ent *e, int i)
+CollideComponent *CollideComponent_Init(register CollideComponent *self, SkelPart *part, Ent *e, int i)
 {
     Shape *shape;
     fn_8043BFBC(self);
     ((void **)self)[4] = lbl_804F4158;
     shape = fn_80077704(e->name, part->skel->name, 6, i, 0, 0, 1.0f);
     if (!shape) {
-        shape = fn_8006AF90(part, 0, 0);
+        shape = Shape_FromPart(part, 0, 0);
         fn_800774FC(shape, e->name, part->skel->name, 6, i, 0, 0.0f, 0, 0x40);
     }
     if (!shape) {
@@ -2679,7 +2679,7 @@ void fn_80067B5C(register CollideComponent *self, int inChrg)
 {
     ((void **)self)[4] = lbl_804F4158;
     if (self->body) {
-        fn_8006B8D8(self->body);
+        Body_Destroy(self->body);
         self->body = 0;
     }
     fn_8043BFF0(self, inChrg);
@@ -2704,14 +2704,14 @@ void fn_80067C20(register CollideComponent *self)
                 fn_8043B3B0(lbl_80593BE8));
 }
 
-PlatformComponent *fn_80067CEC(register PlatformComponent *self, SkelPart *part, Ent *e, int i)
+PlatformComponent *PlatformComponent_Init(register PlatformComponent *self, SkelPart *part, Ent *e, int i)
 {
     Shape *shape;
     fn_8043BFBC(self);
     ((void **)self)[4] = lbl_804F4110;
     shape = fn_80077704(e->name, part->skel->name, 7, i, 0, 0, 1.0f);
     if (!shape) {
-        shape = fn_8006AF90(part, 0, 0);
+        shape = Shape_FromPart(part, 0, 0);
         fn_800774FC(shape, e->name, part->skel->name, 7, i, 0, 0.0f, 0, 0x40);
     }
     if (!shape) {
@@ -2751,7 +2751,7 @@ void fn_80068080(register PlatformComponent *self, int inChrg)
 {
     ((void **)self)[4] = lbl_804F4110;
     if (self->body) {
-        fn_8006B7DC(self->body);
+        Body_RemoveFromWorld(self->body);
         delete (HkReferenced *)self->body;
         self->body = 0;
     }
@@ -2762,7 +2762,7 @@ void fn_80068130(register PlatformComponent *self)
 {
 }
 
-HitRegions *fn_80068150(register HitRegions *self, Skeleton *skel, Ent *e)
+HitRegions *HitRegions_Init(register HitRegions *self, Skeleton *skel, Ent *e)
 {
     void *entry;
     SkelPart *part;
@@ -2787,7 +2787,7 @@ HitRegions *fn_80068150(register HitRegions *self, Skeleton *skel, Ent *e)
             continue;
         shape = fn_80077ADC(entry, 0, 4, (unsigned char)i, 0, 0, 1.0f);
         if (!shape) {
-            shape = fn_8006AF90(part, 0, 0);
+            shape = Shape_FromPart(part, 0, 0);
             if (!shape)
                 continue;
             fn_80077A2C(entry, shape, 0, 4, (unsigned char)i, 0.0f, 0);
@@ -2818,7 +2818,7 @@ void fn_800684B4(register HitRegions *self, int inChrg)
 {
     ((void **)self)[4] = lbl_804F40C8;
     if (self->body) {
-        fn_8006B8D8(self->body);
+        Body_Destroy(self->body);
         self->body = 0;
     }
     fn_8043BFF0(self, inChrg);
@@ -2972,9 +2972,9 @@ void fn_80068F74(register HitRegions *self, RayQuery *query, int mask, int *out)
     query->AddHit(&hit);
 }
 
-HitRegions *fn_800690DC(register Ent *e)
+HitRegions *HitRegions_Find(register Ent *e)
 {
-    return (HitRegions *)fn_800671B8(e, 2);
+    return (HitRegions *)Physics_FindComponent(e, 2);
 }
 
 void fn_80069124(register Ent &e)
@@ -2986,7 +2986,7 @@ void fn_80069124(register Ent &e)
     }
 }
 
-void fn_800691B4(register Ent &e, int event)
+void Physics_SendEvent(register Ent &e, int event)
 {
     ComponentBase *c = e.components;
     ComponentBase *next;
@@ -3057,14 +3057,14 @@ void fn_800695B4(register Ent &e, void *entry, unsigned char part, const char *n
     if ((void *)fn_80435340(fn_8032A228(*body)) == (void *)fn_8043D544(found))
         return;
     fn_800B2548(e, 1);
-    if (fn_80436964()) {
+    if (Physics_IsLocked()) {
         PhysEvent ev;
         ev.type = 4;
         ev.body = body;
         ev.handle = gameThing_GetHandle(e);
         ev.entry = entry;
         ev.part = part;
-        fn_8006C304(&ev);
+        PhysQueue_Add(&ev);
         return;
     }
     lbl_8066D5E8 = fn_800B24D8(e);
@@ -3074,7 +3074,7 @@ void fn_800695B4(register Ent &e, void *entry, unsigned char part, const char *n
     lbl_8066D5F8 = fn_80319030(body);
     fn_80434BA4(&lbl_80544F00, fn_80318EB4(body));
     fn_80434BA4(&lbl_80544F10, fn_80318EC0(body));
-    fn_800657E0(e, 1);
+    Physics_ReleaseBody(e, 1);
     e.physics.flags &= ~8;
     const int fixed = fn_800B1D78(e) || lbl_8066D5E8 == 0.0f;
     const int keyframed = fn_8031903C(body) == 6;
@@ -3130,10 +3130,10 @@ Shape *fn_80069B10(Capsule *collide)
     Vector_Set(&points[n++], -diag, diag, bottom);
     Vector_Set(&points[n++], 0.0f, 0.0f, collide->height);
     Vector_Set(&points[n++], 0.0f, 0.0f, 0.1f);
-    return (Shape *)fn_8006A05C(points, 18);
+    return (Shape *)Shape_FromPoints(points, 18);
 }
 
-void *fn_8006A05C(Vector *points, unsigned short count)
+void *Shape_FromPoints(Vector *points, unsigned short count)
 {
     VertexView view;
     view.verts = (float *)points;
@@ -3191,7 +3191,7 @@ Shape *fn_8006A294(Skeleton *skel, Vector *scale)
             fn_8043CE8C(out, &point, scale);
         }
     }
-    Shape *shape = (Shape *)fn_8006A05C((Vector *)points, total);
+    Shape *shape = (Shape *)Shape_FromPoints((Vector *)points, total);
     Mem_Free(points);
     return shape;
 }
@@ -3314,7 +3314,7 @@ Shape *fn_8006A470(Skeleton *skel, int fixed, int skipNamed)
 
 __asm__(".section .rodata\n\t.float 0.1\n\t.text");
 
-Shape *fn_8006AF90(SkelPart *part, int center, Vector *scale)
+Shape *Shape_FromPart(SkelPart *part, int center, Vector *scale)
 {
     unsigned int count = (unsigned int)fn_8043E664(part) < 0x200 ? fn_8043E664(part) : 0x200;
     if (!count || (fn_8043C3C0(part) && fn_8043C3C0(part) != 3))
@@ -3342,7 +3342,7 @@ Shape *fn_8006AF90(SkelPart *part, int center, Vector *scale)
         for (i = 0; i < count; i++)
             Vector_AddTo(&lbl_80547F30[i], &mean);
     }
-    Shape *shape = (Shape *)fn_8006A05C(lbl_80547F30, count);
+    Shape *shape = (Shape *)Shape_FromPoints(lbl_80547F30, count);
     return shape;
 }
 
@@ -3362,7 +3362,7 @@ Shape *fn_8006B278(Skeleton *skel, int named, Vector *scale, int thin, unsigned 
             if (fn_802365D8(part->def) != kind)
                 continue;
         }
-        shape = fn_8006AF90(part, 0, scale);
+        shape = Shape_FromPart(part, 0, scale);
         if (!shape)
             continue;
         fn_8043EE0C(&shapes, shape);
@@ -3440,11 +3440,11 @@ Shape *fn_8006B738(void *e, int thin)
 
 __asm__(".section .rodata\n\t.float 0.01, 0.2, 1, 0, 90\n\t.long 0x7F7FFFFF\n\t.float 0.4, 0.2, 1, 0, 5000, 0.1, 0.4\n\t.text");
 
-int fn_8006B7DC(Body *b)
+int Body_RemoveFromWorld(Body *b)
 {
     if (!fn_8043C074(b))
         return 1;
-    if (fn_80436964()) {
+    if (Physics_IsLocked()) {
         fn_8006C2A8(2, b);
         return 1;
     } else {
@@ -3457,14 +3457,14 @@ int fn_8006B7DC(Body *b)
     }
 }
 
-void fn_8006B8D8(Body *b)
+void Body_Destroy(Body *b)
 {
-    if (fn_80436964()) {
+    if (Physics_IsLocked()) {
         fn_8006C2A8(3, b);
     } else {
         fn_80064540(b);
         fn_8006CF00(lbl_8066B83C, b);
-        fn_8006B7DC(b);
+        Body_RemoveFromWorld(b);
         fn_8004D290(b);
         fn_8006C3F0(3, b);
         fn_8043B878(b);
@@ -3488,7 +3488,7 @@ void fn_8006B9D8(GravityAction *a)
     fn_8043B878(a);
 }
 
-int fn_8006BA2C(ConstraintInstance *c)
+int Constraint_RemoveFromWorld(ConstraintInstance *c)
 {
     register ConstraintOwner *owner = fn_80310908(c);
     if (fn_80323F28(owner) == lbl_8066B834) {
@@ -3498,7 +3498,7 @@ int fn_8006BA2C(ConstraintInstance *c)
     }
 }
 
-int fn_8006BAE4(ConstraintInstance *c)
+int Constraint_IsInWorld(ConstraintInstance *c)
 {
     return fn_80310908(c) != 0;
 }
@@ -3520,7 +3520,7 @@ int fn_8006BC08(Body *b)
     return fn_80436294(fn_8032A2B8(b, 2));
 }
 
-void fn_8006BC68(Body *b, Ent *e)
+void Body_SetEntity(Body *b, Ent *e)
 {
     PropertyValue value(gameThing_GetHandle(*e));
     fn_8032A318(b, 3, value);
@@ -3533,7 +3533,7 @@ int fn_8006BCDC(Body *b)
     return fn_80436820(fn_8032A24C(b, 3));
 }
 
-Ent *fn_8006BD78(Body *b)
+Ent *Body_GetEntity(Body *b)
 {
     if (!fn_80436294(fn_8032A2B8(b, 3)))
         return 0;
@@ -3546,16 +3546,16 @@ void fn_8006BE20(Body *b, int v)
     fn_8032A318(b, 4, value);
 }
 
-void fn_8006BE88(Body *b, int a, int c)
+void Body_UpdateFilter(Body *b, int a, int c)
 {
     if (fn_8043C074(b)) {
-        if (fn_80436964()) {
+        if (Physics_IsLocked()) {
             PhysEvent ev;
             ev.type = 1;
             ev.body = b;
             ev.f40 = a;
             ev.f44 = c;
-            fn_8006C304(&ev);
+            PhysQueue_Add(&ev);
         } else {
             fn_8006BF30(b, a, c);
         }
@@ -3574,7 +3574,7 @@ void fn_8006BF30(Body *b, int a, int c)
     }
 }
 
-void fn_8006C028(Vector *out, ContactAddedEvent *event, int second, int flip)
+void Contact_GetNormal(Vector *out, ContactAddedEvent *event, int second, int flip)
 {
     fn_80434BA4(out, fn_804366AC(event->point));
     if ((second && !flip) || (!second && flip))
@@ -3607,10 +3607,10 @@ void fn_8006C2A8(int type, Body *b)
     PhysEvent ev;
     ev.type = type;
     ev.body = b;
-    fn_8006C304(&ev);
+    PhysQueue_Add(&ev);
 }
 
-void fn_8006C304(PhysEvent *ev)
+void PhysQueue_Add(PhysEvent *ev)
 {
     PhysEvent *p;
     unsigned int i;
@@ -3647,7 +3647,7 @@ void fn_8006C3F0(int type, Body *b)
     }
 }
 
-void fn_8006C4C4()
+void PhysQueue_Run()
 {
     PhysEvent *p;
     unsigned int i;
@@ -3657,13 +3657,13 @@ void fn_8006C4C4()
         case 0:
             break;
         case 1:
-            fn_8006BE88(p->body, p->f40, p->f44);
+            Body_UpdateFilter(p->body, p->f40, p->f44);
             break;
         case 2:
-            fn_8006B7DC(p->body);
+            Body_RemoveFromWorld(p->body);
             break;
         case 3:
-            fn_8006B8D8(p->body);
+            Body_Destroy(p->body);
             break;
         case 4: {
             Prop *prop = (Prop *)gameThing_FromHandle(p->handle);
@@ -3699,7 +3699,7 @@ void fn_8006C4C4()
         case 11: {
             Ent *e = gameThing_FromHandle(p->handle);
             if (e)
-                fn_8006668C(*e, p->value);
+                Physics_SetFriction(*e, p->value);
             break;
         }
         }
@@ -3728,7 +3728,7 @@ void fn_8006C878(register void *self, ContactAddedEvent *event)
     lbl_8066B858 = 1;
     Ent *e = fn_80436900(event->body);
     if (!e)
-        e = fn_8006BD78(event->body);
+        e = Body_GetEntity(event->body);
     if (e && !(e->flags & 0x1000000))
         e->vB8(event, event->body == fn_804367A8(fn_80436754(event->collidable)));
     lbl_8066B858 = 0;
@@ -3741,7 +3741,7 @@ void fn_8006C9A8(register void *self, ContactRemovedEvent *event)
     lbl_8066B858 = 1;
     Ent *e = fn_80436900(event->body);
     if (!e)
-        e = fn_8006BD78(event->body);
+        e = Body_GetEntity(event->body);
     if (e && !(e->flags & 0x1000000))
         e->vC0(event, event->body == event->first);
     lbl_8066B858 = 0;
@@ -3762,9 +3762,9 @@ Flag fn_8006CAC0(register Filter *self, Collidable &a, Collidable &b)
     if (fn_804367D8(&rootA) == 1 && fn_804367D8(&rootB) == 1 && fn_80436294(fn_80317970(*(Body *)fn_804367A8(&rootA)))
         && fn_80436294(fn_80317970(*(Body *)fn_804367A8(&rootB))))
         return Flag(0);
-    if (!(lbl_8066B85C & 1) && fn_80070104(self, entA, fn_8006BD78((Body *)fn_804367A8(&a))))
+    if (!(lbl_8066B85C & 1) && fn_80070104(self, entA, Body_GetEntity((Body *)fn_804367A8(&a))))
         return Flag(0);
-    if (fn_80070104(self, entB, fn_8006BD78((Body *)fn_804367A8(&b))))
+    if (fn_80070104(self, entB, Body_GetEntity((Body *)fn_804367A8(&b))))
         return Flag(0);
     if (!fn_80436294(fn_8007852C(self->named, &rootA, &rootB)))
         return Flag(0);
@@ -3789,7 +3789,7 @@ void fn_8006CF6C(register Filter *self, Body *from, Body *to)
     fn_800762D0(&self->always, from, to);
 }
 
-CharacterBody *fn_8006CFE8(register CharacterBody *self, Body *body)
+CharacterBody *CharacterBody_Init(register CharacterBody *self, Body *body)
 {
     fn_8043DB70(self);
     fn_8043DC48(&self->listener);
@@ -3853,11 +3853,11 @@ void fn_8006D388(register CharacterBody *self, float friction)
 {
     if (!self->body)
         return;
-    if (fn_80436964())
+    if (Physics_IsLocked())
         return;
     if (fn_8043C074(self->body)) {
         lbl_8066B86C = 1;
-        fn_8006B7DC(self->body);
+        Body_RemoveFromWorld(self->body);
         fn_8043C18C(self->body, 0);
         lbl_8066B86C = 0;
     }
@@ -3896,7 +3896,7 @@ int fn_8006D494(register ContactSet *self, ContactAddedEvent *event, int side, i
         self->contacts[i].id = fn_8043DC20(event)->id;
         self->contacts[i].point = event->f20;
         self->contacts[i].f24 = onShape;
-        fn_8006C028(&self->contacts[i].normal, event, side, 1);
+        Contact_GetNormal(&self->contacts[i].normal, event, side, 1);
         self->contacts[i].body = fn_8043E2D4(event, side);
         return 1;
     }
@@ -3991,9 +3991,9 @@ void fn_8006DF80(register Border *self, Body *body)
 {
     Ent *e = fn_80436900(body);
     if (!e)
-        e = fn_8006BD78(body);
+        e = Body_GetEntity(body);
     if (!e)
-        fn_8006B7DC(body);
+        Body_RemoveFromWorld(body);
     else if (e)
         e->vC8(body);
 }
@@ -4179,14 +4179,14 @@ void fn_8006EBFC(Body *b, void *m, float down, float dt)
 
 __asm__(".section .rodata\n\t.float 0\n\t.text");
 
-Shape *fn_8006EEDC(void *file)
+Shape *Shape_Read(void *file)
 {
     Shape *shape = 0;
     unsigned short type;
     stdFile_Read(&type, 2, 1, file);
     switch (type) {
     case 0x19: {
-        Shape *child = fn_8006EEDC(file);
+        Shape *child = Shape_Read(file);
         if (!child)
             return 0;
         Matrix mtx;
@@ -4200,7 +4200,7 @@ Shape *fn_8006EEDC(void *file)
         break;
     }
     case 0xF: {
-        ConvexShape *child = (ConvexShape *)fn_8006EEDC(file);
+        ConvexShape *child = (ConvexShape *)Shape_Read(file);
         if (!child)
             return 0;
         Matrix mtx;
@@ -4214,7 +4214,7 @@ Shape *fn_8006EEDC(void *file)
         break;
     }
     case 0xE: {
-        ConvexShape *child = (ConvexShape *)fn_8006EEDC(file);
+        ConvexShape *child = (ConvexShape *)Shape_Read(file);
         if (!child)
             return 0;
         Vector offset;
@@ -4231,7 +4231,7 @@ Shape *fn_8006EEDC(void *file)
         fn_8043ED44(&shapes);
         fn_8043ED84(&shapes, count);
         for (unsigned short i = 0; i < count; i++) {
-            fn_8043EE0C(&shapes, fn_8006EEDC(file));
+            fn_8043EE0C(&shapes, Shape_Read(file));
             if (!*fn_8043F058(&shapes, i)) {
                 fn_8043ECF4(&shapes, 2);
                 return 0;
@@ -4288,7 +4288,7 @@ Shape *fn_8006EEDC(void *file)
         MoppCode *code = fn_8006F804(file);
         if (!code)
             return 0;
-        MeshShape *mesh = (MeshShape *)fn_8006EEDC(file);
+        MeshShape *mesh = (MeshShape *)Shape_Read(file);
         if (!mesh)
             return 0;
         shape = new MoppShape(mesh, code);

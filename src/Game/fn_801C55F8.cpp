@@ -183,10 +183,10 @@ int fn_800CD21C(void *c);
 int fn_8009AFC8(SObj &a);
 SBody *fn_800B24AC(SObj &o);
 HkRef fn_80317960(SBodyBase &body);
-void fn_8006645C(SObj *o, int a);
-void fn_8006645CR(SObj &o, int a) __asm__("fn_8006645C");
-void fn_80066604(SObj *o);
-void fn_8006668C(SObj &o, float v);
+void Physics_SetKeyframed(SObj *o, int a);
+void fn_8006645CR(SObj &o, int a) __asm__("Physics_SetKeyframed");
+void Physics_ZeroVelocity(SObj *o);
+void Physics_SetFriction(SObj &o, float v);
 int fn_80097CE8(SObj &actor, int a, int mode, float speed, void *set, float blend, float f);
 void Controller_RemoveHeld(EBase &e);
 void fn_8008643C(int actor);
@@ -502,7 +502,7 @@ void fn_801C60E4(register cAvengersMansion_ParadoxBoss *self, unsigned char kind
         SObj *o = (SObj *)fn_8007C034(&self->boss);
         if (!o || !fn_800B24AC(*o) || fn_80317960(*fn_800B24AC(*o)).fn_80436294())
             return;
-        fn_8006645C(o, 0);
+        Physics_SetKeyframed(o, 0);
         fn_800820A0(&self->boss, 1);
         if (fn_8007C034(&self->boss))
             fn_80082014(&self->boss, 2);
@@ -516,7 +516,7 @@ void fn_801C60E4(register cAvengersMansion_ParadoxBoss *self, unsigned char kind
                 fn_800CD754(fn_80085928((void *)fn_8007C034(&self->boss)), 1);
                 Actor_GetController(fn_8007C034(&self->boss))->s5(2);
                 fn_80097CE8(*fn_8007C034S(&self->boss), 0x158, 0, 30.0f, 0, 7.5f, -1.0f);
-                fn_8006668C(*fn_8007C034S(&self->boss), 250.0f);
+                Physics_SetFriction(*fn_8007C034S(&self->boss), 250.0f);
             }
             Script_QueueMessage(self, 30.0f, 20, 0.0f, 0.0f, 0.0f, 0.0f, 0);
             return;
@@ -667,8 +667,8 @@ void fn_801C6D4C(register cAvengersMansion_ParadoxBoss *self, int n)
     fn_80081F8C(&self->boss, 2);
     SObj *o = (SObj *)fn_8007C034(&self->boss);
     if (o) {
-        fn_8006645C(o, 1);
-        fn_80066604(o);
+        Physics_SetKeyframed(o, 1);
+        Physics_ZeroVelocity(o);
     }
     fn_80086410(fn_8007C034(&self->boss));
     fn_8007B4D8(fn_804425F8(&self->boss), 4);

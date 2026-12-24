@@ -181,24 +181,24 @@ void fn_800A3588(Body *b, int other, float f, void *a, void *v, float g);
 int gameThing_IsDisabled(int actor);
 void gameThing_Enable(int actor, int a);
 void fn_80075774(int actor, Vec4 *v);
-void fn_80065F28(int actor, Vec4 *v);
+void Physics_SetMatrix(int actor, Vec4 *v);
 void fn_8039F4D8(char *tbl, int a, int n, Vec4 *d, void *e, int one, float f1, float f2, int z1, int z2, float f3);
 int gameThing_IsActor(int actor);
 Actor *gameThing_AsActor(int actor);
-void fn_80066A48(Actor *a, int b);
-void fn_8006683C(Actor *a, int b);
+void Physics_EnableCollision(Actor *a, int b);
+void Physics_DisableCollision(Actor *a, int b);
 void fn_804354B8(void *dst, void *src);
 int fn_80041864(Actor *a, int b, int c);
 void Vector_ToPoint4(Vec4 *out, void *in);
-void fn_80070228(Actor *a, int b, float f, void *c, void *d, Vec4 *q);
+void Ragdoll_Start(Actor *a, int b, float f, void *c, void *d, Vec4 *q);
 int fn_80085EBC(Actor *a);
-Fx *fn_800707CC(Actor *a);
+Fx *Ragdoll_Find(Actor *a);
 int gameThing_IsPlayerChar(int actor);
 int gameThing_HasModel(int actor);
 int fn_800B1CC8(int actor);
-void fn_8005A9B8(int actor, Vec4 *v);
-void fn_80065CB0(int actor, Vec4 *v);
-void fn_80065D60(int actor, Vec4 *v);
+void gameThing_FaceDir(int actor, Vec4 *v);
+void Physics_SetVelocity(int actor, Vec4 *v);
+void Physics_SetAngularVelocity(int actor, Vec4 *v);
 void fn_80042158(Node *node, int handle);
 Ctl *Actor_GetController(Actor *a);
 int fn_8009AE00(Actor *a);
@@ -237,7 +237,7 @@ void fn_80046B4C(int actor, Node *node, Rec *rec, int kind)
             if (gameThing_IsDisabled(actor))
                 gameThing_Enable(actor, 1);
             fn_80075774(actor, &node->v10);
-            fn_80065F28(actor, &node->v10);
+            Physics_SetMatrix(actor, &node->v10);
             ((Actor *)actor)->f2C &= ~0x01000000;
         } else {
         }
@@ -252,9 +252,9 @@ void fn_80046B4C(int actor, Node *node, Rec *rec, int kind)
         if (a && gameThing_IsActor(a) && b) {
             Actor *c = gameThing_AsActor(a);
             if (node->evt.c.i)
-                fn_80066A48(c, b);
+                Physics_EnableCollision(c, b);
             else
-                fn_8006683C(c, b);
+                Physics_DisableCollision(c, b);
         }
     } else if ((node->flags & 0x1000) && gameThing_IsActor(actor)) {
         Actor *a = gameThing_AsActor(actor);
@@ -274,12 +274,12 @@ void fn_80046B4C(int actor, Node *node, Rec *rec, int kind)
         if (fn_80041864(a, 0, 1)) {
             Vec4 q;
             Vector_ToPoint4(&q, &node->emit.q);
-            fn_80070228(a, b, node->emit.f, p1, p2, &q);
+            Ragdoll_Start(a, b, node->emit.f, p1, p2, &q);
         }
     } else if ((node->flags & 0x2000) && gameThing_IsActor(actor)) {
         Actor *a = gameThing_AsActor(actor);
         if (a && fn_80085EBC(a)) {
-            Fx *fx = fn_800707CC(a);
+            Fx *fx = Ragdoll_Find(a);
             if (fx) {
                 Vec4 v;
                 Vector_ToPoint4(&v, &node->v70);
@@ -300,15 +300,15 @@ void fn_80046B4C(int actor, Node *node, Rec *rec, int kind)
                 if (kind & 1) {
                     if (!(rec->flags & 0x100)) {
                         fn_80075774(a, &node->v10);
-                        fn_80065F28(a, &node->v10);
+                        Physics_SetMatrix(a, &node->v10);
                         rec->flags |= 0x100;
                     } else {
-                        fn_8005A9B8(a, &node->v20);
+                        gameThing_FaceDir(a, &node->v20);
                     }
                 }
                 if (kind & 2) {
-                    fn_80065CB0(a, &node->v50);
-                    fn_80065D60(a, &node->v60);
+                    Physics_SetVelocity(a, &node->v50);
+                    Physics_SetAngularVelocity(a, &node->v60);
                 }
             }
             if (node->flags & 8)

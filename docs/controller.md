@@ -83,13 +83,13 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x188 | set by the PickUpObject enter; cleared when the lift will miss (motions 0xE6 and 0xE8) |
 | +0x18C | set by `fn_800CD754`, tested by `fn_800CC338` |
 | +0x1A4 | the input object: AI subclass (0x5D0 bytes allocated) or pad subclass (0x8F0), by `Controller_IsAI` (`fn_800BAB70`) |
-| +0x190, +0x194 | the actor's Havok body and phantom (`fn_80061DF4`) |
+| +0x190, +0x194 | the actor's Havok body and phantom (`Controller_CreateCharacterBody`) |
 | +0x1B0 | what the actor touches, constructor `fn_8006D418`: 10 records of 0x30 bytes, free while `+0x4` is 0; contact id `+0x0`, normal `+0x10`, the other body `+0x20`. `fn_8006D494` adds one, `fn_8006D648` removes it |
 | +0x3A0 | an effect handle ([`characters.md`](characters.md)); the Flying enter creates it from the actor's effect 0x65 (`fn_800D2DA8`); the Flying exit and the update's action 1 stop it (`fn_80393B28`, then its virtual `+0x1B8`) and clear it |
 | +0x3A4 | SuperBlock's effect handle, tuning field 203 (`fn_800E50AC`); its exit stops it |
 | +0x3AC | vptr |
 | +0x3B4 | `int[9]`, filled by `fn_800B9C28`; `fn_800CE25C` returns an entry |
-| +0x3F0 | handle from `fn_8006683C`, set with flag 0x800000 (`fn_800CBE1C`); `fn_800CBE8C` releases it with `fn_80066A48` and clears both |
+| +0x3F0 | handle from `Physics_DisableCollision`, set with flag 0x800000 (`fn_800CBE1C`); `fn_800CBE8C` releases it with `Physics_EnableCollision` and clears both |
 | +0x3F4-+0x418 | the hit the current motion deals, set by `Controller_SetupHit` and changed by events 0x4C, 0x4D, 0x1A-0x1C, 0x4B, 0x64 and 6: flags `+0x3F4`, strength `+0x3F8`, reaction `+0x3FC`, the combo's next motion `+0x400`, `+0x404` (0.2 to 10), energy cost `+0x414`, rage points `+0x418` |
 | +0x409-+0x40C, +0x410 | `u8`s set by animation events in `fn_800D4970`: 0x4E sets `+0x409` and 0x50 `+0x40A` to the value less 1, at most 3; 0x4F sets `+0x40B` to the value and `+0x40C` to the extra, or 0x15. The Flying update's action 1 resets them to 0, 0, 1, 0x15 and `+0x410` to 0xCA (`fn_800D3DC0`). What they control is not known |
 | +0x420 | target handle: `Controller_SetTarget` sets it, `Controller_GetTarget` resolves it (36). `fn_800CA034` picks it: the current target while it stays within the state's distance, facing and height limits (`fn_800C9968`, wider for a thing `fn_80095608` accepts), else the best fit in a query of 1.5 x that distance |
@@ -107,7 +107,7 @@ From the constructors, the reset `fn_800BCF64` and the accessors.
 | +0x540 | velocity of the spinning prop underfoot, added to the actor's own (`fn_800C02FC`) |
 | +0x558 | tick of the last pad rumble; `fn_800BFC60` rumbles only past it |
 | +0x55C | in DiveAttack, the tick the actor stopped moving at, or 0; after 3 s the update drops to Flail (`fn_800E3934`) |
-| +0x560, +0x564 | two flags (`fn_800CE334`, `fn_800CE360`) that `fn_800CA578` passes to `fn_801A57F4` as ids 1 and 2; `fn_800CA754` and `fn_800CA7C4` set and clear `+0x564` and switch slot 9 of the actor's `fn_800690DC` object the other way |
+| +0x560, +0x564 | two flags (`fn_800CE334`, `fn_800CE360`) that `fn_800CA578` passes to `fn_801A57F4` as ids 1 and 2; `fn_800CA754` and `fn_800CA7C4` set and clear `+0x564` and switch slot 9 of the actor's `HitRegions_Find` object the other way |
 | +0x580 | the seven attack volumes, 0x80 bytes each, constructor `fn_80446E10`; `AttackVolume_Init` sets them up ([`characters.md`](characters.md) section 4) |
 | +0x900 | an object the destructor releases with `fn_802368C4` |
 | +0x904, +0x910 | Wallflip's mode and the direction it left the wall along (`Controller_StartWallflip`); its exit turns the actor to `+0x910` in mode 0 |
@@ -247,7 +247,7 @@ The rest of the world and sector record is in [`entity.md`](entity.md) section 4
 
 - **The accessors come after the static initializer**, so they were inline in the class ([`prodg.md`](prodg.md#inline-functions-and-the-tail-of-text)). `Game/fn_800AC7F8.cpp` is the same shape and shows how a unit writes it.
 - **The file's `.rodata` is claimed only to 0x8048CCD8**: 0x8048CD14-0x8048CD74 is in a link-order cycle ([`versus.md`](versus.md) section 5, row 4), so the static initializer's and the accessors' floats are read through `extern_pool` with `extern_pool_claimed` ([`prodg.md`](prodg.md)).
-- **Unmatched physics helpers** (`fn_8006668C`, `fn_80065AF8`, `fn_80066604`, `fn_80065CB0`, `fn_8006645C`) are the most common outside calls. Declare them; don't wait for them. [`physics.md`](physics.md) section 1 says what each does.
+- **Physics helpers** (`Physics_SetFriction`, `Physics_SetGravity`, `Physics_ZeroVelocity`, `Physics_SetVelocity`, `Physics_SetKeyframed`) are the most common outside calls. [`physics.md`](physics.md) section 1 says what each does.
 
 ---
 

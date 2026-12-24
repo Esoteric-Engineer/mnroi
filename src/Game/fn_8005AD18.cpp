@@ -418,7 +418,7 @@ void Matrix_Copy(void *dst, void *src);
 unsigned int Clock_GetGameMs(void *clock);
 
 void fn_8023431C(const char *name, Factory *factory);
-Factory fn_8043C514, fn_80061208, fn_800612F0, fn_80061394, fn_8043C5A4, fn_8006146C, fn_80061510, fn_800615D4;
+Factory fn_8043C514, ConstraintDef_NewDeflector, ConstraintDef_NewP2P, ConstraintDef_NewRagdoll, fn_8043C5A4, ConstraintDef_NewHinge, ConstraintDef_NewLimitedHinge, ConstraintDef_NewLocked;
 
 int gameThing_HasModel(EntBase *e);
 void *gameThing_AsModel(EntBase *e);
@@ -447,15 +447,15 @@ int fn_8043C46C(Item *item);
 unsigned short fn_80060D88(register Def *self);
 float fn_80060E14(register Def *self);
 int fn_80060E40(register Def *self);
-int fn_80060EC8(register Def *self);
+int ConstraintDef_HasOwnAnchor(register Def *self);
 int fn_80060EFC(register Def *self);
-int fn_80060F64(register Def *self);
-int fn_80060F98(register Def *self);
-int fn_80060FCC(register Def *self);
-int fn_80061034(register Def *self);
+int ConstraintDef_IsAnimated(register Def *self);
+int ConstraintDef_IgnoresForces(register Def *self);
+int ConstraintDef_IsRagdollOnly(register Def *self);
+int ConstraintDef_HasNoBody(register Def *self);
 int fn_800610D0(register Def *self);
-int fn_80061138(register Def *self);
-int fn_8006119C(register Def *self);
+int ConstraintDef_GetVelocityLimit(register Def *self);
+int ConstraintDef_InSecondWorld(register Def *self);
 int fn_800611D0(register Def *self);
 int fn_80060A2C(register Component *self);
 int fn_80060A60(register Component *self);
@@ -472,7 +472,7 @@ EntBase *fn_8043C048(Component *self);
 void *fn_8007766C(char *name, int create, int flag, unsigned short cap);
 Shape *fn_80077ADC(void *entry, char *name, unsigned char kind, unsigned short sub, float *out, Extent *extent, float f);
 void fn_80077A2C(void *entry, Shape *shape, char *name, unsigned char kind, unsigned short sub, float f, Extent *extent);
-Shape *fn_8006AF90(Bone *b, int a, int c);
+Shape *Shape_FromPart(Bone *b, int a, int c);
 void fn_802EA5E0(Shape *shape, float radius);
 void fn_802E769C(Shape *shape, int data);
 float *fn_8042FB28(void *v);
@@ -524,12 +524,12 @@ void fn_80319204(Body *b, const Vec4 &pos);
 void fn_80319250(Body *b, const Quat &rot);
 int fn_8004B60C(Body *b, void *from, void *dir, float len, Placement *hit);
 int fn_8004BBA8(Body *b, Vector *pos, void *center, float f, float g, int z, Vector *vel, Vector *rot);
-void fn_8006B7DC(Body *b);
-void fn_8006B8D8(Body *b);
-void fn_8006BA2C(Constraint *c);
-int fn_8006BAE4(Constraint *c);
-void fn_8006BC68(Body *b, EntBase *e);
-void fn_8006BE88(Body *b, int a, int on);
+void Body_RemoveFromWorld(Body *b);
+void Body_Destroy(Body *b);
+void Constraint_RemoveFromWorld(Constraint *c);
+int Constraint_IsInWorld(Constraint *c);
+void Body_SetEntity(Body *b, EntBase *e);
+void Body_UpdateFilter(Body *b, int a, int on);
 void fn_8006FD34(char *filter, Body *b);
 void fn_8006FE10(char *filter, Body *a, Body *b);
 void fn_8006FE5C(char *filter, Body *a, int b);
@@ -601,23 +601,23 @@ int fn_80060C48(register Component *self);
 char *fn_80060D04(register Def *self);
 char *fn_80060D30(register Def *self);
 float fn_80060D5C(register Def *self);
-int fn_80060F30(register Def *self);
+int ConstraintDef_CanBreak(register Def *self);
 int fn_80061000(register Def *self);
-int fn_80061068(register Def *self);
-int fn_8006109C(register Def *self);
-int fn_80061104(register Def *self);
+int ConstraintDef_BreaksTied(register Def *self);
+int ConstraintDef_IgnoresHits(register Def *self);
+int ConstraintDef_BreaksNamed(register Def *self);
 
-void fn_8005AD18()
+void ConstraintDef_RegisterAll()
 {
     fn_8023431C("constraint_fixed", fn_8043C514);
     fn_8023431C("constraint_detached", fn_8043C514);
-    fn_8023431C("constraint_deflector", fn_80061208);
-    fn_8023431C("constraint_p2p", fn_800612F0);
-    fn_8023431C("constraint_ragdoll", fn_80061394);
+    fn_8023431C("constraint_deflector", ConstraintDef_NewDeflector);
+    fn_8023431C("constraint_p2p", ConstraintDef_NewP2P);
+    fn_8023431C("constraint_ragdoll", ConstraintDef_NewRagdoll);
     fn_8023431C("constraint_limitedp2p", fn_8043C5A4);
-    fn_8023431C("constraint_hinge", fn_8006146C);
-    fn_8023431C("constraint_limitedhinge", fn_80061510);
-    fn_8023431C("constraint_locked", fn_800615D4);
+    fn_8023431C("constraint_hinge", ConstraintDef_NewHinge);
+    fn_8023431C("constraint_limitedhinge", ConstraintDef_NewLimitedHinge);
+    fn_8023431C("constraint_locked", ConstraintDef_NewLocked);
 }
 
 void fn_8005ADF8(void *pose, void *self)
@@ -625,7 +625,7 @@ void fn_8005ADF8(void *pose, void *self)
     fn_8005BEDC((Component *)self, pose);
 }
 
-Component *fn_8005AE38(register Component *self, Model *model, EntBase *ent)
+Component *ConstraintComponent_Init(register Component *self, Model *model, EntBase *ent)
 {
     fn_8043BFBC(self);
     fn_8043C4A0(*self);
@@ -681,17 +681,17 @@ void fn_8005AFF0(register Component *self)
     for (i = 0; i < self->count; i++) {
         item = &self->items[i];
         if (item->constraint) {
-            if (fn_8006BAE4(item->constraint))
-                fn_8006BA2C(item->constraint);
+            if (Constraint_IsInWorld(item->constraint))
+                Constraint_RemoveFromWorld(item->constraint);
             fn_8043B878(item->constraint);
         }
     }
     for (i = 0; i < self->count; i++) {
         item = &self->items[i];
         if (item->body)
-            fn_8006B8D8(item->body);
+            Body_Destroy(item->body);
         if (item->body2)
-            fn_8006B8D8(item->body2);
+            Body_Destroy(item->body2);
     }
     self->count = 0;
     if (gameThing_HasModel(self->ent) && fn_8009AD80(gameThing_AsModel(self->ent)))
@@ -699,7 +699,7 @@ void fn_8005AFF0(register Component *self)
     self->ent->f30 &= ~0x20000000;
 }
 
-int fn_8005B1B0(register Component *self)
+int ConstraintComponent_MakeBodies(register Component *self)
 {
     unsigned short i;
     unsigned short j;
@@ -735,15 +735,15 @@ int fn_8005B1B0(register Component *self)
         if (fn_80236760(bone->def) != 0xF)
             continue;
         def = bone->def;
-        if (fn_80060FCC(def))
+        if (ConstraintDef_IsRagdollOnly(def))
             continue;
-        if (!fn_80061034(def)) {
+        if (!ConstraintDef_HasNoBody(def)) {
             flag = 0;
             def->GetFlags(bone, &flag);
             shape = fn_80077ADC(entry, 0, 3, (unsigned char)i, 0, &extent, 1.0f);
             if (!shape) {
                 if (fn_80060EFC(def)) {
-                    shape = fn_8006AF90(bone, flag, 0);
+                    shape = Shape_FromPart(bone, flag, 0);
                     if (fn_80060E14(def) > 0.0f)
                         fn_802EA5E0(shape, fn_80060E14(def));
                 } else {
@@ -799,7 +799,7 @@ int fn_8005B1B0(register Component *self)
             fn_802E769C(shape, i);
         if (body) {
             fn_8043BF78(fn_8032A228(body), fn_80060E40(def));
-            fn_8006BC68(body, self->ent);
+            Body_SetEntity(body, self->ent);
             if (fn_800610D0(def))
                 fn_8043C0C8(body);
             def->BodyMade(*self, item);
@@ -821,9 +821,9 @@ int fn_8005B1B0(register Component *self)
     for (i = 0; i < self->count; i++) {
         Item *made = &self->items[i];
         fn_80437A08(made)->Make(*self, made, &entRot);
-        if (fn_80061138(fn_80437A08(made)) != -1)
+        if (ConstraintDef_GetVelocityLimit(fn_80437A08(made)) != -1)
             self->flags |= 8;
-        if (self->ent->s21() && made->body && !fn_8006119C(fn_80437A08(made)))
+        if (self->ent->s21() && made->body && !ConstraintDef_InSecondWorld(fn_80437A08(made)))
             fn_8006FE5C(lbl_8066B83C, made->body, self->ent->s21());
         for (j = i + 1; j < self->count; j++)
             fn_8005DD58(*self, made, &self->items[j]);
@@ -831,14 +831,14 @@ int fn_8005B1B0(register Component *self)
     for (i = 0; i < self->count; i++) {
         Item *made = &self->items[i];
         if (made->body)
-            fn_8043C18C(made->body, fn_8006119C(fn_80437A08(made)));
+            fn_8043C18C(made->body, ConstraintDef_InSecondWorld(fn_80437A08(made)));
         if (made->body2)
-            fn_8043C18C(made->body2, fn_8006119C(fn_80437A08(made)));
+            fn_8043C18C(made->body2, ConstraintDef_InSecondWorld(fn_80437A08(made)));
     }
     for (i = 0; i < self->count; i++) {
         Item *made = &self->items[i];
         if (made->constraint)
-            fn_8043C134(made->constraint, fn_8006119C(fn_80437A08(made)));
+            fn_8043C134(made->constraint, ConstraintDef_InSecondWorld(fn_80437A08(made)));
     }
     fn_8043B848(fn_8009AD80(gameThing_AsModel(self->ent)), fn_8005ADF8, self);
     self->ent->f30 |= 0x20000000;
@@ -861,7 +861,7 @@ void fn_8005BEDC(register Component *self, void *pose)
     for (i = 0; i < self->count; i++) {
         item = self->GetItem(i);
         def = fn_80437A08(item);
-        if (fn_80060F64(def) && !fn_8043C404(item))
+        if (ConstraintDef_IsAnimated(def) && !fn_8043C404(item))
             continue;
         if (!item->body)
             continue;
@@ -894,9 +894,9 @@ void fn_8005C204(register Component *self)
                 if (!item->body)
                     continue;
                 def = fn_80437A08(item);
-                if (fn_80061138(def) != i)
+                if (ConstraintDef_GetVelocityLimit(def) != i)
                     continue;
-                if (fn_80060F64(def) && !fn_8043C404(item))
+                if (ConstraintDef_IsAnimated(def) && !fn_8043C404(item))
                     continue;
                 fn_80434BA4(&vel, fn_80318EB4(item->body));
                 Vector d;
@@ -924,7 +924,7 @@ void fn_8005C470(register Component *self)
     for (i = 0; i < self->count; i++) {
         item = self->GetItem(i);
         def = fn_80437A08(item);
-        if (fn_80060F64(def) && !fn_8043C404(item)) {
+        if (ConstraintDef_IsAnimated(def) && !fn_8043C404(item)) {
             if (!fn_8005D9A8(*self, item, &m))
                 continue;
             def->Move(*self, item, &m, 0);
@@ -998,15 +998,15 @@ void fn_8005CA50(register Component *self)
     unsigned short i;
     for (i = 0; i < self->count; i++) {
         item = &self->items[i];
-        if (item->constraint && fn_8006BAE4(item->constraint))
-            fn_8006BA2C(item->constraint);
+        if (item->constraint && Constraint_IsInWorld(item->constraint))
+            Constraint_RemoveFromWorld(item->constraint);
     }
     for (i = 0; i < self->count; i++) {
         item = &self->items[i];
         if (item->body && fn_8043C074(item->body))
-            fn_8006B7DC(item->body);
+            Body_RemoveFromWorld(item->body);
         if (item->body2 && fn_8043C074(item->body2))
-            fn_8006B7DC(item->body2);
+            Body_RemoveFromWorld(item->body2);
     }
     fn_8043B848(fn_8009AD80(gameThing_AsModel(self->ent)), 0, 0);
     self->ent->f30 &= ~0x20000000;
@@ -1024,14 +1024,14 @@ void fn_8005CC24(register Component *self)
     for (i = 0; i < self->count; i++) {
         item = &self->items[i];
         if (item->body)
-            fn_8043C18C(item->body, fn_8006119C(fn_80437A08(item)));
+            fn_8043C18C(item->body, ConstraintDef_InSecondWorld(fn_80437A08(item)));
         if (item->body2)
-            fn_8043C18C(item->body2, fn_8006119C(fn_80437A08(item)));
+            fn_8043C18C(item->body2, ConstraintDef_InSecondWorld(fn_80437A08(item)));
     }
     for (i = 0; i < self->count; i++) {
         item = &self->items[i];
         if (item->constraint)
-            fn_8043C134(item->constraint, fn_8006119C(fn_80437A08(item)));
+            fn_8043C134(item->constraint, ConstraintDef_InSecondWorld(fn_80437A08(item)));
     }
     fn_8043B848(fn_8009AD80(gameThing_AsModel(self->ent)), fn_8005ADF8, self);
     self->ent->f30 |= 0x20000000;
@@ -1059,7 +1059,7 @@ int fn_8005D000(register Component *self, void *from, void *dir, float len, void
     unsigned short i;
     for (i = 0; i < self->count; i++) {
         item = self->GetItem(i);
-        if (fn_80060F98(fn_80437A08(item)))
+        if (ConstraintDef_IgnoresForces(fn_80437A08(item)))
             continue;
         if (!item->body)
             continue;
@@ -1081,7 +1081,7 @@ void fn_8005D220(register Component *self, void *impulse, int perMass, void *at)
     unsigned short i;
     for (i = 0; i < self->count; i++) {
         item = self->GetItem(i);
-        if (fn_80060F98(fn_80437A08(item)))
+        if (ConstraintDef_IgnoresForces(fn_80437A08(item)))
             continue;
         if (!item->body)
             continue;
@@ -1109,7 +1109,7 @@ int fn_8005D420(register Component *self, void *center, float radius, float forc
     unsigned short i;
     for (i = 0; i < self->count; i++) {
         item = self->GetItem(i);
-        if (fn_80060F98(fn_80437A08(item)))
+        if (ConstraintDef_IgnoresForces(fn_80437A08(item)))
             continue;
         if (!item->body)
             continue;
@@ -1173,11 +1173,11 @@ Body *fn_8005DBE8(register Iface &self, Mat3 *rot, void *pos, Item *item)
     fn_8043632C(info.pos, Vec4(pos));
     Body *body = new Body(info);
     fn_8043B878(shape);
-    if (fn_8006119C(fn_80437A08(item)))
+    if (ConstraintDef_InSecondWorld(fn_80437A08(item)))
         fn_8006FD34(lbl_8066B844, body);
     else
         fn_8006FD34(lbl_8066B83C, body);
-    fn_8006BC68(body, self.GetEntity());
+    Body_SetEntity(body, self.GetEntity());
     return body;
 }
 
@@ -1185,13 +1185,13 @@ void fn_8005DD58(register Iface &self, Item *a, Item *b)
 {
     if (!a->body || !b->body)
         return;
-    if (fn_8006119C(fn_80437A08(a)) != fn_8006119C(fn_80437A08(b)))
+    if (ConstraintDef_InSecondWorld(fn_80437A08(a)) != ConstraintDef_InSecondWorld(fn_80437A08(b)))
         return;
-    char *filter = fn_8006119C(fn_80437A08(a)) ? lbl_8066B844 : lbl_8066B83C;
+    char *filter = ConstraintDef_InSecondWorld(fn_80437A08(a)) ? lbl_8066B844 : lbl_8066B83C;
     if (fn_800611D0(fn_80437A08(a))) {
-        if (!fn_800611D0(fn_80437A08(b)) && !fn_80060EC8(fn_80437A08(b)))
+        if (!fn_800611D0(fn_80437A08(b)) && !ConstraintDef_HasOwnAnchor(fn_80437A08(b)))
             fn_8006FF2C(filter, a->body, b->body);
-    } else if (fn_800611D0(fn_80437A08(b)) && !fn_80060EC8(fn_80437A08(a))) {
+    } else if (fn_800611D0(fn_80437A08(b)) && !ConstraintDef_HasOwnAnchor(fn_80437A08(a))) {
         fn_8006FF2C(filter, a->body, b->body);
     } else {
         fn_8006FE5CB(filter, a->body, b->body);
@@ -1204,15 +1204,15 @@ void fn_8005DF14(register Iface &self, Body *body)
     int busy = fn_8043C1EC(body);
     for (unsigned int i = 0; i < self.GetCount(); i++) {
         item = self.GetItem(i);
-        if (item->body && (!fn_8006119C(fn_80437A08(item)) || fn_8032A0F8(body) == lbl_8066B840)) {
-            if (fn_8006119C(fn_80437A08(item)))
+        if (item->body && (!ConstraintDef_InSecondWorld(fn_80437A08(item)) || fn_8032A0F8(body) == lbl_8066B840)) {
+            if (ConstraintDef_InSecondWorld(fn_80437A08(item)))
                 fn_8006FE10(lbl_8066B844, body, item->body);
             else
                 fn_8006FE10(lbl_8066B83C, body, item->body);
             busy |= fn_8043C1EC(item->body);
         }
     }
-    fn_8006BE88(body, 0, !busy);
+    Body_UpdateFilter(body, 0, !busy);
 }
 
 void fn_8005E0C4(register Iface &self, Matrix44 *pose, int animate)
@@ -1238,7 +1238,7 @@ void fn_8005E0C4(register Iface &self, Matrix44 *pose, int animate)
     for (unsigned short i = 0; i < self.GetCount(); i++) {
         item = self.GetItem(i);
         to = &pose[item->bone->index];
-        if (fn_80060F64(fn_80437A08(item)) && !fn_8043C404(item)) {
+        if (ConstraintDef_IsAnimated(fn_80437A08(item)) && !fn_8043C404(item)) {
             if (!fn_8005D9A8(self, item, &m))
                 continue;
             if (fn_80437A08(item)->Move(self, item, &m, 1))
@@ -1294,7 +1294,7 @@ void fn_8005E85C(register Item *item)
     item->f18 = 0;
 }
 
-Def *fn_8005E8B4(register Def *self)
+Def *ConstraintDef_Init(register Def *self)
 {
     fn_80234C0C(self);
     ((void **)self)[0x58 / 4] = lbl_804F3B08;
@@ -1476,20 +1476,20 @@ void fn_8005F138(register Def *self, Iface &owner, Item *item)
     }
 }
 
-int fn_8005F2D0(register Def *self, Iface &owner, Item *item, int a)
+int ConstraintDef_Struck(register Def *self, Iface &owner, Item *item, int a)
 {
-    if (!fn_80060F30(self))
+    if (!ConstraintDef_CanBreak(self))
         return 1;
     if (fn_8043C438(item))
         return 1;
-    if (fn_8006109C(self) && !a)
+    if (ConstraintDef_IgnoresHits(self) && !a)
         return 1;
     Item *other;
-    if (fn_80061104(self)) {
+    if (ConstraintDef_BreaksNamed(self)) {
         other = fn_8005D85C(owner, self->breaks);
         if (other)
             fn_80437A08(other)->Struck(owner, other, 0);
-    } else if (fn_80061068(self)) {
+    } else if (ConstraintDef_BreaksTied(self)) {
         for (unsigned short i = 0; i < owner.GetCount(); i++) {
             other = owner.GetItem(i);
             if (other == item)
@@ -1498,7 +1498,7 @@ int fn_8005F2D0(register Def *self, Iface &owner, Item *item, int a)
                 fn_80437A08(other)->Struck(owner, other, 1);
         }
     } else {
-        fn_8006BA2C(item->constraint);
+        Constraint_RemoveFromWorld(item->constraint);
     }
     item->f18 |= 3;
     return 1;
@@ -1506,7 +1506,7 @@ int fn_8005F2D0(register Def *self, Iface &owner, Item *item, int a)
 
 int fn_8005F55C(register Def *self, Iface &owner, Item *item, Matrix *m, int force)
 {
-    int kind = fn_80061138(self);
+    int kind = ConstraintDef_GetVelocityLimit(self);
     if (kind != -1) {
         Vector d;
         fn_80434BA4(&d, fn_80318E90(item->body2));
@@ -1522,7 +1522,7 @@ int fn_8005F55C(register Def *self, Iface &owner, Item *item, Matrix *m, int for
             fn_80319250(item->body2, q);
         fn_80319204(item->body2, Vec4(&m->r[3]));
         return 0;
-    } else if (fn_8006119C(fn_80437A08(item))) {
+    } else if (ConstraintDef_InSecondWorld(fn_80437A08(item))) {
         fn_8006EBFC(item->body2, m, 0.0f, fn_8043B7E0(lbl_80593BE8));
     } else {
         fn_8006EBFC(item->body2, m, 0.0f, fn_8043B3B0(lbl_80593BE8));
@@ -1532,7 +1532,7 @@ int fn_8005F55C(register Def *self, Iface &owner, Item *item, Matrix *m, int for
 
 Body *fn_8005F810(register Def *self, Iface &owner, Item *item)
 {
-    if (fn_80061034(self)) {
+    if (ConstraintDef_HasNoBody(self)) {
         item->f14 = fn_8005D85C(owner, fn_80060D30(self));
         if (!item->f14)
             return 0;
@@ -1548,7 +1548,7 @@ void fn_8005F8C8(register Def *self, Iface &owner, Item *item, Mat3 *rot)
     if (!fn_8005D9A8(owner, item, &m))
         return;
     Body *other = 0;
-    if (fn_80060EC8(self)) {
+    if (ConstraintDef_HasOwnAnchor(self)) {
         item->body2 = fn_8005DB0C(owner, (Matrix44 *)&m, &m.r[3], item);
         other = item->body2;
     } else {
@@ -1580,7 +1580,7 @@ float fn_8005FAE4(register Def *self, Iface &owner, Bone *bone, BodyInfo *info, 
 void fn_8005FB54(register Def *self, Iface &owner, Item *item)
 {
     fn_8005F138(self, owner, item);
-    if (fn_8006119C(fn_80437A08(item)))
+    if (ConstraintDef_InSecondWorld(fn_80437A08(item)))
         fn_8006FD34(lbl_8066B844, item->body);
     else
         fn_8006FD34(lbl_8066B83C, item->body);
@@ -1595,7 +1595,7 @@ int fn_8005FBE8(register Def *self, Iface &owner, Item *item, Matrix *m, int for
         if (fn_80436294(fn_8037BCEC(q)))
             fn_80319250(item->body, q);
         fn_80319204(item->body, Vec4(&m->r[3]));
-    } else if (fn_8006119C(fn_80437A08(item))) {
+    } else if (ConstraintDef_InSecondWorld(fn_80437A08(item))) {
         fn_8006EBFC(item->body, m, 0.0f, fn_8043B7E0(lbl_80593BE8));
     } else {
         fn_8006EBFC(item->body, m, 0.0f, fn_8043B3B0(lbl_80593BE8));
@@ -1735,8 +1735,8 @@ void fn_80060720(register Component *self, int on)
 void fn_800607C0(register Component *self)
 {
     if (self->f290) {
-        if (fn_8006BAE4(self->f290))
-            fn_8006BA2C(self->f290);
+        if (Constraint_IsInWorld(self->f290))
+            Constraint_RemoveFromWorld(self->f290);
         fn_8043B878(self->f290);
         self->f290 = 0;
     }
@@ -1886,7 +1886,7 @@ unsigned short fn_80060E98(register Def *self)
     return self->fF8;
 }
 
-int fn_80060EC8(register Def *self)
+int ConstraintDef_HasOwnAnchor(register Def *self)
 {
     return self->flags & 0x1;
 }
@@ -1896,22 +1896,22 @@ int fn_80060EFC(register Def *self)
     return self->flags & 0x2;
 }
 
-int fn_80060F30(register Def *self)
+int ConstraintDef_CanBreak(register Def *self)
 {
     return self->flags & 0x4;
 }
 
-int fn_80060F64(register Def *self)
+int ConstraintDef_IsAnimated(register Def *self)
 {
     return self->flags & 0x1000;
 }
 
-int fn_80060F98(register Def *self)
+int ConstraintDef_IgnoresForces(register Def *self)
 {
     return self->flags & 0x10;
 }
 
-int fn_80060FCC(register Def *self)
+int ConstraintDef_IsRagdollOnly(register Def *self)
 {
     return self->flags & 0x20;
 }
@@ -1921,17 +1921,17 @@ int fn_80061000(register Def *self)
     return self->flags & 0x40;
 }
 
-int fn_80061034(register Def *self)
+int ConstraintDef_HasNoBody(register Def *self)
 {
     return self->flags & 0x80;
 }
 
-int fn_80061068(register Def *self)
+int ConstraintDef_BreaksTied(register Def *self)
 {
     return self->flags & 0x100;
 }
 
-int fn_8006109C(register Def *self)
+int ConstraintDef_IgnoresHits(register Def *self)
 {
     return self->flags & 0x200;
 }
@@ -1941,17 +1941,17 @@ int fn_800610D0(register Def *self)
     return self->flags & 0x400;
 }
 
-int fn_80061104(register Def *self)
+int ConstraintDef_BreaksNamed(register Def *self)
 {
     return self->flags & 0x800;
 }
 
-int fn_80061138(register Def *self)
+int ConstraintDef_GetVelocityLimit(register Def *self)
 {
     return (self->flags & 0x2000) ? 0 : (self->flags & 0x4000) ? 1 : -1;
 }
 
-int fn_8006119C(register Def *self)
+int ConstraintDef_InSecondWorld(register Def *self)
 {
     return self->flags & 0x8000;
 }
@@ -1961,14 +1961,14 @@ int fn_800611D0(register Def *self)
     return self->kind == 2;
 }
 
-void *fn_80061208()
+void *ConstraintDef_NewDeflector()
 {
     return new DeflectorDef;
 }
 
 DeflectorDef *fn_80061258(register DeflectorDef *self)
 {
-    fn_8005E8B4(self);
+    ConstraintDef_Init(self);
     ((void **)self)[0x58 / 4] = lbl_804F39C8;
     self->kind = 2;
     self->bone = 0x1E;
@@ -1980,27 +1980,27 @@ void fn_800612C4(register Def *self, register Iface *owner, register Item *item,
 {
 }
 
-void *fn_800612F0()
+void *ConstraintDef_NewP2P()
 {
     return new PointDef;
 }
 
 PointDef *fn_80061340(register PointDef *self)
 {
-    fn_8005E8B4(self);
+    ConstraintDef_Init(self);
     ((void **)self)[0x58 / 4] = lbl_804F3888;
     self->kind = 3;
     return self;
 }
 
-void *fn_80061394()
+void *ConstraintDef_NewRagdoll()
 {
     return new RagdollDef;
 }
 
 RagdollDef *fn_800613E4(register RagdollDef *self)
 {
-    fn_8005E8B4(self);
+    ConstraintDef_Init(self);
     ((void **)self)[0x58 / 4] = lbl_804F3748;
     __7Segment(&self->min);
     self->kind = 4;
@@ -2009,27 +2009,27 @@ RagdollDef *fn_800613E4(register RagdollDef *self)
     return self;
 }
 
-void *fn_8006146C()
+void *ConstraintDef_NewHinge()
 {
     return new HingeDef;
 }
 
 HingeDef *fn_800614BC(register HingeDef *self)
 {
-    fn_8005E8B4(self);
+    ConstraintDef_Init(self);
     ((void **)self)[0x58 / 4] = lbl_804F3608;
     self->kind = 6;
     return self;
 }
 
-void *fn_80061510()
+void *ConstraintDef_NewLimitedHinge()
 {
     return new LimitedHingeDef;
 }
 
 LimitedHingeDef *fn_80061560(register LimitedHingeDef *self)
 {
-    fn_8005E8B4(self);
+    ConstraintDef_Init(self);
     ((void **)self)[0x58 / 4] = lbl_804F34C8;
     Vec2_Init(&self->limits);
     self->kind = 7;
@@ -2037,14 +2037,14 @@ LimitedHingeDef *fn_80061560(register LimitedHingeDef *self)
     return self;
 }
 
-void *fn_800615D4()
+void *ConstraintDef_NewLocked()
 {
     return new LockedDef;
 }
 
 LockedDef *fn_80061624(register LockedDef *self)
 {
-    fn_8005E8B4(self);
+    ConstraintDef_Init(self);
     ((void **)self)[0x58 / 4] = lbl_804F3388;
     self->kind = 8;
     return self;

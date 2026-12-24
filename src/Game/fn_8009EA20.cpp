@@ -31,13 +31,13 @@ void *memset(void *p, int c, unsigned int n);
 int fn_800A0FE4(void *self);
 int fn_800A0DD4(void *self);
 int fn_8010CDCC(void *self, int event, void *target, int a3, int a4, int a5, int a6);
-void fn_80066604(void *self);
-void fn_8006645C(void *self, int v);
+void Physics_ZeroVelocity(void *self);
+void Physics_SetKeyframed(void *self, int v);
 int fn_800B1D48(void *self);
 int fn_800B24AC(void *self);
 float fn_80434040(void *v);
 float fn_800B24D8(void *self);
-float fn_800670CC(void *self);
+float Physics_GetSpeed(void *self);
 void *fn_8009ACC0(void *self);
 int fn_8009ABEC(void *self);
 int fn_8009AC94(void *self);
@@ -73,9 +73,9 @@ extern "C" int fn_8009EA20(register Obj *self, Obj *a, int b, int c)
 
     if (fn_800A0FE4(self) != 0 && fn_800A0DD4(self) == 0) {
         fn_8010CDCC(self, 1, 0, 0, 0, 0, 0);
-        fn_80066604(self);
+        Physics_ZeroVelocity(self);
         memset(self->v2D0, 0, 0x10);
-        fn_8006645C(self, 1);
+        Physics_SetKeyframed(self, 1);
         self->flags |= 0x800;
         return 1;
     }
@@ -83,7 +83,7 @@ extern "C" int fn_8009EA20(register Obj *self, Obj *a, int b, int c)
     if (fn_800B1D48(self) == 4 || fn_800B24AC(self) == 0) {
         scale = fn_80434040(self->v2D0) * fn_800B24D8(self);
     } else {
-        scale = fn_800670CC(self) * fn_800B24D8(self);
+        scale = Physics_GetSpeed(self) * fn_800B24D8(self);
     }
 
     p = fn_8009ACC0(self);

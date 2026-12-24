@@ -414,7 +414,7 @@ void Vector_ToPoint4(Row *out, int *in);
 
 void fn_80445C98(void *p);
 void fn_8042D7B0(void *m);
-void fn_800634C0(void *part);
+void PhysicsPart_Init(void *part);
 void *fn_801B308C(int kind, void *name);
 int fn_80445C4C(void *rec, int id, int slot);
 Actor *fn_80432924(void *g);
@@ -505,13 +505,13 @@ void fn_80434420(void *dst, void *src);
 void fn_80436100(void *v, void *mtx);
 int fn_80433EE0(void *p);
 int fn_80061700(void);
-void fn_80063BCC(Entity *self, int flag);
+void Physics_CreateBody(Entity *self, int flag);
 HavokShape *fn_80435340(void *p);
 void *fn_80318EA8(HavokBody *body);
 void fn_80064580(Entity *self, int a);
 void fn_80078FDC(void *script, int handle);
 void fn_8007E160(Entity *self);
-void fn_80067478(Entity *self, int physModel);
+void Physics_CreateComponents(Entity *self, int physModel);
 void fn_8039D768(Effect *e);
 void fn_8039D794(Effect *e);
 int fn_8039D0E8(Effect *e);
@@ -524,7 +524,7 @@ void fn_8007CE84(Entity *self);
 void fn_8007D8B0(void *script);
 void fn_803934E4(Entity *self, int a);
 void fn_800694F4(Entity *self);
-void fn_800657E0(Entity *self, int a);
+void Physics_ReleaseBody(Entity *self, int a);
 void fn_801A15C0(int physModel);
 void fn_8007611C(Entity *self);
 void fn_80075B54(Entity *self);
@@ -562,29 +562,29 @@ void fn_80034438(void *p);
 void *fn_80085980(Actor *actor);
 void fn_80134804(void *p);
 void fn_80031048(Actor *actor, float x, float y, int a, int b);
-void fn_80065E54(Entity *self, void *pos);
-void fn_80065F28(Entity *self, void *mtx);
-void fn_800691B4(Entity *self, int a);
+void Physics_SetPosition(Entity *self, void *pos);
+void Physics_SetMatrix(Entity *self, void *mtx);
+void Physics_SendEvent(Entity *self, int a);
 void fn_8007E430(Entity *region, Entity *self);
-int fn_80436964(void);
-void fn_8006C304(PhysEvent *ev);
+int Physics_IsLocked(void);
+void PhysQueue_Add(PhysEvent *ev);
 int fn_8007F3E0(Entity *self);
 int fn_8007F538(Entity *self);
 void fn_8007F690(Entity *self);
 void fn_8009AEC8(Model *self, int v);
 void fn_8009AF28(Model *self);
 void *fn_8009AE00(Model *self);
-void fn_80066604(Entity *self);
-void fn_8006645C(Entity *self, int a);
-void fn_80066794(Entity *self, int v);
+void Physics_ZeroVelocity(Entity *self);
+void Physics_SetKeyframed(Entity *self, int a);
+void Physics_SetActive(Entity *self, int v);
 void fn_80445048(ModelInst *m);
 void fn_80070074(int p);
-void fn_8006BE88(HavokBody *body, int a, int b);
+void Body_UpdateFilter(HavokBody *body, int a, int b);
 void fn_800654E4(Entity *self);
 void fn_80065634(Entity *self);
 void fn_80076004(Entity *self, void *a, int b);
 void fn_8007EE5C(Entity *self, void *a, int b);
-void fn_8006B7DC(int a);
+void Body_RemoveFromWorld(int a);
 void fn_801A4AB4(ModelInst *m, int node, Vector *out);
 int fn_801A5104(ModelInst *m, int kind, int id, Vector *out, void *world);
 void fn_8043432C(void *a, void *b);
@@ -622,7 +622,7 @@ Entity *fn_800AC7F8(register Entity *self)
     *(void **)((char *)self + 0x198) = lbl_804F5268;
     fn_80445C98(&self->collideType);
     fn_8042D7B0(&self->mtx);
-    fn_800634C0(&self->physFlags);
+    PhysicsPart_Init(&self->physFlags);
     lbl_8066BA00++;
     self->sector = 0;
     self->world = 0;
@@ -874,7 +874,7 @@ void fn_800AD480(register Entity *self, int flag)
         if (gameThing_IsPlayerChar(self) && fn_80085928(gameThing_AsPlayerChar(self)))
             fn_80085928(gameThing_AsPlayerChar(self))->v90();
         else
-            fn_80063BCC(self, flag);
+            Physics_CreateBody(self, flag);
     }
     if (gameThing_HasModel(self) && fn_8009AD80(gameThing_AsModel(self)) && fn_8009AAC8(gameThing_AsModel(self))) {
         if (fn_800B24AC(self)) {
@@ -923,7 +923,7 @@ void fn_800AD9A4(register Entity *self)
         fn_8007E160(self);
     }
     if (self->physModel)
-        fn_80067478(self, self->physModel);
+        Physics_CreateComponents(self, self->physModel);
     self->vD0();
     if (fn_800B10A8(self))
         gameThing_Disable(self, 1);
@@ -1041,7 +1041,7 @@ void gameThing_Release(register Entity *self)
         fn_800AE46C(self);
     fn_803934E4(self, 0);
     fn_800694F4(self);
-    fn_800657E0(self, 0);
+    Physics_ReleaseBody(self, 0);
     if (self->physModel)
         fn_801A15C0(self->physModel);
     if (fn_800B1DB4(self))
@@ -1482,10 +1482,10 @@ void fn_800AF800(register Entity *self, World *world, SpawnPoint *point, int unu
     if (gameThing_IsActor(self) && fn_80085300(gameThing_AsActor(self), fn_800B1724(self), 0.7f, 1.0f, &height) && height > 0.0f) {
         Vector pos;
         Vector_AddScaled(&pos, fn_800B1724(self), &lbl_80593DF0, height);
-        fn_80065E54(self, &pos);
+        Physics_SetPosition(self, &pos);
         fn_800B1694(self, &pos);
     }
-    fn_800691B4(self, 0);
+    Physics_SendEvent(self, 0);
     if (fn_80095608(self) && fn_80085B1C(gameThing_AsPlayerChar(self)))
         fn_80034438(fn_80085B1C(gameThing_AsPlayerChar(self)));
 }
@@ -1507,13 +1507,13 @@ void fn_800AFAB0(register Entity *self, World *world, Sector *sector, void *mtx,
         if (self->bodyOffset != 0.0f)
             Vector_AddScaledTo(&m.m[3], &m.m[2], -self->bodyOffset);
         if (gameThing_IsActor(self))
-            fn_80065E54(self, &m.m[3]);
+            Physics_SetPosition(self, &m.m[3]);
         else
-            fn_80065F28(self, &m);
+            Physics_SetMatrix(self, &m);
         fn_80319074(self->body, fn_8043B4A4());
         fn_803190C4(self->body, fn_8043B4A4());
     }
-    fn_800691B4(self, 0);
+    Physics_SendEvent(self, 0);
     if (fn_80095608(self) && fn_80085B1C(gameThing_AsPlayerChar(self)))
         fn_80034438(fn_80085B1C(gameThing_AsPlayerChar(self)));
 }
@@ -1594,13 +1594,13 @@ int gameThing_Disable(register Entity *self, int arg)
 {
     if (gameThing_IsDisabled(self))
         return 0;
-    if (fn_800B24AC(self) && fn_80436964()) {
+    if (fn_800B24AC(self) && Physics_IsLocked()) {
         PhysEvent ev;
         ev.type = 9;
         ev.body = fn_800B24AC(self);
         ev.handle = gameThing_GetHandle(self);
         ev.arg = arg;
-        fn_8006C304(&ev);
+        PhysQueue_Add(&ev);
         return 1;
     }
     if (!fn_8007F3E0(self))
@@ -1615,13 +1615,13 @@ int gameThing_Disable(register Entity *self, int arg)
         fn_8009AF28(gameThing_AsModel(self));
     }
     if (fn_800B24AC(self)) {
-        fn_80066604(self);
-        fn_8006645C(self, 1);
+        Physics_ZeroVelocity(self);
+        Physics_SetKeyframed(self, 1);
     }
     fn_800B1F80(self);
     fn_800B1C80(self);
     self->thingFlags |= 0x20000;
-    fn_800691B4(self, 1);
+    Physics_SendEvent(self, 1);
     return 1;
 }
 
@@ -1635,10 +1635,10 @@ int gameThing_Enable(register Entity *self, int unused)
     fn_800B0738(self);
     if (fn_800B24AC(self)) {
         if (fn_800B23BC(self) || fn_800B23EC(self))
-            fn_8006645C(self, 1);
+            Physics_SetKeyframed(self, 1);
         else
-            fn_8006645C(self, 0);
-        fn_80066794(self, 1);
+            Physics_SetKeyframed(self, 0);
+        Physics_SetActive(self, 1);
     }
     if (gameThing_HasModel(self)) {
         fn_80097CE8(gameThing_AsModel(self), 4, 1, 30.0f, 0, 7.5f, -1.0f);
@@ -1653,9 +1653,9 @@ int gameThing_Enable(register Entity *self, int unused)
     }
     fn_800B1BF0(self);
     if (fn_800B2114(self))
-        fn_800691B4(self, 2);
+        Physics_SendEvent(self, 2);
     else
-        fn_80067478(self, self->physModel);
+        Physics_CreateComponents(self, self->physModel);
     if (gameThing_IsActor(self)) {
         fn_80031048(gameThing_AsActor(self), 1.0f, 1.0f, 0, 1);
         if (fn_80085980(gameThing_AsActor(self)))
@@ -1706,7 +1706,7 @@ void fn_800B0738(register Entity *self)
     if (self->f190)
         fn_80070074(self->f190);
     self->thingFlags &= ~0x200;
-    fn_8006BE88(fn_800B24AC(self), 0, 0);
+    Body_UpdateFilter(fn_800B24AC(self), 0, 0);
     fn_800654E4(self);
 }
 
@@ -1717,7 +1717,7 @@ void fn_800B07DC(register Entity *self, int arg)
     if (fn_800B13A8(self))
         return;
     self->thingFlags |= 0x200;
-    fn_8006BE88(fn_800B24AC(self), 1, 1);
+    Body_UpdateFilter(fn_800B24AC(self), 1, 1);
     if (arg)
         fn_80065634(self);
 }
@@ -1734,7 +1734,7 @@ void fn_800B08E8(register Entity *self, int arg)
     if (fn_800B10D8(self)) {
         gameThing_Disable(self, 1);
     } else {
-        fn_8006B7DC(arg);
+        Body_RemoveFromWorld(arg);
         gameThing_Remove(self, 0, 0);
     }
 }

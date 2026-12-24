@@ -170,7 +170,7 @@ float Vector_Distance(Vector *a, Vector *b);
 int fn_800B24AC(Ent &e);
 int fn_80048EBC(void *a, Vector *v, int b, int c, int d, float f, int e);
 void Controller_StartTimedMove(EObj &c, Vector *v, float f);
-void fn_8005A828(Ent &e, Vector *p);
+void gameThing_FacePoint(Ent &e, Vector *p);
 void Vector_Copy(Vector *dst, Vector *src);
 void *gameThing_AsActor(void *e);
 int fn_800CD0EC(EObj &c);
@@ -435,7 +435,7 @@ extern "C" void fn_80058C94(Src *from, Src *to, int type, float f, unsigned int 
         Ent *f34 = Controller_GetTarget(Actor_GetController(gameThing_AsPlayerChar(f20)));
         if (!f34)
             break;
-        fn_8005A828(*f20, fn_800B1724(*f34));
+        gameThing_FacePoint(*f20, fn_800B1724(*f34));
         break;
     }
     case 0x5C: {

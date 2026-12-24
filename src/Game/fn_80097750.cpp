@@ -570,7 +570,7 @@ extern "C" void fn_80098710(register Actor *self, Actor *other, float f, int a, 
 }
 
 extern "C" {
-void *fn_8006AF90(void *rec, int a, int b);
+void *Shape_FromPart(void *rec, int a, int b);
 }
 
 // Starts one clip on the motion player for each of the template group's records whose kind is 12-21.
@@ -599,7 +599,7 @@ extern "C" void fn_80098B18(register Actor *self)
         rec = &p->recs[i];
         if (!((unsigned)fn_802365D8(rec->kind) > 11 && (unsigned)fn_802365D8(rec->kind) <= 21))
             continue;
-        q = fn_8006AF90(rec, 0, 0);
+        q = Shape_FromPart(rec, 0, 0);
         if (!q)
             continue;
         fn_80383F14(q, 1.0f, ext);
@@ -640,7 +640,7 @@ unsigned int Clock_GetGameMs(void *g);
 void *fn_8043E2D4(void *t, int second);
 float fn_8043BA58(void *p);
 float fn_804365A0(void *p);
-void fn_8006C028(void *out, void *t, int b, int c);
+void Contact_GetNormal(void *out, void *t, int b, int c);
 void *fn_80436684(void *p);
 void Vector_AddScaledTo(void *a, void *b, float t);
 unsigned int fn_80048C14(void *pl, int v);
@@ -680,7 +680,7 @@ extern "C" void fn_80098D30(register Actor *self, Target *t, int b, void *c, int
             void *tmp = fn_8043E2D4(t, b);
             Vector v1;
             Vector v2;
-            fn_8006C028(&v2, t, b, 0);
+            Contact_GetNormal(&v2, t, b, 0);
             v1.set(fn_80436684(t->f10));
             Vector_AddScaledTo(&v1, &v2, -0.1f);
             Placement pl;
@@ -830,7 +830,7 @@ int fn_800A4568(void *p);
 int fn_8009AC94(void *self);
 ActD *gameThing_FromHandle(int h);
 void fn_8002FD50(void *a, void *b, int c, int d, float f, void *g, void *h, int i, int j, float k, int l, int m, int n, int o);
-EmitObj *fn_800707CC(void *p);
+EmitObj *Ragdoll_Find(void *p);
 void Vector_Scale(void *out, void *v, float f);
 int fn_8003119C(void *p);
 void fn_80086A2C(void *p, float f);
@@ -890,7 +890,7 @@ extern "C" float fn_80099228(register Actor *self, Target *t, int b, void *c)
         Vector v50;
         Vector v60;
         v50.set(fn_80436684(t->f10));
-        fn_8006C028(&v60, t, b, 0);
+        Contact_GetNormal(&v60, t, b, 0);
         switch (fn_800B0BEC(c)) {
         case 0:
         case 7: {
@@ -936,7 +936,7 @@ extern "C" float fn_80099228(register Actor *self, Target *t, int b, void *c)
                 int i84 = 0;
                 fn_8002FD50(e70, self, 7, 0, f34, &v50, &v60, i24, 1, 0.0f, 0, 0, 255, 255);
                 if (fn_80085EEC(e70) && fn_80085EBC(e70)) {
-                    EmitObj *o88 = fn_800707CC(e70);
+                    EmitObj *o88 = Ragdoll_Find(e70);
                     float f8c = fn_800B24D8(self) / fn_800B24D8(e70) * fa;
                     Vector v90;
                     f8c = f8c * 10.0f;

@@ -22,7 +22,7 @@ extern int lbl_8066B858;
 extern int lbl_8066B834;
 extern int fn_803299D4(int v);
 
-int fn_80436964(void)
+int Physics_IsLocked(void)
 {
     register int r = 0;
     if (lbl_8066B854 || lbl_8066B858 || (lbl_8066B834 && fn_803299D4(lbl_8066B834)))

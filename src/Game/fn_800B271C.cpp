@@ -163,7 +163,7 @@ EnvMap *fn_80232A20(char *name, int a, int b, int c, int d);
 int fn_800B3B1C(World *self, void *file);
 int fn_801A6E90(World *self, void *file, int a);
 void fn_80089AF4(void *file);
-void fn_8006185C(World *self);
+void Physics_CreateWorlds(World *self);
 void fn_80089A64(World *self, void *file, int a);
 void fn_800B2E14(World *self, void *file);
 int fn_800B3D1C(World *self);
@@ -289,7 +289,7 @@ extern "C" World *World_Load(char *path, int flags)
     }
     fn_80432D50(&lbl_80552920, 0.6f);
     fn_80089AF4(file);
-    fn_8006185C(world);
+    Physics_CreateWorlds(world);
     fn_80089A64(world, file, 0);
     fn_800B2E14(world, file);
     stdFile_Close(file);

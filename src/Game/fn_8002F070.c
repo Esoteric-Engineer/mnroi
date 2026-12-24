@@ -41,7 +41,7 @@ void fn_8023597C(const char *s, int v);
 void fn_800909A0(const char *s, int v);
 void fn_8019EBF8(const char *s, int v);
 void fn_80233218(const char *s, int v);
-void fn_80061678(void);
+void Physics_Init(void);
 void fn_800B94E8(void);
 void fn_80033860(void);
 void fn_801B2620(void);
@@ -128,7 +128,7 @@ int fn_8002F070(register void *self)
         fn_8019EBF8(lbl_80485850, 0);
         fn_80233218(lbl_80485850, 0);
     }
-    fn_80061678();
+    Physics_Init();
     fn_800B94E8();
     fn_80033860();
     fn_801B2620();

@@ -106,7 +106,7 @@ extern void Vector_AddScaled(void *out, void *a, void *b, float s);
 extern void Vector_Negate(void *dst, void *src);
 extern void fn_8042ED2C(void *root, void *a, void *b, float s);
 extern void *fn_800B1724(void *actor);
-extern void fn_8005A828(void *actor, void *p);
+extern void gameThing_FacePoint(void *actor, void *p);
 }
 
 extern "C" void fn_800956D4(register GameState *g)
@@ -159,8 +159,8 @@ extern "C" void fn_800956D4(register GameState *g)
     fn_8042ED2C(&ra8, &v80, &v60, 0.0f);
     fn_800AFAB0(b, a->scene(), fn_800B1CC8(a), &ra8, 0);
 
-    fn_8005A828(a, fn_800B1724(b));
-    fn_8005A828(b, fn_800B1724(a));
+    gameThing_FacePoint(a, fn_800B1724(b));
+    gameThing_FacePoint(b, fn_800B1724(a));
     Actor_GetController(a)->s5(2);
     Actor_GetController(b)->s5(2);
 }
