@@ -111,6 +111,62 @@ public:
     ListShape(Shape **shapes, int count) __asm__("fn_802EDA7C");
 };
 
+class BoxShape : public Shape
+{
+public:
+    char d[0x10];
+    BoxShape(const Vec4 &half, float radius) __asm__("fn_802E7A1C");
+};
+
+struct VertexView {
+    float *verts;
+    int count;
+    int stride;
+};
+
+class HullGeometry
+{
+public:
+    char d[0x18];
+    HullGeometry() __asm__("fn_8043E804");
+} __attribute__((aligned(8)));
+
+class PlaneArray
+{
+public:
+    char d[0xC];
+    PlaneArray() __asm__("fn_8043EEE8");
+};
+
+class ConvexShape : public Shape
+{
+public:
+    char d[0x40];
+    ConvexShape(const VertexView &view, const PlaneArray &planes, float radius) __asm__("fn_802EC4B0");
+};
+
+class MeshShape
+{
+public:
+    char d[0x60];
+    static void *operator new(unsigned size) __asm__("fn_8008A450");
+    MeshShape() __asm__("fn_8008A540");
+};
+
+class MoppBuilder
+{
+public:
+    char d[0x30];
+    MoppBuilder() __asm__("fn_802EECEC");
+} __attribute__((aligned(8)));
+
+class MoppShape : public Shape
+{
+public:
+    char d[4];
+    MoppShape(MeshShape *mesh, void *code) __asm__("fn_802EEAA8");
+};
+
 template <class T> class Array
 {
 public:
@@ -230,6 +286,15 @@ struct Ent {
     virtual int vB0();
 };
 
+struct Rig;
+
+struct Capsule { // what an entity holds from +0x40 on
+    int type;
+    float radius;
+    float proxRadius;
+    float height;
+};
+
 struct Actor : Ent {
 };
 
@@ -239,6 +304,10 @@ struct Prop : Ent {
 };
 
 struct Model : Ent {
+    char pad1A0[0x1BC - 0x1A0];
+    Rig *rig;         // +0x1BC
+    char pad1C0[0x234 - 0x1C0];
+    Rig *physicsRig;  // +0x234, a guess
 };
 
 struct Skeleton;
@@ -246,19 +315,32 @@ struct Skeleton;
 struct SkelPart { // 0x5C bytes
     void *def;
     Skeleton *skel;
-    char pad8[0x40 - 8];
+    unsigned int firstVert;
+    char padC[8];
+    unsigned short stripCount; // +0x14
+    unsigned short indexCount;
+    int vertCount;
+    char pad1C[0x40 - 0x1C];
     unsigned char region; // +0x40
     char pad41[7];
     unsigned char bone;   // +0x48
     char pad49[0x5C - 0x49];
 };
 
+struct Hull { // 0x18 bytes
+    char pad0[0x10];
+    unsigned int count; // +0x10
+    int f14;
+};
+
 struct Skeleton {
     unsigned int flags;
     unsigned char partCount;
-    char pad5[0x18 - 5];
+    unsigned char hullCount;
+    char pad6[0x18 - 6];
     SkelPart *parts; // +0x18
-    char pad1C[0x8C - 0x1C];
+    Hull hulls[4];   // +0x1C, the real length is unknown
+    char pad7C[0x8C - 0x7C];
     char name[0x20]; // +0x8C
 };
 
@@ -291,7 +373,9 @@ struct PhysEvent {
     int type;
     Body *body;
     int handle;
-    char padC[0x20 - 0xC];
+    void *entry;
+    int part;
+    char pad14[0x20 - 0x14];
     float pos[4]; // +0x20
     float rot[4]; // +0x30
     char pad40[0x54 - 0x40];
@@ -541,6 +625,7 @@ public:
 };
 
 extern char lbl_8052F060[];
+extern float lbl_8066CC14 __attribute__((section(".sdata"))); // a convex shape's default radius
 extern char lbl_804F40C8[]; // vtables
 extern char lbl_804F4110[];
 extern char lbl_804F4158[];
@@ -654,7 +739,7 @@ int fn_800419AC();
 int fn_80041F00(int handle);
 void fn_80069394(Ent &e, void *v, int scale, void *at);
 Shape *fn_800698C4(Vector *box, Vector *rigBox, float *offset);
-Shape *fn_80069B10(int *collide);
+Shape *fn_80069B10(Capsule *collide);
 Shape *fn_8006A240(Rig *rig);
 Shape *fn_8006A470(Skeleton *skel, int fixed, int a);
 void fn_8006B7DC(Body *b);
@@ -758,7 +843,7 @@ void fn_8043E4D4(Ent *e);
 int fn_8043E664(SkelPart *part);
 int fn_8043E690(SkelPart *part);
 float *fn_8043EB4C(SkelPart *part, unsigned int i);
-void *fn_8006A05C(Vector *points, int count);
+void *fn_8006A05C(Vector *points, unsigned short count);
 Shape *fn_8006B738(void *e, int a);
 void fn_8006D494(ContactSet *set, void *event, int side, int onShape);
 void fn_8006D648(ContactSet *set, unsigned short id, int a);
@@ -821,7 +906,57 @@ int fn_8005B1B0(ComponentBase *self);
 unsigned char fn_8006883C(register HitRegions *self, SkelPart *part);
 void fn_800685F0(register HitRegions *self);
 int fn_80068B9C(register HitRegions *self, void *from, void *dir, float len, Placement *out);
-Shape *fn_8006AF90(SkelPart *part, int a, int b);
+Shape *fn_8006A294(Skeleton *skel, Vector *scale);
+Shape *fn_8006AF90(SkelPart *part, int center, Vector *scale);
+Shape *fn_8006B278(Skeleton *skel, int named, Vector *scale, int thin, unsigned char kind);
+Skeleton *fn_8006B4DC(register Model &m);
+void fn_8006B5AC(register Model &m, Skeleton *skel, int all);
+void fn_8006CF6C(Filter *filter, Body *from, Body *to);
+int fn_8006E758(unsigned short *tri, Row *verts);
+void fn_80089D28(MeshShape *mesh, Row *verts, int vertCount, unsigned short *indices, int indexCount);
+int fn_800B244C(Ent &e);
+void fn_800B2548(Ent &e, int on);
+Skeleton *fn_801A0814(const char *name, unsigned int flags);
+Skeleton *fn_801A0F54(const char *name);
+void fn_801A15C0(Skeleton *skel);
+void fn_801A16BC(Skeleton *skel);
+void fn_801A34E4(Skeleton *skel);
+void fn_801A646C(Rig *rig, int a);
+void fn_80222B64(Skeleton *skel);
+int fn_80236184(void *def);
+int fn_802365D8(void *def);
+void fn_802EED58(MoppBuilder *self, float tolerance);
+void *fn_802EEDA4(MeshShape *mesh, MoppBuilder *builder);
+float fn_80319024(Body *b);
+float fn_80319030(Body *b);
+void fn_8036D68C(VertexView *points, HullGeometry *out, PlaneArray *planes, int a);
+int fn_80385DC4(HullGeometry *hull, float mass, Extent *extent);
+int fn_804329E0(void *level);
+int fn_8043C3C0(SkelPart *part);
+void fn_8043CE8C(Row *out, Row *a, Vector *b);
+int fn_8043D694(Skeleton *skel);
+Skeleton *fn_8043D6CC(Rig *rig);
+float fn_8043D95C(void *material);
+int fn_8043E604(SkelPart *part);
+unsigned short *fn_8043E6C0(SkelPart *part);
+unsigned short *fn_8043E700(SkelPart *part);
+int fn_8043E740(SkelPart *part);
+int fn_8043E770(SkelPart *part);
+void fn_8043E7A0(HullGeometry *self, int inChrg);
+void fn_8043E850(PlaneArray *self, int inChrg);
+void fn_8043E8EC(MoppBuilder *self, int inChrg);
+void *fn_8043EBB4(Hull *hull, Skeleton *skel, int i);
+float *fn_8043EF28(HullGeometry *self, int i);
+int fn_8043EF64(HullGeometry *self);
+int fn_8043EF90(Row *key, Row *verts, unsigned int count);
+Shape **fn_8043F058(Array<Shape *> *a, int i);
+void *Mem_Alloc(int size, const char *name, int line, int flags);
+void *Mem_AllocEx(int size, const char *name, int line, int flags, int align, int a);
+void Mem_Free(void *p);
+void *Mem_Realloc(void *p, unsigned int size, const char *name, int flags);
+void Path_SetExt(char *path, const char *ext);
+void Vector_Copy(void *dst, void *src);
+void Vector_ToPoint4(Row *out, void *in);
 void fn_8006E990(Array<Shape *> *a, int count);
 void fn_8006EBFC(Body *b, void *m, float f, float dt);
 int fn_8006FF78(HitRegions *self, int region);
@@ -1413,7 +1548,7 @@ void fn_80063BCC(register Ent &e, int inactive)
             }
             break;
         case 6:
-            shape = fn_80069B10(&e.collideType);
+            shape = fn_80069B10((Capsule *)&e.collideType);
             if (fn_800B241C(e))
                 fn_802EA5E0(shape, 0.0f);
             break;
@@ -2572,4 +2707,396 @@ void fn_800694F4(register Ent &e)
     e.components = 0;
     e.physics.flags &= ~0x40000000;
 }
+
+void fn_800695B4(register Ent &e, void *entry, unsigned char part, const char *name)
+{
+    void *found = part == 0 ? fn_80077BC0(entry, name, 0, 0) : fn_80077BC0(entry, name, 10, part);
+    if (!found)
+        return;
+    Body *body = fn_800B24AC(e);
+    if ((void *)fn_80435340(fn_8032A228(*body)) == (void *)fn_8043D544(found))
+        return;
+    fn_800B2548(e, 1);
+    if (fn_80436964()) {
+        PhysEvent ev;
+        ev.type = 4;
+        ev.body = body;
+        ev.handle = gameThing_GetHandle(e);
+        ev.entry = entry;
+        ev.part = part;
+        fn_8006C304(&ev);
+        return;
+    }
+    lbl_8066D5E8 = fn_800B24D8(e);
+    lbl_8066D5EC = fn_8043D930(fn_80317958(*body));
+    lbl_8066D5F0 = fn_8043D95C(fn_80317958(*body));
+    lbl_8066D5F4 = fn_80319024(body);
+    lbl_8066D5F8 = fn_80319030(body);
+    fn_80434BA4(&lbl_80544F00, fn_80318EB4(body));
+    fn_80434BA4(&lbl_80544F10, fn_80318EC0(body));
+    fn_800657E0(e, 1);
+    e.physics.flags &= ~8;
+    const int fixed = fn_800B1D78(e) || lbl_8066D5E8 == 0.0f;
+    const int keyframed = fn_8031903C(body) == 6;
+    Extent extent;
+    fn_80078068(found, &extent, fn_800B24D8(e));
+    fn_8006359C(&e, fn_8043D544(found), fn_8043D570(found), &extent, fixed);
+    fn_8006CF6C(lbl_8066B83C, body, fn_800B24AC(e));
+    fn_8006577C(body, 0);
+    fn_80063A5C(&e, 0, fixed, !keyframed);
+    fn_800654E4(e);
+}
+
+Shape *fn_800698C4(Vector *box, Vector *rigBox, float *offset)
+{
+    Vec4 half;
+    *fn_80438360(&half.x, 0) = (fn_8042FB28(&box[1])[0] - fn_8042FB28(&box[0])[0]) / 2.0f;
+    *fn_80438360(&half.x, 1) = (fn_8042FB28(&box[1])[1] - fn_8042FB28(&box[0])[1]) / 2.0f;
+    *fn_80438360(&half.x, 2) = (fn_8042FB28(&box[1])[2] - fn_8042FB28(&box[0])[2]) / 2.0f;
+    if (rigBox) {
+        *fn_80438360(&half.x, 0) *= rigBox->x;
+        *fn_80438360(&half.x, 0) *= rigBox->y;
+        *fn_80438360(&half.x, 0) *= rigBox->z;
+    }
+    Shape *shape = new BoxShape(half, lbl_8066CC14);
+    if (offset)
+        *offset = (fn_8042FB28(&box[0])[2] + fn_8042FB28(&box[1])[2]) / 2.0f;
+    return shape;
+}
+
+Shape *fn_80069B10(Capsule *collide)
+{
+    Vector points[18];
+    int n = 0;
+    float radius = collide->radius;
+    float bottom = collide->height - 0.3f < 0.55f ? 0.55f : collide->height - 0.3f;
+    float top = 0.5f;
+    float diag = radius * 0.70710653f;
+    Vector_Set(&points[n++], radius, 0.0f, top);
+    Vector_Set(&points[n++], -radius, 0.0f, top);
+    Vector_Set(&points[n++], 0.0f, radius, top);
+    Vector_Set(&points[n++], 0.0f, -radius, top);
+    Vector_Set(&points[n++], diag, -diag, top);
+    Vector_Set(&points[n++], -diag, -diag, top);
+    Vector_Set(&points[n++], diag, diag, top);
+    Vector_Set(&points[n++], -diag, diag, top);
+    Vector_Set(&points[n++], radius, 0.0f, bottom);
+    Vector_Set(&points[n++], -radius, 0.0f, bottom);
+    Vector_Set(&points[n++], 0.0f, radius, bottom);
+    Vector_Set(&points[n++], 0.0f, -radius, bottom);
+    Vector_Set(&points[n++], diag, -diag, bottom);
+    Vector_Set(&points[n++], -diag, -diag, bottom);
+    Vector_Set(&points[n++], diag, diag, bottom);
+    Vector_Set(&points[n++], -diag, diag, bottom);
+    Vector_Set(&points[n++], 0.0f, 0.0f, collide->height);
+    Vector_Set(&points[n++], 0.0f, 0.0f, 0.1f);
+    return (Shape *)fn_8006A05C(points, 18);
+}
+
+void *fn_8006A05C(Vector *points, unsigned short count)
+{
+    VertexView view;
+    view.verts = (float *)points;
+    view.count = count;
+    view.stride = 0x10;
+    HullGeometry hull;
+    PlaneArray planes;
+    fn_8036D68C(&view, &hull, &planes, 1);
+    {
+        Extent extent;
+        if (fn_80385DC4(&hull, 1.0f, &extent)) {
+            fn_8043E850(&planes, 2);
+            fn_8043E7A0(&hull, 2);
+            return 0;
+        }
+        if (extent.f0 <= 0.0f) {
+            fn_8043E850(&planes, 2);
+            fn_8043E7A0(&hull, 2);
+            return 0;
+        }
+    }
+    view.verts = fn_80438360(fn_8043EF28(&hull, 0), 0);
+    view.count = fn_8043EF64(&hull);
+    view.stride = 0x10;
+    VertexView copy = view;
+    register Shape *shape = new ConvexShape(copy, planes, lbl_8066CC14);
+    fn_8043E850(&planes, 2);
+    fn_8043E7A0(&hull, 2);
+    return shape;
+}
+
+Shape *fn_8006A240(Rig *rig)
+{
+    return fn_8006A294(rig->skel, rig->box);
+}
+
+Shape *fn_8006A294(Skeleton *skel, Vector *scale)
+{
+    int total = 0;
+    unsigned int j;
+    unsigned int i;
+    for (i = 0; i < skel->hullCount; i++)
+        total += skel->hulls[i].count;
+    if (!total)
+        return 0;
+    Row *points = (Row *)Mem_AllocEx(total * sizeof(Row), "Physics:Objects", 0xF07, 2, 0x10, 0);
+    if (!points)
+        return 0;
+    Row *out = points;
+    for (i = 0; i < skel->hullCount; i++) {
+        Hull *hull = &skel->hulls[i];
+        for (j = 0; j < hull->count; j++, out++) {
+            Row point;
+            Vector_ToPoint4(&point, fn_8043EBB4(hull, skel, j));
+            fn_8043CE8C(out, &point, scale);
+        }
+    }
+    Shape *shape = (Shape *)fn_8006A05C((Vector *)points, total);
+    Mem_Free(points);
+    return shape;
+}
+
+Shape *fn_8006A470(Skeleton *skel, int fixed, int skipNamed)
+{
+    MeshShape *mesh;
+    unsigned int i;
+    unsigned int j;
+    unsigned int k;
+    int maxVerts = 0;
+    int maxIndices = 0;
+    int triangles = 0;
+    Row *verts;
+    unsigned short *indices;
+    int vertCount = 0;
+    int indexCount = 0;
+    if (!skel->partCount)
+        return 0;
+    for (i = 0; i < skel->partCount; i++) {
+        SkelPart *part = &skel->parts[i];
+        if (skipNamed && fn_80236184(part->def))
+            continue;
+        if (fn_8043C3C0(part) && fn_8043C3C0(part) != 3)
+            continue;
+        maxVerts += part->vertCount;
+        maxIndices += part->indexCount + (part->stripCount - 2 >= 0 ? part->stripCount - 2 : 0) * 3;
+        triangles += fn_8043E604(part);
+    }
+    if (!maxVerts || !maxIndices || !triangles)
+        return 0;
+    verts = (Row *)Mem_AllocEx(maxVerts * sizeof(Row), "Physics:Objects", 0xF54, 2, 0x10, 0);
+    indices = (unsigned short *)Mem_Alloc(maxIndices * sizeof(unsigned short), "Physics:Objects", 0xF55, 2);
+    vertCount = 0;
+    indexCount = 0;
+    for (i = 0; i < skel->partCount; i++) {
+        SkelPart *part = &skel->parts[i];
+        unsigned int first = 0;
+        first = part->firstVert;
+        if (skipNamed && fn_80236184(part->def))
+            continue;
+        if (fn_8043C3C0(part))
+            continue;
+        for (j = 0; j < fn_8043E664(part); j++) {
+            float *v = fn_8043EB4C(part, j + first);
+            for (k = 0; k < vertCount; k++) {
+                if (verts[k].x == v[0] && verts[k].y == v[1] && verts[k].z == v[2])
+                    break;
+            }
+            if (k == vertCount) {
+                verts[vertCount].x = v[0];
+                verts[vertCount].y = v[1];
+                verts[vertCount].z = v[2];
+                vertCount++;
+            }
+        }
+        {
+            unsigned short *tri = fn_8043E700(part);
+            for (j = 0; j < fn_8043E770(part); j += 3) {
+                Row a;
+                Row b;
+                Row c;
+                Vector_ToPoint4(&a, fn_8043EB4C(part, tri[j]));
+                Vector_ToPoint4(&b, fn_8043EB4C(part, tri[j + 1]));
+                Vector_ToPoint4(&c, fn_8043EB4C(part, tri[j + 2]));
+                indices[indexCount++] = fn_8043EF90(&a, verts, vertCount);
+                indices[indexCount++] = fn_8043EF90(&b, verts, vertCount);
+                indices[indexCount++] = fn_8043EF90(&c, verts, vertCount);
+                if (fn_8006E758(&indices[indexCount - 3], verts))
+                    indexCount -= 3;
+            }
+        }
+        if (fn_8043E740(part)) {
+            unsigned short *strip = fn_8043E6C0(part);
+            for (j = 2; j < fn_8043E740(part); j++) {
+                Row a;
+                Row b;
+                Row c;
+                if ((j & 1) == 0) {
+                    Vector_ToPoint4(&a, fn_8043EB4C(part, strip[j - 2]));
+                    Vector_ToPoint4(&b, fn_8043EB4C(part, strip[j - 1]));
+                    Vector_ToPoint4(&c, fn_8043EB4C(part, strip[j]));
+                    indices[indexCount++] = fn_8043EF90(&a, verts, vertCount);
+                    indices[indexCount++] = fn_8043EF90(&b, verts, vertCount);
+                    indices[indexCount++] = fn_8043EF90(&c, verts, vertCount);
+                } else {
+                    Vector_ToPoint4(&a, fn_8043EB4C(part, strip[j]));
+                    Vector_ToPoint4(&b, fn_8043EB4C(part, strip[j - 1]));
+                    Vector_ToPoint4(&c, fn_8043EB4C(part, strip[j - 2]));
+                    indices[indexCount++] = fn_8043EF90(&a, verts, vertCount);
+                    indices[indexCount++] = fn_8043EF90(&b, verts, vertCount);
+                    indices[indexCount++] = fn_8043EF90(&c, verts, vertCount);
+                }
+                if (fn_8006E758(&indices[indexCount - 3], verts))
+                    indexCount -= 3;
+            }
+        }
+    }
+    verts = (Row *)Mem_Realloc(verts, vertCount * sizeof(Row), "Physics:Objects", 2);
+    indices = (unsigned short *)Mem_Realloc(indices, indexCount * sizeof(unsigned short), "Physics:Objects", 2);
+    mesh = new MeshShape;
+    fn_80089D28(mesh, verts, vertCount, indices, indexCount);
+    Shape *shape;
+    if (fixed) {
+        MoppBuilder builder;
+        fn_802EED58(&builder, 0.1f);
+        void *code = fn_802EEDA4(mesh, &builder);
+        MoppShape *mopp = new MoppShape(mesh, code);
+        fn_8043B878(code);
+        fn_8043B878(mesh);
+        shape = mopp;
+        fn_8043E8EC(&builder, 2);
+    } else {
+        return 0;
+    }
+    if (skipNamed)
+        fn_801A34E4(skel);
+    return shape;
+}
+
+__asm__(".section .rodata\n\t.float 0.1\n\t.text");
+
+Shape *fn_8006AF90(SkelPart *part, int center, Vector *scale)
+{
+    unsigned int count = (unsigned int)fn_8043E664(part) < 0x200 ? fn_8043E664(part) : 0x200;
+    if (!count || (fn_8043C3C0(part) && fn_8043C3C0(part) != 3))
+        return 0;
+    unsigned int first = 0;
+    first = part->firstVert;
+    Vector mean;
+    memset(&mean, 0, sizeof(mean));
+    unsigned int i;
+    for (i = 0; i < count; i++) {
+        Row point;
+        Vector_ToPoint4(&point, fn_8043EB4C(part, i + first));
+        if (scale) {
+            lbl_80547F30[i].x = point.x * scale->x;
+            lbl_80547F30[i].y = point.y * scale->y;
+            lbl_80547F30[i].z = point.z * scale->z;
+        } else {
+            Vector_Copy(&lbl_80547F30[i], &point);
+        }
+        if (center)
+            Vector_AddTo(&mean, &lbl_80547F30[i]);
+    }
+    if (center) {
+        fn_80435530(&mean, -1.0f / count);
+        for (i = 0; i < count; i++)
+            Vector_AddTo(&lbl_80547F30[i], &mean);
+    }
+    Shape *shape = (Shape *)fn_8006A05C(lbl_80547F30, count);
+    return shape;
+}
+
+Shape *fn_8006B278(Skeleton *skel, int named, Vector *scale, int thin, unsigned char kind)
+{
+    Array<Shape *> shapes;
+    fn_8043ED44(&shapes);
+    fn_8043ED84(&shapes, skel->partCount);
+    SkelPart *part;
+    Shape *shape;
+    unsigned short i;
+    for (i = 0; i < skel->partCount; i++) {
+        part = &skel->parts[i];
+        if (named) {
+            if (fn_80236184(part->def))
+                continue;
+            if (fn_802365D8(part->def) != kind)
+                continue;
+        }
+        shape = fn_8006AF90(part, 0, scale);
+        if (!shape)
+            continue;
+        fn_8043EE0C(&shapes, shape);
+        if (thin)
+            fn_802EA5E0(shape, 0.0f);
+    }
+    if (fn_8043EEBC(&shapes) == 0) {
+        fn_8043ECF4(&shapes, 2);
+        return 0;
+    }
+    if (fn_8043EEBC(&shapes) == 1) {
+        register Shape *only = *fn_8043F058(&shapes, 0);
+        fn_8043ECF4(&shapes, 2);
+        return only;
+    }
+    ListShape *list = new ListShape(fn_8043EE90(&shapes), fn_8043EEBC(&shapes));
+    fn_8006E990(&shapes, fn_8043EEBC(&shapes));
+    register Shape *result = list;
+    fn_8043ECF4(&shapes, 2);
+    return result;
+}
+
+Skeleton *fn_8006B4DC(register Model &m)
+{
+    if (m.physicsRig) {
+        return fn_8043D6CC(m.physicsRig);
+    } else if (fn_800B244C(m)) {
+        return fn_8043D6CC(m.rig);
+    } else {
+        char name[0x20];
+        strncpy(name, fn_8043D6CC(m.rig)->name, 0x20);
+        name[0x1F] = 0;
+        Path_SetExt(name, "noc");
+        return fn_801A0814(name, 0x12);
+    }
+}
+
+void fn_8006B5AC(register Model &m, Skeleton *skel, int all)
+{
+    if (skel && !fn_800B244C(m) && (!m.physicsRig || skel != fn_8043D6CC(m.physicsRig))) {
+        fn_801A15C0(skel);
+        if (fn_804329E0(lbl_8052F060))
+            fn_801A16BC(skel);
+    }
+    if (all) {
+        Skeleton *own;
+        if (m.physicsRig) {
+            own = fn_8043D6CC(m.physicsRig);
+            fn_801A646C(m.physicsRig, 1);
+            if (fn_804329E0(lbl_8052F060))
+                fn_801A16BC(own);
+            m.physicsRig = 0;
+        }
+        if (m.rig) {
+            char name[0x20];
+            strncpy(name, fn_8043D6CC(m.rig)->name, 0x20);
+            name[0x1F] = 0;
+            Path_SetExt(name, "noc");
+            own = fn_801A0F54(name);
+            if (own && fn_8043D694(own))
+                fn_80222B64(own);
+        }
+    }
+}
+
+Shape *fn_8006B738(void *e, int thin)
+{
+    Skeleton *skel = fn_8006B4DC(*(Model *)e);
+    if (!skel)
+        return 0;
+    Shape *shape = fn_8006B278(skel, 1, fn_8009AD80(*(Ent *)e)->box, thin, 0);
+    fn_8006B5AC(*(Model *)e, skel, 0);
+    return shape;
+}
+
+__asm__(".section .rodata\n\t.float 0.01, 0.2, 1, 0, 90\n\t.long 0x7F7FFFFF\n\t.float 0.4, 0.2, 1, 0, 5000, 0.1, 0.4\n\t.text");
 }

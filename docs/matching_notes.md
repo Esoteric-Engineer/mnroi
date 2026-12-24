@@ -406,7 +406,7 @@ The MWCC notes from the SDK decomp (Dolphin SDK source shapes, MWCC data placeme
   GCC 2.95 materialises a logical negation as a value through the CR rather than a branch, and
   `extrwi ..., 1, 30` picks cr7's EQ bit. The call it belongs to still evaluates this argument ahead
   of the earlier ones, so argument 1 is loaded after the sequence
-  (`Game/fn_800B7204.c`, `fn_804323E4(lbl_8066B690, !fn_804323B4(lbl_8066B690))`).
+  (`Game/fn_800B7204.c`, `fn_804323E4(lbl_8066B690, !fn_804323B4(lbl_8066B690))`). In a call-saved register and then a frame slot (`mfcr r28` / `extrwi r28, r28, 1, 30` / `stw r28, 0x84(r31)`, where yours uses `r0`), it initialises a `const int` local; a `const int x = a || b;` beside it does the same with `li r29` (`Game/fn_80061678.cpp`, `fn_800695B4`).
 
 - **A call whose integer argument is loaded (`lwz r3`) after `f1`-`f4` is set up has that argument declared after the floats.** The moves into argument registers follow declaration order, and the float and integer register files are independent, so `r3` last means a prototype like `f(float, float, float, float, int, float)`, not an earlier evaluation of the local (`Game/fn_800B4CF8.c`, `fn_800B5124`'s call to `fn_800189E0`); the same goes for a float loaded between `r3` and `r4`, which makes it the second parameter (`fn_8014E288` in `Game/fn_8014DDD4.cpp`, `fn_8015F7A4(a, float, int, v, float)`). An `&local` argument that yours parks in a call-saved register (`addi r29, r31, N`) ahead of another argument's call, where the DOL computes it into `r0` after that call, is declared after the argument holding the call (`Game/fn_80038618.cpp`, `fn_800383D8(self, b, float, float, float *out)`).
 

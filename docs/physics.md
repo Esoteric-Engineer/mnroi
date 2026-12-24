@@ -123,7 +123,7 @@ All of it is `-O0` game code. It is six files, not one: every file that includes
 | `lbl_8066D5E8` to `lbl_8066D5F8` (`.sbss`) | the same for `MASS`, `FRICTION` (0.5 by default), `ELASTICITY` (0.2), `VELDRAG` and `ROTDRAG`. `fn_80067248` ignores `PHYSICS_THRUST` |
 | `lbl_8054A130` (`.bss`) | 192 records of 0x40 bytes, the ragdoll file's |
 
-**Queue types** (`fn_8006C4C4`): 1 `fn_8006BE88`; 2 remove a body from its world (`fn_8006B7DC`); 3 delete it (`fn_8006B8D8`); 4 `fn_800695B4` on a prop; 5 and 6 keyframed on and off; 7 set the position; 8 position and rotation; 9 `gameThing_Disable`; 10 `fn_800A22CC` on a prop; 11 friction.
+**Queue types** (`fn_8006C4C4`): 1 `fn_8006BE88`; 2 remove a body from its world (`fn_8006B7DC`); 3 delete it (`fn_8006B8D8`); 4 `fn_800695B4` on a prop (swaps its body for one with another cached shape: entry `+0xC`, part `+0x10`); 5 and 6 keyframed on and off; 7 set the position; 8 position and rotation; 9 `gameThing_Disable`; 10 `fn_800A22CC` on a prop; 11 friction.
 
 ---
 
@@ -150,7 +150,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 7 | The controller's character object, contacts and ledge test | 0x80061DF4-0x800634C0 | row 6's | Done |
 | 8 | The entity's physics part | 0x800634C0-0x800671B8 | row 6's | Done |
 | 9 | Properties and components | 0x800671B8-0x800695B4 | row 6's | Done |
-| 10 | Collision shapes (`"Physics:Objects"`, `.noc`) | 0x800695B4-0x8006B7DC | row 6's | 12 functions; `fn_8006A470` is 0xB20 |
+| 10 | Collision shapes (`"Physics:Objects"`, `.noc`) | 0x800695B4-0x8006B7DC | row 6's | Done |
 | 11 | Body removal, the queue, contact callbacks | 0x8006B7DC-0x8006CFE8 | row 6's | 29 functions |
 | 12 | World creation, shape reader, the file's end | 0x8006CFE8-0x80070228 | row 6's | 50 functions; `fn_8006EEDC` is 0x928 |
 | 13 | Ragdolls | 0x80070228-0x80074814 | `Game/fn_80070228.cpp` | 42 functions; `fn_80070EF4` is 0xB6C |
