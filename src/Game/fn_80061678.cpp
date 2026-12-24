@@ -145,10 +145,10 @@ public:
     ConvexShape(const VertexView &view, const PlaneArray &planes, float radius) __asm__("fn_802EC4B0");
 };
 
-class MeshShape
+class MeshShape : public Shape
 {
 public:
-    char d[0x60];
+    char d[0x50];
     static void *operator new(unsigned size) __asm__("fn_8008A450");
     MeshShape() __asm__("fn_8008A540");
 };
@@ -232,7 +232,10 @@ public:
 class CharacterBody : public CharacterBodyBase
 {
 public:
-    char d[0x20];
+    void *listener;            // +0x4, a second vptr
+    Body *body;
+    Array<unsigned short> ids; // +0xC, the contact points on the body
+    Array<int> points;         // +0x18
     virtual ~CharacterBody();
     CharacterBody(Body *body) __asm__("fn_8006CFE8");
 };
@@ -286,6 +289,7 @@ struct Ent {
     virtual Body *vB0();                       // +0xB0
     virtual void vB8(void *event, int second); // +0xB8
     virtual void vC0(void *event, int second); // +0xC0
+    virtual void vC8(Body *body);              // +0xC8, a body left the world's box
 };
 
 struct Rig;
@@ -503,8 +507,18 @@ public:
     TransformShape(Shape *shape, const void *transform) __asm__("fn_802EFEF4");
 };
 
+struct Contact { // 0x30 bytes
+    unsigned short id;
+    int point;     // +0x4, 0 if free
+    int f8[2];
+    Vector normal; // +0x10
+    Body *body;    // +0x20
+    int f24;
+    char pad28[8];
+};
+
 struct ContactSet {
-    char d[0x1E0];
+    Contact contacts[10];
 };
 
 class Controller
@@ -593,17 +607,139 @@ struct ContactPoint {
     int f14;
 };
 
-struct Contact { // 0x30 bytes
-    char pad0[0x10];
-    Vector normal; // +0x10
-    Body *body; // +0x20
-    int f24;
-    char pad28[8];
-};
-
-struct World;
 
 class Collidable;
+
+struct WorldInfo {
+    char pad0[0x10];
+    float gravity[4]; // +0x10
+    float f20;
+    float f24;
+    char f28;
+    char pad29[7];
+    float min[4];     // +0x30, the world's box
+    float max[4];
+    float f50;
+    float f54[2];
+    float f5C;
+    char pad60[0x40];
+    WorldInfo() __asm__("fn_80329D10");
+} __attribute__((aligned(8)));
+
+class World
+{
+public:
+    char d[0x2A0];
+    static void *operator new(unsigned size) __asm__("fn_8032997C");
+    World(const WorldInfo &info, int a) __asm__("fn_8032875C");
+};
+
+class ConvexTransformShape : public Shape
+{
+public:
+    char d[0x50];
+    static void *operator new(unsigned size) __asm__("fn_802EB834");
+    ConvexTransformShape(ConvexShape *shape, const void *transform) __asm__("fn_802EA670");
+};
+
+class ConvexTranslateShape : public Shape
+{
+public:
+    char d[0x20];
+    static void *operator new(unsigned size) __asm__("fn_802EBF14");
+    ConvexTranslateShape(ConvexShape *shape, const Vec4 &offset) __asm__("fn_802EBF7C");
+};
+
+class Transform
+{
+public:
+    char d[0x40];
+    Transform(const Mat3 &rot, const Vec4 &pos) __asm__("__3RigiPCv");
+} __attribute__((aligned(8)));
+
+class Plane
+{
+public:
+    float x, y, z, w;
+    Plane() __asm__("fn_80430728");
+} __attribute__((aligned(8)));
+
+class MoppCode
+{
+public:
+    char pad0[0x10];
+    float offset[4];     // +0x10
+    Array<char> data;
+    char pad2C[4];
+    static void *operator new(unsigned size) __asm__("fn_8043E940");
+    MoppCode() __asm__("fn_8043E9CC");
+};
+
+class AabbPhantom
+{
+public:
+    char d[0xA0];
+    static void *operator new(unsigned size) __asm__("fn_80321FE0");
+    AabbPhantom(const Bounds &box, int filter) __asm__("fn_8032128C");
+};
+
+class BorderBase
+{
+public:
+    virtual void v08();
+    virtual void v10();
+    virtual void BodyLeft(Body *body); // +0x18
+};
+
+class BorderListenerBase
+{
+public:
+    virtual void v08();
+    virtual void v10();
+    virtual ~BorderListenerBase(); // +0x18
+};
+
+class Border;
+
+class BorderListener : public BorderListenerBase
+{
+public:
+    Border *owner;
+    virtual ~BorderListener();
+    BorderListener(Border *owner) __asm__("fn_8006D750");
+};
+
+// The six sides of a world's box; a body that leaves through one is removed
+class Border : public BorderBase
+{
+public:
+    int f4;
+    void *listener; // +0x8, a second vptr
+    World *world;
+    BorderListener *overlap;
+    static void *operator new(unsigned size) __asm__("fn_8043D010");
+    Border(World *world, const Vec4 &min, const Vec4 &max) __asm__("fn_8006D83C");
+};
+
+struct BorderEvent {
+    int f0;
+    void *collidable;
+};
+
+struct AgentFuncs {
+    void (*create)();
+    void (*f4)();
+    void (*f8)();
+    void (*fC)();
+    char f10;
+    char f11;
+    AgentFuncs() __asm__("fn_8043EA3C");
+} __attribute__((aligned(8)));
+
+struct ContactPointInfo {
+    char pad0[0x24];
+    unsigned short id;
+};
 
 struct FilterPairs { // 0x28 bytes
     char d[0x28];
@@ -615,6 +751,8 @@ struct Filter {
     char layers[0x9C];    // +0x40, a guess
     FilterPairs off;      // +0xDC
     FilterPairs always;   // +0x104
+    static void *operator new(unsigned size) __asm__("fn_8043DA60");
+    Filter() __asm__("fn_8043DF30");
 };
 
 class Flag
@@ -639,6 +777,9 @@ struct ContactAddedEvent {
     int type;
     Body *body;
     void *point; // +0x10
+    int f14[2];
+    int f1C;
+    int f20;
 };
 
 struct ContactRemovedEvent {
@@ -679,7 +820,32 @@ public:
     virtual void SetStack(char *stack, int size); // +0x38
 };
 
+float lbl_8066B830 = 0.01666f;
+World *lbl_8066B834 = 0;
+MemorySystem *lbl_8066B838 = 0;
+Filter *lbl_8066B83C = 0;
+World *lbl_8066B840 = 0;
+Filter *lbl_8066B844 = 0;
+float lbl_8066B848 = 0.0f;
+float lbl_8066B84C = 0.0f;
+unsigned int lbl_8066B850 = 0;
+int lbl_8066B854 = 0;
+int lbl_8066B858 = 0;
+int lbl_8066B85C = 0;
+int lbl_8066B860 = 0;
+int lbl_8066B864 = 0;
+char *lbl_8066B868 = 0;
+int lbl_8066B86C = 0;
+int lbl_8066B870 = 0; // no code reads these three
+int lbl_8066B874 = 0;
+int lbl_8066B878 = 0x33826;
+
 extern char lbl_8052F060[];
+extern char lbl_804F3FE8[]; // vtables
+extern char lbl_804F4010[];
+extern char lbl_804F4038[];
+extern char lbl_804F4058[];
+extern char lbl_804F4090[];
 extern float lbl_8066CC14 __attribute__((section(".sdata"))); // a convex shape's default radius
 extern char lbl_804F40C8[]; // vtables
 extern char lbl_804F4110[];
@@ -687,6 +853,10 @@ extern char lbl_804F4158[];
 extern int lbl_8066C7D8 __attribute__((section(".sdata"))); // frame counter
 extern Vector lbl_80544F00; // PHYSICS_VELOCITY and PHYSICS_ROTVEL
 extern Vector lbl_80544F10;
+extern Quat lbl_80544ED0;
+extern Vector lbl_80544EE0; // the worlds' box, min and max
+extern Vector lbl_80544EF0;
+extern Vec4 lbl_80547F20; // gravity
 extern Vector lbl_80547F30[]; // a hull's points, at most 0x200
 extern float lbl_8066D5E8 __attribute__((section(".sbss"))); // PHYSICS_MASS, FRICTION, ELASTICITY, VELDRAG, ROTDRAG
 extern float lbl_8066D5EC __attribute__((section(".sbss")));
@@ -696,25 +866,9 @@ extern float lbl_8066D5F8 __attribute__((section(".sbss")));
 extern char lbl_80593BE8[]; // the game clock
 extern int lbl_8066C660 __attribute__((section(".sbss")));
 extern int lbl_8066D568 __attribute__((section(".sbss")));
-extern float lbl_8066B830 __attribute__((section(".sdata")));
-extern World *lbl_8066B834 __attribute__((section(".sdata")));
-extern MemorySystem *lbl_8066B838 __attribute__((section(".sdata")));
-extern Filter *lbl_8066B83C __attribute__((section(".sdata")));
-extern World *lbl_8066B840 __attribute__((section(".sdata")));
-extern Filter *lbl_8066B844 __attribute__((section(".sdata")));
-extern float lbl_8066B848 __attribute__((section(".sdata")));
-extern float lbl_8066B84C __attribute__((section(".sdata")));
 extern StateEntry lbl_8066A160[38];
 extern Vector lbl_80593DE0; // up
 extern PhysEvent lbl_80544F20[0x80]; // the queue
-extern unsigned int lbl_8066B850 __attribute__((section(".sdata")));
-extern int lbl_8066B854 __attribute__((section(".sdata")));
-extern int lbl_8066B858 __attribute__((section(".sdata")));
-extern int lbl_8066B85C __attribute__((section(".sdata")));
-extern int lbl_8066B860 __attribute__((section(".sdata")));
-extern int lbl_8066B864 __attribute__((section(".sdata")));
-extern char *lbl_8066B868 __attribute__((section(".sdata")));
-extern int lbl_8066B86C __attribute__((section(".sdata")));
 
 extern "C" {
 typedef void ErrorCallback(const char *msg, void *arg);
@@ -905,7 +1059,7 @@ int fn_8043E690(SkelPart *part);
 float *fn_8043EB4C(SkelPart *part, unsigned int i);
 void *fn_8006A05C(Vector *points, unsigned short count);
 Shape *fn_8006B738(void *e, int a);
-void fn_8006D494(ContactSet *set, void *event, int side, int onShape);
+int fn_8006D494(ContactSet *set, ContactAddedEvent *event, int side, int onShape);
 void fn_8006D648(ContactSet *set, unsigned short id, int a);
 void *fn_8007766C(char *name, int create, int flag, unsigned short cap);
 void fn_800774FC(Shape *shape, char *name, const char *part, int a, unsigned short b, int c, float f, Extent *extent, int cap);
@@ -1102,6 +1256,89 @@ int fn_80436820(const PropertyValue &v);
 int fn_8043D82C(void *collidable);
 int fn_8043DDF8(GravityAction *a);
 void *fn_8043E3AC(void *event, int side);
+
+void fn_8043DB70(void *self);
+void fn_8043DBC8(void *self, int inChrg);
+void fn_8043DC48(void **listener);
+void fn_8043F9B4(void **listener, int inChrg);
+void fn_8043F094(Array<unsigned short> *a);
+void fn_8043F0D4(Array<int> *a);
+void fn_8043E0B4(Array<unsigned short> *a);
+void fn_8043E0DC(Array<int> *a);
+void fn_8043FD7C(Array<unsigned short> *a, int inChrg);
+void fn_8043FDFC(Array<int> *a, int inChrg);
+void fn_8043EAC8(Array<unsigned short> *a, const unsigned short &v);
+void fn_8043F19C(Array<int> *a, void *const &v);
+int fn_8043F220(Array<unsigned short> *a);
+unsigned short *fn_8043F24C(Array<unsigned short> *a, int i);
+int *fn_8043F288(Array<int> *a, int i);
+void fn_8043F2C4(Array<unsigned short> *a, int i);
+void fn_8043F320(Array<int> *a, int i);
+void fn_8006D07C(CharacterBody *self, Body *body);
+void fn_8006D604(ContactSet *set, unsigned short i);
+void fn_8006D710(ContactSet *set);
+void *fn_80317948(Body *b);
+void *fn_80317950(Body *b);
+void fn_80317A18(Body *b, void **listener);
+void fn_80317AD4(Body *b, void **listener);
+void fn_80317B2C(Body *b, CharacterBody *listener);
+void fn_80317BE8(Body *b, CharacterBody *listener);
+int fn_8043CA10(void *listeners, void *const &listener);
+int fn_8043F114(void *listeners, void *const &listener);
+ContactPointInfo *fn_8043DC20(ContactAddedEvent *event);
+Body *fn_8043E2D4(ContactAddedEvent *event, int side);
+void fn_8043E104(Contact *c);
+void fn_8043E204(PhysEvent *ev);
+void __6Holder(void *self);
+void __6Vector(void *self);
+void __7Segment(void *self);
+void __4Quatffff(void *self, float x, float y, float z, float w);
+void __4Vec4ffff(void *self, float x, float y, float z, float w);
+void __5Byte1c(void *self, char v);
+void fn_8043DE24(void **listener);
+void fn_8043DE58(void **listener, int inChrg);
+void fn_8043DEB0(void *self);
+void fn_8043D09C(void *p);
+void fn_8043D120(void *self, int inChrg);
+void fn_80329BA8(World *world, void **listener);
+void fn_80329C0C(World *world, void **listener);
+void fn_80322034(AabbPhantom *phantom, BorderListener *listener);
+void fn_80327378(World *world, AabbPhantom *phantom);
+const float *fn_804352C8(const Vec4 &v, int i);
+void *fn_803299CC(World *world);
+int fn_802E6E64(void *dispatcher, int a, int b);
+void fn_802E6EAC(void *dispatcher, AgentFuncs *funcs, int a, int b);
+void fn_802E591C(void *dispatcher);
+void fn_802E429C(void *dispatcher);
+void fn_8043F37C();
+void fn_8043F3DC();
+void fn_8043F408();
+void fn_8043F434();
+void fn_8043F464(char *dst, int v);
+void fn_8043D7CC(WorldInfo *info, int inChrg);
+void fn_80329764(World *world, Filter *filter, Flag a, int b, int c);
+void fn_8006FD78(Filter *filter, int a, int b);
+void fn_8006FDC4(Filter *filter, int a, int b);
+void fn_80078484(void *named, Body *b);
+void fn_8038053C(void *layers, int a, int b);
+void fn_803805A8(void *layers, int a, int b);
+void fn_80380C20(FilterPairs *pairs, Body *a, Body *b);
+void fn_80380A40(FilterPairs *pairs, Body *a, Body *b);
+float Vector_Distance(void *a, void *b);
+void *fn_80436658(void *transform);
+void *fn_8043C814(Mat3 *m, int axis);
+const Vec4 &fn_8043BAA0(Mat3 *m, int axis);
+float fn_804340B8(void *out, void *in);
+void fn_80385F6C(const Vec4 &pos, const Quat &rot, float dt, Body *b);
+int stdFile_Read(void *dst, int size, int count, void *file);
+MoppCode *fn_8006F804(void *file);
+void fn_8043F490(PlaneArray *a, int count);
+void fn_8043F520(PlaneArray *a, const Vec4 &v);
+int fn_80089D90(MeshShape *mesh, void *file);
+void fn_8043F5AC(Array<char> *a, int count);
+char *fn_8043EA94(Array<char> *a, int i);
+int fn_800B13A8(Ent *e);
+int fn_800B21D4(Ent *e);
 
 int fn_80062EF8(register Controller *self, void *event, int side, Ent *other);
 int fn_80062F34(register Controller *self, void *event, int side, Ent *other);
@@ -1395,7 +1632,7 @@ void fn_80062C14(register Controller *self, void *event, int side, Ent *other)
     else
         handled = fn_80062EF8(self, event, side, other);
     if (!handled)
-        fn_8006D494(&self->contacts, event, side, onShape);
+        fn_8006D494(&self->contacts, (ContactAddedEvent *)event, side, onShape);
 }
 
 void fn_80062E44(register Controller *self, ContactPoint *event, int side)
@@ -3551,4 +3788,743 @@ void fn_8006CF6C(register Filter *self, Body *from, Body *to)
     fn_800762D0(&self->off, from, to);
     fn_800762D0(&self->always, from, to);
 }
+
+CharacterBody *fn_8006CFE8(register CharacterBody *self, Body *body)
+{
+    fn_8043DB70(self);
+    fn_8043DC48(&self->listener);
+    self->listener = lbl_804F4058;
+    *(void **)self = lbl_804F4090;
+    fn_8043F094(&self->ids);
+    fn_8043F0D4(&self->points);
+    self->body = 0;
+    fn_8006D07C(self, body);
+    return self;
 }
+
+void fn_8006D07C(register CharacterBody *self, Body *body)
+{
+    if (body == self->body)
+        return;
+    if (self->body) {
+        if (fn_8043CA10(fn_80317950(self->body), self) != -1)
+            fn_80317BE8(self->body, self);
+        if (fn_8043F114(fn_80317948(self->body), &self->listener) != -1)
+            fn_80317AD4(self->body, &self->listener);
+        fn_8043E0B4(&self->ids);
+        fn_8043E0DC(&self->points);
+    }
+    self->body = body;
+    if (self->body) {
+        fn_80317B2C(self->body, self);
+        fn_80317A18(self->body, &self->listener);
+    }
+}
+
+void fn_8006D198(register CharacterBody *self, ContactAddedEvent *event)
+{
+    if (event->type != 1)
+        return;
+    fn_8043EAC8(&self->ids, fn_8043DC20(event)->id);
+    fn_8043F19C(&self->points, (void *)event->f20);
+}
+
+void fn_8006D220(register CharacterBody *self, ContactPoint *event)
+{
+    for (unsigned short i = 0; i < fn_8043F220(&self->ids); i++) {
+        if (*fn_8043F24C(&self->ids, i) != event->id)
+            continue;
+        if (*fn_8043F288(&self->points, i) != event->f14)
+            continue;
+        fn_8043F2C4(&self->ids, i);
+        fn_8043F320(&self->points, i);
+        break;
+    }
+}
+
+void fn_8006D338(register CharacterBody *self, Body *body)
+{
+    if (lbl_8066B86C)
+        return;
+    fn_8006D07C(self, 0);
+}
+
+void fn_8006D388(register CharacterBody *self, float friction)
+{
+    if (!self->body)
+        return;
+    if (fn_80436964())
+        return;
+    if (fn_8043C074(self->body)) {
+        lbl_8066B86C = 1;
+        fn_8006B7DC(self->body);
+        fn_8043C18C(self->body, 0);
+        lbl_8066B86C = 0;
+    }
+}
+
+ContactSet *fn_8006D418(register ContactSet *self)
+{
+    register Contact *base;
+    register int n;
+    register Contact *p;
+    base = self->contacts;
+    p = self->contacts;
+    n = 9;
+    if (n != -1) {
+        for (;;) {
+            fn_8043E104(p);
+            p++;
+            n--;
+            if (n == -1)
+                break;
+        }
+    }
+    fn_8006D710(self);
+    return self;
+}
+
+int fn_8006D494(register ContactSet *self, ContactAddedEvent *event, int side, int onShape)
+{
+    if (event->type != 1)
+        return 1;
+    if (event->f1C == 1)
+        return 1;
+    for (unsigned short i = 0; i < 10; i++) {
+        if (self->contacts[i].point)
+            continue;
+        self->contacts[i].id = fn_8043DC20(event)->id;
+        self->contacts[i].point = event->f20;
+        self->contacts[i].f24 = onShape;
+        fn_8006C028(&self->contacts[i].normal, event, side, 1);
+        self->contacts[i].body = fn_8043E2D4(event, side);
+        return 1;
+    }
+    return 0;
+}
+
+void fn_8006D604(register ContactSet *self, unsigned short i)
+{
+    self->contacts[i].point = 0;
+}
+
+void fn_8006D648(register ContactSet *self, unsigned short id, int point)
+{
+    for (unsigned short i = 0; i < 10; i++) {
+        if (self->contacts[i].point == point && self->contacts[i].id == id) {
+            fn_8006D604(self, i);
+            break;
+        }
+    }
+}
+
+void fn_8006D710(register ContactSet *self)
+{
+    memset(self, 0, sizeof(ContactSet));
+}
+
+BorderListener *fn_8006D750(register BorderListener *self, Border *owner)
+{
+    fn_8043DEB0(self);
+    *(void **)self = lbl_804F3FE8;
+    self->owner = owner;
+    return self;
+}
+
+void fn_8006D7A8(register BorderListener *self, BorderEvent *event)
+{
+    if (fn_804367D8(event->collidable) == 1) {
+        Body *body = (Body *)fn_804367A8(event->collidable);
+        self->owner->BodyLeft(body);
+    }
+}
+
+Border *fn_8006D83C(register Border *self, World *world, const Vec4 &min, const Vec4 &max)
+{
+    __6Holder(self);
+    fn_8043DE24(&self->listener);
+    self->listener = lbl_804F4038;
+    *(void **)self = lbl_804F4010;
+    self->overlap = new BorderListener(self);
+    self->world = world;
+    fn_80329BA8(self->world, &self->listener);
+    AabbPhantom *side;
+    Bounds box;
+#define SIDE(x0, y0, z0, x1, y1, z1)                                                                              \
+    fn_80435300((Vec4 *)box.min, *fn_804352C8(x0, 0), *fn_804352C8(y0, 1), *fn_804352C8(z0, 2), 0.0f);             \
+    fn_80435300((Vec4 *)box.max, *fn_804352C8(x1, 0), *fn_804352C8(y1, 1), *fn_804352C8(z1, 2), 0.0f);             \
+    side = new AabbPhantom(box, 0);                                                                               \
+    fn_80322034(side, self->overlap);                                                                             \
+    fn_80327378(world, side);                                                                                     \
+    fn_8043B878(side)
+    SIDE(max, min, min, max, max, max);
+    SIDE(min, min, min, min, max, max);
+    SIDE(min, max, min, max, max, max);
+    SIDE(min, min, min, max, min, max);
+    SIDE(min, min, max, max, max, max);
+    SIDE(min, min, min, max, max, min);
+#undef SIDE
+    return self;
+}
+
+__asm__(".section .rodata\n\t.asciz \"wb\"\n\t.byte 0\n\t.text");
+
+void fn_8006DE60(register Border *self, int inChrg)
+{
+    self->listener = lbl_804F4038;
+    *(void **)self = lbl_804F4010;
+    if (self->overlap)
+        delete self->overlap;
+    fn_8043DE58(&self->listener, 0);
+    fn_8043D120(self, 0);
+    if (inChrg & 1)
+        fn_8043D09C(self);
+}
+
+void fn_8006DF34(register Border *self, World *world)
+{
+    fn_80329C0C(self->world, &self->listener);
+    fn_8043B878(self);
+}
+
+void fn_8006DF80(register Border *self, Body *body)
+{
+    Ent *e = fn_80436900(body);
+    if (!e)
+        e = fn_8006BD78(body);
+    if (!e)
+        fn_8006B7DC(body);
+    else if (e)
+        e->vC8(body);
+}
+
+void fn_8006E03C()
+{
+    AgentFuncs funcs;
+    void *dispatcher = fn_803299CC(lbl_8066B834);
+    if (!fn_802E6E64(dispatcher, 0x11, 0x11)) {
+        __5Byte1c(&funcs.f11, 0);
+        __5Byte1c(&funcs.f10, 0);
+        funcs.create = fn_8043F37C;
+        funcs.f4 = fn_8043F3DC;
+        funcs.f8 = fn_8043F408;
+        funcs.fC = fn_8043F434;
+        fn_802E6EAC(dispatcher, &funcs, 0x11, 0x11);
+    }
+}
+
+int fn_8006E100()
+{
+    WorldInfo info;
+    fn_8043632C(info.gravity, lbl_80547F20);
+    info.f50 = 0.1f;
+    fn_80436878(info.min, &lbl_80544EE0);
+    fn_80436878(info.max, &lbl_80544EF0);
+    fn_8043F464(&info.f28, 3);
+    info.f5C = 0.01666f;
+    info.f24 = 3.4028235e38f;
+    lbl_8066B834 = new World(info, 0x7594);
+    if (!lbl_8066B834) {
+        fn_8043D7CC(&info, 2);
+        return 0;
+    }
+    fn_802E591C(fn_803299CC(lbl_8066B834));
+    fn_802E429C(fn_803299CC(lbl_8066B834));
+    new Border(lbl_8066B834, *(Vec4 *)info.min, *(Vec4 *)info.max);
+    fn_8006E03C();
+    fn_8043D7CC(&info, 2);
+    return 1;
+}
+
+int fn_8006E250()
+{
+    WorldInfo info;
+    fn_8043632C(info.gravity, lbl_80547F20);
+    info.f50 = 0.1f;
+    fn_80436878(info.min, &lbl_80544EE0);
+    fn_80436878(info.max, &lbl_80544EF0);
+    lbl_8066B840 = new World(info, 0x7594);
+    if (!lbl_8066B840) {
+        fn_8043D7CC(&info, 2);
+        return 0;
+    }
+    fn_802E591C(fn_803299CC(lbl_8066B840));
+    fn_8043D7CC(&info, 2);
+    return 1;
+}
+
+__asm__(".section .rodata\n\t.float 0\n\t.text");
+
+int fn_8006E334(World *world, Filter **filter)
+{
+    if (!*filter) {
+        *filter = new Filter;
+        if (!*filter)
+            return 0;
+        fn_8006FD78(*filter, 0x8, 0x1);
+        fn_8006FD78(*filter, 0x8, 0x2);
+        fn_8006FDC4(*filter, 0x8, 0x8);
+        fn_8006FDC4(*filter, 0x8, 0x100);
+        fn_8006FD78(*filter, 0x4, 0x1);
+        fn_8006FD78(*filter, 0x4, 0x4);
+        fn_8006FD78(*filter, 0x4, 0x2);
+        fn_8006FD78(*filter, 0x4, 0x20);
+        fn_8006FD78(*filter, 0x4, 0x10);
+        fn_8006FDC4(*filter, 0x4, 0x100);
+        fn_8006FD78(*filter, 0x2, 0x4);
+        fn_8006FD78(*filter, 0x2, 0x20);
+        fn_8006FD78(*filter, 0x2, 0x10);
+        fn_8006FDC4(*filter, 0x2, 0x100);
+        fn_8006FD78(*filter, 0x20, 0x1);
+        fn_8006FD78(*filter, 0x20, 0x4);
+        fn_8006FD78(*filter, 0x20, 0x2);
+        fn_8006FD78(*filter, 0x20, 0x20);
+        fn_8006FD78(*filter, 0x20, 0x10);
+        fn_8006FDC4(*filter, 0x20, 0x100);
+        fn_8006FDC4(*filter, 0x10, 0x10);
+        fn_8006FD78(*filter, 0x10, 0x1);
+        fn_8006FD78(*filter, 0x10, 0x4);
+        fn_8006FD78(*filter, 0x10, 0x2);
+        fn_8006FD78(*filter, 0x10, 0x20);
+        fn_8006FD78(*filter, 0x10, 0x40);
+        fn_8006FDC4(*filter, 0x10, 0x100);
+        fn_8006FDC4(*filter, 0x40, 0x40);
+        fn_8006FD78(*filter, 0x40, 0x1);
+        fn_8006FD78(*filter, 0x40, 0x2);
+        fn_8006FD78(*filter, 0x40, 0x4);
+        fn_8006FDC4(*filter, 0x40, 0x100);
+        fn_8006FDC4(*filter, 0x80, 0x80);
+        fn_8006FD78(*filter, 0x80, 0x100);
+        fn_8006FDC4(*filter, 0x100, 0x100);
+        fn_8006FDC4(*filter, 0x200, 0x200);
+        fn_8006FDC4(*filter, 0x400, 0x400);
+        fn_8006FD78(*filter, 0x400, 0x800);
+        fn_8006FDC4(*filter, 0x800, 0x800);
+        fn_8006FD78(*filter, 0x2000, 0x1);
+        fn_8006FD78(*filter, 0x2000, 0x2);
+        fn_8006FD78(*filter, 0x2000, 0x1000);
+        fn_8006FD78(*filter, 0x2000, 0x100);
+        fn_8006FDC4(*filter, 0x2000, 0x8);
+    }
+    fn_80329764(world, *filter, Flag(1), 0, 1);
+    return 1;
+}
+
+int fn_8006E758(unsigned short *tri, Row *verts)
+{
+    if (tri[0] == tri[1] || tri[1] == tri[2] || tri[2] == tri[0])
+        return 1;
+    float a = Vector_Distance(&verts[tri[0]], &verts[tri[1]]);
+    float b = Vector_Distance(&verts[tri[1]], &verts[tri[2]]);
+    float c = Vector_Distance(&verts[tri[2]], &verts[tri[0]]);
+    float s = (a + b + c) * 0.5f;
+    float area = (float)__ieee754_sqrt((s - a) * s * (s - b) * (s - c));
+    if (area == 0.0f)
+        return 1;
+    return 0;
+}
+
+void fn_8006E990(Array<Shape *> *a, int count)
+{
+    for (unsigned int i = 0; i < count; i++) {
+        register Shape *shape = *fn_8043F058(a, i);
+        fn_8043B878(shape);
+    }
+}
+
+void fn_8006EA0C(Row *out, void *transform)
+{
+    fn_80434BA4(&out[0], (void *)&fn_8043BEB8(transform, 0));
+    fn_80434BA4(&out[1], (void *)&fn_8043BEB8(transform, 1));
+    fn_80434BA4(&out[2], (void *)&fn_8043BEB8(transform, 2));
+    fn_80434BA4(&out[3], fn_80436658(transform));
+}
+
+void fn_8006EAC4(Row *out, Mat3 *m)
+{
+    fn_80434BA4(&out[0], fn_8043C814(m, 0));
+    fn_80434BA4(&out[1], fn_8043C814(m, 1));
+    fn_80434BA4(&out[2], fn_8043C814(m, 2));
+}
+
+void fn_8006EB5C(Mat3 *out, Row *mtx)
+{
+    out->Set(Vec4(&mtx[0]), Vec4(&mtx[1]), Vec4(&mtx[2]));
+}
+
+void fn_8006EBFC(Body *b, void *m, float down, float dt)
+{
+    Mat3 rot;
+    rot.Set(Vec4(&((Row *)m)[0]), Vec4(&((Row *)m)[1]), Vec4(&((Row *)m)[2]));
+    Quat q(rot);
+    if (!fn_80436294(fn_8037BCEC(q))) {
+        Matrix unit;
+        Matrix_Identity(&unit);
+        float len = fn_804340B8(&unit.r[0], &((Row *)m)[0]);
+        len = fn_804340B8(&unit.r[1], &((Row *)m)[1]);
+        len = fn_804340B8(&unit.r[2], &((Row *)m)[2]);
+        rot.Set(Vec4(&unit.r[0]), Vec4(&unit.r[1]), Vec4(&unit.r[2]));
+        fn_8037BA8C(&q, rot);
+        if (!fn_80436294(fn_8037BCEC(q))) {
+            fn_80319074(b, fn_8043B4A4());
+            fn_803190C4(b, fn_8043B4A4());
+            return;
+        }
+    }
+    Vec4 pos(&((Row *)m)[3]);
+    if (down != 0.0f)
+        fn_804364BC(&pos, -down, fn_8043BAA0(&rot, 2));
+    fn_80385F6C(pos, q, dt, b);
+}
+
+__asm__(".section .rodata\n\t.float 0\n\t.text");
+
+Shape *fn_8006EEDC(void *file)
+{
+    Shape *shape = 0;
+    unsigned short type;
+    stdFile_Read(&type, 2, 1, file);
+    switch (type) {
+    case 0x19: {
+        Shape *child = fn_8006EEDC(file);
+        if (!child)
+            return 0;
+        Matrix mtx;
+        stdFile_Read(&mtx, 0x40, 1, file);
+        Mat3 rot;
+        rot.Set(Vec4(&mtx.r[0]), Vec4(&mtx.r[1]), Vec4(&mtx.r[2]));
+        Transform transform(rot, Vec4(&mtx.r[3]));
+        TransformShape *moved = new TransformShape(child, &transform);
+        shape = moved;
+        fn_8043B878(child);
+        break;
+    }
+    case 0xF: {
+        ConvexShape *child = (ConvexShape *)fn_8006EEDC(file);
+        if (!child)
+            return 0;
+        Matrix mtx;
+        stdFile_Read(&mtx, 0x40, 1, file);
+        Mat3 rot;
+        rot.Set(Vec4(&mtx.r[0]), Vec4(&mtx.r[1]), Vec4(&mtx.r[2]));
+        Transform transform(rot, Vec4(&mtx.r[3]));
+        ConvexTransformShape *moved = new ConvexTransformShape(child, &transform);
+        shape = moved;
+        fn_8043B878(child);
+        break;
+    }
+    case 0xE: {
+        ConvexShape *child = (ConvexShape *)fn_8006EEDC(file);
+        if (!child)
+            return 0;
+        Vector offset;
+        stdFile_Read(&offset, 0x40, 1, file);
+        ConvexTranslateShape *moved = new ConvexTranslateShape(child, Vec4(fn_8042FB28(&offset)));
+        shape = moved;
+        fn_8043B878(child);
+        break;
+    }
+    case 0xC: {
+        unsigned short count;
+        stdFile_Read(&count, 2, 1, file);
+        Array<Shape *> shapes;
+        fn_8043ED44(&shapes);
+        fn_8043ED84(&shapes, count);
+        for (unsigned short i = 0; i < count; i++) {
+            fn_8043EE0C(&shapes, fn_8006EEDC(file));
+            if (!*fn_8043F058(&shapes, i)) {
+                fn_8043ECF4(&shapes, 2);
+                return 0;
+            }
+        }
+        shape = new ListShape(fn_8043EE90(&shapes), fn_8043EEBC(&shapes));
+        fn_8006E990(&shapes, fn_8043EEBC(&shapes));
+        fn_8043ECF4(&shapes, 2);
+        break;
+    }
+    case 4: {
+        float radius;
+        stdFile_Read(&radius, 4, 1, file);
+        shape = new SphereShape(radius);
+        break;
+    }
+    case 7: {
+        Vector half;
+        stdFile_Read(&half, 0x10, 1, file);
+        shape = new BoxShape(Vec4(&half), lbl_8066CC14);
+        break;
+    }
+    case 9: {
+        Vector vert;
+        Plane plane;
+        Vec4 equation;
+        unsigned short i, count;
+        stdFile_Read(&count, 2, 1, file);
+        PlaneArray verts;
+        fn_8043F490(&verts, count);
+        for (i = 0; i < count; i++) {
+            stdFile_Read(&vert, 0x10, 1, file);
+            fn_8043F520(&verts, Vec4(&vert));
+        }
+        stdFile_Read(&count, 2, 1, file);
+        PlaneArray planes;
+        fn_8043F490(&planes, count);
+        for (i = 0; i < count; i++) {
+            stdFile_Read(&plane, 0x10, 1, file);
+            fn_80435300(&equation, plane.x, plane.y, plane.z, plane.w);
+            fn_8043F520(&planes, equation);
+        }
+        VertexView view;
+        view.verts = fn_8043EF28((HullGeometry *)&verts, 0);
+        view.count = fn_8043EF64((HullGeometry *)&verts);
+        view.stride = 0x10;
+        VertexView copy = view;
+        shape = new ConvexShape(copy, planes, lbl_8066CC14);
+        fn_8043E850(&planes, 2);
+        fn_8043E850(&verts, 2);
+        break;
+    }
+    case 0x18: {
+        MoppCode *code = fn_8006F804(file);
+        if (!code)
+            return 0;
+        MeshShape *mesh = (MeshShape *)fn_8006EEDC(file);
+        if (!mesh)
+            return 0;
+        shape = new MoppShape(mesh, code);
+        fn_8043B878(mesh);
+        break;
+    }
+    case 0x10: {
+        MeshShape *mesh = new MeshShape;
+        if (!fn_80089D90(mesh, file)) {
+            delete (HkReferenced *)(void *)mesh;
+            return 0;
+        }
+        shape = mesh;
+        break;
+    }
+    default:
+        return 0;
+    }
+    int data;
+    stdFile_Read(&data, 4, 1, file);
+    fn_802E769C(shape, data);
+    return shape;
+}
+
+MoppCode *fn_8006F804(void *file)
+{
+    Vec4 offset(1e10f, 1e10f, 1e10f, 0.0f);
+    stdFile_Read(fn_80438360(&offset.x, 0), 4, 1, file);
+    stdFile_Read(fn_80438360(&offset.x, 1), 4, 1, file);
+    stdFile_Read(fn_80438360(&offset.x, 2), 4, 1, file);
+    stdFile_Read(fn_80438360(&offset.x, 3), 4, 1, file);
+    unsigned int size;
+    stdFile_Read(&size, 4, 1, file);
+    MoppCode *code = new MoppCode;
+    fn_8043F5AC(&code->data, size);
+    *fn_80438360(code->offset, 0) = *fn_80438360(&offset.x, 0);
+    *fn_80438360(code->offset, 1) = *fn_80438360(&offset.x, 1);
+    *fn_80438360(code->offset, 2) = *fn_80438360(&offset.x, 2);
+    *fn_80438360(code->offset, 3) = *fn_80438360(&offset.x, 3);
+    if (stdFile_Read(fn_8043EA94(&code->data, 0), 1, size, file) < size)
+        return 0;
+    return code;
+}
+
+void fn_8006FA84(int initialize, int priority)
+{
+    if (priority == 65535) {
+        if (initialize) {
+            __4Quatffff(&lbl_80544ED0, 0.0f, 0.0f, 0.0f, 1.0f);
+            __7Segment(&lbl_80544EE0);
+            __6Vector(&lbl_80544F00);
+            __6Vector(&lbl_80544F10);
+            {
+                register PhysEvent *base;
+                register int n;
+                register PhysEvent *p;
+                base = lbl_80544F20;
+                p = lbl_80544F20;
+                n = 0x7F;
+                if (n != -1) {
+                    for (;;) {
+                        fn_8043E204(p);
+                        p++;
+                        n--;
+                        if (n == -1)
+                            break;
+                    }
+                }
+            }
+            __4Vec4ffff(&lbl_80547F20, 0.0f, 0.0f, -20.0f, 0.0f);
+            {
+                register Vector *base;
+                register int n;
+                register Vector *p;
+                base = lbl_80547F30;
+                p = lbl_80547F30;
+                n = 0x1FF;
+                if (n != -1) {
+                    for (;;) {
+                        __6Vector(p);
+                        p++;
+                        n--;
+                        if (n == -1)
+                            break;
+                    }
+                }
+            }
+        } else {
+        }
+    }
+}
+
+void fn_8006FBE0(register void *self, register void *a)
+{
+}
+
+void fn_8006FC04(register void *self, register void *a)
+{
+}
+
+Flag fn_8006FC28(register void *self, register void *a, register void *b, register void *c, register void *d, register void *e)
+{
+    return Flag(1);
+}
+
+Flag fn_8006FC88(register void *self, register void *a, register void *b, register void *c)
+{
+    return Flag(1);
+}
+
+Flag fn_8006FCE0(register void *self, register void *a, register void *b)
+{
+    return Flag(1);
+}
+
+void fn_8006FD34(register Filter *self, register Body *b)
+{
+    fn_80078484(self->named, b);
+}
+
+void fn_8006FD78(register Filter *self, register int a, register int b)
+{
+    fn_8038053C(self->layers, a, b);
+}
+
+void fn_8006FDC4(register Filter *self, register int a, register int b)
+{
+    fn_803805A8(self->layers, a, b);
+}
+
+void fn_8006FE10(register Filter *self, register Body *a, register Body *b)
+{
+    fn_80380C20(&self->off, a, b);
+}
+
+void fn_8006FE5C(register Filter *self, register Body *a, register Body *b)
+{
+    fn_80380A40(&self->off, a, b);
+}
+
+int fn_8006FEA8(register Filter *self, register Body *a, register Body *b)
+{
+    return !fn_80436294(fn_80380E38(&self->off, fn_8032A228(*a), fn_8032A228(*b)));
+}
+
+void fn_8006FF2C(register Filter *self, register Body *a, register Body *b)
+{
+    fn_80380A40(&self->always, a, b);
+}
+
+int fn_8006FF78(register HitRegions *self, register int region)
+{
+    return self->off & (1 << (unsigned short)region);
+}
+
+void fn_8006FFB8(register HitRegions *self)
+{
+    self->off = 0;
+}
+
+void fn_8006FFE0(register CharacterBody *self, register int inChrg)
+{
+    self->listener = lbl_804F4058;
+    *(void **)self = lbl_804F4090;
+    fn_8006D07C(self, 0);
+    fn_8043FDFC(&self->points, 2);
+    fn_8043FD7C(&self->ids, 2);
+    fn_8043F9B4(&self->listener, 0);
+    fn_8043DBC8(self, inChrg);
+}
+
+void fn_80070074(register CharacterBody *self)
+{
+    fn_8043E0B4(&self->ids);
+    fn_8043E0DC(&self->points);
+}
+
+void fn_800700BC(register void *self, register void *a)
+{
+}
+
+void fn_800700E0(register void *self, register void *a)
+{
+}
+
+inline void sn_label_decl() { clear:; } // the branch pair on the next function only (prodg.md)
+
+int fn_80070104(register Filter *self, register Ent *a, register Ent *b)
+{
+    Ent *e = a;
+    if (!a)
+        e = b;
+    if (!e)
+        return 0;
+    if (fn_800B21D4(e))
+        return 1;
+    if (!a && gameThing_IsActor(b) && fn_80085EBC(gameThing_AsActor(b)))
+        return 0;
+    if (fn_800B13A8(e))
+        return 1;
+    return 0;
+}
+
+inline int sn_return_again(int a) { return a; }
+
+void fn_800701EC()
+{
+    fn_8006FA84(1, 65535);
+}
+}
+
+static void (*const sCtorEntry)(void) __attribute__((section(".ctors"))) = fn_800701EC;
+
+// .rodata 0x80487720-0x804877A8: only a tail inline (fn_8043CD50.cpp) reads it
+__asm__(".section .rodata\n\t.type unused_rodata,@object\nunused_rodata:\n"
+        "\t.float 1, 1\n\t.size unused_rodata,8\n"
+        "\t.globl lbl_80487728\n\t.type lbl_80487728,@object\nlbl_80487728:\n"
+        "\t.float 0\n\t.size lbl_80487728,4\n"
+        "\t.globl lbl_8048772C\n\t.type lbl_8048772C,@object\nlbl_8048772C:\n"
+        "\t.4byte 0x3F800000, 0x00000000, 0x3F800000, 0x00000000, 0x3F800000, 0x00000000\n"
+        "\t.4byte 0x3F800000, 0x3F800000, 0x00000000, 0x3F800000, 0x00000000, 0x00000000\n"
+        "\t.4byte 0x3F800000, 0x00000000, 0x3F99999A, 0x3F4CCCCD, 0x40000000, 0x3F000000\n"
+        "\t.4byte 0x3F4CCCCD, 0x3F4CCCCD, 0x3F800000, 0x3FA00000, 0x3F400000, 0x000007D0\n"
+        "\t.4byte 0x3C8EFA35, 0x3F800000, 0x3F800000, 0x00000000, 0x3F000000, 0x40400000\n"
+        "\t.4byte 0x00000000\n"
+        "\t.size lbl_8048772C,0x7C\n\t.text");
+
+__asm__(".section .bss\n"
+        "\t.balign 8\n"
+        "\t.globl lbl_80544ED0\n\t.type lbl_80544ED0,@object\nlbl_80544ED0:\n\t.space 0x10\n\t.size lbl_80544ED0,0x10\n"
+        "\t.globl lbl_80544EE0\n\t.type lbl_80544EE0,@object\nlbl_80544EE0:\n\t.space 0x10\n\t.size lbl_80544EE0,0x10\n"
+        "\t.globl lbl_80544EF0\n\t.type lbl_80544EF0,@object\nlbl_80544EF0:\n\t.space 0x10\n\t.size lbl_80544EF0,0x10\n"
+        "\t.globl lbl_80544F00\n\t.type lbl_80544F00,@object\nlbl_80544F00:\n\t.space 0x10\n\t.size lbl_80544F00,0x10\n"
+        "\t.globl lbl_80544F10\n\t.type lbl_80544F10,@object\nlbl_80544F10:\n\t.space 0x10\n\t.size lbl_80544F10,0x10\n"
+        "\t.globl lbl_80544F20\n\t.type lbl_80544F20,@object\nlbl_80544F20:\n\t.space 0x3000\n\t.size lbl_80544F20,0x3000\n"
+        "\t.globl lbl_80547F20\n\t.type lbl_80547F20,@object\nlbl_80547F20:\n\t.space 0x10\n\t.size lbl_80547F20,0x10\n"
+        "\t.globl lbl_80547F30\n\t.type lbl_80547F30,@object\nlbl_80547F30:\n\t.space 0x2000\n\t.size lbl_80547F30,0x2000\n"
+        "\t.globl lbl_80549F30\n\t.type lbl_80549F30,@object\nlbl_80549F30:\n\t.space 0x200\n\t.size lbl_80549F30,0x200\n"
+        "\t.text");

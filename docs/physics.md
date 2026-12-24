@@ -45,7 +45,7 @@ All of it is `-O0` game code. It is six files, not one: every file that includes
 | 0x80058C2C-0x8005A778 | **Event handlers.** Matched. `.rodata` 0x80486FC8-0x804871F8, `.sdata` `lbl_8066B82C`. The end: `fn_8005A778` lacks the [branch pair](prodg.md#the-function-end-branch-pair), though the `switch` in `fn_8005A6A8` before it clears the flag, so it most likely opens the next file | 2 |
 | 0x8005A778-0x8005AD18 | **Turning and moving helpers.** Matched. `.rodata` 0x804871F8-0x80487230 | 3 |
 | 0x8005AD18-0x80061678 | **Constraints.** Matched. `.rodata` 0x80487230-0x804873E8: the `constraint_*` names, pool to 0x80487380, tail with the pools of the tail inlines `fn_8043BC48` to `fn_8043CCAC`, `"invalid"` last. Vtables from 0x804F3388. No `.ctors` entry | 4-5 |
-| 0x80061678-0x80070228 | **The physics core.** `.rodata` 0x804873E8-0x804877A8 from `"Havok:Stack"`, with `fn_8043CEE4`'s pool in the tail at 0x80487728. Static initializer `fn_8006FA84`, then the inline virtuals and accessors 0x8006FBE0-0x800701EC, then `_GLOBAL_.I` 0x800701EC (`.ctors` 0x804825F8). `.bss` 0x80544ED0-0x8054A130, `.sdata` 0x8066B830-0x8066B87C, vtables from 0x804F3FE8. No header tail falls inside it, so it is taken as one file | 6-12 |
+| 0x80061678-0x80070228 | **The physics core.** Matched. `.rodata` 0x804873E8-0x804877A8 from `"Havok:Stack"`, with `fn_8043CEE4`'s pool in the tail at 0x80487728. `.ctors` 0x804825F8, `.bss` 0x80544ED0-0x8054A130, `.sdata` 0x8066B830-0x8066B87C, vtables from 0x804F3FE8. An unread `"wb"` (0x804876E4) comes from a stripped function, probably the writer of the shape files `fn_8006EEDC` reads | 6-12 |
 | 0x80070228-0x80074814 | **Ragdolls.** `.rodata` from 0x804877A8, pool to 0x80487870, tail with `fn_80440FFC`'s pool at 0x80487888. Static initializer `fn_800744E8`, the inline virtuals and accessors 0x80074584-0x800747D8, `_GLOBAL_.I` 0x800747D8 (`.ctors` 0x804825FC). `.bss` `lbl_8054A130` (0x3000), vtables from 0x804F4558 | 13 |
 | 0x80074814-0x8007608C | **Per-frame entity passes.** `.rodata`: the debris names open it at 0x804879A0, pool 0x80487B74-0x80487B9C, tail with `"invalid"` to 0x80487BF0. `.sdata` 0x8066B87C-0x8066B888. No `.ctors` entry | 14 |
 
@@ -119,6 +119,7 @@ All of it is `-O0` game code. It is six files, not one: every file that includes
 | `lbl_8066B854`, `lbl_8066B858` | set while a world steps, and inside a contact callback. While either is set or the main world is locked, `fn_80436964` returns nonzero and changes to a body must be queued |
 | `lbl_80544F20`, `lbl_8066B850` | the queue: 128 records of 0x60 bytes (type, then body or handle) and their count. `fn_8006C304` adds one, dropping a repeat of the same type and body and anything past 128; `fn_8006C4C4` runs them before the main world's first step and after each one |
 | `lbl_80547F20` (`.bss`) | gravity, (0, 0, -20) |
+| `lbl_80544EE0`, `lbl_80544EF0` | the box of both worlds, min and max. A body that reaches a side of the main world's goes to its entity's virtual slot +0xC8, or is removed if it has none |
 | `lbl_80544F00`, `lbl_80544F10` | `PHYSICS_VELOCITY` and `PHYSICS_ROTVEL` of the entity being built |
 | `lbl_8066D5E8` to `lbl_8066D5F8` (`.sbss`) | the same for `MASS`, `FRICTION` (0.5 by default), `ELASTICITY` (0.2), `VELDRAG` and `ROTDRAG`. `fn_80067248` ignores `PHYSICS_THRUST` |
 | `lbl_8054A130` (`.bss`) | 192 records of 0x40 bytes, the ragdoll file's |
@@ -152,7 +153,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 9 | Properties and components | 0x800671B8-0x800695B4 | row 6's | Done |
 | 10 | Collision shapes (`"Physics:Objects"`, `.noc`) | 0x800695B4-0x8006B7DC | row 6's | Done |
 | 11 | Body removal, the queue, contact callbacks | 0x8006B7DC-0x8006CFE8 | row 6's | Done |
-| 12 | World creation, shape reader, the file's end | 0x8006CFE8-0x80070228 | row 6's | 50 functions; `fn_8006EEDC` is 0x928 |
+| 12 | World creation, shape reader, the file's end | 0x8006CFE8-0x80070228 | row 6's | Done |
 | 13 | Ragdolls | 0x80070228-0x80074814 | `Game/fn_80070228.cpp` | 42 functions; `fn_80070EF4` is 0xB6C |
 | 14 | Per-frame entity passes | 0x80074814-0x8007608C | `Game/fn_80074814.cpp` | 15 functions |
 | 15 | Rename pass | the functions sections 1 and 3 describe, and every physics function with 5 or more calling functions | | After row 14 |
