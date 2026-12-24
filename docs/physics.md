@@ -15,7 +15,7 @@ See also:
 
 ## 1. Entry Points
 
-- **Per frame**, from `fn_8002BD34`, in this order: `fn_80074814` (first pass over the entities), `fn_80061A10` (steps the main world), `fn_800748A4` (second pass; copies bodies back to entities, a guess), `fn_80061B44` (steps the second world).
+- **Per frame**, from `fn_8002BD34`, in this order: `fn_80074814` (first pass over the entities), `fn_80061A10` (steps the main world), `fn_800748A4` (second pass; moves each entity by its `MOVETYPE`, which for types 1-3 copies the body back to the entity), `fn_80061B44` (steps the second world).
 - **Setup and teardown.** `fn_80061678` at boot, `fn_8006185C` from `World_Load` (makes both worlds), `fn_80061940` deletes them, from the teardown `fn_8002CD84`.
 - **An entity's body.** `fn_80063BCC(entity, flag)` makes it, `fn_800657E0` releases it. `fn_80067248` sets the `PHYSICS_*` properties. `fn_80067478(entity, PHYSMODEL)` makes the components (section 3).
 - **The helpers matched code calls most.** Those that act on the body do nothing without one:
@@ -47,7 +47,7 @@ All of it is `-O0` game code. It is six files, not one: every file that includes
 | 0x8005AD18-0x80061678 | **Constraints.** Matched. `.rodata` 0x80487230-0x804873E8: the `constraint_*` names, pool to 0x80487380, tail with the pools of the tail inlines `fn_8043BC48` to `fn_8043CCAC`, `"invalid"` last. Vtables from 0x804F3388. No `.ctors` entry | 4-5 |
 | 0x80061678-0x80070228 | **The physics core.** Matched. `.rodata` 0x804873E8-0x804877A8 from `"Havok:Stack"`, with `fn_8043CEE4`'s pool in the tail at 0x80487728. `.ctors` 0x804825F8, `.bss` 0x80544ED0-0x8054A130, `.sdata` 0x8066B830-0x8066B87C, vtables from 0x804F3FE8. An unread `"wb"` (0x804876E4) comes from a stripped function, probably the writer of the shape files `fn_8006EEDC` reads | 6-12 |
 | 0x80070228-0x80074814 | **Ragdolls.** Matched. `.rodata` 0x804877A8-0x804878F8, with `fn_80440FFC`'s pool in the tail at 0x80487888. `.ctors` 0x804825FC, `.bss` `lbl_8054A130`, vtables from 0x804F4558. Unread literals (0x804877D0-0x804877F8, 0x80487850) come from stripped functions | 13 |
-| 0x80074814-0x8007608C | **Per-frame entity passes.** `.rodata`: the debris names open it at 0x804879A0, pool 0x80487B74-0x80487B9C, tail with `"invalid"` to 0x80487BF0. `.sdata` 0x8066B87C-0x8066B888. No `.ctors` entry | 14 |
+| 0x80074814-0x8007608C | **Per-frame entity passes.** Matched. `.rodata` 0x804879A0-0x80487BF0, pool 0x80487B74-0x80487B9C between the unread debris names and the tail. `.sdata` 0x8066B87C-0x8066B888. No `.ctors` entry | 14 |
 
 - **0x804878F8-0x804879A0 is read by no code** and falls between the last two files: a second static block, then `"Game:Steering"`. Probably files whose functions were all dead-stripped.
 - **`"invalid"` just before the debris names** (0x80486FC0, 0x80487998) may belong to either neighbour.
@@ -167,8 +167,8 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 11 | Body removal, the queue, contact callbacks | 0x8006B7DC-0x8006CFE8 | row 6's | Done |
 | 12 | World creation, shape reader, the file's end | 0x8006CFE8-0x80070228 | row 6's | Done |
 | 13 | Ragdolls | 0x80070228-0x80074814 | `Game/fn_80070228.cpp` | Done |
-| 14 | Per-frame entity passes | 0x80074814-0x8007608C | `Game/fn_80074814.cpp` | 15 functions |
-| 15 | Rename pass | the functions sections 1 and 3 describe, and every physics function with 5 or more calling functions | | After row 14 |
+| 14 | Per-frame entity passes | 0x80074814-0x8007608C | `Game/fn_80074814.cpp` | Done |
+| 15 | Rename pass | the functions sections 1 and 3 describe, and every physics function with 5 or more calling functions | | Next |
 
 Out of scope: Havok, the cut file's head ([`story.md`](story.md)), and the collision queries `fn_80048EBC` and its neighbours.
 
