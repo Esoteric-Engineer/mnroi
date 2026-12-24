@@ -246,6 +246,12 @@ Game/fn_80061678.cpp:
 	.bss        start:0x80544ED0 end:0x8054A130
 	.sdata      start:0x8066B830 end:0x8066B87C
 
+Game/fn_80070228.cpp:
+	.text       start:0x80070228 end:0x80074814
+	.ctors      start:0x804825FC end:0x80482600
+	.rodata     start:0x804877A8 end:0x804878F8
+	.bss        start:0x8054A130 end:0x8054D130
+
 Game/fn_8007608C.cpp:
 	.text       start:0x8007608C end:0x8007A3A0
 	.ctors      start:0x80482600 end:0x80482604

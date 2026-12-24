@@ -46,7 +46,7 @@ All of it is `-O0` game code. It is six files, not one: every file that includes
 | 0x8005A778-0x8005AD18 | **Turning and moving helpers.** Matched. `.rodata` 0x804871F8-0x80487230 | 3 |
 | 0x8005AD18-0x80061678 | **Constraints.** Matched. `.rodata` 0x80487230-0x804873E8: the `constraint_*` names, pool to 0x80487380, tail with the pools of the tail inlines `fn_8043BC48` to `fn_8043CCAC`, `"invalid"` last. Vtables from 0x804F3388. No `.ctors` entry | 4-5 |
 | 0x80061678-0x80070228 | **The physics core.** Matched. `.rodata` 0x804873E8-0x804877A8 from `"Havok:Stack"`, with `fn_8043CEE4`'s pool in the tail at 0x80487728. `.ctors` 0x804825F8, `.bss` 0x80544ED0-0x8054A130, `.sdata` 0x8066B830-0x8066B87C, vtables from 0x804F3FE8. An unread `"wb"` (0x804876E4) comes from a stripped function, probably the writer of the shape files `fn_8006EEDC` reads | 6-12 |
-| 0x80070228-0x80074814 | **Ragdolls.** `.rodata` from 0x804877A8, pool to 0x80487870, tail with `fn_80440FFC`'s pool at 0x80487888. Static initializer `fn_800744E8`, the inline virtuals and accessors 0x80074584-0x800747D8, `_GLOBAL_.I` 0x800747D8 (`.ctors` 0x804825FC). `.bss` `lbl_8054A130` (0x3000), vtables from 0x804F4558 | 13 |
+| 0x80070228-0x80074814 | **Ragdolls.** Matched. `.rodata` 0x804877A8-0x804878F8, with `fn_80440FFC`'s pool in the tail at 0x80487888. `.ctors` 0x804825FC, `.bss` `lbl_8054A130`, vtables from 0x804F4558. Unread literals (0x804877D0-0x804877F8, 0x80487850) come from stripped functions | 13 |
 | 0x80074814-0x8007608C | **Per-frame entity passes.** `.rodata`: the debris names open it at 0x804879A0, pool 0x80487B74-0x80487B9C, tail with `"invalid"` to 0x80487BF0. `.sdata` 0x8066B87C-0x8066B888. No `.ctors` entry | 14 |
 
 - **0x804878F8-0x804879A0 is read by no code** and falls between the last two files: a second static block, then `"Game:Steering"`. Probably files whose functions were all dead-stripped.
@@ -79,6 +79,18 @@ All of it is `-O0` game code. It is six files, not one: every file that includes
 | 2 | `hitRegion_*` | `fn_80068150`; found by `fn_800690DC` | 0x804F40C8 |
 | 3 | ragdoll | `fn_80070BB0`, from `fn_80072B00` instead; found by `fn_800707CC` | 0x804F45A0 |
 | 4 | constraints | `fn_8005AE38`, then `fn_8005B1B0` | 0x804F3C90 |
+
+**The ragdoll component** (`Ragdoll` in `Game/fn_80070228.cpp`, 0x324 bytes) has the same interface base at `+0x14` (vtable 0x804F4558), and up to 18 records like the constraint component's, 0x28 bytes each, at `+0x20`; their count is at `+0x2F0`:
+
+| Offset | What |
+|---|---|
+| +0x18 | set while it drives the skeleton; events 3 and 1 or 4 turn it on and off |
+| +0x2F4 | the record whose body gives the entity its position: the bone of type 11, else 1, else 12 |
+| +0x2F8 | contact listener (vtable 0x804F45E8). It works out a contact's sound but nothing plays it |
+| +0x2FC to +0x304 | who holds it: handle, bone (less than 0 for the entity's own matrix) and the `u16` index on it |
+| +0x30C, +0x310 | the constraint and the body that tie it to the holder's hand |
+| +0x314 | set until that body, at 6 units a second, has reached the hand |
+| +0x31C | set while it blends back to the animation, which ends in clip 0x127 plus the `u16` at `+0x320`. No matched code sets it |
 
 **The constraint component** (`Component` in `Game/fn_8005AD18.cpp`) has a second base at `+0x14`, the interface it passes to its constraints (vtable 0x804F3C48; the methods are 0x80060AC0-0x80060C48 and `fn_80060720`). It keeps up to 15 records of 0x24 bytes at `+0x60`, one per bone with a constraint: body `+0x0`, bone `+0x4`, Havok constraint `+0x8`, second body `+0xC`. The bone's first word is its constraint object, whose `u16` at `+0x60` holds flags:
 
@@ -122,7 +134,7 @@ All of it is `-O0` game code. It is six files, not one: every file that includes
 | `lbl_80544EE0`, `lbl_80544EF0` | the box of both worlds, min and max. A body that reaches a side of the main world's goes to its entity's virtual slot +0xC8, or is removed if it has none |
 | `lbl_80544F00`, `lbl_80544F10` | `PHYSICS_VELOCITY` and `PHYSICS_ROTVEL` of the entity being built |
 | `lbl_8066D5E8` to `lbl_8066D5F8` (`.sbss`) | the same for `MASS`, `FRICTION` (0.5 by default), `ELASTICITY` (0.2), `VELDRAG` and `ROTDRAG`. `fn_80067248` ignores `PHYSICS_THRUST` |
-| `lbl_8054A130` (`.bss`) | 192 records of 0x40 bytes, the ragdoll file's |
+| `lbl_8054A130` (`.bss`) | a pose, 192 matrices: the ragdoll file copies the skeleton's here before it changes it |
 
 **Body properties** (Havok's, by type): 3 is the entity's handle (`fn_8006BC68` sets it, `fn_8006BD78` gives the entity). 1 and 2 hold a pointer and 4 an int; what they are for is unknown.
 
@@ -154,7 +166,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 10 | Collision shapes (`"Physics:Objects"`, `.noc`) | 0x800695B4-0x8006B7DC | row 6's | Done |
 | 11 | Body removal, the queue, contact callbacks | 0x8006B7DC-0x8006CFE8 | row 6's | Done |
 | 12 | World creation, shape reader, the file's end | 0x8006CFE8-0x80070228 | row 6's | Done |
-| 13 | Ragdolls | 0x80070228-0x80074814 | `Game/fn_80070228.cpp` | 42 functions; `fn_80070EF4` is 0xB6C |
+| 13 | Ragdolls | 0x80070228-0x80074814 | `Game/fn_80070228.cpp` | Done |
 | 14 | Per-frame entity passes | 0x80074814-0x8007608C | `Game/fn_80074814.cpp` | 15 functions |
 | 15 | Rename pass | the functions sections 1 and 3 describe, and every physics function with 5 or more calling functions | | After row 14 |
 
