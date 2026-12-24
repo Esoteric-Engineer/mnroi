@@ -17,14 +17,14 @@ See also:
 
 - **Per frame**, from `fn_8002BD34`, in this order: `fn_80074814` (first pass over the entities), `fn_80061A10` (steps the main world), `fn_800748A4` (second pass; copies bodies back to entities, a guess), `fn_80061B44` (steps the second world).
 - **Setup and teardown.** `fn_80061678` at boot, `fn_8006185C` from `World_Load` (makes both worlds), `fn_80061940` deletes them, from the teardown `fn_8002CD84`.
-- **An entity's body.** `fn_80063BCC(entity, flag)` makes it, `fn_800657E0` releases it (a guess). `fn_80067248` sets the `PHYSICS_*` properties. `fn_80067478(entity, PHYSMODEL)` makes the components (section 3).
+- **An entity's body.** `fn_80063BCC(entity, flag)` makes it, `fn_800657E0` releases it. `fn_80067248` sets the `PHYSICS_*` properties. `fn_80067478(entity, PHYSMODEL)` makes the components (section 3).
 - **The helpers matched code calls most.** Those that act on the body do nothing without one:
 
 | Function | What |
 |---|---|
 | `fn_80065CB0`, `fn_80065D60` | set the linear, the angular velocity |
 | `fn_80066604` | zeroes both |
-| `fn_80067050`, `fn_800670CC` | read the velocity, the speed (matched) |
+| `fn_80067050`, `fn_800670CC` | read the velocity, the speed |
 | `fn_8006645C(e, on)` | makes the body keyframed (motion type 6; the name is a guess from Havok's enum) or gives back its own motion; `fn_800664C0` tests for it |
 | `fn_80065AF8(e, on, force)` | gravity. Off adds a force of mass x 20 up, against the world's (0, 0, -20). It returns early if nothing changes, unless `force` is set |
 | `fn_8006668C(e, f)` | sets the friction |
@@ -131,7 +131,6 @@ All of it is `-O0` game code. It is six files, not one: every file that includes
 
 - **Every unit's `.rodata` claim must end on an 8-byte boundary** (matching note 28), and header data that no code reads has to be written out. `Game/fn_800D93CC.cpp` shows how a unit writes the opening and the tail.
 - **The inline virtuals follow the static initializer** in the core and ragdoll files, in vtable order ([`prodg.md`](prodg.md#inline-functions-and-the-tail-of-text)).
-- **A matched unit sits inside the fourth file**, `Game/fn_80067050.cpp`. It claims 0x804874D4-0x804874E0.
 - **Havok calls** (0x802679C4-0x80411000) and most tail inlines are unmatched. Declare them; don't wait for them.
 
 ---
@@ -149,7 +148,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 5 | Constraint classes | 0x8005E8B4-0x80061678 | row 4's | Done |
 | 6 | Worlds and stepping | 0x80061678-0x80061DF4 | `Game/fn_80061678.cpp` | Done |
 | 7 | The controller's character object, contacts and ledge test | 0x80061DF4-0x800634C0 | row 6's | Done |
-| 8 | The entity's physics part | 0x800634C0-0x800671B8 | row 6's | 39 functions; merge `Game/fn_80067050.cpp` |
+| 8 | The entity's physics part | 0x800634C0-0x800671B8 | row 6's | Done |
 | 9 | Properties and components | 0x800671B8-0x800695B4 | row 6's | 26 functions |
 | 10 | Collision shapes (`"Physics:Objects"`, `.noc`) | 0x800695B4-0x8006B7DC | row 6's | 12 functions; `fn_8006A470` is 0xB20 |
 | 11 | Body removal, the queue, contact callbacks | 0x8006B7DC-0x8006CFE8 | row 6's | 29 functions |
