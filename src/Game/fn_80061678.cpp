@@ -283,7 +283,9 @@ struct Ent {
     virtual void v40(); virtual void v48(); virtual void v50(); virtual void v58(); virtual void v60();
     virtual void v68(); virtual void v70(); virtual void v78(); virtual void v80(); virtual void v88();
     virtual void v90(); virtual void v98(); virtual void vA0(); virtual void vA8();
-    virtual int vB0();
+    virtual Body *vB0();                       // +0xB0
+    virtual void vB8(void *event, int second); // +0xB8
+    virtual void vC0(void *event, int second); // +0xC0
 };
 
 struct Rig;
@@ -378,9 +380,14 @@ struct PhysEvent {
     char pad14[0x20 - 0x14];
     float pos[4]; // +0x20
     float rot[4]; // +0x30
-    char pad40[0x54 - 0x40];
+    int f40;
+    int f44;
+    int f48;
+    int f4C;
+    int f50;
     float value;  // +0x54
-    char pad58[8];
+    int f58;
+    char pad5C[4];
     PhysEvent() __asm__("fn_8043E204");
 };
 
@@ -551,7 +558,7 @@ class CollisionShape
 public:
     virtual void v08();
     virtual void v10();
-    virtual void v18();
+    virtual int GetType();
     virtual void GetBounds(const void *transform, float tolerance, Bounds &out); // +0x20
     virtual void v28();
     virtual HkBool CastRay(const ShapeDataPair &ray, ShapeData &hit);            // +0x30
@@ -589,13 +596,61 @@ struct ContactPoint {
 struct Contact { // 0x30 bytes
     char pad0[0x10];
     Vector normal; // +0x10
-    int f20;
+    Body *body; // +0x20
     int f24;
     char pad28[8];
 };
 
 struct World;
-struct Filter;
+
+class Collidable;
+
+struct FilterPairs { // 0x28 bytes
+    char d[0x28];
+};
+
+struct Filter {
+    char pad0[0x18];
+    char named[0x28];     // +0x18, a guess
+    char layers[0x9C];    // +0x40, a guess
+    FilterPairs off;      // +0xDC
+    FilterPairs always;   // +0x104
+};
+
+class Flag
+{
+public:
+    char v;
+    Flag(int v);
+};
+
+// A value kept on a Havok object under a type
+class PropertyValue
+{
+public:
+    int d[2];
+    PropertyValue(int v) __asm__("fn_8043D8A0");
+    PropertyValue(void *p) __asm__("fn_8043D8E8");
+};
+
+struct ContactAddedEvent {
+    void *collidable;
+    int f4;
+    int type;
+    Body *body;
+    void *point; // +0x10
+};
+
+struct ContactRemovedEvent {
+    unsigned short id;
+    char pad2[8 - 2];
+    Body *first;
+    int fC;
+    Body *body;
+};
+
+struct ConstraintInstance;
+struct ConstraintOwner;
 
 class MemorySystem
 {
@@ -651,10 +706,15 @@ extern float lbl_8066B848 __attribute__((section(".sdata")));
 extern float lbl_8066B84C __attribute__((section(".sdata")));
 extern StateEntry lbl_8066A160[38];
 extern Vector lbl_80593DE0; // up
+extern PhysEvent lbl_80544F20[0x80]; // the queue
+extern unsigned int lbl_8066B850 __attribute__((section(".sdata")));
 extern int lbl_8066B854 __attribute__((section(".sdata")));
+extern int lbl_8066B858 __attribute__((section(".sdata")));
+extern int lbl_8066B85C __attribute__((section(".sdata")));
 extern int lbl_8066B860 __attribute__((section(".sdata")));
 extern int lbl_8066B864 __attribute__((section(".sdata")));
 extern char *lbl_8066B868 __attribute__((section(".sdata")));
+extern int lbl_8066B86C __attribute__((section(".sdata")));
 
 extern "C" {
 typedef void ErrorCallback(const char *msg, void *arg);
@@ -742,7 +802,7 @@ Shape *fn_800698C4(Vector *box, Vector *rigBox, float *offset);
 Shape *fn_80069B10(Capsule *collide);
 Shape *fn_8006A240(Rig *rig);
 Shape *fn_8006A470(Skeleton *skel, int fixed, int a);
-void fn_8006B7DC(Body *b);
+int fn_8006B7DC(Body *b);
 void fn_8006B8D8(Body *b);
 void fn_8006B960(GravityAction *a);
 void fn_8006B9D8(GravityAction *a);
@@ -750,9 +810,9 @@ void fn_8006BE88(Body *b, int a, int c);
 int fn_8006C240(Body *b);
 void fn_8006C304(PhysEvent *ev);
 void fn_8006D388(CharacterBody *c, float friction);
-void fn_8006FE10(Filter *filter, int a, int b);
-void fn_8006FE5C(Filter *filter, int a, int b);
-int fn_8006FEA8(Filter *filter, int a, int b);
+void fn_8006FE10(Filter *filter, Body *a, Body *b);
+void fn_8006FE5C(Filter *filter, Body *a, Body *b);
+int fn_8006FEA8(Filter *filter, Body *a, Body *b);
 Ragdoll *fn_800707CC(Ent *e);
 void fn_8007608C(Ent *e);
 int fn_80085D0C(Ent *e);
@@ -825,7 +885,7 @@ Vec4 &fn_8043B4A4();
 void fn_8043BB40(void *dst, void *src);
 const Vec4 &fn_8043BEB8(void *transform, int axis);
 int fn_8043C074(Body *b);
-int fn_8043C1EC(int id);
+int fn_8043C1EC(Body *b);
 void fn_8043CEE4(void *out, void *v);
 void fn_8043D424(void *dst, const Quat &q);
 float fn_8043D570(void *found);
@@ -839,7 +899,7 @@ void fn_8043D780(Rig *rig, int a, int b);
 int fn_8043D858(void *collidable);
 float fn_8043D930(void *material);
 void fn_8043D988(void *material, float friction);
-void fn_8043E4D4(Ent *e);
+void fn_8043E4D4(Body *b);
 int fn_8043E664(SkelPart *part);
 int fn_8043E690(SkelPart *part);
 float *fn_8043EB4C(SkelPart *part, unsigned int i);
@@ -862,7 +922,7 @@ float fn_800B24D8(Ent &e);
 float fn_800B2670(Ent &e);
 int fn_800C4D70(Controller *self, int a, float f, int b);
 unsigned int fn_800CC6AC(Controller *self);
-void *fn_8032A228(BodyBase &b);
+Collidable *fn_8032A228(BodyBase &b);
 void fn_80383F14(Shape *shape, float mass, Extent *extent);
 void fn_80385F34(float mass, Extent *extent);
 float *fn_8042FB28(Vector *v);
@@ -872,7 +932,7 @@ void fn_80435530(Vector *v, float s);
 void fn_8043632C(void *dst, const Vec4 &src);
 void fn_804363B8(void *v);
 float fn_804365A0(void *v);
-Ent *fn_80436900(int body);
+Ent *fn_80436900(void *body);
 float *fn_80438360(float *v, int i);
 const void *fn_8043BF04();
 void fn_8043BF78(void *p, int v);
@@ -999,6 +1059,49 @@ void *fn_8043E540(VectorTriple *ray);
 void *fn_8043E568(VectorTriple *ray);
 int fn_8043E594(Placement *hit);
 void fn_8043E5DC(Placement *hit, int region);
+
+void fn_80064540(Body *b);
+void fn_8004D290(Body *b);
+void fn_8006B99C(GravityAction *a);
+Ent *fn_8006BD78(Body *b);
+void fn_8006BF30(Body *b, int a, int c);
+void fn_8006C2A8(int type, Body *b);
+void fn_8006C3F0(int type, Body *b);
+void fn_8006CF00(Filter *filter, Body *b);
+int fn_80070104(Filter *filter, Ent *a, Ent *b);
+void fn_80076194(FilterPairs *pairs, Body *b);
+void fn_800762D0(FilterPairs *pairs, Body *from, Body *to);
+HkBool fn_8007852C(void *named, void *a, void *b);
+void fn_80078710(void *named, Body *b);
+void fn_800787C0(void *named, Body *from, Body *to);
+int fn_8008A624(void *mesh, int key, unsigned short *out);
+int fn_8009ABC0(Ent *model);
+void fn_800A22CC(Prop *p, unsigned char part, int a, int b, int c, int d);
+Ent *gameThing_FromHandle(int handle);
+void gameThing_Disable(Ent *e, int on);
+ConstraintOwner *fn_80310908(ConstraintInstance *c);
+World *fn_80323F28(ConstraintOwner *owner);
+HkBool fn_80317970(BodyBase &b);
+void fn_80324D5C(World *world, int a, int b);
+void fn_803256E4(World *world, Body *b, int a, int c);
+HkBool fn_8032667C(World *world, Body *b);
+void fn_80326E10(World *world, GravityAction *a);
+HkBool fn_80329A2C(World *world, ConstraintInstance *c);
+void fn_80329AA0(World *world, GravityAction *a);
+World *fn_8032A0F8(Body *b);
+PropertyValue fn_8032A24C(Body *b, int type);
+HkBool fn_8032A2B8(Body *b, int type);
+void fn_8032A318(Body *b, int type, PropertyValue v);
+HkBool fn_803803E0(void *layers, void *a, void *b);
+HkBool fn_80380E38(FilterPairs *pairs, void *a, void *b);
+void *fn_804366AC(void *point);
+void *fn_80436754(void *collidable);
+void *fn_804367A8(void *collidable);
+int fn_804367D8(void *collidable);
+int fn_80436820(const PropertyValue &v);
+int fn_8043D82C(void *collidable);
+int fn_8043DDF8(GravityAction *a);
+void *fn_8043E3AC(void *event, int side);
 
 int fn_80062EF8(register Controller *self, void *event, int side, Ent *other);
 int fn_80062F34(register Controller *self, void *event, int side, Ent *other);
@@ -1336,7 +1439,7 @@ int fn_80062F34(register Controller *self, void *event, int side, Ent *other)
 
 int fn_80063128(register Controller *self, Contact *contact)
 {
-    Ent &e = *fn_80436900(contact->f20);
+    Ent &e = *fn_80436900(contact->body);
     if (&e && gameThing_IsProp(&e)) {
     }
     if ((fn_800CC6AC(self) == 3 || fn_800CC6AC(self) == 4) && !contact->f24) {
@@ -1592,9 +1695,9 @@ void fn_80064428(Ent *e)
         fn_8043C0C8(fn_800B24AC(*e));
 }
 
-void fn_80064540(Ent *e)
+void fn_80064540(Body *b)
 {
-    fn_8043E4D4(e);
+    fn_8043E4D4(b);
 }
 
 void fn_80064580(register Ent &e, int still)
@@ -3099,4 +3202,353 @@ Shape *fn_8006B738(void *e, int thin)
 }
 
 __asm__(".section .rodata\n\t.float 0.01, 0.2, 1, 0, 90\n\t.long 0x7F7FFFFF\n\t.float 0.4, 0.2, 1, 0, 5000, 0.1, 0.4\n\t.text");
+
+int fn_8006B7DC(Body *b)
+{
+    if (!fn_8043C074(b))
+        return 1;
+    if (fn_80436964()) {
+        fn_8006C2A8(2, b);
+        return 1;
+    } else {
+        fn_8006C3F0(2, b);
+        if (fn_8032A0F8(b) == lbl_8066B834) {
+            return fn_80436294(fn_8032667C(lbl_8066B834, b));
+        } else {
+            return fn_80436294(fn_8032667C(lbl_8066B840, b));
+        }
+    }
+}
+
+void fn_8006B8D8(Body *b)
+{
+    if (fn_80436964()) {
+        fn_8006C2A8(3, b);
+    } else {
+        fn_80064540(b);
+        fn_8006CF00(lbl_8066B83C, b);
+        fn_8006B7DC(b);
+        fn_8004D290(b);
+        fn_8006C3F0(3, b);
+        fn_8043B878(b);
+    }
+}
+
+void fn_8006B960(GravityAction *a)
+{
+    fn_80326E10(lbl_8066B834, a);
+}
+
+void fn_8006B99C(GravityAction *a)
+{
+    fn_80329AA0(lbl_8066B834, a);
+}
+
+void fn_8006B9D8(GravityAction *a)
+{
+    if (fn_8043DDF8(a))
+        fn_8006B99C(a);
+    fn_8043B878(a);
+}
+
+int fn_8006BA2C(ConstraintInstance *c)
+{
+    register ConstraintOwner *owner = fn_80310908(c);
+    if (fn_80323F28(owner) == lbl_8066B834) {
+        return fn_80436294(fn_80329A2C(lbl_8066B834, c));
+    } else {
+        return fn_80436294(fn_80329A2C(lbl_8066B840, c));
+    }
+}
+
+int fn_8006BAE4(ConstraintInstance *c)
+{
+    return fn_80310908(c) != 0;
+}
+
+void fn_8006BB38(Body *b, void *p)
+{
+    PropertyValue value(p);
+    fn_8032A318(b, 1, value);
+}
+
+void fn_8006BBA0(Body *b, void *p)
+{
+    PropertyValue value(p);
+    fn_8032A318(b, 2, value);
+}
+
+int fn_8006BC08(Body *b)
+{
+    return fn_80436294(fn_8032A2B8(b, 2));
+}
+
+void fn_8006BC68(Body *b, Ent *e)
+{
+    PropertyValue value(gameThing_GetHandle(*e));
+    fn_8032A318(b, 3, value);
+}
+
+int fn_8006BCDC(Body *b)
+{
+    if (!fn_80436294(fn_8032A2B8(b, 3)))
+        return 0;
+    return fn_80436820(fn_8032A24C(b, 3));
+}
+
+Ent *fn_8006BD78(Body *b)
+{
+    if (!fn_80436294(fn_8032A2B8(b, 3)))
+        return 0;
+    return gameThing_FromHandle(fn_80436820(fn_8032A24C(b, 3)));
+}
+
+void fn_8006BE20(Body *b, int v)
+{
+    PropertyValue value(v);
+    fn_8032A318(b, 4, value);
+}
+
+void fn_8006BE88(Body *b, int a, int c)
+{
+    if (fn_8043C074(b)) {
+        if (fn_80436964()) {
+            PhysEvent ev;
+            ev.type = 1;
+            ev.body = b;
+            ev.f40 = a;
+            ev.f44 = c;
+            fn_8006C304(&ev);
+        } else {
+            fn_8006BF30(b, a, c);
+        }
+    }
+}
+
+void fn_8006BF30(Body *b, int a, int c)
+{
+    if (!fn_8043C074(b))
+        return;
+    if (!fn_80436294(fn_80317960(*b))) {
+        fn_803256E4(lbl_8066B834, b, a != 0, c == 0);
+        fn_80317C60(*b);
+    } else {
+        fn_80324D5C(lbl_8066B834, c != 0, c == 0);
+    }
+}
+
+void fn_8006C028(Vector *out, ContactAddedEvent *event, int second, int flip)
+{
+    fn_80434BA4(out, fn_804366AC(event->point));
+    if ((second && !flip) || (!second && flip))
+        fn_80433FFC(out);
+}
+
+int fn_8006C0C0(void *event, int side)
+{
+    void *collidable = fn_8043E3AC(event, side);
+    Body *body = (Body *)fn_804367A8(fn_80436754(collidable));
+    HkObject *shape = fn_8043E34C(event, side);
+    if (fn_80435340(fn_8032A228(*body))->GetType() == 0x18) {
+        unsigned short material;
+        if (fn_8008A624(fn_80434ED0(fn_80435340(fn_8032A228(*body))), fn_8043D82C(collidable), &material))
+            return material;
+    }
+    Ent *e = fn_80436900(body);
+    if (e && gameThing_HasModel(e))
+        return fn_8009ABC0(gameThing_AsModel(e));
+    return 0;
+}
+
+int fn_8006C240(Body *b)
+{
+    return fn_8031903C(b) == 6 && !fn_80319184(b);
+}
+
+void fn_8006C2A8(int type, Body *b)
+{
+    PhysEvent ev;
+    ev.type = type;
+    ev.body = b;
+    fn_8006C304(&ev);
+}
+
+void fn_8006C304(PhysEvent *ev)
+{
+    PhysEvent *p;
+    unsigned int i;
+    for (i = 0; i < lbl_8066B850; i++) {
+        p = &lbl_80544F20[i];
+        if (p->body == ev->body && p->type == ev->type)
+            return;
+    }
+    if (lbl_8066B850 >= 0x80)
+        return;
+    p = &lbl_80544F20[lbl_8066B850];
+    lbl_8066B850++;
+    memcpy(p, ev, sizeof(PhysEvent));
+}
+
+void fn_8006C3F0(int type, Body *b)
+{
+    PhysEvent *p;
+    unsigned int i;
+    for (i = 0; i < lbl_8066B850; i++) {
+        p = &lbl_80544F20[i];
+        if (p->body != b)
+            continue;
+        if (p->type == type) {
+            p->type = 0;
+            continue;
+        }
+        if (p->type == 9)
+            continue;
+        if (type == 3) {
+            p->type = 0;
+            continue;
+        }
+    }
+}
+
+void fn_8006C4C4()
+{
+    PhysEvent *p;
+    unsigned int i;
+    for (i = 0; i < lbl_8066B850; i++) {
+        p = &lbl_80544F20[i];
+        switch (p->type) {
+        case 0:
+            break;
+        case 1:
+            fn_8006BE88(p->body, p->f40, p->f44);
+            break;
+        case 2:
+            fn_8006B7DC(p->body);
+            break;
+        case 3:
+            fn_8006B8D8(p->body);
+            break;
+        case 4: {
+            Prop *prop = (Prop *)gameThing_FromHandle(p->handle);
+            if (prop && gameThing_IsProp(prop))
+                fn_800695B4(*prop, p->entry, p->part, 0);
+            break;
+        }
+        case 5:
+            fn_800662CC(p->body, 1);
+            break;
+        case 6:
+            fn_800662CC(p->body, 0);
+            break;
+        case 7:
+            fn_80319204(p->body, *(Vec4 *)p->pos);
+            break;
+        case 8:
+            fn_80319204(p->body, *(Vec4 *)p->pos);
+            fn_80319250(p->body, *(Quat *)p->rot);
+            break;
+        case 9: {
+            Ent *e = gameThing_FromHandle(p->handle);
+            if (e)
+                gameThing_Disable(e, p->f58);
+            break;
+        }
+        case 10: {
+            Prop *prop = (Prop *)gameThing_FromHandle(p->handle);
+            if (prop && gameThing_IsProp(prop))
+                fn_800A22CC(prop, p->part, p->f48, p->f4C, p->f50, 0);
+            break;
+        }
+        case 11: {
+            Ent *e = gameThing_FromHandle(p->handle);
+            if (e)
+                fn_8006668C(*e, p->value);
+            break;
+        }
+        }
+    }
+    lbl_8066B850 = 0;
+}
+
+int fn_8006C7C0(Ent *e)
+{
+    PhysEvent *p;
+    unsigned int i;
+    for (i = 0; i < lbl_8066B850; i++) {
+        p = &lbl_80544F20[i];
+        if (p->type == 9 && p->handle == gameThing_GetHandle(*e))
+            return 1;
+    }
+    return 0;
+}
+
+void fn_8006C878(register void *self, ContactAddedEvent *event)
+{
+    if (event->type != 1)
+        return;
+    if (lbl_8066B86C)
+        return;
+    lbl_8066B858 = 1;
+    Ent *e = fn_80436900(event->body);
+    if (!e)
+        e = fn_8006BD78(event->body);
+    if (e && !(e->flags & 0x1000000))
+        e->vB8(event, event->body == fn_804367A8(fn_80436754(event->collidable)));
+    lbl_8066B858 = 0;
+}
+
+void fn_8006C9A8(register void *self, ContactRemovedEvent *event)
+{
+    if (event->id == 0xFFFF)
+        return;
+    lbl_8066B858 = 1;
+    Ent *e = fn_80436900(event->body);
+    if (!e)
+        e = fn_8006BD78(event->body);
+    if (e && !(e->flags & 0x1000000))
+        e->vC0(event, event->body == event->first);
+    lbl_8066B858 = 0;
+}
+
+Flag fn_8006CAC0(register Filter *self, Collidable &a, Collidable &b)
+{
+    Ent *entA = fn_80436900(fn_804367A8(&a));
+    Ent *entB = fn_80436900(fn_804367A8(&b));
+    Body *bodyA = entA ? entA->vB0() : 0;
+    Body *bodyB = entB ? entB->vB0() : 0;
+    Collidable &rootA = bodyA ? *fn_8032A228(*bodyA) : a;
+    Collidable &rootB = bodyB ? *fn_8032A228(*bodyB) : b;
+    if (&rootA == &rootB)
+        return Flag(0);
+    if (!fn_80436294(fn_80380E38(&self->always, &rootA, &rootB)))
+        return Flag(1);
+    if (fn_804367D8(&rootA) == 1 && fn_804367D8(&rootB) == 1 && fn_80436294(fn_80317970(*(Body *)fn_804367A8(&rootA)))
+        && fn_80436294(fn_80317970(*(Body *)fn_804367A8(&rootB))))
+        return Flag(0);
+    if (!(lbl_8066B85C & 1) && fn_80070104(self, entA, fn_8006BD78((Body *)fn_804367A8(&a))))
+        return Flag(0);
+    if (fn_80070104(self, entB, fn_8006BD78((Body *)fn_804367A8(&b))))
+        return Flag(0);
+    if (!fn_80436294(fn_8007852C(self->named, &rootA, &rootB)))
+        return Flag(0);
+    if (!fn_80436294(fn_80380E38(&self->off, &rootA, &rootB)))
+        return Flag(0);
+    if (!fn_80436294(fn_803803E0(self->layers, &rootA, &rootB)))
+        return Flag(0);
+    return Flag(1);
+}
+
+void fn_8006CF00(register Filter *self, Body *b)
+{
+    fn_80078710(self->named, b);
+    fn_80076194(&self->off, b);
+    fn_80076194(&self->always, b);
+}
+
+void fn_8006CF6C(register Filter *self, Body *from, Body *to)
+{
+    fn_800787C0(self->named, from, to);
+    fn_800762D0(&self->off, from, to);
+    fn_800762D0(&self->always, from, to);
+}
 }

@@ -240,7 +240,7 @@ Game/fn_8005AD18.cpp:
 	.rodata     start:0x80487230 end:0x804873E8
 
 Game/fn_80061678.cpp:
-	.text       start:0x80061678 end:0x8006B7DC
+	.text       start:0x80061678 end:0x8006CFE8
 	.rodata     start:0x804873E8 end:0x804876E0
 
 Game/fn_8007608C.cpp:
