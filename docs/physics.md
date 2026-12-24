@@ -149,7 +149,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 6 | Worlds and stepping | 0x80061678-0x80061DF4 | `Game/fn_80061678.cpp` | Done |
 | 7 | The controller's character object, contacts and ledge test | 0x80061DF4-0x800634C0 | row 6's | Done |
 | 8 | The entity's physics part | 0x800634C0-0x800671B8 | row 6's | Done |
-| 9 | Properties and components | 0x800671B8-0x800695B4 | row 6's | 26 functions |
+| 9 | Properties and components | 0x800671B8-0x800695B4 | row 6's | Done |
 | 10 | Collision shapes (`"Physics:Objects"`, `.noc`) | 0x800695B4-0x8006B7DC | row 6's | 12 functions; `fn_8006A470` is 0xB20 |
 | 11 | Body removal, the queue, contact callbacks | 0x8006B7DC-0x8006CFE8 | row 6's | 29 functions |
 | 12 | World creation, shape reader, the file's end | 0x8006CFE8-0x80070228 | row 6's | 50 functions; `fn_8006EEDC` is 0x928 |

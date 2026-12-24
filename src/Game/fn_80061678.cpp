@@ -200,10 +200,14 @@ struct PhysicsPart {
     CharacterBody *character;
 };
 
+class ComponentBase;
+
 struct Ent {
     unsigned char kind;
     unsigned char moveType;
-    char pad2[0x40 - 2];
+    char pad2[0x2C - 2];
+    unsigned int flags;  // +0x2C
+    char pad30[0x40 - 0x30];
     int collideType;     // +0x40
     char pad44[0x50 - 0x44];
     Vector box[2];       // +0x50
@@ -212,7 +216,9 @@ struct Ent {
     Row mtx[4];          // +0x78
     char padB8[4];
     char name[0x20];     // +0xBC
-    char padDC[0x178 - 0xDC];
+    char padDC[0x158 - 0xDC];
+    ComponentBase *components; // +0x158
+    char pad15C[0x178 - 0x15C];
     PhysicsPart physics; // +0x178
     char pad194[4];
     virtual void v08();
@@ -228,13 +234,23 @@ struct Actor : Ent {
 };
 
 struct Prop : Ent {
+    char pad1A0[0x2F0 - 0x1A0];
+    Prop() __asm__("fn_800A1170");
 };
 
 struct Model : Ent {
 };
 
+struct Skeleton;
+
 struct SkelPart { // 0x5C bytes
-    char d[0x5C];
+    void *def;
+    Skeleton *skel;
+    char pad8[0x40 - 8];
+    unsigned char region; // +0x40
+    char pad41[7];
+    unsigned char bone;   // +0x48
+    char pad49[0x5C - 0x49];
 };
 
 struct Skeleton {
@@ -242,6 +258,8 @@ struct Skeleton {
     unsigned char partCount;
     char pad5[0x18 - 5];
     SkelPart *parts; // +0x18
+    char pad1C[0x8C - 0x1C];
+    char name[0x20]; // +0x8C
 };
 
 struct Rig {
@@ -282,20 +300,116 @@ struct PhysEvent {
     PhysEvent() __asm__("fn_8043E204");
 };
 
+class Placement // a ray's hit record
+{
+public:
+    int d[0x10];
+    Placement();
+} __attribute__((aligned(8)));
+
 class ComponentBase
 {
 public:
-    char pad0[0x10];
-    virtual void v08();
-    virtual void v10();
-    virtual void v18();
-    virtual void v20();
-    virtual void v28();
-    virtual void Impulse(void *v, int scale, void *at); // +0x30
+    Ent *ent;
+    ComponentBase *next;
+    short f8;
+    int type;
+    virtual ~ComponentBase();
+    virtual void Update();                                             // +0x10
+    virtual void Event(int event);                                     // +0x18
+    virtual void HitTest(void *query, int mask, int *out);             // +0x20
+    virtual int Blast(void *center, void *a, float f, void *b);        // +0x28
+    virtual void Impulse(void *v, int scale, void *at);                // +0x30
+    virtual void v38(void *a, float b, float c);                       // +0x38
 };
 
 class Ragdoll : public ComponentBase
 {
+};
+
+class CollideComponent : public ComponentBase
+{
+public:
+    Body *body;         // +0x14
+    unsigned char bone; // +0x18
+    CollideComponent(SkelPart *part, Ent *e, int i) __asm__("fn_80067850");
+};
+
+class PlatformComponent : public ComponentBase
+{
+public:
+    Body *body;         // +0x14
+    unsigned char bone; // +0x18
+    Prop *prop;         // +0x1C
+    PlatformComponent(SkelPart *part, Ent *e, int i) __asm__("fn_80067CEC");
+};
+
+class HitRegions : public ComponentBase
+{
+public:
+    Body *body;       // +0x14
+    Skeleton *skel;
+    unsigned int off; // +0x1C, a bit per region
+    int material;     // +0x20, -1 for each part's own
+    int frame;
+    HitRegions(Skeleton *skel, Ent *e) __asm__("fn_80068150");
+};
+
+class ConstraintComponent : public ComponentBase
+{
+public:
+    char d[0x300 - 0x14];
+    ConstraintComponent(Skeleton *skel, Ent *e) __asm__("fn_8005AE38");
+};
+
+// PHYSICS_* property
+struct Property {
+    unsigned int id;
+    union {
+        int i;
+        float f;
+        float v[3];
+    };
+};
+
+class Frame
+{
+public:
+    char d[0x40];
+    Frame();
+} __attribute__((aligned(8)));
+
+class VectorTriple // a ray
+{
+public:
+    char d[0x40];
+    VectorTriple(void *from, void *dir, float len);
+} __attribute__((aligned(8)));
+
+class ShapeDataPair
+{
+public:
+    char a[0x10];
+    char b[0x10];
+    char pad20[0x10];
+    ShapeDataPair();
+} __attribute__((aligned(8)));
+
+class ShapeData
+{
+public:
+    char d[0x14];
+    float fraction; // +0x14
+    char pad18[8];
+    ShapeData();
+} __attribute__((aligned(8)));
+
+class TransformShape : public Shape
+{
+public:
+    char d[0x50];
+    static void *operator new(unsigned size) __asm__("fn_802F0D2C");
+    TransformShape(Shape *shape, const void *transform) __asm__("fn_802EFEF4");
 };
 
 struct ContactSet {
@@ -355,6 +469,31 @@ public:
     virtual void v10();
     virtual void v18();
     virtual void GetBounds(const void *transform, float tolerance, Bounds &out); // +0x20
+    virtual void v28();
+    virtual HkBool CastRay(const ShapeDataPair &ray, ShapeData &hit);            // +0x30
+    virtual void v38();
+    virtual int GetCount();                                                      // +0x40
+};
+
+class ShapeListView : public CollisionShape
+{
+};
+
+class ShapeChild : public CollisionShape
+{
+};
+
+class RayQuery
+{
+public:
+    char d[0x88];
+    virtual void AddHit(Placement *hit); // +0x8
+};
+
+class HkReferenced
+{
+public:
+    virtual ~HkReferenced();
 };
 
 struct ContactPoint {
@@ -402,6 +541,10 @@ public:
 };
 
 extern char lbl_8052F060[];
+extern char lbl_804F40C8[]; // vtables
+extern char lbl_804F4110[];
+extern char lbl_804F4158[];
+extern int lbl_8066C7D8 __attribute__((section(".sdata"))); // frame counter
 extern Vector lbl_80544F00; // PHYSICS_VELOCITY and PHYSICS_ROTVEL
 extern Vector lbl_80544F10;
 extern Vector lbl_80547F30[]; // a hull's points, at most 0x200
@@ -669,6 +812,58 @@ void fn_8043ED84(Array<Shape *> *a, int count);
 void fn_8043EE0C(Array<Shape *> *a, Shape *const &shape);
 Shape **fn_8043EE90(Array<Shape *> *a);
 int fn_8043EEBC(Array<Shape *> *a);
+
+char *strlwr(char *s);
+char *strstr(const char *s, const char *sub);
+int strcmp(const char *a, const char *b);
+void fn_8004D224(Body *b);
+int fn_8005B1B0(ComponentBase *self);
+unsigned char fn_8006883C(register HitRegions *self, SkelPart *part);
+void fn_800685F0(register HitRegions *self);
+int fn_80068B9C(register HitRegions *self, void *from, void *dir, float len, Placement *out);
+Shape *fn_8006AF90(SkelPart *part, int a, int b);
+void fn_8006E990(Array<Shape *> *a, int count);
+void fn_8006EBFC(Body *b, void *m, float f, float dt);
+int fn_8006FF78(HitRegions *self, int region);
+void fn_8006FFB8(HitRegions *self);
+void fn_800725D4(ComponentBase *self, void *v, int a);
+Shape *fn_80077704(char *name, char *part, unsigned char kind, unsigned short sub, float *out, Extent *extent, float f);
+void fn_80077A2C(void *entry, Shape *shape, char *name, unsigned char kind, unsigned short sub, float f, Extent *extent);
+Shape *fn_80077ADC(void *entry, char *name, unsigned char kind, unsigned short sub, float *out, Extent *extent, float f);
+int fn_800B1198(Ent *e);
+int fn_800B2114(Ent *e);
+void fn_801A479C(Rig *rig, Row *world, int force);
+void fn_801A4B08(Rig *rig, int bone, Row *out);
+char *fn_8023670C(void *def);
+int fn_80236760(void *def);
+int fn_80236804(void *def);
+unsigned int fn_802E7694(void *shape);
+void fn_802E769C(Shape *shape, int data);
+CollisionShape *fn_802EDA54(ShapeListView *list, int i);
+void fn_802F0D94(ShapeChild *shape, Frame *frame);
+void fn_8037E388(void *out, void *transform, const Vec4 &v);
+void fn_80433FC0(float *dst, float *src);
+void *fn_80434D88(void *ray);
+float fn_80434E0C(Placement *hit);
+ComponentBase *fn_8043684C(ComponentBase *c);
+void *fn_804370E8(void *ray);
+float fn_8043713C(void *ray);
+void fn_80437210(Placement *hit, void *collidable, VectorTriple *ray, ShapeData *data, int region, int material);
+void *fn_80437378(RayQuery *query);
+float fn_80438D68(VectorTriple *ray);
+float fn_8043B3B0(void *clock);
+Row *fn_8043B80C(Rig *rig, int bone);
+void fn_8043BFBC(ComponentBase *self);
+void fn_8043BFF0(ComponentBase *self, int inChrg);
+Ent *fn_8043C048(ComponentBase *self);
+void fn_8043D464(Frame *frame, const Vec4 &v);
+void fn_8043D4A8(Frame *frame, Mat3 *m);
+void fn_8043DFDC(ComponentBase *self, Ent *e);
+int fn_8043E010(ComponentBase *self);
+void *fn_8043E540(VectorTriple *ray);
+void *fn_8043E568(VectorTriple *ray);
+int fn_8043E594(Placement *hit);
+void fn_8043E5DC(Placement *hit, int region);
 
 int fn_80062EF8(register Controller *self, void *event, int side, Ent *other);
 int fn_80062F34(register Controller *self, void *event, int side, Ent *other);
@@ -1854,5 +2049,527 @@ void fn_80067148(register Ent &e, void *out)
     if (!fn_800B24AC(e))
         return;
     fn_80434BA4(out, fn_80318EC0(fn_800B24AC(e)));
+}
+
+ComponentBase *fn_800671B8(Ent *e, int type)
+{
+    ComponentBase *c = e->components;
+    while (c) {
+        if (fn_8043E010(c) == type)
+            return c;
+        c = fn_8043684C(c);
+    }
+    return 0;
+}
+
+int fn_80067248(register Ent &e, Property *p, int a)
+{
+    PhysicsPart *part = &e.physics;
+    switch (p->id) {
+    case 0x5A:
+        part->flags = p->i;
+        break;
+    case 0x5B:
+        part->stateFlags = p->i;
+        break;
+    case 0x5C:
+        fn_80433FC0(fn_8042FB28(&lbl_80544F00), p->v);
+        break;
+    case 0x5D:
+        fn_80433FC0(fn_8042FB28(&lbl_80544F10), p->v);
+        break;
+    case 0x5E:
+        lbl_8066D5EC = p->f > 0.0f ? p->f : 0.0f;
+        break;
+    case 0x62:
+        lbl_8066D5F0 = p->f;
+        break;
+    case 0x61:
+        lbl_8066D5E8 = p->f < 0.0f ? 0.0f : p->f;
+        e.physics.mass = lbl_8066D5E8;
+        break;
+    case 0x5F:
+        lbl_8066D5F4 = p->f < 0.0f ? 0.0f : p->f;
+        break;
+    case 0x60:
+        lbl_8066D5F8 = p->f < 0.0f ? 0.0f : p->f;
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+
+void fn_80067478(register Ent &e, Skeleton *skel)
+{
+    if (!skel)
+        return;
+    if (fn_800B2114(&e))
+        return;
+    int hasRegions = 0;
+    int hasConstraints = 0;
+    unsigned int i;
+    SkelPart *part;
+    ComponentBase *c;
+    e.components = 0;
+    for (i = 0; i < skel->partCount; i++) {
+        part = &skel->parts[i];
+        if (strcmp(fn_8023670C(part->def), "collide") == 0) {
+            if ((c = new CollideComponent(part, &e, i)))
+                fn_8043DFDC(c, &e);
+        } else if (strcmp(fn_8023670C(part->def), "platform") == 0) {
+            if ((c = new PlatformComponent(part, &e, i)))
+                fn_8043DFDC(c, &e);
+        } else if (strstr(fn_8023670C(part->def), "hitRegion_")) {
+            hasRegions = 1;
+        } else if (fn_80236760(part->def) == 0xF) {
+            hasConstraints = 1;
+        }
+    }
+    if (hasRegions) {
+        if ((c = new HitRegions(skel, &e))) {
+            fn_8043DFDC(c, &e);
+            e.physics.flags |= 0x10000;
+        }
+    }
+    if (hasConstraints) {
+        if ((c = new ConstraintComponent(skel, &e))) {
+            if (fn_8005B1B0(c))
+                fn_8043DFDC(c, &e);
+            else
+                delete c;
+        }
+    }
+    e.physics.flags |= 0x40000000;
+}
+
+void fn_80067790(register ComponentBase *self)
+{
+    ComponentBase *c;
+    ComponentBase *prev = 0;
+    c = self->ent->components;
+    while (c) {
+        if (c == self) {
+            if (prev)
+                prev->next = fn_8043684C(self);
+            else
+                self->ent->components = fn_8043684C(self);
+            return;
+        }
+        prev = c;
+        c = fn_8043684C(c);
+    }
+}
+
+CollideComponent *fn_80067850(register CollideComponent *self, SkelPart *part, Ent *e, int i)
+{
+    Shape *shape;
+    fn_8043BFBC(self);
+    ((void **)self)[4] = lbl_804F4158;
+    shape = fn_80077704(e->name, part->skel->name, 6, i, 0, 0, 1.0f);
+    if (!shape) {
+        shape = fn_8006AF90(part, 0, 0);
+        fn_800774FC(shape, e->name, part->skel->name, 6, i, 0, 0.0f, 0, 0x40);
+    }
+    if (!shape) {
+        goto done;
+        return self;
+    }
+    {
+        self->type = 0;
+        BodyInfo info;
+        fn_8043C5F4(&info.motion, 6);
+        info.shape = shape;
+        info.friction = 0.8f;
+        info.elasticity = 0.2f;
+        fn_801A479C(fn_8009AD80(*gameThing_AsModel(e)), fn_800B1668(*e), 1);
+        Row *m = fn_8043B80C(fn_8009AD80(*gameThing_AsModel(e)), part->bone);
+        fn_8043632C(info.pos, Vec4(&m[3]));
+        Mat3 rot;
+        rot.Set(Vec4(&m[0]), Vec4(&m[1]), Vec4(&m[2]));
+        fn_8037BA8C(info.rot, rot);
+        self->body = new Body(info);
+        fn_8043E254(self->body, e);
+        self->f8 = 0;
+        self->bone = part->bone;
+        fn_8043BF78(fn_8032A228(*self->body), 2);
+        fn_8043C18C(self->body, 0);
+        fn_8004D224(self->body);
+    }
+done:
+    return self;
+}
+
+void fn_80067B5C(register CollideComponent *self, int inChrg)
+{
+    ((void **)self)[4] = lbl_804F4158;
+    if (self->body) {
+        fn_8006B8D8(self->body);
+        self->body = 0;
+    }
+    fn_8043BFF0(self, inChrg);
+}
+
+void fn_80067BC4(register CollideComponent *self, int event)
+{
+    switch (event) {
+    case 7:
+        fn_8043C0C8(self->body);
+        break;
+    default:
+        break;
+    }
+}
+
+void fn_80067C20(register CollideComponent *self)
+{
+    if (!gameThing_HasModel(self->ent) || !fn_8009AD80(*gameThing_AsModel(self->ent)))
+        return;
+    fn_8006EBFC(self->body, fn_8043B80C(fn_8009AD80(*gameThing_AsModel(self->ent)), self->bone), 0.0f,
+                fn_8043B3B0(lbl_80593BE8));
+}
+
+PlatformComponent *fn_80067CEC(register PlatformComponent *self, SkelPart *part, Ent *e, int i)
+{
+    Shape *shape;
+    fn_8043BFBC(self);
+    ((void **)self)[4] = lbl_804F4110;
+    shape = fn_80077704(e->name, part->skel->name, 7, i, 0, 0, 1.0f);
+    if (!shape) {
+        shape = fn_8006AF90(part, 0, 0);
+        fn_800774FC(shape, e->name, part->skel->name, 7, i, 0, 0.0f, 0, 0x40);
+    }
+    if (!shape) {
+        goto done;
+        return self;
+    }
+    {
+        self->type = 1;
+        self->f8 = 0;
+        self->bone = part->bone;
+        BodyInfo info;
+        fn_8043C5F4(&info.motion, 6);
+        info.shape = shape;
+        info.friction = 0.8f;
+        info.elasticity = 0.2f;
+        Row *m = fn_8043B80C(fn_8009AD80(*gameThing_AsModel(e)), part->bone);
+        fn_8043632C(info.pos, Vec4(&m[3]));
+        Mat3 rot;
+        rot.Set(Vec4(&m[0]), Vec4(&m[1]), Vec4(&m[2]));
+        fn_8037BA8C(info.rot, rot);
+        self->body = new Body(info);
+        fn_8043BF78(fn_8032A228(*self->body), 2);
+        self->prop = new Prop;
+        fn_801A4B08(fn_8009AD80(*gameThing_AsModel(e)), self->bone, self->prop->mtx);
+        self->prop->physics.flags |= 0x1800;
+        self->prop->physics.body = self->body;
+        Vector_Set(&self->prop->box[0], 0.0f, -1.0f, 0.0f);
+        Vector_Set(&self->prop->box[1], 0.0f, 1.0f, 0.0f);
+        fn_8043E254(self->body, self->prop);
+        fn_8043C18C(self->body, 0);
+    }
+done:
+    return self;
+}
+
+void fn_80068080(register PlatformComponent *self, int inChrg)
+{
+    ((void **)self)[4] = lbl_804F4110;
+    if (self->body) {
+        fn_8006B7DC(self->body);
+        delete (HkReferenced *)self->body;
+        self->body = 0;
+    }
+    fn_8043BFF0(self, inChrg);
+}
+
+void fn_80068130(register PlatformComponent *self)
+{
+}
+
+HitRegions *fn_80068150(register HitRegions *self, Skeleton *skel, Ent *e)
+{
+    void *entry;
+    SkelPart *part;
+    Shape *shape;
+    Shape *child;
+    fn_8043BFBC(self);
+    ((void **)self)[4] = lbl_804F40C8;
+    self->type = 2;
+    self->ent = e;
+    self->skel = skel;
+    self->off = 0;
+    self->frame = 0;
+    self->material = -1;
+    entry = fn_8007766C(skel->name, 1, fn_800B2324(*e), 0x40);
+    Array<Shape *> shapes;
+    fn_8043ED44(&shapes);
+    fn_8043ED84(&shapes, skel->partCount);
+    unsigned short i;
+    for (i = 0; i < skel->partCount; i++) {
+        part = &skel->parts[i];
+        if (!strstr(fn_8023670C(part->def), "hitRegion_"))
+            continue;
+        shape = fn_80077ADC(entry, 0, 4, (unsigned char)i, 0, 0, 1.0f);
+        if (!shape) {
+            shape = fn_8006AF90(part, 0, 0);
+            if (!shape)
+                continue;
+            fn_80077A2C(entry, shape, 0, 4, (unsigned char)i, 0.0f, 0);
+        }
+        child = new TransformShape(shape, fn_8043BF04());
+        if (!child) {
+            fn_8043B878(shape);
+            continue;
+        }
+        fn_8043EE0C(&shapes, child);
+        part->region = fn_8006883C(self, part);
+        fn_802E769C(child, i);
+    }
+    ListShape *list = new ListShape(fn_8043EE90(&shapes), fn_8043EEBC(&shapes));
+    fn_8006E990(&shapes, fn_8043EEBC(&shapes));
+    BodyInfo info;
+    fn_8043C5F4(&info.motion, 6);
+    info.shape = list;
+    self->body = new Body(info);
+    fn_8043B878(list);
+    fn_8043E254(self->body, self->ent);
+    self->ent->flags |= 0x80000;
+    fn_8043ECF4(&shapes, 2);
+    return self;
+}
+
+void fn_800684B4(register HitRegions *self, int inChrg)
+{
+    ((void **)self)[4] = lbl_804F40C8;
+    if (self->body) {
+        fn_8006B8D8(self->body);
+        self->body = 0;
+    }
+    fn_8043BFF0(self, inChrg);
+}
+
+void fn_8006851C(register HitRegions *self, int event)
+{
+    switch (event) {
+    case 2:
+        fn_8006FFB8(self);
+        break;
+    default:
+        break;
+    }
+}
+
+void fn_80068578(register HitRegions *self, int region, int on)
+{
+    unsigned int bit = 1 << (unsigned short)region;
+    if (on)
+        self->off &= ~bit;
+    else
+        self->off |= bit;
+}
+
+void fn_800685F0(register HitRegions *self)
+{
+    const Row *m;
+    if (self->frame == lbl_8066C7D8)
+        return;
+    self->frame = lbl_8066C7D8;
+    if (!self->body)
+        return;
+    Mat3 rot;
+    Frame frame;
+    SkelPart *part;
+    ShapeListView *list = (ShapeListView *)fn_80435340(fn_8032A228(*self->body));
+    ShapeChild *child;
+    int i;
+    for (i = 0; i < list->GetCount(); i++) {
+        child = (ShapeChild *)fn_802EDA54(list, i);
+        part = &self->skel->parts[fn_802E7694(child)];
+        if (fn_8006FF78(self, part->region))
+            continue;
+        m = fn_8043B80C(fn_8009AD80(*gameThing_AsModel(self->ent)), part->bone);
+        rot.Set(Vec4(&m[0]), Vec4(&m[1]), Vec4(&m[2]));
+        fn_8043D4A8(&frame, &rot);
+        fn_8043D464(&frame, Vec4(&m[3]));
+        fn_802F0D94(child, &frame);
+    }
+}
+
+unsigned char fn_8006883C(register HitRegions *self, SkelPart *part)
+{
+    char name[0x20];
+    strncpy(name, fn_8023670C(part->def), 0x20);
+    strlwr(name);
+    if (strstr(name, "hitregion_head")) {
+        return 2;
+    } else if (strstr(name, "hitregion_leftarm")) {
+        return 4;
+    } else if (strstr(name, "hitregion_rightarm")) {
+        return 5;
+    } else if (strstr(name, "hitregion_leftleg")) {
+        return 6;
+    } else if (strstr(name, "hitregion_rightleg")) {
+        return 7;
+    } else if (strstr(name, "hitregion_gun")) {
+        return 8;
+    } else if (strstr(name, "hitregion_burrow")) {
+        return 3;
+    } else if (strstr(name, "hitregion_user0")) {
+        return 9;
+    } else if (strstr(name, "hitregion_user1")) {
+        return 10;
+    } else if (strstr(name, "hitregion_user2")) {
+        return 11;
+    } else if (strstr(name, "hitregion_user3")) {
+        return 12;
+    } else if (strstr(name, "hitregion_user4")) {
+        return 13;
+    } else if (strstr(name, "hitregion_user5")) {
+        return 14;
+    } else if (strstr(name, "hitregion_user6")) {
+        return 15;
+    } else if (strstr(name, "hitregion_user7")) {
+        return 16;
+    } else if (strstr(name, "hitregion_user8")) {
+        return 17;
+    } else if (strstr(name, "hitregion_user9")) {
+        return 18;
+    } else {
+        return 1;
+    }
+}
+
+int fn_80068B9C(register HitRegions *self, void *from, void *dir, float len, Placement *out)
+{
+    VectorTriple ray(from, dir, len);
+    ShapeDataPair pair;
+    fn_8037E388(pair.a, fn_80318EA8(self->body), Vec4(fn_8043E540(&ray)));
+    fn_8037E388(pair.b, fn_80318EA8(self->body), Vec4(fn_8043E568(&ray)));
+    ShapeData data;
+    ShapeListView *list = (ShapeListView *)fn_80435340(fn_8032A228(*self->body));
+    CollisionShape *child;
+    SkelPart *part;
+    Placement best;
+    unsigned int id;
+    float dist;
+    int region;
+    int result = 0;
+    unsigned short i;
+    for (i = 0; i < list->GetCount(); i++) {
+        child = fn_802EDA54(list, i);
+        id = fn_802E7694(child);
+        part = &self->skel->parts[id];
+        region = part->region;
+        if (fn_8006FF78(self, region))
+            continue;
+        if (fn_80436294(child->CastRay(pair, data))) {
+            dist = fn_80438D68(&ray) * data.fraction;
+            if (!fn_8043E594(&best) || fn_80434E0C(&best) > dist) {
+                fn_80437210(&best, fn_8032A228(*self->body), &ray, &data, region,
+                            self->material > -1 ? self->material : fn_80236804(part->def));
+                result = region;
+            }
+        }
+    }
+    if (!fn_8043E594(&best))
+        return 0;
+    if (out)
+        *out = best;
+    return result;
+}
+
+void fn_80068F74(register HitRegions *self, RayQuery *query, int mask, int *out)
+{
+    if (!(mask & 0x100000))
+        return;
+    if (!fn_800B1198(fn_8043C048(self)))
+        return;
+    if (out)
+        *out = 0;
+    fn_800685F0(self);
+    Placement hit;
+    int region = fn_80068B9C(self, fn_804370E8(fn_80437378(query)), fn_80434D88(fn_80437378(query)),
+                             fn_8043713C(fn_80437378(query)), &hit);
+    if (!region)
+        return;
+    fn_8043E5DC(&hit, region);
+    query->AddHit(&hit);
+}
+
+HitRegions *fn_800690DC(register Ent *e)
+{
+    return (HitRegions *)fn_800671B8(e, 2);
+}
+
+void fn_80069124(register Ent &e)
+{
+    ComponentBase *c = e.components;
+    while (c) {
+        c->Update();
+        c = fn_8043684C(c);
+    }
+}
+
+void fn_800691B4(register Ent &e, int event)
+{
+    ComponentBase *c = e.components;
+    ComponentBase *next;
+    while (c) {
+        next = fn_8043684C(c);
+        c->Event(event);
+        c = next;
+    }
+}
+
+void fn_80069254(register Ent &e, void *center, void *a, float f, void *b, int ragdoll)
+{
+    ComponentBase *c = e.components;
+    ComponentBase *next;
+    while (c) {
+        next = fn_8043684C(c);
+        if (ragdoll && fn_8043E010(c) == 3) {
+            if (!c->Blast(center, a, f, b))
+                fn_800725D4(c, b, 0);
+        } else {
+            c->Blast(center, a, f, b);
+        }
+        c = next;
+    }
+}
+
+void fn_80069394(register Ent &e, void *v, int scale, void *at)
+{
+    ComponentBase *c = e.components;
+    ComponentBase *next;
+    while (c) {
+        next = fn_8043684C(c);
+        c->Impulse(v, scale, at);
+        c = next;
+    }
+}
+
+void fn_80069444(register Ent &e, void *a, float b, float c2)
+{
+    ComponentBase *c = e.components;
+    ComponentBase *next;
+    while (c) {
+        next = fn_8043684C(c);
+        c->v38(a, b, c2);
+        c = next;
+    }
+}
+
+void fn_800694F4(register Ent &e)
+{
+    ComponentBase *c = e.components;
+    ComponentBase *next;
+    while (c) {
+        next = fn_8043684C(c);
+        delete c;
+        c = next;
+    }
+    e.components = 0;
+    e.physics.flags &= ~0x40000000;
 }
 }
