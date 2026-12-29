@@ -35,7 +35,7 @@ A `_GLOBAL_.I` function in `.ctors` ends each file ([`prodg.md`](prodg.md#c)). I
 
 | File | `.text` range | Handlers | Static init / `_GLOBAL_.I` | Notes |
 |---|---|---|---|---|
-| `Game/Sim/simCutPlayer.cpp` | 0x8005037C-0x800520CC | | 0x8005201C / 0x80052088 | Starts after the previous file's `_GLOBAL_.I` (0x80050340); the A run at 0x80051F04 is a `switch`. Its `.rodata` from 0x80486AF4 holds the `cCutPlayer::` tags and the assert path, read by its linkonce functions in the tail (row 8's note). |
+| `Game/Sim/simCutPlayer.cpp` | 0x80050BC4-0x800520CC | | 0x8005201C / 0x80052088 | Its start and its place among the files around it are in [`collision.md`](collision.md) section 2; the A run at 0x80051F04 is a `switch`. Its `.rodata` from 0x80486B20 holds the `cCutPlayer::` tags and the assert path, read by its linkonce functions in the tail (row 8's note). |
 | ? | ..0x801021A0 | | `fn_80102164` (`_GLOBAL_.I`) | |
 | ? (APT script variables) | 0x801021A0-0x801037B0 | | | Engine code, called from `0x8044B694`/`0x8044B758` in another file. See below. |
 | `Game/handlers/characterselect.cpp` | 0x801037B0-0x801040F4 | 2 | 0x80103FF4 / 0x801040B8 | `GetCharList` is at line 41, so nothing precedes it. |
@@ -220,7 +220,7 @@ Only what costs disassembly to re-derive: file boundaries, unclaimable data, and
 
   | Tail functions | Pools | File |
   |---|---|---|
-  | `fn_804362D4` to `fn_80438CC8` | 0x80486850-0x804868A8 | `fn_80050198`'s, which ends at `_GLOBAL_.I` 0x80050340 |
+  | `fn_804362D4` to `fn_80438CC8` | 0x80486850-0x804868A8 | the collision file's ([`collision.md`](collision.md) section 2) |
   | `fn_80438FAC` to `fn_8043A20C` | 0x80486C18-0x80486CA8 | `Game/Sim/simCutPlayer.cpp` (section 2) |
   | `__4Vec4` to `clearX__7Actor60` (0x8043A4CC-0x8043A5D8) | 0x80486F70-0x80486F80 | `fn_800578E4`'s |
   | `fn_8043BC48` to `fn_8043CCAC` | 0x804873AC-0x804873D0 | `fn_800603C0`'s, which has no `_GLOBAL_.I` |

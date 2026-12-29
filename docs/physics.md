@@ -168,12 +168,12 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 12 | World creation, shape reader, the file's end | 0x8006CFE8-0x80070228 | row 6's | Done |
 | 13 | Ragdolls | 0x80070228-0x80074814 | `Game/fn_80070228.cpp` | Done |
 | 14 | Per-frame entity passes | 0x80074814-0x8007608C | `Game/fn_80074814.cpp` | Done |
-| 15 | Rename pass | the functions sections 1 and 3 describe, and every physics function with 5 or more calling functions | | Done for those, except the ones whose meaning is open: `fn_8006348C` (always returns 1) and `fn_800654E4` (sets physics flags of unknown meaning) (`config/GVLE69/renames.txt`) |
+| 15 | Rename pass | the functions sections 1 and 3 describe, and every physics function with 5 or more calling functions | | Done for those, except the ones whose meaning is open: `fn_8006348C` (always returns 1) and `fn_800654E4` (sets the flags a ray mask picks entities by, [`collision.md`](collision.md) section 3) (`config/GVLE69/renames.txt`) |
 
-Out of scope: Havok, the cut file's head ([`story.md`](story.md)), and the collision queries `fn_80048EBC` and its neighbours.
+Out of scope: Havok, and the collision queries and the cut file's head ([`collision.md`](collision.md)).
 
 ---
 
 ## 6. Open Questions
 
-- What do the bits of `PHYSICS_FLAGS` and `PHYSICS_STATEFLAGS` mean? The accessors are 0x800B2024-0x800B24AC.
+- What do the bits of `PHYSICS_FLAGS` and `PHYSICS_STATEFLAGS` mean? The accessors are 0x800B2024-0x800B24AC; what ray casts make of them is in [`collision.md`](collision.md) section 3.
