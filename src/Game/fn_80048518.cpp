@@ -2,6 +2,9 @@
 
 inline int sn_return_decl(int a) { return a; }
 
+#define MIN(a, b) (!((a) > (b)) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+
 class Vector4
 {
 public:
@@ -53,8 +56,28 @@ public:
     virtual void castRay(RayBody *ray, unsigned int mask, int *testBody); // +0x20
 };
 
+class Matrix
+{
+public:
+    float m[4][4];
+    Matrix() __asm__("fn_8042D7B0");
+} __attribute__((aligned(8)));
+
+struct Box {
+    Vector min;
+    Vector max;
+};
+
 struct Ent {
-    char pad0[0xDC];
+    char pad0[0x2C];
+    unsigned int thingFlags;   // +0x2C
+    char pad30[0x44 - 0x30];
+    float radius;              // +0x44
+    char pad48[8];
+    Box bounds;                // +0x50
+    char pad70[8];
+    Matrix matrix;             // +0x78
+    char padB8[0xDC - 0xB8];
     char castId[0x20];         // +0xDC
     char padFC[0x158 - 0xFC];
     Component *components;     // +0x158
@@ -66,6 +89,43 @@ struct Ent {
 
 struct Sector;
 class Body;
+
+struct Actor : Ent {
+};
+
+struct ProjectileBase {
+    int pad;
+};
+
+struct Projectile : ProjectileBase {
+};
+
+struct Controller {
+    char pad0[0x418];
+    float rage; // +0x418
+};
+
+struct ActorController : Controller {
+};
+
+struct QueryResult {
+    int kind;
+    Ent *object;    // +0x4
+    char pad8[0x18];
+    float distance; // +0x20
+    char pad24[0xC];
+} __attribute__((aligned(8)));
+
+struct Query {
+    char pad0[0x40];
+    QueryResult results[128]; // +0x40
+    unsigned int count;       // +0x1840
+};
+
+struct Plane {
+    float normal[3];
+    float d;
+};
 
 struct Portal {
     char pad0[8];
@@ -79,9 +139,10 @@ struct Sector {
     unsigned int flags;        // +0x4
     char pad8[0x16 - 0x8];
     unsigned char portalCount; // +0x16
-    char pad17[5];
+    unsigned char planeCount;  // +0x17
+    char pad18[4];
     Portal *portals;           // +0x1C
-    char pad20[4];
+    Plane *planes;             // +0x20
     Ent *entities;             // +0x24
     char pad28[0xD8 - 0x28];
     int stamp;                 // +0xD8
@@ -466,6 +527,54 @@ int fn_80066538(Body *b);
 int fn_800B0F88(Ent *e);
 
 int fn_8004AD30(Ent *e, void *from, void *to, Vector *nearest);
+void fn_8004E4B4(Query *query, Vector *center, float radius, Sector *sector);
+int fn_8004E048(Ent *e, Vector *center, float radius);
+Vector *fn_80437034(Query *query);
+float fn_8043705C(Query *query);
+Sector *fn_80437088(Query *query);
+void fn_80434420(Matrix *out, Matrix *m);
+void Vector_TransformPoint(Vector *out, const Vector *v, const Matrix *m);
+int fn_804361FC(Box *box, Vector *point);
+int fn_800B0BEC(Ent *e);
+int gameThing_IsActor(Ent *e);
+Actor *gameThing_AsActor(Ent *e);
+int gameThing_IsProjectile(Ent *e);
+Projectile *gameThing_AsProjectile(Ent *e);
+Ent *gameThing_AsProp(Ent *e);
+Ent *fn_8009ACC0(ProjectileBase &projectile);
+int fn_80084C80(Actor *a, Actor *b);
+void *fn_80085B1C(Ent *actor);
+int fn_80085EBC(Actor *actor);
+void fn_80086A2C(Actor *actor, float rage);
+int fn_80095608(Ent *e);
+void fn_80099F7C(Ent *model, int a, int b);
+ActorController *Actor_GetController(Ent *actor);
+int Controller_GetState(Controller &controller);
+int Controller_IsInvulnerable(Controller &controller);
+int fn_80426AB0(void *game);
+void *fn_8043289C(void *game);
+void fn_8003DBF0(void *camera, int time, float strength, int a);
+void fn_800D9D68(Ent *victim, const char *effect, Ent *cause, float damage, float radius, float maxRadius, float falloff, int flags);
+void fn_80130F88(void *player, Actor *victim);
+float fn_8002FD50(Actor *victim, Ent *source, int kind, int type, float damage, Vector *center, Vector *dir, unsigned int flags, int a, float b, int *blocked, int c, int d, int e);
+int fn_80393D0C(Ent *e, const char *effect, int a, int b);
+void fn_8009E998(Projectile *projectile, Ent *source, int kind, int type, float damage, Vector *center, Vector *dir, float a);
+void fn_800A2F94(Ent *prop, Ent *source, int kind, int type, float damage, Vector *center, Vector *dir, float a, int b);
+void Physics_ApplyImpulse(Ent *e, Vector *impulse, int timesMass, int regions, void *at);
+void fn_80066F74(Ent *e, Vector *impulse, int timesMass);
+void fn_80069444(Ent *e, Vector *center, float radius, float push);
+int List_IndexOf(void *list, void *item);
+void List_Add(void *list, void *item);
+void List_Remove(void *list, void *item);
+float Vector_Dot(const void *a, const void *b);
+void Vector_Set(Vector *v, float x, float y, float z);
+int fn_800B1318(Ent *e);
+void fn_80436100(Vector *v, Matrix *m);
+int fn_80436AE8(Sector *sector, Vector *point);
+int fn_80436BAC(Sector *sector, Vector *from, Vector *dir, float *length);
+
+int fn_8004D458(Vector *point, float radius, Sector *sector);
+int fn_8004D564(Matrix *matrix, Box *box, Sector *sector);
 void fn_80048814(World *world);
 int fn_80049474(Phantom *phantom, unsigned int flags, Body *skip0, Body *skip1, float tolerance, Placement *out);
 int fn_80048EBC(Phantom *phantom, void *pos, unsigned int flags, Body *skip0, Body *skip1, float tolerance, Placement *out);
@@ -1239,6 +1348,269 @@ int fn_8004BE7C(int handle, int *handles, unsigned int count)
 int fn_8004BF28(int handle)
 {
     return fn_8004BE7C(handle, lbl_805431A0, lbl_8066B7E8);
+}
+
+inline void sn_label_decl() { clear:; }
+
+void fn_8004BF80(Query *query, Vector *center, float radius, Sector *sector, Ent *attacker, int kind, int type, float minDamage, float maxDamage, unsigned int damageFlags,
+                 float push, int skipHandle, float height, float innerRadius, unsigned int flags, int *hits, unsigned int *hitCount, unsigned int hitMax, const char *effect, const char *hitEffect)
+{
+    Ent *e;
+    Vector dir;
+    Vector top;
+    Vector from;
+    Vector local;
+    Matrix inverse;
+    float distance;
+    float length;
+    float falloff;
+    unsigned int i;
+    int shaken = 0;
+    unsigned int oldHits = hitCount ? *hitCount : 0;
+
+    Vector_Copy(&from, center);
+    fn_8042FB28(&from)[2] += 0.4f;
+    float maxZ = center->v[2] + height;
+    fn_8004BDF4();
+    if (maxDamage != 0.0f) {
+        fn_8004E4B4(query, center, radius, sector);
+        if (!query->count)
+            return;
+        for (i = 0; i < query->count; i++) {
+            e = query->results[i].object;
+            distance = query->results[i].distance > 0.0f ? query->results[i].distance : 0.0f;
+            if (e->thingFlags & 0x1000000)
+                continue;
+            if (skipHandle == gameThing_GetHandle(e))
+                continue;
+            if (fn_8004BE7C(gameThing_GetHandle(e), hits, oldHits))
+                continue;
+            if (innerRadius != 0.0f && fn_8004E048(e, center, radius)) {
+                fn_8004BE18(gameThing_GetHandle(e));
+                continue;
+            }
+            if ((flags & 2) && attacker && gameThing_IsActor(e) && gameThing_IsActor(attacker)
+                && fn_80084C80(gameThing_AsActor(attacker), gameThing_AsActor(e)))
+                continue;
+            if (height != 0.0f && fn_800B1724(e)->v[2] > maxZ)
+                continue;
+            Vector_Copy(&top, fn_800B1724(e));
+            fn_8042FB28(&top)[2] += gameThing_GetHeight(e);
+            Vector_Sub(&dir, &top, &from);
+            length = Vector_NormalizeLen(&dir);
+            if (query->results[i].distance > 0.0f && length > fn_800B2670(e)) {
+                fn_80434420(&inverse, &e->matrix);
+                Vector_TransformPoint(&local, &from, &inverse);
+                if (!fn_804361FC(&e->bounds, &local)) {
+                    if (length < fn_800B2670(e) + 0.5f) {
+                        if (fn_8004AFC8(&from, &dir, length, fn_80437088(query), 0, 0)) {
+                            fn_8004BE18(gameThing_GetHandle(e));
+                            continue;
+                        }
+                    } else if (fn_8004A9CC(&from, &dir, length, 0x8001, 0, 0, fn_80437088(query), gameThing_GetHandle(e), 13)) {
+                        Vector_Sub(&dir, fn_800B1724(e), &from);
+                        length = Vector_NormalizeLen(&dir);
+                        if (length != 0.0f && fn_8004A9CC(&from, &dir, length, 0x8001, 0, 0, fn_80437088(query), gameThing_GetHandle(e), 13)) {
+                            fn_8004BE18(gameThing_GetHandle(e));
+                            continue;
+                        }
+                    }
+                }
+            }
+            Vector_Sub(&dir, fn_800B1724(e), fn_80437034(query));
+            length = Vector_NormalizeLen(&dir);
+            if (length == 0.0f)
+                fn_80433FC0(fn_8042FB28(&dir), fn_804304CC(&lbl_80593DE0));
+            falloff = (fn_8043705C(query) - distance) / fn_8043705C(query);
+            falloff = falloff < 0.1f ? 0.1f : falloff;
+            float damage = minDamage + (maxDamage - minDamage) * falloff;
+            if (damage != 0.0f) {
+                switch (fn_800B0BEC(e)) {
+                case 0:
+                case 7:
+                    if (fn_80085AF0(gameThing_AsPlayerChar(e)) && fn_80085B1C(gameThing_AsPlayerChar(e)) && (flags & 1)) {
+                        void *camera = 0;
+                        if (fn_80426AB0(lbl_80552110))
+                            camera = fn_80085B1C(gameThing_AsPlayerChar(e));
+                        else {
+                            camera = !shaken ? fn_8043289C(lbl_80552110) : 0;
+                            shaken = 1;
+                        }
+                        if (camera) {
+                            if (distance != 0.0f)
+                                fn_8003DBF0(camera, 100, MIN(1.0f / MAX(distance, 1.0f), 2.0f), 1);
+                            else
+                                fn_8003DBF0(camera, 100, 2.0f, 1);
+                        }
+                    }
+                    if ((damageFlags & 0x800) && (push == 0.0f || damage < 5.0f))
+                        damageFlags &= ~0x800;
+                    if (Actor_GetController(gameThing_AsPlayerChar(e)) && Controller_GetState(*Actor_GetController(gameThing_AsPlayerChar(e))) == 0x16)
+                        continue;
+                    if (Actor_GetController(gameThing_AsPlayerChar(e)) && Controller_GetState(*Actor_GetController(gameThing_AsPlayerChar(e))) == 0xD
+                        && attacker && gameThing_IsProjectile(attacker))
+                        continue;
+                    if (Actor_GetController(gameThing_AsPlayerChar(e)) && Controller_IsInvulnerable(*Actor_GetController(gameThing_AsPlayerChar(e))))
+                        continue;
+                    if (effect)
+                        fn_800D9D68(gameThing_AsActor(e), effect, attacker, damage, distance, fn_8043705C(query), falloff, damageFlags);
+                    if (attacker && gameThing_IsActor(attacker) && Actor_GetController(gameThing_AsActor(attacker))) {
+                        fn_80086A2C(gameThing_AsActor(attacker), Actor_GetController(gameThing_AsActor(attacker))->rage);
+                        Actor_GetController(gameThing_AsActor(attacker))->rage = 0.0f;
+                        fn_80130F88(fn_80085AF0(gameThing_AsActor(attacker)), gameThing_AsActor(e));
+                    } else if (attacker && gameThing_IsProjectile(attacker) && fn_8009ACC0(*gameThing_AsProjectile(attacker))
+                               && gameThing_IsPlayerChar(fn_8009ACC0(*gameThing_AsProjectile(attacker)))) {
+                        fn_80130F88(fn_80085AF0(gameThing_AsPlayerChar(fn_8009ACC0(*gameThing_AsProjectile(attacker)))), gameThing_AsActor(e));
+                    }
+                    if (fn_8002FD50(gameThing_AsActor(e), attacker, kind, type, damage, fn_80437034(query), &dir, damageFlags, 1, 0.0f, 0, 0, 0xFF, 0xFF) > 0.0f
+                        && hitEffect)
+                        fn_80393D0C(e, hitEffect, 0xFF, 0xFF);
+                    break;
+                case 4:
+                    fn_8009E998(gameThing_AsProjectile(e), attacker, kind, type, damage, 0, 0, 0.0f);
+                    break;
+                case 2:
+                case 8:
+                    fn_800A2F94(gameThing_AsProp(e), attacker, kind, type, damage, fn_80437034(query), &dir, 0.0f, 0);
+                    break;
+                }
+                if (gameThing_HasModel(e)) {
+                    Ent *source = attacker;
+                    if (attacker && gameThing_IsProjectile(attacker))
+                        source = attacker;
+                    if (source && fn_80095608(source))
+                        fn_80099F7C(gameThing_AsModel(e), 2, 1);
+                }
+                if (hits && hitCount && *hitCount < hitMax) {
+                    hits[*hitCount] = gameThing_GetHandle(e);
+                    *hitCount = *hitCount + 1;
+                }
+            }
+        }
+    }
+    if (push > 0.0f) {
+        fn_8004E4B4(query, center, radius, sector);
+        Vector pos;
+        Vector velocity;
+        Vector spin;
+        for (i = 0; i < query->count; i++) {
+            e = query->results[i].object;
+            distance = query->results[i].distance > 0.0f ? query->results[i].distance : 0.0f;
+            if (e->thingFlags & 0x1000000)
+                continue;
+            if (skipHandle == gameThing_GetHandle(e))
+                continue;
+            if (fn_8004BF28(gameThing_GetHandle(e)))
+                continue;
+            if (fn_8004BE7C(gameThing_GetHandle(e), hits, oldHits))
+                continue;
+            if (gameThing_IsActor(e))
+                continue;
+            if (fn_800B24AC(e) && (!gameThing_IsActor(e) || !fn_80085EBC(gameThing_AsActor(e))))
+                pos.set(fn_80318E84(fn_800B24AC(e)));
+            else
+                Vector_Copy(&pos, fn_800B1724(e));
+            Vector_Copy(&top, fn_800B1724(e));
+            fn_8042FB28(&top)[2] += gameThing_GetHeight(e) * 0.5f;
+            Vector_Sub(&dir, &top, &from);
+            length = Vector_NormalizeLen(&dir);
+            if (length > fn_800B2670(e)) {
+                if (length < fn_800B2670(e) + 0.5f) {
+                    if (fn_8004AFC8(&from, &dir, length, fn_80437088(query), 0, 0))
+                        continue;
+                } else if (fn_8004A9CC(&from, &dir, length, 0x8001, 0, 0, fn_80437088(query), gameThing_GetHandle(e), 13)) {
+                    Vector_Sub(&dir, fn_800B1724(e), &from);
+                    length = Vector_NormalizeLen(&dir);
+                    if (length != 0.0f && fn_8004A9CC(&from, &dir, length, 0x8001, 0, 0, fn_80437088(query), gameThing_GetHandle(e), 13))
+                        continue;
+                }
+            }
+            if (fn_8004BBA8(fn_800B24AC(e), &pos, fn_80437034(query), fn_8043705C(query), push, 1, &velocity, &spin)) {
+                Physics_ApplyImpulse(e, &velocity, 0, 0, 0);
+                fn_80066F74(e, &spin, 0);
+            }
+            fn_80069444(e, fn_80437034(query), fn_8043705C(query), push);
+        }
+    }
+}
+
+void fn_8004D224(Body *body)
+{
+    if (List_IndexOf(lbl_8053F8C0, body) != -1)
+        return;
+    List_Add(lbl_8053F8C0, body);
+}
+
+void fn_8004D290(Body *body)
+{
+    List_Remove(lbl_8053F8C0, body);
+}
+
+int fn_8004D2D8(Vector *point, Plane *planes, unsigned int count)
+{
+    unsigned int i;
+    Plane *plane = planes;
+    for (i = 0; i < count; i++, plane++) {
+        if (Vector_Dot(point, plane) > plane->d)
+            return 0;
+    }
+    return 1;
+}
+
+int fn_8004D388(Ent *e, Sector *sector)
+{
+    switch (fn_800B1318(e)) {
+    case 1:
+        return fn_8004D458(fn_800B1724(e), e->radius, sector);
+    case 2:
+    case 6:
+    default:
+        return fn_8004D564(&e->matrix, &e->bounds, sector);
+    }
+    return 0;
+}
+
+int fn_8004D458(Vector *point, float radius, Sector *sector)
+{
+    float distance;
+    unsigned short i;
+    for (i = 0; i < sector->planeCount; i++) {
+        distance = Vector_Dot(point, &sector->planes[i]) - sector->planes[i].d;
+        if (distance >= 0.0f && distance < radius)
+            return 1;
+    }
+    return 0;
+}
+
+int fn_8004D564(Matrix *matrix, Box *box, Sector *sector)
+{
+    Vector corners[8];
+    unsigned short i;
+    unsigned short j;
+
+    Vector_Copy(&corners[0], &box->min);
+    Vector_Copy(&corners[1], &box->max);
+    Vector_Set(&corners[2], box->min.v[0], box->min.v[1], box->max.v[2]);
+    Vector_Set(&corners[3], box->min.v[0], box->max.v[1], box->max.v[2]);
+    Vector_Set(&corners[4], box->max.v[0], box->max.v[1], box->min.v[2]);
+    Vector_Set(&corners[5], box->max.v[0], box->min.v[1], box->min.v[2]);
+    Vector_Set(&corners[6], box->max.v[0], box->min.v[1], box->max.v[2]);
+    Vector_Set(&corners[7], box->min.v[0], box->max.v[1], box->min.v[2]);
+    for (i = 0; i < 8; i++) {
+        fn_80436100(&corners[i], matrix);
+        if (fn_80436AE8(sector, &corners[i]))
+            return 1;
+    }
+    Vector edge;
+    for (i = 0; i < 8; i++) {
+        for (j = i + 1; j < 8; j++) {
+            Vector_Sub(&edge, &corners[j], &corners[i]);
+            float length = Vector_NormalizeLen(&edge);
+            if (fn_80436BAC(sector, &corners[i], &edge, &length))
+                return 1;
+        }
+    }
+    return 0;
 }
 
 } // extern "C"

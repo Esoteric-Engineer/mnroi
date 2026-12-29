@@ -31,7 +31,7 @@ See also:
 - **Ground.** `fn_8004D8AC` casts down for a surface whose normal is upright enough.
 - **Entities near a point.** `fn_8004E9C8` constructs a query, `fn_8004E4B4(query, position, radius, sector)` fills it, `fn_8004E334` returns the next result, nearest first, and `fn_8004E430` the same one without moving on. `fn_8004E75C` gathers only the sectors.
 - **The sector a point is in.** `fn_8004DCA0(sector, position)` tries that sector, then its world's others, and falls back on the sector it was given; `fn_8004DD38(world, position)` tries them all and returns 0 if none holds it.
-- **Blasts.** `fn_8004BF80` (called by the effect code, `fn_803E2E74`) damages and pushes what is in its radius and line of sight, and shakes the camera (a guess from its callees).
+- **Blasts.** `fn_8004BF80` (called by the effect code, `fn_803E2E74`) damages and pushes what is in its radius and line of sight, and shakes the camera (a guess: `fn_8003DBF0` on `fn_8043289C`'s camera).
 - **`simCastList`**, the map from a lowercased `CASTID` to an entity: `fn_80048628` finds, `fn_800486C4` adds, `fn_80048814` fills it from a world's entities.
 - **Projectiles.** `fn_800503B8` creates one from a template and launches it.
 - **Cutscenes.** `fn_800527C8` sets the players up, `fn_80052820` tears them down and `fn_80052924` runs them each frame.
@@ -171,8 +171,8 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 4 | Overlap, pushing out, the ray mask | 0x80048EBC-0x80049B54 | row 2's | Done |
 | 5 | Ray casts | 0x80049B54-0x8004AE10 | row 2's | Done |
 | 6 | Portal walk, tests on one body, impulses, the blast's handles | 0x8004AE10-0x8004BF80 | row 2's | Done |
-| 7 | Blasts | 0x8004BF80-0x8004D224 | row 2's | 1 function, 0x12A4 |
-| 8 | Sectors, planes and shapes | 0x8004D224-0x8004E234 | row 2's | 13 functions |
+| 7 | Blasts | 0x8004BF80-0x8004D224 | row 2's | Done |
+| 8 | Sectors, planes and shapes | 0x8004D224-0x8004E234 | row 2's | 7 functions left, from `fn_8004D8AC` |
 | 9 | Entities and sectors near a point | 0x8004E234-0x8004EA94 | row 2's | 9 functions |
 | 10 | `fn_8004EA94`, the file's end | 0x8004EA94-0x800503B8 | row 2's | 5 functions; `fn_8004EA94` is 0x1704 |
 | 11 | Projectile launch | 0x800503B8-0x80050BC4 | `Game/fn_800503B8.cpp` | 5 functions; `fn_80050568` is 0x520 |
