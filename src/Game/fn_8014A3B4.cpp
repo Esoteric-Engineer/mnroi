@@ -228,7 +228,7 @@ extern "C" void fn_8014A9B0(register Mover *self)
 
 extern "C" {
 Sub *AI_GetMoverEntity(Mover *self);
-int fn_80067050(Ent &actor, Vector *v);
+int Physics_GetVelocity(Ent &actor, Vector *v);
 float Vector_NormalizeLen(Vector *v);
 Vector *fn_800B1750(Ent &actor);
 void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
@@ -240,7 +240,7 @@ extern "C" int fn_8014AB90(register Mover *self)
 {
     Vector dir;
 
-    fn_80067050(*AI_GetEntity(self->f0), &dir);
+    Physics_GetVelocity(*AI_GetEntity(self->f0), &dir);
     dir.z = 0.0f;
     float len = Vector_NormalizeLen(&dir);
     if (len < 0.01f)
@@ -257,7 +257,7 @@ extern "C" int fn_8014ACA0(register Mover *self)
 {
     Vector dir;
 
-    fn_80067050(*AI_GetEntity(self->f0), &dir);
+    Physics_GetVelocity(*AI_GetEntity(self->f0), &dir);
     dir.z = 0.0f;
     float len = Vector_NormalizeLen(&dir);
     if (len < 0.01f)
@@ -350,7 +350,7 @@ extern "C" void fn_8014ADB0(register Mover *self)
         float s = fn_80434040(&self->fE0);
     }
     Vector vel;
-    fn_80067050(*AI_GetMoverEntity(self), &vel);
+    Physics_GetVelocity(*AI_GetMoverEntity(self), &vel);
     float speed = fn_80434040(&vel);
     Vector_Scale(&self->f2D0, &self->fE0, Clock_GetGameDelta(lbl_80593BE8) * 30.0f * speed);
     Vector_AddTo(&self->f2D0, fn_800B1724(*AI_GetMoverEntity(self)));

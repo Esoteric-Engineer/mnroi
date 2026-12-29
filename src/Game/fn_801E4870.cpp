@@ -181,9 +181,9 @@ SObj *fn_80080EFC(void *ev);
 int fn_8009B04C(int actor);
 SBody *fn_800B24AC(SObj &o);
 HkRef fn_80317960(SBodyBase &body);
-void fn_8006645C(SObj *o, int a);
-void fn_80066604(SObj *o);
-void fn_80066794(SObj *o, int v);
+void Physics_SetKeyframed(SObj *o, int a);
+void Physics_ZeroVelocity(SObj *o);
+void Physics_SetActive(SObj *o, int v);
 int fn_80393D0C(SObj *o, char *name, int a, int b);
 void *fn_80085928(void *p);
 void Controller_SetRooted(void *c, int on);
@@ -853,7 +853,7 @@ void fn_801E7164(register cRoekelFacility_RockBomb *self) // slot 5
     SObj *o = fn_80081E6C(&self->obj);
     if (!o || !fn_800B24AC(*o) || fn_80317960(*fn_800B24AC(*o)).fn_80436294())
         return;
-    fn_8006645C(o, 1);
+    Physics_SetKeyframed(o, 1);
     fn_800820A0(&self->obj, 0);
     fn_80081F8C(&self->obj, 2);
 }
@@ -876,7 +876,7 @@ void fn_801E7250(register cRoekelFacility_RockBomb *self, unsigned char kind, fl
         SObj *o = fn_80080EFC(&self->obj);
         if (!o || !fn_800B24AC(*o) || fn_80317960(*fn_800B24AC(*o)).fn_80436294())
             return;
-        fn_80066604(o);
+        Physics_ZeroVelocity(o);
         fn_800838E0(&at);
         fn_80082190(&self->obj, "swav_MedGray");
         self->dust = fn_80393D0C(o, "dirtExpRcks", 0xff, 0xff);
@@ -912,8 +912,8 @@ void fn_801E7504(register cRoekelFacility_RockBomb *self, int a, int b, int kind
     fn_8046B5F0(&r, Script_GetOwner(self));
     SObj *o = fn_80080EFC(&r);
     if (o) {
-        fn_8006645C(o, 0);
-        fn_80066794(o, 1);
+        Physics_SetKeyframed(o, 0);
+        Physics_SetActive(o, 1);
     }
     Script_QueueMessage(self, 0.25f, 60, 0.0f, 0.0f, 0.0f, 0.0f, 0);
 }
@@ -944,8 +944,8 @@ void fn_801E7824(register cRoekelFacility_RockBomb *self)
     SObj *o = fn_80080EFC(&r);
     if (!o)
         return;
-    fn_8006645C(o, 1);
-    fn_80066604(o);
+    Physics_SetKeyframed(o, 1);
+    Physics_ZeroVelocity(o);
 }
 
 void fn_801E78EC(register cRoekelFacility_BlastDoor *self) // slot 4

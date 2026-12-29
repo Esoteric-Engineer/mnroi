@@ -326,7 +326,7 @@ int fn_800826A8(register int handle, SMat4 *out)
     return 1;
 }
 
-void fn_8005A828(SActor *a, SVector *pos);
+void gameThing_FacePoint(SActor *a, SVector *pos);
 int gameThing_IsRegion(SActor *a);
 
 int fn_80082720(register int handle, int target)
@@ -339,7 +339,7 @@ int fn_80082720(register int handle, int target)
         return 0;
     SVector pos;
     fn_800B16D8(t, &pos);
-    fn_8005A828(a, &pos);
+    gameThing_FacePoint(a, &pos);
     return 1;
 }
 
@@ -636,7 +636,7 @@ void *fn_8043289C(void *game);
 float Vector_Distance(SVector *a, void *b);
 void fn_8003DBF0(void *p, int a, float f, int b);
 void fn_801BEBBC(SVector *out, void *tbl, int id);
-void fn_80067050(SActor *a, SVector *out);
+void Physics_GetVelocity(SActor *a, SVector *out);
 void Vector_Normalize(SVector *v);
 float Vector_Dot(SVector *a, SVector *b);
 
@@ -660,7 +660,7 @@ int fn_800839B0(int id)
     SActor *p = fn_80432924(lbl_80552110);
     if (p == 0)
         return 0;
-    fn_80067050(p, &b);
+    Physics_GetVelocity(p, &b);
     Vector_Normalize(&b);
     if (Vector_Dot(&b, &a) > 0.0f)
         return 1;

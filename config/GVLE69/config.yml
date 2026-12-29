@@ -110,6 +110,9 @@ block_relocations:
 - source: .text:0x800B4540
 - source: .text:0x800B4548
 - source: .text:0x800B454C
+# A ray mask in fn_80074D64 (0x80042000), read as fn_80041FBC+0x44.
+- source: .text:0x80075294
+- source: .text:0x80075298
 add_relocations:
 - source: .init:0x80003160
   type: PpcAddr16Lo

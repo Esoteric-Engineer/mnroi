@@ -261,7 +261,7 @@ unsigned int fn_80082190(void *at, char *name);
 int fn_80081F28(void *ev);
 SObj *fn_80081E6C(void *ev);
 int strnicmp(const char *a, const char *b, int n);
-void fn_80066794(void *o, int on);
+void Physics_SetActive(void *o, int on);
 int fn_80080300(void *ev);
 int fn_8009AD80(int actor);
 void fn_800820A0(void *ev, int a);
@@ -521,9 +521,9 @@ SActor *fn_80080EFCS(void *ev) __asm__("fn_80080EFC");
 int fn_800B1138R(SObj &a) __asm__("gameThing_IsDisabled");
 float fn_800A4080(int actor);
 void fn_800806E0(void *ev, char *name, int a, float f, float g, float h, int b);
-void fn_8006645CR(SObj &a, int b) __asm__("fn_8006645C");
-void fn_80066DC4R(SObj &a, Vector *v, int b, int c, int d) __asm__("fn_80066DC4");
-void fn_80066794R(SObj &a, int on) __asm__("fn_80066794");
+void fn_8006645CR(SObj &a, int b) __asm__("Physics_SetKeyframed");
+void fn_80066DC4R(SObj &a, Vector *v, int b, int c, int d) __asm__("Physics_ApplyImpulse");
+void fn_80066794R(SObj &a, int on) __asm__("Physics_SetActive");
 extern char lbl_8052F060[];
 SObjList &fn_80430050(void *w);
 SObj *fn_800B1AC4(SObj *o);
@@ -624,8 +624,8 @@ SBody *fn_800B24AC(SObj *o);
 HkRef fn_80317960(SBodyBase &body);
 void fn_80318F1C(SBodyBase *body, const HkVec &a, const HkVec &b);
 void Vector_Set(Vector *v, float x, float y, float z);
-void fn_8006645C(void *o, int a);
-void fn_80065CB0(SObj *o, Vector *v);
+void Physics_SetKeyframed(void *o, int a);
+void Physics_SetVelocity(SObj *o, Vector *v);
 void Vector_Normalize(Vector *v);
 void fn_80435530(Vector *v, float f);
 void fn_800A2B3C(int actor, int a, int b, int c, int d);
@@ -732,7 +732,7 @@ void fn_801FD3E8(register cObjectSetCollision *self, int a, int b, int kind, flo
         if (!self->on)
             fn_801FD788(self);
         else if (fn_80081E6C(ev) && (!strnicmp(fn_80081E6C(ev)->name, "prp_rl_energywall_stand", 0x17) || !strnicmp(fn_80081E6C(ev)->name, "prp_rl_forcefield", 0x11))) {
-            fn_80066794(fn_80081E6C(ev), 1);
+            Physics_SetActive(fn_80081E6C(ev), 1);
             Script_QueueMessage(self, 0.1f, 20, 0.0f, 0.0f, 0.0f, 0.0f, 0);
         } else
             fn_801FD8D8(self);
@@ -1738,13 +1738,13 @@ void fn_80202DDC(register cVehicleBreak *self)
     SObj *o = fn_80081E6C(&self->actor);
     if (!o || !fn_800B24AC(o) || fn_80317960(*fn_800B24AC(o)).fn_80436294())
         return;
-    fn_8006645C(o, 0);
+    Physics_SetKeyframed(o, 0);
     Vector v;
     if (!fn_8020A014(self))
         Vector_Set(&v, 0.0f, 0.0f, 12.0f);
     else
         Vector_Set(&v, 0.0f, 0.0f, fn_8020A014(self));
-    fn_80065CB0(o, &v);
+    Physics_SetVelocity(o, &v);
 }
 
 void fn_80202F38(register cVehicleBreak *self)
@@ -1754,7 +1754,7 @@ void fn_80202F38(register cVehicleBreak *self)
     SObj *o = fn_80081E6C(&self->actor);
     if (!o || !fn_800B24AC(o) || fn_80317960(*fn_800B24AC(o)).fn_80436294())
         return;
-    fn_8006645C(o, 0);
+    Physics_SetKeyframed(o, 0);
     Vector v;
     if ((unsigned int)o->unk144 <= 1)
         Vector_Set(&v, 0.0f, 0.0f, 1.0f);
@@ -1776,8 +1776,8 @@ void fn_8020311C(register cVehicleBreak *self)
     if (!actor)
         return;
     fn_800A2B3C(actor, 1, 0, 0, 0);
-    fn_8006645C((void *)actor, 0);
-    fn_80066794((void *)actor, 1);
+    Physics_SetKeyframed((void *)actor, 0);
+    Physics_SetActive((void *)actor, 1);
 }
 
 int fn_802031DC(register cVehicleBreak *self, int force)
@@ -1900,8 +1900,8 @@ void fn_8020397C(register cGenBreakProp *self, int a, int b, int kind, float x, 
         if (!actor)
             return;
         fn_800A2B3C(actor, 1, 0, 0, 0);
-        fn_8006645C((void *)actor, 0);
-        fn_80066794((void *)actor, 1);
+        Physics_SetKeyframed((void *)actor, 0);
+        Physics_SetActive((void *)actor, 1);
         break;
     }
     }

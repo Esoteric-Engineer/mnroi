@@ -796,7 +796,7 @@ Ent *fn_8014FCD8(void *a, int i);
 int fn_80085D3C(void *actor);
 void *fn_80085980(Ent *e);
 float Clock_GetGameDelta(void *p);
-void fn_80067050(Ent &actor, Vector *out);
+void Physics_GetVelocity(Ent &actor, Vector *out);
 Vector *AI_GetMoverLookAhead(void *a);
 void fn_80463F3C(void *a, int b);
 void Vector_SubFrom(Vector *v, Vector *b);
@@ -830,7 +830,7 @@ extern "C" int fn_80151D64(void *ai, Vector *out, float *weight)
     Vector fwd;
     Vector vel;
     Vector_Copy(&pos, (Vector *)fn_800B1724(*self));
-    fn_80067050(*self, &fwd);
+    Physics_GetVelocity(*self, &fwd);
     Vector_Copy(&vel, AI_GetMoverLookAhead(AI_GetMover(ai)));
     Vector from;
     Vector to;
@@ -848,7 +848,7 @@ extern "C" int fn_80151D64(void *ai, Vector *out, float *weight)
         Vector ofwd;
         Vector ovel;
         Vector_Copy(&opos, (Vector *)fn_800B1724(*other));
-        fn_80067050(*other, &ofwd);
+        Physics_GetVelocity(*other, &ofwd);
         Vector_Copy(&ovel, AI_GetMoverLookAhead(AI_GetMover(fn_80085980(other))));
         Vector d;
         Vector_Sub(&d, &opos, &pos);

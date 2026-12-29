@@ -190,7 +190,7 @@ void fn_80233E54();
 void fn_8007DD34();
 void fn_8002E6DC(void *p);
 void *fn_80430050(void *p);
-void fn_80074814(void *p);
+void World_UpdateEntities(void *p);
 void fn_8011912C();
 void fn_8002E95C(void *p);
 void fn_80094024(void *g);
@@ -210,9 +210,9 @@ void fn_8001854C();
 void fn_8021A1D4();
 void fn_80028910();
 void fn_8021A164(int v);
-void fn_80061A10();
-void fn_800748A4(void *p);
-void fn_80061B44();
+void Physics_StepMain();
+void World_MoveEntities(void *p);
+void Physics_StepSecond();
 void fn_80219E64();
 void *Clock_GetGameDeltaMs(void *g);
 void fn_80164608(void *a, void *b);
@@ -276,7 +276,7 @@ extern "C" void fn_8002BD34(register FrameCtx *self, int arg)
             lbl_8066B6D0 = 0;
         }
         fn_8002E6DC(self);
-        fn_80074814(fn_80430050(self));
+        World_UpdateEntities(fn_80430050(self));
     }
     fn_8011912C();
     fn_8002E95C(self);
@@ -323,9 +323,9 @@ extern "C" void fn_8002BD34(register FrameCtx *self, int arg)
             fn_8021A164(1);
         }
         if (self->flags & 2) {
-            fn_80061A10();
-            fn_800748A4(fn_80430050(self));
-            fn_80061B44();
+            Physics_StepMain();
+            World_MoveEntities(fn_80430050(self));
+            Physics_StepSecond();
         }
         if (!(self->flags & 0x20)) {
             fn_80219E64();

@@ -181,7 +181,7 @@ struct Pos
 };
 
 extern "C" int fn_8005ABF0(void *actor);
-extern "C" float fn_800670CC(void *actor);
+extern "C" float Physics_GetSpeed(void *actor);
 extern "C" unsigned int fn_8010C7EC(void *obj, int a, int b);
 extern "C" Pos *fn_800B1724(void *actor);
 extern char lbl_8066D808[8];
@@ -190,7 +190,7 @@ extern "C" int fn_8045866C(register void *actor, register int index)
 {
     register unsigned int found = 0;
     if (fn_8005ABF0(actor)) {
-        register float height = fn_800670CC(actor);
+        register float height = Physics_GetSpeed(actor);
         if (height > (float)fn_8010C7EC(lbl_8066D808, 1, 0x65)) {
             if (fn_800B1724(actor)->z > -30.0f) {
                 found = 1;
@@ -413,7 +413,7 @@ extern "C" void fn_80459060(register void *self, register void *actor, register 
     fn_80112214(lbl_80567770 + index * 0x60, lbl_80567760[index].handle2C, 1);
     fn_8045C17C(self, fn_80118C64(lbl_8066F06C));
     fn_8045C12C(self, fn_80118C3C(lbl_8066F068));
-    float h = fn_800670CC(actor);
+    float h = Physics_GetSpeed(actor);
     int value = (int)(h * 200.0f);
     if (value < 0) {
         value = 0;
@@ -645,7 +645,7 @@ extern "C" void fn_80459BB4(register void *self, register void *actor, register 
     fn_80112214(lbl_80567770 + index * 0x60, lbl_80567760[index].handle2C, 1);
     fn_8045BB0C(self, fn_80118C64(lbl_8066F06C));
     fn_8045BABC(self, fn_80118C3C(lbl_8066F068));
-    float h = fn_800670CC(actor);
+    float h = Physics_GetSpeed(actor);
     int value = (int)(h * 200.0f);
     if (value < 0) {
         value = 0;

@@ -227,7 +227,7 @@ Actor *fn_800840F8(register Actor *self)
 }
 
 void fn_8009A490(Actor *self);
-void fn_8007072C(Actor *self);
+void Ragdoll_End(Actor *self);
 SCtl *fn_80085928(Actor *self);
 void fn_801347B4(void *p);
 
@@ -235,7 +235,7 @@ void fn_800843C0(register Actor *self)
 {
     fn_8009A490(self);
     if (fn_80085EBC(self))
-        fn_8007072C(self);
+        Ragdoll_End(self);
     if (fn_80085928(self))
         fn_80085928(self)->v36();
     if (fn_80085980(self))

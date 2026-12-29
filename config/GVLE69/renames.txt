@@ -270,3 +270,93 @@ fn_800CD288 Controller_IsReplaying
 fn_800CD634 Controller_SetReplaying
 fn_800CCAB8 Controller_IsPowerStanding
 fn_800CA834 Controller_IsAirborne
+
+# Physics (docs/physics.md sections 1 and 3); module from the DOL tag "Physics:Objects" and the PHYSICS_* properties
+fn_80061678 Physics_Init
+fn_8006185C Physics_CreateWorlds
+fn_80061940 Physics_DeleteWorlds
+fn_80061A10 Physics_StepMain
+fn_80061B44 Physics_StepSecond
+fn_80436964 Physics_IsLocked
+fn_80074814 World_UpdateEntities
+fn_800748A4 World_MoveEntities
+
+# An entity's physics part
+fn_800634C0 PhysicsPart_Init
+fn_80063BCC Physics_CreateBody
+fn_800657E0 Physics_ReleaseBody
+fn_80067248 Physics_ApplyProp
+fn_80067478 Physics_CreateComponents
+fn_800671B8 Physics_FindComponent
+fn_800691B4 Physics_SendEvent
+fn_80065CB0 Physics_SetVelocity
+fn_80065D60 Physics_SetAngularVelocity
+fn_80065E54 Physics_SetPosition
+fn_80065F28 Physics_SetMatrix
+fn_80066604 Physics_ZeroVelocity
+fn_80067050 Physics_GetVelocity
+fn_800670CC Physics_GetSpeed
+fn_80066DC4 Physics_ApplyImpulse
+fn_8006645C Physics_SetKeyframed
+fn_800664C0 Physics_IsKeyframed
+fn_80065AF8 Physics_SetGravity
+fn_8006668C Physics_SetFriction
+fn_80066794 Physics_SetActive
+fn_8006683C Physics_DisableCollision
+fn_80066A48 Physics_EnableCollision
+fn_8005A828 gameThing_FacePoint
+fn_8005A9B8 gameThing_FaceDir
+fn_8005AB90 gameThing_FaceAway
+
+# Bodies, shapes, contacts, the queue of delayed changes
+fn_8006B7DC Body_RemoveFromWorld
+fn_8006B8D8 Body_Destroy
+fn_8006BC68 Body_SetEntity
+fn_8006BD78 Body_GetEntity
+fn_8006BE88 Body_UpdateFilter
+fn_8006BA2C Constraint_RemoveFromWorld
+fn_8006BAE4 Constraint_IsInWorld
+fn_8006A05C Shape_FromPoints
+fn_8006AF90 Shape_FromPart
+fn_8006EEDC Shape_Read
+fn_8006C028 Contact_GetNormal
+fn_8006C304 PhysQueue_Add
+fn_8006C4C4 PhysQueue_Run
+fn_80061DF4 Controller_CreateCharacterBody
+fn_8006CFE8 CharacterBody_Init
+
+# Physics components
+fn_80067850 CollideComponent_Init
+fn_80067CEC PlatformComponent_Init
+fn_80068150 HitRegions_Init
+fn_800690DC HitRegions_Find
+fn_8005AE38 ConstraintComponent_Init
+fn_8005B1B0 ConstraintComponent_MakeBodies
+fn_80070BB0 Ragdoll_Init
+fn_80072B00 Ragdoll_Create
+fn_800707CC Ragdoll_Find
+fn_80070228 Ragdoll_Start
+fn_8007072C Ragdoll_End
+fn_80073780 Ragdoll_AttachToHand
+
+# Constraint classes; New* after the DOL's constraint_* names
+fn_8005AD18 ConstraintDef_RegisterAll
+fn_8005E8B4 ConstraintDef_Init
+fn_8005F2D0 ConstraintDef_Struck
+fn_80061208 ConstraintDef_NewDeflector
+fn_800612F0 ConstraintDef_NewP2P
+fn_80061394 ConstraintDef_NewRagdoll
+fn_8006146C ConstraintDef_NewHinge
+fn_80061510 ConstraintDef_NewLimitedHinge
+fn_800615D4 ConstraintDef_NewLocked
+fn_80060EC8 ConstraintDef_HasOwnAnchor
+fn_80060F30 ConstraintDef_CanBreak
+fn_80060F64 ConstraintDef_IsAnimated
+fn_80060F98 ConstraintDef_IgnoresForces
+fn_80060FCC ConstraintDef_IsRagdollOnly
+fn_80061034 ConstraintDef_HasNoBody
+fn_80061068 ConstraintDef_BreaksTied
+fn_8006109C ConstraintDef_IgnoresHits
+fn_80061104 ConstraintDef_BreaksNamed
+fn_80061138 ConstraintDef_GetVelocityLimit
+fn_8006119C ConstraintDef_InSecondWorld

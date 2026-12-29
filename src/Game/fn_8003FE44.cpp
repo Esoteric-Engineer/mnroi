@@ -93,7 +93,7 @@ Record *fn_800459F8(void *actor, int create, int id);
 int fn_80045630(void);
 Node *fn_80045BA4(void);
 void fn_800B1624(void *actor, void *out);
-int fn_80067050(void *actor, void *out);
+int Physics_GetVelocity(void *actor, void *out);
 int fn_80067148(void *actor, void *out);
 int gameThing_IsActor(void *actor);
 void fn_80048274(void *actor, int mask, float f, int on);
@@ -138,7 +138,7 @@ void fn_8003FE44(void *actor, int a, int b)
     if (!node)
         return;
     fn_800B1624(actor, node->matrix);
-    fn_80067050(actor, node->vec50);
+    Physics_GetVelocity(actor, node->vec50);
     fn_80067148(actor, node->vec60);
     if (gameThing_IsActor(actor))
         fn_80048274(actor, 0xFFFF0000, 1.0f, 1);

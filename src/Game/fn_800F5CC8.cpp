@@ -231,21 +231,21 @@ int Math_LaunchAngles(Vector *from, Vector *to, float speed, float g, float *hig
 void fn_8002FD50(void *a, void *b, int c, int d, float f, void *g, void *h, int i, int j, float k, int l, Vector *m, int n, int o);
 int fn_800497CC(void *body, Vector *from, int a, void *ignore, int b, float f, int c);
 int fn_8004A758(Vector *from, Vector *dir, float len, int mask, Placement *hit, void *ignore, void *world, int handle, int g);
-void fn_8005A828(Ent &c, Vector *p);
-void fn_8005A9B8(Ent &c, Vector *dir);
+void gameThing_FacePoint(Ent &c, Vector *p);
+void gameThing_FaceDir(Ent &c, Vector *dir);
 void fn_800629B4(void *self);
-void fn_80065CB0(void *c, Vector *v);
-void fn_80065E54(void *c, Vector *v);
-void fn_80065F28(void *c, void *m);
-void fn_8006645C(void *c, int v);
-int fn_800664C0(void *c);
-void fn_80066604(Ent &c);
-void fn_8006668C(Ent &c, float v);
-void fn_8006683C(Ent &c, void *thing);
-void fn_80066A48(Ent &c, void *thing);
+void Physics_SetVelocity(void *c, Vector *v);
+void Physics_SetPosition(void *c, Vector *v);
+void Physics_SetMatrix(void *c, void *m);
+void Physics_SetKeyframed(void *c, int v);
+int Physics_IsKeyframed(void *c);
+void Physics_ZeroVelocity(Ent &c);
+void Physics_SetFriction(Ent &c, float v);
+void Physics_DisableCollision(Ent &c, void *thing);
+void Physics_EnableCollision(Ent &c, void *thing);
 void fn_8006EA0C(Matrix *out, void *m);
-void *fn_800707CC(void *actor);
-int fn_80073780(void *grab, void *actor, int a, int b, int c, int d, int e, int f, int g);
+void *Ragdoll_Find(void *actor);
+int Ragdoll_AttachToHand(void *grab, void *actor, int a, int b, int c, int d, int e, int f, int g);
 void fn_80073ECC(void *grab, int a);
 int fn_8007464C(void *grab);
 void fn_8007FD34(void *c, void *holder);
@@ -345,7 +345,7 @@ void fn_80434BA4(Vector *out, void *v);
 float fn_80434E0C(Placement *p);
 void fn_80435530(Vector *v, float s);
 void fn_80435754(Vector *v, void *m);
-int fn_80436964(void);
+int Physics_IsLocked(void);
 void fn_8043CEE4(Vector *out, Vector *v);
 void fn_80446420(Matrix *m, Matrix *a);
 void fn_80447218(void *box, void *m, int x, int y, int z, float *lo, float *hi);
@@ -369,7 +369,7 @@ int fn_800F5CC8(register Controller *self, Ent *t, int any)
             return 0;
         if (fn_80317960(*body).fn_80436294())
             return 0;
-        if (fn_800664C0(t) && !fn_800B23BC(t))
+        if (Physics_IsKeyframed(t) && !fn_800B23BC(t))
             return 0;
         if (!any) {
             float reach = Controller_IsAI(self) ? 1.5f : 0.5f;
@@ -388,7 +388,7 @@ int fn_800F5CC8(register Controller *self, Ent *t, int any)
             float margin = (hi - lo) * 0.42f;
             margin = margin > 0.3f ? margin : 0.3f;
             float top = lo + margin;
-            float bottom = fn_800664C0(t) ? lo - gameThing_GetHeight(*Controller_GetActor(self)) * 0.5f : lo - margin;
+            float bottom = Physics_IsKeyframed(t) ? lo - gameThing_GetHeight(*Controller_GetActor(self)) * 0.5f : lo - margin;
             float z = fn_800B1724(*Controller_GetActor(self))->z;
             if (!(z >= bottom ? z <= top : 0))
                 return 0;
@@ -406,10 +406,10 @@ void fn_800F61B4(register Controller *self, Ent *t, int asActor, int notify)
 {
     if (asActor) {
         if (gameThing_IsActor(t) && fn_80085EBC(gameThing_AsActor(t))) {
-            void *grab = fn_800707CC(gameThing_AsActor(t));
+            void *grab = Ragdoll_Find(gameThing_AsActor(t));
             if (!grab)
                 return;
-            if (fn_80073780(grab, Controller_GetActor(self), 8, 2, 0, 0, 0, 0x21, 0)) {
+            if (Ragdoll_AttachToHand(grab, Controller_GetActor(self), 8, 2, 0, 0, 0, 0x21, 0)) {
                 fn_800AEBC8(t, 1);
                 fn_8009AD80(*t)->f4 |= 0x80;
             }
@@ -418,10 +418,10 @@ void fn_800F61B4(register Controller *self, Ent *t, int asActor, int notify)
         }
     } else {
         t->vE8(Controller_GetActor(self));
-        fn_8006683C(*Controller_GetActor(self), t);
+        Physics_DisableCollision(*Controller_GetActor(self), t);
         fn_800B07DC(t, 1);
-        fn_8006645C(t, 1);
-        fn_80066604(*t);
+        Physics_SetKeyframed(t, 1);
+        Physics_ZeroVelocity(*t);
         t->f2C = t->f2C | 0x80000000;
         fn_800CD894(self, 0, 0);
         Controller_SetHeld(self, gameThing_GetHandle(*t), 0, notify);
@@ -484,7 +484,7 @@ int fn_800F66C8(register Controller *self, int from)
         if (!fn_8008572C(Controller_GetActor(self), t)) {
             motion = 0xE8;
             self->f188 = 0;
-        } else if (fn_800664C0(t)) {
+        } else if (Physics_IsKeyframed(t)) {
             motion = 0xE9;
         } else {
             motion = 0xEA;
@@ -498,8 +498,8 @@ int fn_800F66C8(register Controller *self, int from)
         }
     }
     int ms = fn_80097CE8(*Controller_GetActor(self), motion, 0, 30.0f, 0, 7.5f, -1.0f);
-    fn_80066604(*Controller_GetActor(self));
-    fn_8006668C(*Controller_GetActor(self), 4.0f);
+    Physics_ZeroVelocity(*Controller_GetActor(self));
+    Physics_SetFriction(*Controller_GetActor(self), 4.0f);
     if (ms > 0)
         Controller_StartTimer(self, ms);
     self->f10 = 0;
@@ -520,7 +520,7 @@ void fn_800F6960(register Controller *self)
     if (Controller_IsTimerActive(self)) {
         Model *model = fn_8009AD80(*t);
         if (!(self->f10 & 1) && (self->f10 & 2) == 0 && fn_800B24AC(*t))
-            fn_80066604(*t);
+            Physics_ZeroVelocity(*t);
         if (!(self->f10 & 1) && (self->f10 & 2)) {
             if (!fn_8009B04C(*Controller_GetActor(self))) {
                 fn_800CD894(self, 0, 0);
@@ -540,11 +540,11 @@ void fn_800F6960(register Controller *self)
                         }
                         if (gameThing_AsProp(t)->f2D4)
                             fn_80393938(t, fn_803A20D8(lbl_8064AA80, 0, t, 0, gameThing_AsProp(t)->f2D4, 0, 0, 0.0f), 1);
-                        if (fn_800664C0(t) && gameThing_AsProp(t)->f2D8)
+                        if (Physics_IsKeyframed(t) && gameThing_AsProp(t)->f2D8)
                             fn_80393938(t, fn_803A20D8(lbl_8064AA80, 0, t, 0, gameThing_AsProp(t)->f2D8, 0, 0, 0.0f), 1);
                         fn_800A2B3C(gameThing_AsProp(t), 1, 0, 0, 0);
                     }
-                    fn_8010CDCC(*t, fn_800664C0(t) ? 0x82 : 0x83, t, 0, 0, 0, 0);
+                    fn_8010CDCC(*t, Physics_IsKeyframed(t) ? 0x82 : 0x83, t, 0, 0, 0, 0);
                     fn_800F61B4(self, t, 0, 0);
                     self->f18 |= 0x40000;
                     Matrix hand;
@@ -781,7 +781,7 @@ int fn_800F8334(register Controller *self, int from)
         Vector_Normalize(&dir);
         float want = Vector_Heading(&dir);
         float yaw = Vector_Heading(fn_800B1750(*Controller_GetActor(self)));
-        fn_8005A9B8(*Controller_GetActor(self), &dir);
+        gameThing_FaceDir(*Controller_GetActor(self), &dir);
     }
     return 1;
 }
@@ -814,7 +814,7 @@ int Controller_DropHeld(register Controller *self, Ent *t, int push, int quiet)
     if (fn_8009B270(t) != Controller_GetActor(self))
         return 0;
     if (self->fF4) {
-        void *grab = fn_800707CC(gameThing_AsActor(t));
+        void *grab = Ragdoll_Find(gameThing_AsActor(t));
         if (!grab)
             goto fail;
         if (fn_8007464C(grab) != gameThing_GetHandle(*Controller_GetActor(self)))
@@ -823,12 +823,12 @@ int Controller_DropHeld(register Controller *self, Ent *t, int push, int quiet)
         fn_800AEBC8(t, 0);
         fn_8009AD80(*t)->f4 &= ~0x80;
     } else {
-        fn_80065F28(t, fn_800B1668(*t));
-        fn_80066A48(*Controller_GetActor(self), t);
+        Physics_SetMatrix(t, fn_800B1668(*t));
+        Physics_EnableCollision(*Controller_GetActor(self), t);
         fn_800B0738(t);
         t->vE8(0);
-        fn_8006645C(t, 0);
-        fn_80066604(*t);
+        Physics_SetKeyframed(t, 0);
+        Physics_ZeroVelocity(*t);
         t->f2C = t->f2C & 0x7FFFFFFF;
         if (!quiet) {
             Controller_SetTimedValue(self, gameThing_GetHandle(*t), 1000);
@@ -842,7 +842,7 @@ int Controller_DropHeld(register Controller *self, Ent *t, int push, int quiet)
         Vector v;
         Vector_Scale(&v, fn_800B177C(*Controller_GetActor(self)), 10.0f);
         Vector_AddScaledTo(&v, fn_800B1750(*Controller_GetActor(self)), -5.0f);
-        fn_80065CB0(t, &v);
+        Physics_SetVelocity(t, &v);
     }
     Controller_SetHeld(self, 0, 0, 1);
     return 1;
@@ -888,9 +888,9 @@ int fn_800F8C34(register Controller *self, int from)
     if (fn_8008582C(Controller_GetActor(self)))
         target = fn_80134870(fn_80085980(Controller_GetActor(self)));
     if (target)
-        fn_8005A828(*Controller_GetActor(self), fn_800B1724(*target));
+        gameThing_FacePoint(*Controller_GetActor(self), fn_800B1724(*target));
     else
-        fn_8005A9B8(*Controller_GetActor(self), &dir);
+        gameThing_FaceDir(*Controller_GetActor(self), &dir);
     if (Controller_IsPowered(self))
         speed = 45.0f;
     int ms = -1;
@@ -912,9 +912,9 @@ int fn_800F8C34(register Controller *self, int from)
         else if (size)
             motion = 0xD3;
         ms = fn_80097CE8(*Controller_GetActor(self), motion, 0, speed, 0, 7.5f, -1.0f);
-        fn_80066604(*Controller_GetActor(self));
+        Physics_ZeroVelocity(*Controller_GetActor(self));
     }
-    fn_8006668C(*Controller_GetActor(self), 4.0f);
+    Physics_SetFriction(*Controller_GetActor(self), 4.0f);
     if (ms > 0)
         Controller_StartTimer(self, ms);
     return 1;
@@ -927,7 +927,7 @@ void fn_800F90CC(register Controller *self)
     if (self->b5 == 5 && !Controller_IsHolding(self) && fn_800C388C(self, 0, 0, 0.7f, 0))
         goto end;
     if (Controller_IsRooted(self))
-        fn_80066604(*Controller_GetActor(self));
+        Physics_ZeroVelocity(*Controller_GetActor(self));
     else
         fn_800BE638(self);
     if (Controller_IsTimerActive(self))
@@ -944,7 +944,7 @@ end:
 int fn_800F924C(register Controller *self, int to)
 {
     if (Controller_IsHolding(self)) {
-        fn_80066A48(*Controller_GetActor(self), Controller_GetHeld(self));
+        Physics_EnableCollision(*Controller_GetActor(self), Controller_GetHeld(self));
         Controller_SetHeld(self, 0, 0, 1);
     }
     return 1;
@@ -952,7 +952,7 @@ int fn_800F924C(register Controller *self, int to)
 
 int fn_800F92DC(register Controller *self, Ent *t, Vector *from, Vector *normal)
 {
-    if (fn_80436964())
+    if (Physics_IsLocked())
         return 0;
     int hit = 0;
     Vector center;
@@ -979,7 +979,7 @@ int fn_800F92DC(register Controller *self, Ent *t, Vector *from, Vector *normal)
         Vector_Sub(&move, &local, &offset);
         fn_80435754(&move, &m);
         Vector_AddTo(&t->fA8, &move);
-        fn_80065E54(t, &t->fA8);
+        Physics_SetPosition(t, &t->fA8);
         hit = 1;
     }
     int r = fn_800497CC(fn_800B24AC(*t), from, 1, fn_800B24AC(*Controller_GetActor(self)), t->vB0(), -0.11f, 3);
@@ -1029,13 +1029,13 @@ int fn_800F97F4(register Controller *self, int channel, int event, int a, int b)
         }
         fn_800A4678(&c, 0);
         p = fn_800E9630(self, f40, 0, 0, 0);
-        fn_8006645C(&c, 0);
+        Physics_SetKeyframed(&c, 0);
         fn_800B0738(&c);
         fn_8009AD04(c, gameThing_GetHandle(*Controller_GetActor(self)));
         fn_8009AD58(c, gameThing_GetHandle(*Controller_GetActor(self)));
         c.f2C = c.f2C & 0x7FFFFFFF;
         c.vE8(0);
-        fn_80065F28(&c, fn_800B1668(c));
+        Physics_SetMatrix(&c, fn_800B1668(c));
         int f4c = 0;
         Vector v50;
         {
@@ -1083,7 +1083,7 @@ int fn_800F97F4(register Controller *self, int channel, int event, int a, int b)
             if (Vector_Dot(&v98, &v50) < -0.2f)
                 Vector_Set(&v30, 0.0f, 0.0f, 5.0f);
         }
-        fn_80065CB0(&c, &v30);
+        Physics_SetVelocity(&c, &v30);
         Controller_SetTimedValue(self, gameThing_GetHandle(c), 1000);
         fn_8010CDCC(*Controller_GetActor(self), 0x22, &c, 0, 0, 0, 0);
         break;

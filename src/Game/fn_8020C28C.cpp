@@ -309,7 +309,7 @@ void fn_8020F8C0(Suck *self, Vector *pos, Path *path, Vector *out);
 void Vector_Sub(Vector *out, Vector *a, Vector *b);
 float fn_80434040(Vector *v);
 void fn_80435530(Vector *v, float s);
-void fn_80066DC4(Ent *e, Vector *v, int a, int b, int c);
+void Physics_ApplyImpulse(Ent *e, Vector *v, int a, int b, int c);
 Vector *fn_800B1724E(Ent *e) __asm__("fn_800B1724");
 int fn_802110C8(cRegionDefend *self);
 unsigned int fn_80211120(cRegionDefend *self);
@@ -1103,7 +1103,7 @@ void fn_8020F9D0(register Suck *self, int a, int b)
         else
             Vector_Sub(&pull, fn_800B1724E(e), &at);
         fn_80435530(&pull, self->strength / fn_80434040(&pull));
-        fn_80066DC4(e, &pull, 0, 1, 0);
+        Physics_ApplyImpulse(e, &pull, 0, 1, 0);
     }
 }
 

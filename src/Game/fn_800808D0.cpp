@@ -139,10 +139,10 @@ void fn_801BEBBC(SVector *a, void *b, SVector *c);
 void Matrix_FromForward(SMat4 *m, SVector *v);
 void Vector_Copy(void *dst, void *src);
 SObj *fn_800503B8(void *tmpl, SMat4 *m, SActor *owner, int h, int a, int b, int c, int d);
-void fn_8006683C(SObj *o, SActor *owner);
+void Physics_DisableCollision(SObj *o, SActor *owner);
 void Vector_Scale(SVector *out, SVector *v, float f);
-void fn_80065CB0(SObj *o, SVector *v);
-void fn_80065AF8(SObj *o, int a, int b);
+void Physics_SetVelocity(SObj *o, SVector *v);
+void Physics_SetGravity(SObj *o, int a, int b);
 void fn_8009FDC4(SObj *o, int a);
 int fn_800B13D8A(void *e) __asm__("gameThing_GetHandle");
 
@@ -172,10 +172,10 @@ int fn_80080C88(void *name, SVector *from, SVector *to, float speed, int handle)
     if (obj == 0)
         return 0;
     if (owner)
-        fn_8006683C(obj, owner);
+        Physics_DisableCollision(obj, owner);
     Vector_Scale(&obj->vel, &dir, t);
-    fn_80065CB0(obj, &obj->vel);
-    fn_80065AF8(obj, 1, 0);
+    Physics_SetVelocity(obj, &obj->vel);
+    Physics_SetGravity(obj, 1, 0);
     fn_8009FDC4(obj, 1);
     return fn_800B13D8A(obj);
 }
@@ -317,7 +317,7 @@ int fn_8002E5B0(void *level, char *name, int v);
 int fn_80020BF8(int a);
 int fn_80020B4C(char *s, int a);
 int gameThing_IsActor(SActor *a);
-void fn_8007072C(SActor *a);
+void Ragdoll_End(SActor *a);
 void fn_800AF800(SActor *a, SItemOwner *level, SPoint *p, int x);
 
 void fn_80081438()
@@ -379,7 +379,7 @@ int fn_800816A0(int handle)
     }
     if (found == 0)
         return 0;
-    fn_8007072C(&a);
+    Ragdoll_End(&a);
     fn_800AF800(&a, fn_80430050(lbl_8052F060), found, 0);
     return 1;
 }
@@ -400,7 +400,7 @@ int fn_800817DC(int handle)
     }
     if (found == 0)
         return 0;
-    fn_8007072C(&a);
+    Ragdoll_End(&a);
     fn_800AF800(&a, fn_80430050(lbl_8052F060), found, 0);
     return 1;
 }
@@ -421,14 +421,14 @@ int fn_80081918(int handle)
     }
     if (found == 0)
         return 0;
-    fn_8007072C(&a);
+    Ragdoll_End(&a);
     fn_800AF800(&a, fn_80430050(lbl_8052F060), found, 0);
     return 1;
 }
 
 void fn_80086410(SActor *a);
 void fn_800B1F80(SActor *a);
-void fn_80070228(SActor *a, int b, float f, int c, int d, int e);
+void Ragdoll_Start(SActor *a, int b, float f, int c, int d, int e);
 void fn_80133658();
 void fn_801336F0();
 void fn_800924BC(void *game);
@@ -491,7 +491,7 @@ int fn_80081BD4(int handle)
     SActor &a = *gameThing_FromHandle(handle);
     if (!&a || !gameThing_IsActor(&a))
         return 0;
-    fn_80070228(&a, 0, 0.0f, 0, 0, 0);
+    Ragdoll_Start(&a, 0, 0.0f, 0, 0, 0);
     return 1;
 }
 

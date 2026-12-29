@@ -16,7 +16,7 @@ void fn_8023350C(int a, int b);
 void fn_8019EFB8();
 void fn_801A294C();
 void fn_8023365C();
-void fn_80061940();
+void Physics_DeleteWorlds();
 void fn_8002CA20();
 }
 
@@ -46,7 +46,7 @@ extern "C" int fn_8002CD84(register FrameCtx *self, int v)
     fn_8019EFB8();
     fn_801A294C();
     fn_8023365C();
-    fn_80061940();
+    Physics_DeleteWorlds();
     fn_80432A38(self, 0);
     fn_8002CA20();
     self->f08 = 0;

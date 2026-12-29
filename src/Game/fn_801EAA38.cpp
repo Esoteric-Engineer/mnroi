@@ -239,7 +239,7 @@ void fn_80082014(void *ev, int a);
 void fn_800820A0(void *ev, int a);
 int fn_80082E90(void *ev, char *name, int a, int b);
 void fn_8008643C(int actor);
-void fn_8006645C(int actor, int a);
+void Physics_SetKeyframed(int actor, int a);
 int fn_800861EC(int actor);
 void fn_8007BA24(int h, int state);
 void fn_8007B0EC(int h, int a, int b, int c);
@@ -278,7 +278,7 @@ void fn_8007A958(int h, int target);
 void fn_8046B5F0(void *ev, int x);
 int fn_80080EFC(void *ev);
 int fn_800A3F14(int actor);
-void fn_8006645CR(SObj &o, int a) __asm__("fn_8006645C");
+void fn_8006645CR(SObj &o, int a) __asm__("Physics_SetKeyframed");
 char *fn_801F3C9C(cSpawnPeon *self);
 char *fn_801F4464(cSpawnPeon *self);
 int fn_801F4054(cSpawnPeon *self);
@@ -442,7 +442,7 @@ int fn_801F5EE0(cPlayerBonusMissions *self);
 void fn_8007B6A4(int on);
 void fn_8007B77C(float v);
 void fn_8007B7BC(float v);
-void fn_80070228(int actor, int b, float f, int c, int d, int e);
+void Ragdoll_Start(int actor, int b, float f, int c, int d, int e);
 int fn_801F5FD0(cAITeleportationToggle *self);
 float fn_801F6028(cAITeleportationToggle *self);
 int fn_801F60C4(cAIEnemyVictoryScene *self);
@@ -731,7 +731,7 @@ void fn_801EB8C4(register cActorAIPause *self, unsigned char kind, float a, floa
         int actor = fn_8007C034(ev);
         if (actor) {
             fn_8008643C(actor);
-            fn_8006645C(actor, 0);
+            Physics_SetKeyframed(actor, 0);
         }
         char hit[8];
         fn_8046B638(hit, fn_804425F8(ev));
@@ -962,7 +962,7 @@ void fn_801EC6D4(register cSpawnPeon *self, unsigned char kind, float a, float b
         if (!h)
             return;
         self->unk28 = 1;
-        fn_8006645C(h, 0);
+        Physics_SetKeyframed(h, 0);
         int actor = fn_8007C034(&self->unk40);
         if (actor)
             fn_8008643C(actor);
@@ -1165,7 +1165,7 @@ void fn_801ED3A4(register cSpawnPeon *self, unsigned int h)
         fn_8046B710((Ref8 *)ev, h);
         peon = fn_80081E6C(ev);
         if (peon)
-            fn_8006645C(peon, 1);
+            Physics_SetKeyframed(peon, 1);
         if (peon && stricmp(fn_801F4464(self), "") && stricmp(fn_801F4464(self), "Invalid Param")) {
             strncpy((char *)peon + 0xdc, fn_801F4464(self), 0x20);
             fn_800486C4(peon);
@@ -1195,7 +1195,7 @@ void fn_801ED3A4(register cSpawnPeon *self, unsigned int h)
             fn_8007A5DC(h);
         fn_8046B710((Ref8 *)ev, h);
         peon = fn_80081E6C(e);
-        fn_8006645C(peon, 1);
+        Physics_SetKeyframed(peon, 1);
         int actor = fn_8007C034(ev);
         if (actor)
             fn_80086410(actor);
@@ -2125,7 +2125,7 @@ int fn_801F2E98(register cAIEnemyVictoryScene *self, int h, int other, int a, in
         fn_8046B638(ev, fn_80080B34());
         fn_8007D8B0(self);
         fn_8007A448(fn_804425F8(ev));
-        fn_80070228(fn_8007C034(ev), 0, 0.0f, 0, 0, 0);
+        Ragdoll_Start(fn_8007C034(ev), 0, 0.0f, 0, 0, 0);
         Script_QueueMessage(self, 3.0f, 10, 0.0f, 0.0f, 0.0f, 0.0f, 0);
         return 0;
     }

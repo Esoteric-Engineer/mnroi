@@ -108,7 +108,7 @@ struct Body {
 };
 
 extern "C" {
-int fn_80436964(void);
+int Physics_IsLocked(void);
 void fn_80322470(void *body, const Vector4 &pos, float t);
 int fn_80049474(Body *body, unsigned int flags, void *a, void *b, float tol, void *sink);
 void fn_80436E44(void *self);
@@ -136,7 +136,7 @@ extern Shape lbl_8053F8F0;
 
 extern "C" int fn_80048EBC(void *body, void *pos, int a, int b, int c, float f, int d)
 {
-    if (fn_80436964())
+    if (Physics_IsLocked())
         return 0;
     fn_80322470(body, Vector4(pos), 0.0f);
     return fn_80049474((Body *)body, a, (void *)b, (void *)c, f, (void *)d);
@@ -216,7 +216,7 @@ void Shape::addHit(Hit *hit)
 
 extern "C" int fn_80049474(Body *body, unsigned int flags, void *a, void *b, float tol, void *sink)
 {
-    if (fn_80436964())
+    if (Physics_IsLocked())
         return 0;
     if (!body->flag().test())
         fn_80327378(lbl_8066B834, body);

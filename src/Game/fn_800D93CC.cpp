@@ -451,8 +451,8 @@ void fn_800CC578(void *self, int a, int b);
 void fn_800CC3CC(void *self);
 void Controller_SetAttacking(void *self, int v);
 void fn_800BB02C(void *self, int v);
-void fn_8006668C(Ent &actor, float v);
-void fn_80067050(Ent &actor, Vector *v);
+void Physics_SetFriction(Ent &actor, float v);
+void Physics_GetVelocity(Ent &actor, Vector *v);
 Vector *fn_800B1724(Ent &actor);
 Ent *Controller_GetTarget(void *self);
 int fn_80095608(Ent &actor);
@@ -483,7 +483,7 @@ void fn_800BDFFC(void *self);
 int fn_8008582C(void *actor);
 int fn_800C4D70(void *self, int a, float f, int b);
 int Controller_HasSkippedToImpact(void *self);
-void fn_80066604(Ent &actor);
+void Physics_ZeroVelocity(Ent &actor);
 void Controller_Land(void *self, float z);
 int fn_80097CE8(Ent &actor, int a, int mode, float speed, void *set, float blend, float f);
 void Controller_StartTimer(void *self, int handle);
@@ -501,10 +501,10 @@ Vector *fn_800B1750(Ent &actor);
 void Vector_Sub(Vector *out, Vector *a, Vector *b);
 float Vector_NormalizeLen(Vector *v);
 float Vector_Dot(Vector *a, Vector *b);
-void fn_8005A9B8(Ent &actor, Vector *dir);
+void gameThing_FaceDir(Ent &actor, Vector *dir);
 int Controller_GetState(Controller &c);
-void fn_80065E54(void *p, Vector *v);
-void fn_80065CB0(void *p, Vector *v);
+void Physics_SetPosition(void *p, Vector *v);
+void Physics_SetVelocity(void *p, Vector *v);
 int fn_800CC0BC(void *self, int id);
 int Controller_TryJump(void *self, int v);
 int Controller_CanCancel(void *self);
@@ -512,7 +512,7 @@ int Controller_IsHolding(void *self);
 float fn_800CC1D4(void *self, int id, Vector *v);
 int fn_800CBF20(void *self);
 void *gameThing_FromHandle(int handle);
-void fn_80066A48(Ent &actor, void *p);
+void Physics_EnableCollision(Ent &actor, void *p);
 int fn_80432844(State *g);
 int fn_80432870(State *g);
 void fn_800924BC(State *g);
@@ -545,7 +545,7 @@ Controller *fn_80085928(void *p);
 void Vector_Normalize(Vector *v);
 float fn_801BE3C4(float f);
 int fn_804470BC(void *self, void *a, void *b, float v, float w, int mode);
-void fn_8005A828(Ent &actor, Vector *p);
+void gameThing_FacePoint(Ent &actor, Vector *p);
 int fn_80447460(void *p);
 void fn_8004E9C8(Query *q);
 void fn_80434C88(Query *q);
@@ -572,10 +572,10 @@ int fn_800CCF90(Controller &c);
 float fn_80086730(void *a);
 float fn_8008677C(void *a);
 int Controller_IsBlocking(void *c);
-void fn_8005AB90(void *e, Vector *dir);
+void gameThing_FaceAway(void *e, Vector *dir);
 void *gameThing_AsModel(void *e);
 float fn_8008FD58(void *set, int motion);
-void fn_8006683C(Ent &a, void *e);
+void Physics_DisableCollision(Ent &a, void *e);
 void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float s);
 void *fn_800B24AC(Ent &e);
 int fn_80048EBC(void *a, Vector *v, int b, void *c, int d, float f, int e);
@@ -599,7 +599,7 @@ void fn_8002FD50(void *a, void *b, int c, int d, float f, void *g, void *h, int 
 float fn_80447434(Channel *ch);
 void fn_8019DB24(Channel *ch, float time);
 void fn_8019BA58(void *self, int force, int root, int noTargets);
-void fn_80065AF8(Ent &actor, int a, int b);
+void Physics_SetGravity(Ent &actor, int a, int b);
 int Controller_IsMotionEnding(void *self);
 void fn_80086A2C(void *p, float f);
 void fn_800CBE8C(void *self);
@@ -625,7 +625,7 @@ void fn_800BED04(void *self, int a, int b);
 void *fopen(const char *path, const char *mode);
 void Controller_SetPowered(void *self, int v);
 int fn_80095608A(void *actor) __asm__("fn_80095608");
-void fn_80065CB0A(Ent &actor, Vector *v) __asm__("fn_80065CB0");
+void fn_80065CB0A(Ent &actor, Vector *v) __asm__("Physics_SetVelocity");
 void *fn_80085980(void *actor);
 Ent *fn_80134870(void *a);
 float fn_8015F538(void *a, Vector *pos, Vector *dir);
@@ -645,7 +645,7 @@ int fn_800CB7A0(void *self);
 int fn_800C388C(void *self, Vector *dir, Vector *out, float f, Vector *outPos);
 int fn_800861BC(void *actor);
 void Controller_SetBlocking(void *self, int v);
-void fn_8006645C(Ent &actor, int a);
+void Physics_SetKeyframed(Ent &actor, int a);
 void *fn_80114950(int a, int id);
 void fn_80114D70(void *p, int v);
 unsigned int fn_804324EC(void *g);
@@ -670,7 +670,7 @@ int fn_800A4190(void *a);
 int fn_800B1D48(void *a);
 HkBodySub *fn_800B24ACA(Ent &e) __asm__("fn_800B24AC");
 HkRef fn_80317960(HkBody &body);
-int fn_800664C0(void *a);
+int Physics_IsKeyframed(void *a);
 int fn_800B23BC(void *a);
 int fn_800A4370(void *a);
 int fn_800A4468(void *a);
@@ -702,7 +702,7 @@ unsigned int fn_8009ABEC(Ent &e);
 int fn_8009ABECA(void *c) __asm__("fn_8009ABEC");
 void fn_8010D050(void *actor, int event, int bank, int a2, int a3, void *target, int a5);
 int fn_80085EBC(void *actor);
-Fx *fn_800707CC(void *actor);
+Fx *Ragdoll_Find(void *actor);
 void Vector_Scale(Vector *out, Vector *v, float f);
 void fn_80040B98(void *actor, Vector *v, int a);
 void *memset(void *p, int c, unsigned long n);
@@ -716,7 +716,7 @@ int fn_804476F0(Volume *v);
 void fn_804477D8(Volume *v, int id);
 int fn_800B0FB8(void *prop);
 void fn_800A2F94(void *a, void *b, int c, int d, float f, Vector *pos, void *h, float k, int l);
-void fn_80066DC4(void *a, Vector *v, int b, int c, int d);
+void Physics_ApplyImpulse(void *a, Vector *v, int b, int c, int d);
 void fn_80066F74(void *a, Vector *v, int b);
 void fn_800A140C(void *a, void *b, Vector *pos, Vector *d, float f);
 int fn_80086344(void *actor);
@@ -738,7 +738,7 @@ int fn_800419E8(int a);
 Slot *fn_8004E334(Query *q);
 void *fn_80434C2CV(Slot *s) __asm__("fn_80434C2C");
 int fn_800B1258A(Ent &c) __asm__("fn_800B1258");
-void fn_8005AB90A(Ent &actor, Vector *dir) __asm__("fn_8005AB90");
+void fn_8005AB90A(Ent &actor, Vector *dir) __asm__("gameThing_FaceAway");
 void fn_8007DE08(void *actor);
 int fn_8008529C(void *actor);
 void fn_80199FC8(Clip *clip, float time, Vector *vel);
@@ -751,7 +751,7 @@ int fn_800D2CF8(void *self);
 void fn_8003ECF0(int a);
 void fn_80030930(void *a, void *src, int kind, int type, float dmg, int b, int c, int flags, int d, float f);
 float fn_80086614(void *actor);
-void fn_8006C028(Vector *out, Contact *c, int a, int b);
+void Contact_GetNormal(Vector *out, Contact *c, int a, int b);
 float fn_800A4054(void *prop);
 float fn_804473BC(Key *k);
 void fn_8019C4D0(void *anim, Vector *out);
@@ -811,7 +811,7 @@ void fn_80447670(Segment *s, Vector *a, Vector *b);
 void fn_80447504(ObjEx *o, Segment *s);
 int fn_804373A4(ObjEx *o);
 Placement *fn_804374E8(ObjEx *o);
-Body *fn_800690DC(void *thing);
+Body *HitRegions_Find(void *thing);
 void fn_80437B60(void *body, ObjEx *o, int z);
 void Vector_AddTo(Vector *a, Vector *b);
 Vector *fn_804471A8(Placement *p);
@@ -1057,14 +1057,14 @@ int fn_800DA5F8(register ActorController *self, int unused)
     self->f18 &= ~0x4000;
     Controller_SetAttacking(self, 1);
     fn_800BB02C(self, 1);
-    fn_8006668C(*Controller_GetActor(self), 0.0f);
+    Physics_SetFriction(*Controller_GetActor(self), 0.0f);
     self->f10 |= 0x20;
     self->f10 &= ~0x2080C;
     self->f10 &= ~0x10;
     if (Controller_GetActor(self)->f308 & 0x4000)
         Controller_GetActor(self)->f30 |= 0x40000000;
     Vector v10;
-    fn_80067050(*Controller_GetActor(self), &v10);
+    Physics_GetVelocity(*Controller_GetActor(self), &v10);
     self->fDC = v10.z;
     self->fD8 = fn_800B1724(*Controller_GetActor(self))->z;
     Actor *f20 = Controller_GetActor(self);
@@ -1458,7 +1458,7 @@ void fn_800DBF1C(register ActorController *self)
             fn_800BDFFC(self);
             fc = 1;
             if (!Controller_HasSkippedToImpact(self) && Controller_GetActor(self)->v1D0(0.15f) && !Controller_SkipToImpact(self)) {
-                fn_80066604(*Controller_GetActor(self));
+                Physics_ZeroVelocity(*Controller_GetActor(self));
                 Controller_Land(self, 0.0f);
                 return;
             }
@@ -1497,7 +1497,7 @@ void fn_800DBF1C(register ActorController *self)
                 fn_800BEAC0(self, 0);
                 if (!Controller_SkipToImpact(self)) {
                     Vector v28;
-                    fn_80067050(*Controller_GetActor(self), &v28);
+                    Physics_GetVelocity(*Controller_GetActor(self), &v28);
                     Controller_Land(self, v28.z);
                 }
             }
@@ -1539,7 +1539,7 @@ void fn_800DBF1C(register ActorController *self)
             && fn_800CCCBC(*Actor_GetController(gameThing_AsActor(Controller_GetTarget(self)))))
             f8 = 0;
         if (Controller_IsRooted(self)) {
-            fn_80066604(*Controller_GetActor(self));
+            Physics_ZeroVelocity(*Controller_GetActor(self));
         } else if (!fc) {
             if (self->f10 & 2)
                 fn_800BDFFC(self);
@@ -1556,7 +1556,7 @@ void fn_800DBF1C(register ActorController *self)
                 v28.z = 0.0f;
                 float f38 = Vector_NormalizeLen(&v28);
                 if (f38 > 0.4f && Vector_Dot(&v28, fn_800B1750(*Controller_GetActor(self))) > 0.5f)
-                    fn_8005A9B8(*Controller_GetActor(self), &v28);
+                    gameThing_FaceDir(*Controller_GetActor(self), &v28);
             }
             if (gameThing_IsActor(Controller_GetTarget(self)) && Actor_GetController(gameThing_AsActor(Controller_GetTarget(self)))
                 && Controller_GetState(*Actor_GetController(gameThing_AsActor(Controller_GetTarget(self)))) == 0xD)
@@ -1565,9 +1565,9 @@ void fn_800DBF1C(register ActorController *self)
                 void *f3c = gameThing_AsActor(Controller_GetTarget(self));
                 Vector v28;
                 if (f3c && gameThing_IsActor(f3c)) {
-                    fn_80065E54(f3c, fn_800B1724(*Controller_GetActor(self)));
-                    fn_80067050(*Controller_GetActor(self), &v28);
-                    fn_80065CB0(f3c, &v28);
+                    Physics_SetPosition(f3c, fn_800B1724(*Controller_GetActor(self)));
+                    Physics_GetVelocity(*Controller_GetActor(self), &v28);
+                    Physics_SetVelocity(f3c, &v28);
                 }
             }
         }
@@ -1684,7 +1684,7 @@ void fn_800DBF1C(register ActorController *self)
     case 0xBC: {
         void *f3c = gameThing_FromHandle(self->f4E4);
         if (f3c)
-            fn_80066A48(*Controller_GetActor(self), f3c);
+            Physics_EnableCollision(*Controller_GetActor(self), f3c);
         break;
     }
     default:
@@ -1767,7 +1767,7 @@ void fn_800DD3F8(register ActorController *self)
         float height = toTarget.z < 0.0f ? -toTarget.z : toTarget.z;
         fn_8042FB28(&toTarget)->z = 0.0f;
         dist = Vector_NormalizeLen(&toTarget);
-        fn_8005A828(*Controller_GetActor(self), fn_800B1724(*Controller_GetTarget(self)));
+        gameThing_FacePoint(*Controller_GetActor(self), fn_800B1724(*Controller_GetTarget(self)));
         if (gameThing_IsActor(target) && fn_80085928(gameThing_AsActor(target)))
             fn_800B9CE8(fn_80085928(gameThing_AsActor(target)), 4, 0, Controller_GetActor(self));
         if (dist <= reach && gameThing_IsActor(target) && Controller_IsDown(*Actor_GetController(gameThing_AsActor(target))) && height < 0.5f
@@ -1778,7 +1778,7 @@ void fn_800DD3F8(register ActorController *self)
                 motion = 0x2C;
         }
     } else {
-        fn_8005A9B8(*Controller_GetActor(self), &dir);
+        gameThing_FaceDir(*Controller_GetActor(self), &dir);
     }
     Controller_StopVolumes(self);
     Controller_SetupHit(self, motion);
@@ -1897,7 +1897,7 @@ int Controller_StartAttack(register ActorController *self, int motion, int retar
     } else {
     notarget:
         f38 = 0;
-        fn_8005A9B8(*Controller_GetActor(self), &v60);
+        gameThing_FaceDir(*Controller_GetActor(self), &v60);
         if (Controller_GetHeld(self) && fn_800A4130(gameThing_AsProp(Controller_GetHeld(self)))) {
             f14 = 0xEC;
         } else if (f8C) {
@@ -1945,9 +1945,9 @@ picked:
     fn_800DBC90(self, 1);
     Controller_StartTimer(self, f10);
     if (f38 && f3C)
-        fn_8005A828(*Controller_GetActor(self), fn_800B1724(*f3C));
+        gameThing_FacePoint(*Controller_GetActor(self), fn_800B1724(*f3C));
     else if (f38)
-        fn_8005A9B8(*Controller_GetActor(self), &v60);
+        gameThing_FaceDir(*Controller_GetActor(self), &v60);
     if (fn_8009AF80(*Controller_GetActor(self)) && fn_80447460(fn_8009AF80(*Controller_GetActor(self)) + 0x2C)) {
         Query q;
         fn_8004E9C8(&q);
@@ -2129,8 +2129,8 @@ int fn_800DF03C(register ActorController *self, int super, int retarget)
         if (Controller_IsBlocking(ctrl) && Controller_IsPowered(ctrl))
             goto fail;
     }
-    fn_8005A9B8(*Controller_GetActor(self), &v50);
-    fn_8005AB90(target, &v50);
+    gameThing_FaceDir(*Controller_GetActor(self), &v50);
+    gameThing_FaceAway(target, &v50);
     if (super) {
         motion = fn_8009AC68(gameThing_AsModel(target)) + 0xBA;
         motion2 = fn_8009AC68(gameThing_AsModel(target)) + 0xBD;
@@ -2147,7 +2147,7 @@ int fn_800DF03C(register ActorController *self, int super, int retarget)
         f70 = fn_8008FD58(fn_8009AE00(*Controller_GetActor(self)), motion);
         self->f418 = fn_800B1884(*Controller_GetActor(self), 0xBC);
     }
-    fn_8006683C(*Controller_GetActor(self), target);
+    Physics_DisableCollision(*Controller_GetActor(self), target);
     self->f4E4 = gameThing_GetHandle(*target);
     if (f70 >= 0.0f)
         Vector_AddScaled(&v38, fn_800B1724(*target), fn_800B1750(*target), f70);
@@ -2160,7 +2160,7 @@ int fn_800DF03C(register ActorController *self, int super, int retarget)
     fn_8009AF80A(*Controller_GetActor(self))->clearX();
     f10 = fn_80097CE8(*Controller_GetActor(self), motion, 0, 30.0f, 0, 7.5f, -1.0f);
     if (f10 < 0) {
-        fn_80066A48(*Controller_GetActor(self), target);
+        Physics_EnableCollision(*Controller_GetActor(self), target);
         return 0;
     }
     Controller_SetMotionEnding(*self, 0);
@@ -2173,13 +2173,13 @@ int fn_800DF03C(register ActorController *self, int super, int retarget)
     Controller_StartTimer(self, f10);
     Controller_SetUninterruptible(*self, 1);
     Controller_SetInvulnerable(*self, 1);
-    fn_80066604(*Controller_GetActor(self));
+    Physics_ZeroVelocity(*Controller_GetActor(self));
     fn_8019C514(fn_8009AF80(*gameThing_AsPlayerChar(target)), 1, 0);
     fn_8019C514(fn_8009AF80(*gameThing_AsPlayerChar(target)), 0, 0);
     fn_8009AF28(*gameThing_AsPlayerChar(target));
     fn_8009AEC8(*gameThing_AsPlayerChar(target), 0);
     fn_8019C408(fn_8009AF80(*gameThing_AsPlayerChar(target)));
-    fn_80066604(*gameThing_AsPlayerChar(target));
+    Physics_ZeroVelocity(*gameThing_AsPlayerChar(target));
     if (gameThing_IsPlayerChar(target) && Actor_GetController(gameThing_AsPlayerChar(target))) {
         Controller_DenyCancel(*ctrl);
         Controller_SetUninterruptible(*ctrl, 0);
@@ -2188,7 +2188,7 @@ int fn_800DF03C(register ActorController *self, int super, int retarget)
                                                 gameThing_GetHandle(*Controller_GetActor(self)), 0, 0);
         Controller_SetUninterruptible(*Actor_GetController(gameThing_AsPlayerChar(target)), 1);
     }
-    fn_8006683C(*Controller_GetActor(self), target);
+    Physics_DisableCollision(*Controller_GetActor(self), target);
     self->b40A = 0;
     self->b409 = 0;
     self->b40B = 1;
@@ -2237,8 +2237,8 @@ int Controller_SkipToImpact(register ActorController *self)
         fn_8019BA58(fn_8009AF80(*Controller_GetActor(self)), 1, 1, 0);
         fn_8009AF80B(*Controller_GetActor(self))->clear();
         self->f18 |= 4;
-        fn_80066604(*Controller_GetActor(self));
-        fn_80065AF8(*Controller_GetActor(self), 1, 0);
+        Physics_ZeroVelocity(*Controller_GetActor(self));
+        Physics_SetGravity(*Controller_GetActor(self), 1, 0);
         if (!Controller_IsMotionEnding(self)) {
             Ent *victim = (Ent *)(ActorSub *)Controller_GetTargetI(self);
             Controller_SetMotionEnding(*self, 1);
@@ -2325,8 +2325,8 @@ int Controller_TryAirThrow(register ActorController *self, int retarget)
             goto fail;
     }
     self->f18 &= ~0x100004;
-    fn_8005A9B8(*Controller_GetActor(self), &v40);
-    fn_8005AB90(target, fn_800B1750(*Controller_GetActor(self)));
+    gameThing_FaceDir(*Controller_GetActor(self), &v40);
+    gameThing_FaceAway(target, fn_800B1750(*Controller_GetActor(self)));
     if (Controller_IsPowered(self) && fn_80084A60(Controller_GetActor(self), fn_800B1884(*Controller_GetActor(self), 0x25))) {
         motion = fn_8009AC68(gameThing_AsModel(target)) + 0xB3;
         motion2 = fn_8009AC68(gameThing_AsModel(target)) + 0xB6;
@@ -2342,18 +2342,18 @@ int Controller_TryAirThrow(register ActorController *self, int retarget)
             motion2 = 0xB2;
     }
     reach = fn_8008FD58(fn_8009AE00(*Controller_GetActor(self)), motion);
-    fn_8006683C(*Controller_GetActor(self), target);
+    Physics_DisableCollision(*Controller_GetActor(self), target);
     self->f4E4 = gameThing_GetHandle(*target);
     Vector_AddScaled(&v28, fn_800B1724(*target), fn_800B1750(*target), reach);
     if (!retarget) {
         if (fn_80048EBC(self->vB8(), &v28, 0, fn_800B24AC(*target), Controller_GetActor(self)->vB0(), -0.11f, 0)) {
-            fn_80066A48(*Controller_GetActor(self), target);
+            Physics_EnableCollision(*Controller_GetActor(self), target);
             goto fail;
         }
     }
     f0C = fn_80097CE8(*Controller_GetActor(self), motion, 0, 30.0f, 0, 7.5f, -1.0f);
     if (f0C < 0) {
-        fn_80066A48(*Controller_GetActor(self), target);
+        Physics_EnableCollision(*Controller_GetActor(self), target);
         return 0;
     }
     Controller_SetMotionEnding(*self, 0);
@@ -2362,13 +2362,13 @@ int Controller_TryAirThrow(register ActorController *self, int retarget)
     self->v30(0xB);
     Controller_StartTimer(self, f0C);
     Controller_SetUninterruptible(*self, 1);
-    fn_80066604(*Controller_GetActor(self));
+    Physics_ZeroVelocity(*Controller_GetActor(self));
     fn_8019C514(fn_8009AF80(*gameThing_AsPlayerChar(target)), 1, 0);
     fn_8019C514(fn_8009AF80(*gameThing_AsPlayerChar(target)), 0, 0);
     fn_8009AF28(*gameThing_AsPlayerChar(target));
     fn_8009AEC8(*gameThing_AsPlayerChar(target), 0);
     fn_8019C408(fn_8009AF80(*gameThing_AsPlayerChar(target)));
-    fn_80066604(*gameThing_AsPlayerChar(target));
+    Physics_ZeroVelocity(*gameThing_AsPlayerChar(target));
     if (gameThing_IsPlayerChar(target) && Actor_GetController(gameThing_AsPlayerChar(target))) {
         Controller_DenyCancel(*Actor_GetController(gameThing_AsPlayerChar(target)));
         Controller_SetUninterruptible(*Actor_GetController(gameThing_AsPlayerChar(target)), 0);
@@ -2377,15 +2377,15 @@ int Controller_TryAirThrow(register ActorController *self, int retarget)
                                                 gameThing_GetHandle(*Controller_GetActor(self)), 0, 0);
         Controller_SetUninterruptible(*Actor_GetController(gameThing_AsPlayerChar(target)), 1);
     }
-    fn_8006683C(*Controller_GetActor(self), target);
+    Physics_DisableCollision(*Controller_GetActor(self), target);
     self->b40A = 0;
     self->b409 = 0;
     self->b40B = 1;
     self->b40C = 0x15;
     self->f410 = 0xCA;
     self->f418 = 0.0f;
-    fn_80065AF8(*Controller_GetActor(self), 0, 0);
-    fn_80065AF8(*target, 0, 0);
+    Physics_SetGravity(*Controller_GetActor(self), 0, 0);
+    Physics_SetGravity(*target, 0, 0);
     fn_80086A2C(Controller_GetActor(self), rage);
     fn_80086A2C(gameThing_AsPlayerChar(target), -rage * fn_800B1884(*Controller_GetActor(self), 0xC2));
     fn_8011C258(lbl_8066BE10, 0x14);
@@ -2405,13 +2405,13 @@ int fn_800E1570(register ActorController *self, int next)
     fn_800DA134(self);
     void *f0c = gameThing_FromHandle(self->f4E4);
     if (f0c)
-        fn_80066A48(*Controller_GetActor(self), f0c);
+        Physics_EnableCollision(*Controller_GetActor(self), f0c);
     fn_800CBE8C(self);
     Controller_StopVolumes(self);
     if (fn_800862AC(Controller_GetActor(self)) && fn_8009AD80(*Controller_GetActor(self)))
         fn_80446784(fn_8009AD80(*Controller_GetActor(self)));
     if (self->f10 & 2 && !Controller_IsSuspended(self))
-        fn_80065AF8(*Controller_GetActor(self), 1, 0);
+        Physics_SetGravity(*Controller_GetActor(self), 1, 0);
     self->f18 &= ~0x380000;
     Controller_GetActor(self)->f30 &= ~2;
     fn_800DBC90(self, 0);
@@ -2451,12 +2451,12 @@ int Controller_AttackEvent(register ActorController *self, int unused, int type,
     case 0x28:
         self->f10 |= 2;
         if (!Controller_IsSuspended(self))
-            fn_80065AF8(*Controller_GetActor(self), 0, 0);
+            Physics_SetGravity(*Controller_GetActor(self), 0, 0);
         break;
     case 0x5A:
         self->f10 &= ~2;
         if (!Controller_IsSuspended(self))
-            fn_80065AF8(*Controller_GetActor(self), 1, 0);
+            Physics_SetGravity(*Controller_GetActor(self), 1, 0);
         break;
     case 0x2C:
     case 0x2F:
@@ -2883,7 +2883,7 @@ int Controller_TryJumpAttack(register ActorController *self, int a)
         Vector_Sub(&v60, &v50, fn_800B1724(*Controller_GetActor(self)));
         v60.z = 0.0f;
         dist = Vector_NormalizeLen(&v60);
-        fn_8005A828(*Controller_GetActor(self), &v50);
+        gameThing_FacePoint(*Controller_GetActor(self), &v50);
         if (gameThing_IsActor(target) && fn_80085928(gameThing_AsActor(target)))
             fn_800B9CE8(fn_80085928(gameThing_AsActor(target)), 4, 0, Controller_GetActor(self));
         float reach = fn_8008FD58(fn_8009AE00(*Controller_GetActor(self)), motion);
@@ -2899,9 +2899,9 @@ int Controller_TryJumpAttack(register ActorController *self, int a)
     }
     self->f18 |= 0x80;
     if (air)
-        fn_80065AF8(*Controller_GetActor(self), 1, 0);
+        Physics_SetGravity(*Controller_GetActor(self), 1, 0);
     else
-        fn_80065AF8(*Controller_GetActor(self), 0, 0);
+        Physics_SetGravity(*Controller_GetActor(self), 0, 0);
     Controller_StartAttack(self, motion, 1);
     return 1;
 }
@@ -2929,7 +2929,7 @@ int fn_800E339C(register ActorController *self)
             if (gameThing_IsActor(node) && fn_80085928(gameThing_AsActor(node))) {
                 fn_800B9CE8(fn_80085928(gameThing_AsActor(node)), 4, 0, Controller_GetActor(self));
             }
-            fn_8005A828(*Controller_GetActor(self), &v10);
+            gameThing_FacePoint(*Controller_GetActor(self), &v10);
             Vector_Copy(&self->f430, &v10);
         }
     }
@@ -2983,7 +2983,7 @@ void fn_800E3934(register ActorController *self)
     int isFlag = type == 0x45;
     int f14 = 0;
     Vector v18;
-    fn_80067050(*Controller_GetActor(self), &v18);
+    Physics_GetVelocity(*Controller_GetActor(self), &v18);
     if (fn_80440EDC(&v18) < 1.0f) {
         if (self->f55C == 0)
             self->f55C = Clock_GetGameMs(lbl_80593BE8);
@@ -3043,7 +3043,7 @@ void fn_800E3934(register ActorController *self)
             else
                 fn_80435530(&v30, fn_800B1884(*Controller_GetActor(self), 0xA0));
             fn_80065CB0A(*Controller_GetActor(self), &v30);
-            fn_8005A828(*Controller_GetActor(self), &self->f430);
+            gameThing_FacePoint(*Controller_GetActor(self), &self->f430);
         } else {
             f14 = 1;
         }
@@ -3123,8 +3123,8 @@ int fn_800E4268(register ActorController *self, int prev)
         Controller_StartTimer(self, 500);
         self->f10 = 0;
     }
-    fn_80066604(*Controller_GetActor(self));
-    fn_8006668C(*Controller_GetActor(self), 4.0f);
+    Physics_ZeroVelocity(*Controller_GetActor(self));
+    Physics_SetFriction(*Controller_GetActor(self), 4.0f);
     fn_80097CE8(*Controller_GetActor(self), 0x4C, 1, 30.0f, 0, 7.5f, -1.0f);
     Controller_SetBlocking(self, 1);
     return 1;
@@ -3164,15 +3164,15 @@ void fn_800E44DC(register ActorController *self)
     if (fn_800CC148(self, 0))
         held = 1;
     if (Controller_IsTimerActive(self)) {
-        fn_8006668C(*Controller_GetActor(self), 0.0f);
+        Physics_SetFriction(*Controller_GetActor(self), 0.0f);
         fn_800BDF20(self);
         active = 1;
         if (Controller_CanCancel(self) && fn_800CCD8C(self)) {
             Vector dir;
             if (fn_800CC1D4(self, 0, &dir) > 0.1f) {
                 Controller_StartTimer(self, 0);
-                fn_80065AF8(*Controller_GetActor(self), 1, 0);
-                fn_80066604(*Controller_GetActor(self));
+                Physics_SetGravity(*Controller_GetActor(self), 1, 0);
+                Physics_ZeroVelocity(*Controller_GetActor(self));
                 fn_8009AEC8(*Controller_GetActor(self), 0);
                 self->v30(2);
                 return;
@@ -3202,14 +3202,14 @@ void fn_800E44DC(register ActorController *self)
             Vector_Sub(&dir, fn_800B1724(*target), fn_800B1724(*Controller_GetActor(self)));
             dir.z = 0.0f;
             Vector_Normalize(&dir);
-            fn_8005A828(*Controller_GetActor(self), fn_800B1724(*target));
+            gameThing_FacePoint(*Controller_GetActor(self), fn_800B1724(*target));
         }
         if (motion == 0x4D)
             fn_800E4048(self);
         return;
     } else {
-        fn_8006668C(*Controller_GetActor(self), 4.0f);
-        fn_80066604(*Controller_GetActor(self));
+        Physics_SetFriction(*Controller_GetActor(self), 4.0f);
+        Physics_ZeroVelocity(*Controller_GetActor(self));
         if (motion == 0x4E) {
             self->v30(2);
             fn_8009AEC8(*Controller_GetActor(self), 0);
@@ -3229,7 +3229,7 @@ void fn_800E44DC(register ActorController *self)
             Vector_Sub(&dir, fn_800B1724(*target), fn_800B1724(*target));
             dir.z = 0.0f;
             Vector_Normalize(&dir);
-            fn_8005A828(*Controller_GetActor(self), fn_800B1724(*target));
+            gameThing_FacePoint(*Controller_GetActor(self), fn_800B1724(*target));
         }
     } else if (!active) {
         int handle = fn_80097CE8(*Controller_GetActor(self), 0x4E, 0, 30.0f, 0, 7.5f, -1.0f);
@@ -3282,8 +3282,8 @@ int fn_800E50AC(register ActorController *self, int unused)
     fn_80097CE8(*Controller_GetActor(self), 0x55, 0, 30.0f, 0, 7.5f, -1.0f);
     fn_80097CE8(*Controller_GetActor(self), 0x55, 1, 30.0f, 0, 7.5f, -1.0f);
     self->f10 = 0x80;
-    fn_80066604(*Controller_GetActor(self));
-    fn_8006645C(*Controller_GetActor(self), 1);
+    Physics_ZeroVelocity(*Controller_GetActor(self));
+    Physics_SetKeyframed(*Controller_GetActor(self), 1);
     self->f10 |= 0x80;
     fn_800BED04(self, 1, 1);
     fn_800C05BC(self);
@@ -3354,13 +3354,13 @@ void fn_800E5308(register ActorController *self)
         v.z = 0.0f;
         Vector_Normalize(&v);
         if (Vector_Dot(fn_800B1750(*Controller_GetActor(self)), &v) > 0.0f)
-            fn_8005A828(*Controller_GetActor(self), fn_800B1724(*t));
+            gameThing_FacePoint(*Controller_GetActor(self), fn_800B1724(*t));
     }
 }
 
 int fn_800E592C(register ActorController *self, int unused)
 {
-    fn_8006645C(*Controller_GetActor(self), 0);
+    Physics_SetKeyframed(*Controller_GetActor(self), 0);
     self->fC8 = 0;
     self->f3A4 = fn_80393B28(*Controller_GetActor(self), self->f3A4);
     if (self->f3A4)
@@ -3392,7 +3392,7 @@ int fn_800E5B2C(register ActorController *self, Ent *other, Vector *pos, Vector 
             fn_800CD894(self, gameThing_GetHandle(*x), 0);
             fn_800F8190(self, x);
             self->v30(0x13);
-            fn_80066604(*x);
+            Physics_ZeroVelocity(*x);
             int clip;
             if (!fn_800A43A0(x))
                 clip = fn_80097CE8(*Controller_GetActor(self), 0xE1, 0, 30.0f, 0, 7.5f, -1.0f);
@@ -3421,7 +3421,7 @@ int Controller_CanSwat(register ActorController *self, Ent *other)
         return 0;
     if (fn_800B1D48(other) != 3 || fn_80317960(*fn_800B24ACA(*other)).fn_80436294())
         return 0;
-    if (fn_800664C0(other) && !fn_800B23BC(other))
+    if (Physics_IsKeyframed(other) && !fn_800B23BC(other))
         return 0;
     if (!fn_800A4370(other) && !fn_800A4130(other))
         return 0;
@@ -3449,10 +3449,10 @@ int fn_800E6094(register ActorController *self, Ent *other)
     if (((Prop *)other)->f2D4) {
         fn_80393938(other, fn_803A20D8(lbl_8064AA80, 0, other, 0, ((Prop *)other)->f2D4, 0, 0, 0.0f), 1);
     }
-    if (fn_800664C0(other) && ((Prop *)other)->f2D8) {
+    if (Physics_IsKeyframed(other) && ((Prop *)other)->f2D8) {
         fn_80393938(other, fn_803A20D8(lbl_8064AA80, 0, other, 0, ((Prop *)other)->f2D8, 0, 0, 0.0f), 1);
     }
-    fn_8006645C(*other, 0);
+    Physics_SetKeyframed(*other, 0);
     fn_800A2B3C(other, 1, 0, 0, 0);
     if (f10 != 0.0f)
         p = fn_800E9630(self, f10, fn_800B1750(*Controller_GetActor(self)), other, other);
@@ -3482,7 +3482,7 @@ int fn_800E6094(register ActorController *self, Ent *other)
             Vector v70;
             fn_801BEBBC(&v70, lbl_80593DD0, &v48);
             fn_80435530(&v70, f14);
-            fn_80065CB0(other, &v70);
+            Physics_SetVelocity(other, &v70);
         }
         ret = 1;
         if (gameThing_IsActor(p) && fn_80085928(gameThing_AsActor(p)))
@@ -3495,7 +3495,7 @@ int fn_800E6094(register ActorController *self, Ent *other)
         v70.x += (float)fn_80171F8C() * 4.656612873077393e-10f * 0.4f - 0.2f;
         Vector_Normalize(&v70);
         fn_80435530(&v70, f14);
-        fn_80065CB0(other, &v70);
+        Physics_SetVelocity(other, &v70);
         ret = 1;
     }
     if (fn_800B24AC(*other)) {
@@ -3683,7 +3683,7 @@ void fn_800E6D54(register ActorController *self, Actor *a, Vector *pos, Vector *
             if (fn_8008627C(a))
                 self->v138(fn_800B1724(*a), 0x100, 0, 0);
         } else {
-            fn_8005A828(*a, fn_800B1724(*Controller_GetActor(self)));
+            gameThing_FacePoint(*a, fn_800B1724(*Controller_GetActor(self)));
             fn_800E8508(tc, self->f3FC);
         }
         fn_80086818(a, fn_80433D20(lbl_8066C6C8, 4, 0));
@@ -3707,7 +3707,7 @@ void fn_800E6D54(register ActorController *self, Actor *a, Vector *pos, Vector *
     } else {
         fn_800D9408(Controller_GetActor(self), a, "Killed", 0, 0xFFA08000);
         if (fn_80085EBC(a)) {
-            Fx *fx = fn_800707CC(a);
+            Fx *fx = Ragdoll_Find(a);
             if (fx) {
                 Vector v;
                 Vector_Scale(&v, fn_800B1750(*Controller_GetActor(self)), 100.0f);
@@ -3787,7 +3787,7 @@ void Controller_LandHit(register ActorController *self, Ent *a, Vector *pos, Vec
             fn_803A0588(lbl_8064AA80, 0, 0, 0, 0, pos, dir, 0);
         }
         if (!r) {
-            fn_80066DC4(node, &v38, 0, 0, 0);
+            Physics_ApplyImpulse(node, &v38, 0, 0, 0);
             fn_80066F74(node, &v48, 0);
         }
         Vector v58;
@@ -4325,7 +4325,7 @@ Ent *Controller_FindRangedTarget(register ActorController *self, float range, fl
 
 int fn_800EA2F8(register ActorController *self, int prev)
 {
-    fn_8006645C(*Controller_GetActor(self), 0);
+    Physics_SetKeyframed(*Controller_GetActor(self), 0);
     self->b5 = 2;
     self->f10 &= 0x70;
     self->fCC = Clock_GetGameMs(lbl_80593BE8);
@@ -4385,11 +4385,11 @@ int fn_800EA408(register ActorController *self, Channel *ch, int type, unsigned 
         break;
     case 0x28:
         self->f10 |= 0x4;
-        fn_80065AF8(*Controller_GetActor(self), 0, 0);
+        Physics_SetGravity(*Controller_GetActor(self), 0, 0);
         break;
     case 0x5A:
         self->f10 &= ~0x4;
-        fn_80065AF8(*Controller_GetActor(self), 1, 0);
+        Physics_SetGravity(*Controller_GetActor(self), 1, 0);
         break;
     case 0x55: {
         Actor *target;
@@ -4451,7 +4451,7 @@ int fn_800EA408(register ActorController *self, Channel *ch, int type, unsigned 
             break;
         case 4:
             fn_80097CE8(*Controller_GetActor(self), 0x8A, 0, 30.0f, 0, 7.5f, -1.0f);
-            fn_80067050(*Controller_GetActor(self), &v18);
+            Physics_GetVelocity(*Controller_GetActor(self), &v18);
             break;
         case 5:
             fn_80097CE8(*Controller_GetActor(self), 0x8C, 0, 30.0f, 0, 7.5f, -1.0f);
@@ -4497,7 +4497,7 @@ int Controller_StartReaction(register ActorController *self, int motion, Vector 
         Vector_Sub(&dir, from, fn_800B1724(*Controller_GetActor(self)));
         dir.z = 0.0f;
         if (Vector_NormalizeLen(&dir) > 0.0f && turn && motion != 0x7D && motion != 0x7E)
-            fn_8005A9B8(*Controller_GetActor(self), &dir);
+            gameThing_FaceDir(*Controller_GetActor(self), &dir);
     }
     if (!Controller_GetActor(self)->v1D0(0.15f)) {
         switch ((Motion)motion) {
@@ -4588,7 +4588,7 @@ void fn_800EB3DC(register ActorController *self)
     Vector v20 = Vector(0.0f, 0.0f, 1.0f, 1.0f);
     if (self->f10 & 2) {
         fn_800BE228(self);
-        fn_80066604(*Controller_GetActor(self));
+        Physics_ZeroVelocity(*Controller_GetActor(self));
     } else {
         fn_800BDFFC(self);
     }
@@ -4665,8 +4665,8 @@ void fn_800EB3DC(register ActorController *self)
             }
             Vector dir;
             if (fn_800CC1D4(self, 0, &dir) > 0.1f && !(self->f18 & 0x20000)) {
-                fn_80065AF8(*Controller_GetActor(self), 1, 0);
-                fn_80066604(*Controller_GetActor(self));
+                Physics_SetGravity(*Controller_GetActor(self), 1, 0);
+                Physics_ZeroVelocity(*Controller_GetActor(self));
                 fn_8009AEC8(*Controller_GetActor(self), 0);
                 self->v30(2);
                 return;
@@ -4727,7 +4727,7 @@ void fn_800EB3DC(register ActorController *self)
                         return;
                 }
                 if (!Controller_SkipToImpact(self) && fn_8009B04C(*Controller_GetActor(self)) != 0x98) {
-                    fn_80066604(*Controller_GetActor(self));
+                    Physics_ZeroVelocity(*Controller_GetActor(self));
                     fn_8009AEC8(*Controller_GetActor(self), 0);
                     self->v30(0xF);
                     fn_80097CE8(*Controller_GetActor(self), 0xD, 0, 30.0f, 0, 7.5f, -1.0f);
@@ -4744,7 +4744,7 @@ void fn_800EB3DC(register ActorController *self)
                                 fn_800B1750(*Controller_GetActor(self)), 0xFF, 0xFF);
                     self->f10 |= 1;
                 }
-                fn_80066604(*Controller_GetActor(self));
+                Physics_ZeroVelocity(*Controller_GetActor(self));
                 fn_8009AEC8(*Controller_GetActor(self), 0);
                 if (!fn_80085EEC(Controller_GetActor(self)))
                     self->v30(0xF);
@@ -4807,7 +4807,7 @@ void fn_800EB3DC(register ActorController *self)
     case 0xB6:
     case 0xB7:
     case 0xB8:
-        fn_80065AF8(*Controller_GetActor(self), 1, 0);
+        Physics_SetGravity(*Controller_GetActor(self), 1, 0);
         if (Controller_GetActor(self)->v1D0(0.15f))
             self->v30(0xF);
         else
@@ -4816,12 +4816,12 @@ void fn_800EB3DC(register ActorController *self)
             fn_80030930(Controller_GetActor(self), 0, 0, 0, 0.0f, 0, 0, 0, 1, 0.0f);
         break;
     case 0x7D:
-        fn_80065AF8(*Controller_GetActor(self), 1, 0);
+        Physics_SetGravity(*Controller_GetActor(self), 1, 0);
         self->v30(0xF);
         fn_8009AEC8(*Controller_GetActor(self), 0);
         break;
     case 0x7E:
-        fn_80065AF8(*Controller_GetActor(self), 1, 0);
+        Physics_SetGravity(*Controller_GetActor(self), 1, 0);
         self->v30(0xF);
         Controller_StartTimer2(self, 1000);
         fn_8009AEC8(*Controller_GetActor(self), 0);
@@ -4928,7 +4928,7 @@ int fn_800ECE1C(register ActorController *self, Ent *other, Contact *c, int a, i
         Vector pos;
         Vector dir;
         fn_80434BA4(&pos, fn_80436684(c->p10));
-        fn_8006C028(&dir, c, a, 0);
+        Contact_GetNormal(&dir, c, a, 0);
         fn_800A2F94(gameThing_AsProp(other), Controller_GetActor(self), 7, 0, 30.0f, &pos, &dir, 0.0f, 0);
         self->f4E8 = 1;
     }
@@ -4937,7 +4937,7 @@ int fn_800ECE1C(register ActorController *self, Ent *other, Contact *c, int a, i
         Vector pos;
         Vector dir;
         fn_80434BA4(&pos, fn_80436684(c->p10));
-        fn_8006C028(&dir, c, a, 0);
+        Contact_GetNormal(&dir, c, a, 0);
         fn_8002FD50(gameThing_AsActor(other), Controller_GetActor(self), 7, 0, 30.0f, &pos, &dir, 0, 1, 0.0f, 0, 0, 0xFF, 0xFF);
         if (Actor_GetController(gameThing_AsActor(other))->vF0())
             Actor_GetController(gameThing_AsActor(other))->v130(0x6C, fn_800B1724(*Controller_GetActor(self)), 1, 1.0f, 0, 0, 0, 0);
@@ -4986,7 +4986,7 @@ int fn_800ED448(register ActorController *self, int prev)
         goto done;
     done:;
     }
-    fn_80065AF8(*Controller_GetActor(self), 0, 0);
+    Physics_SetGravity(*Controller_GetActor(self), 0, 0);
     fn_8007DE08(Controller_GetActor(self));
     return 1;
 }
@@ -4999,7 +4999,7 @@ void fn_800ED808(register ActorController *self)
     if (Controller_IsTimerActive(self)) {
         Vector vel;
         fn_800BDFFC(self);
-        fn_80067050(*Controller_GetActor(self), &vel);
+        Physics_GetVelocity(*Controller_GetActor(self), &vel);
         if (Controller_CanCancel(self))
             fn_800CB7A0(self);
         switch (motion) {
@@ -5009,8 +5009,8 @@ void fn_800ED808(register ActorController *self)
         case 0x9E:
             self->f18 |= 0x80000000;
             if (fn_800C4D70(self, 1, 0.0f, 0)) {
-                fn_80066604(*Controller_GetActor(self));
-                fn_80065AF8(*Controller_GetActor(self), 1, 0);
+                Physics_ZeroVelocity(*Controller_GetActor(self));
+                Physics_SetGravity(*Controller_GetActor(self), 1, 0);
                 self->v30(0xF);
                 fn_80097CE8(*Controller_GetActor(self), 0xD, 0, 30.0f, 0, 7.5f, -1.0f);
                 if (fn_80086614(Controller_GetActor(self)) < 1.0f)
@@ -5034,7 +5034,7 @@ void fn_800ED808(register ActorController *self)
         return;
     }
     Vector vel;
-    fn_80067050(*Controller_GetActor(self), &vel);
+    Physics_GetVelocity(*Controller_GetActor(self), &vel);
     switch (motion) {
     case 0x86:
     case 0x88:
@@ -5156,13 +5156,13 @@ int fn_800EE060(register ActorController *self, Channel *ch, int type, int value
         case 0x99:
         case 0x9A:
         case 0x9B:
-            fn_80065AF8(*Controller_GetActor(self), 1, 0);
-            fn_80066604(*Controller_GetActor(self));
+            Physics_SetGravity(*Controller_GetActor(self), 1, 0);
+            Physics_ZeroVelocity(*Controller_GetActor(self));
             self->v30(0xF);
             break;
         case 0x95:
-            fn_80065AF8(*Controller_GetActor(self), 1, 0);
-            fn_80066604(*Controller_GetActor(self));
+            Physics_SetGravity(*Controller_GetActor(self), 1, 0);
+            Physics_ZeroVelocity(*Controller_GetActor(self));
             if (fn_80085EEC(Controller_GetActor(self)))
                 self->v30(1);
             else
@@ -5182,7 +5182,7 @@ int fn_800EE060(register ActorController *self, Channel *ch, int type, int value
                 break;
             }
             fn_8009AEC8(*Controller_GetActor(self), 0);
-            fn_80066604(*Controller_GetActor(self));
+            Physics_ZeroVelocity(*Controller_GetActor(self));
             if (fn_800861EC(Controller_GetActor(self)))
                 self->v30(0x25);
             else
@@ -5192,8 +5192,8 @@ int fn_800EE060(register ActorController *self, Channel *ch, int type, int value
         case 0x9C:
         case 0x9D:
         case 0x9E:
-            fn_80065AF8(*Controller_GetActor(self), 1, 0);
-            fn_80066604(*Controller_GetActor(self));
+            Physics_SetGravity(*Controller_GetActor(self), 1, 0);
+            Physics_ZeroVelocity(*Controller_GetActor(self));
             self->v30(6);
             break;
         }
@@ -5205,8 +5205,8 @@ int fn_800EE060(register ActorController *self, Channel *ch, int type, int value
         case 0x99:
         case 0x9A:
         case 0x9B:
-            fn_80065AF8(*Controller_GetActor(self), 1, 0);
-            fn_80066604(*Controller_GetActor(self));
+            Physics_SetGravity(*Controller_GetActor(self), 1, 0);
+            Physics_ZeroVelocity(*Controller_GetActor(self));
             self->v30(0xF);
             break;
         case 0x95:
@@ -5266,28 +5266,28 @@ void fn_800EE970(register ActorController *self)
         case 0x91:
         case 0x92:
         case 0x93:
-            fn_80065AF8(*Controller_GetActor(self), 1, 0);
+            Physics_SetGravity(*Controller_GetActor(self), 1, 0);
             handle = fn_80097CE8(*Controller_GetActor(self), 0x94, 0, 30.0f, 0, 7.5f, -1.0f);
             Controller_SetDown(self, 1);
             dmg = 10.0f;
             break;
         case 0x8E:
         case 0x8F:
-            fn_80065AF8(*Controller_GetActor(self), 1, 0);
+            Physics_SetGravity(*Controller_GetActor(self), 1, 0);
             handle = fn_80097CE8(*Controller_GetActor(self), 0x9B, 0, 30.0f, 0, 7.5f, -1.0f);
             Controller_SetDown(self, 1);
             dmg = 10.0f;
             break;
         case 0x8C:
         case 0x8D:
-            fn_80065AF8(*Controller_GetActor(self), 1, 0);
+            Physics_SetGravity(*Controller_GetActor(self), 1, 0);
             handle = fn_80097CE8(*Controller_GetActor(self), 0x9A, 0, 30.0f, 0, 7.5f, -1.0f);
             Controller_SetDown(self, 1);
             dmg = 10.0f;
             break;
         case 0x8A:
         case 0x8B:
-            fn_80065AF8(*Controller_GetActor(self), 1, 0);
+            Physics_SetGravity(*Controller_GetActor(self), 1, 0);
             handle = fn_80097CE8(*Controller_GetActor(self), 0x99, 0, 30.0f, 0, 7.5f, -1.0f);
             Controller_SetDown(self, 1);
             dmg = 10.0f;
@@ -5370,7 +5370,7 @@ int fn_800EEE48(register ActorController *self, Ent *other, Contact *c, int a, i
                 case 0x92:
                 case 0x93:
                     handle = fn_80097CE8(*Controller_GetActor(self), 0x95, 0, 30.0f, 0, 7.5f, -1.0f);
-                    fn_80065AF8(*Controller_GetActor(self), 1, 0);
+                    Physics_SetGravity(*Controller_GetActor(self), 1, 0);
                     fn_8003ECF0(1);
                     break;
                 default:
@@ -5389,28 +5389,28 @@ int fn_800EEE48(register ActorController *self, Ent *other, Contact *c, int a, i
                 case 0x91:
                 case 0x92:
                 case 0x93:
-                    fn_80065AF8(*Controller_GetActor(self), 1, 0);
+                    Physics_SetGravity(*Controller_GetActor(self), 1, 0);
                     handle = fn_80097CE8(*Controller_GetActor(self), 0x94, 0, 30.0f, 0, 7.5f, -1.0f);
                     Controller_SetDown(self, 1);
                     dmg = 10.0f;
                     break;
                 case 0x8E:
                 case 0x8F:
-                    fn_80065AF8(*Controller_GetActor(self), 1, 0);
+                    Physics_SetGravity(*Controller_GetActor(self), 1, 0);
                     handle = fn_80097CE8(*Controller_GetActor(self), 0x9B, 0, 30.0f, 0, 7.5f, -1.0f);
                     Controller_SetDown(self, 1);
                     dmg = 10.0f;
                     break;
                 case 0x8C:
                 case 0x8D:
-                    fn_80065AF8(*Controller_GetActor(self), 1, 0);
+                    Physics_SetGravity(*Controller_GetActor(self), 1, 0);
                     handle = fn_80097CE8(*Controller_GetActor(self), 0x9A, 0, 30.0f, 0, 7.5f, -1.0f);
                     Controller_SetDown(self, 1);
                     dmg = 10.0f;
                     break;
                 case 0x8A:
                 case 0x8B:
-                    fn_80065AF8(*Controller_GetActor(self), 1, 0);
+                    Physics_SetGravity(*Controller_GetActor(self), 1, 0);
                     handle = fn_80097CE8(*Controller_GetActor(self), 0x99, 0, 30.0f, 0, 7.5f, -1.0f);
                     Controller_SetDown(self, 1);
                     dmg = 10.0f;
@@ -5470,7 +5470,7 @@ int fn_800EEE48(register ActorController *self, Ent *other, Contact *c, int a, i
                 }
                 Vector dir;
                 Vector ahead;
-                fn_8006C028(&dir, c, a, 1);
+                Contact_GetNormal(&dir, c, a, 1);
                 Vector from;
                 Vector_Copy(&ahead, &dir);
                 fn_80433FFC(&ahead);
@@ -5487,7 +5487,7 @@ int fn_800EEE48(register ActorController *self, Ent *other, Contact *c, int a, i
                     handle = fn_80097CE8(*Controller_GetActor(self), anim, 0, 30.0f, 0, 7.5f, -1.0f);
                     fn_8003ECF0(1);
                 } else {
-                    fn_8005A9B8(*Controller_GetActor(self), &dir);
+                    gameThing_FaceDir(*Controller_GetActor(self), &dir);
                     if (Controller_TryJump(self, anim))
                         return 1;
                 }
@@ -5497,7 +5497,7 @@ int fn_800EEE48(register ActorController *self, Ent *other, Contact *c, int a, i
                     Vector pos;
                     Vector dir;
                     fn_80434BA4(&pos, fn_80436684(c->p10));
-                    fn_8006C028(&dir, c, a, 0);
+                    Contact_GetNormal(&dir, c, a, 0);
                     fn_800A2F94(gameThing_AsProp(other), Controller_GetActor(self), 7, 0, 30.0f, &pos, &dir, 0.0f, 0);
                     self->f4E8 = 1;
                 }
@@ -5556,7 +5556,7 @@ int fn_800EEE48(register ActorController *self, Ent *other, Contact *c, int a, i
             Vector pos;
             Vector dir;
             fn_80434BA4(&pos, fn_80436684(c->p10));
-            fn_8006C028(&dir, c, a, 0);
+            Contact_GetNormal(&dir, c, a, 0);
             fn_800A2F94(gameThing_AsProp(other), Controller_GetActor(self), 7, 0, 30.0f, &pos, &dir, 0.0f, 0);
             self->f4E8 = 1;
         }
@@ -5566,7 +5566,7 @@ int fn_800EEE48(register ActorController *self, Ent *other, Contact *c, int a, i
             Vector pos;
             Vector dir;
             fn_80434BA4(&pos, fn_80436684(c->p10));
-            fn_8006C028(&dir, c, a, 0);
+            Contact_GetNormal(&dir, c, a, 0);
             fn_8002FD50(gameThing_AsActor(other), Controller_GetActor(self), 7, 0, 30.0f, &pos, &dir, 0, 1, 0.0f, 0, 0, 0xFF, 0xFF);
             if (Actor_GetController(gameThing_AsActor(other))->vF0())
                 Actor_GetController(gameThing_AsActor(other))->v130(0x6C, fn_800B1724(*Controller_GetActor(self)), 1, 1.0f, 0, 0, 0, 0);
@@ -5611,7 +5611,7 @@ int fn_800F0328(register ActorController *self)
     anim = 0x61;
     self->f414 = fn_800B1884(*Controller_GetActor(self), 0x20);
     if (node) {
-        fn_8005A828(*Controller_GetActor(self), fn_800B1724(*node));
+        gameThing_FacePoint(*Controller_GetActor(self), fn_800B1724(*node));
         if (gameThing_IsActor(node) && fn_80085928(gameThing_AsActor(node))) {
             fn_800B9CE8(fn_80085928(gameThing_AsActor(node)), 1, 0, Controller_GetActor(self));
         }
@@ -5635,11 +5635,11 @@ int fn_800F0780(register ActorController *self, int prev)
 {
     self->f18 &= ~0x4000;
     Vector vel;
-    fn_80067050(*Controller_GetActor(self), &vel);
+    Physics_GetVelocity(*Controller_GetActor(self), &vel);
     self->fDC = vel.z;
     self->fD8 = fn_800B1724(*Controller_GetActor(self))->z;
     if (self->state != 5 && self->state != 7 && self->state != 0x17)
-        fn_80066604(*Controller_GetActor(self));
+        Physics_ZeroVelocity(*Controller_GetActor(self));
     self->f10 = 0;
     Actor *actor = Controller_GetActor(self);
     Ent *target = Controller_GetTarget(self);
@@ -5657,7 +5657,7 @@ void fn_800F095C(register ActorController *self)
         if (Controller_CanCancel(self) && fn_800CB7A0(self))
             return;
         if (Controller_IsRooted(self))
-            fn_80066604(*Controller_GetActor(self));
+            Physics_ZeroVelocity(*Controller_GetActor(self));
         else
             fn_800BDF20(self);
         return;
@@ -5745,15 +5745,15 @@ int fn_800F0C70(register ActorController *self, int retarget, int noTarget, int 
         Vector_Sub(&v30, &v60, &v20);
         Vector_Normalize(&v30);
         if (!fn_800CD064(self) && !Controller_IsSuspended(self))
-            fn_8005A9B8(*Controller_GetActor(self), &v30);
+            gameThing_FaceDir(*Controller_GetActor(self), &v30);
         if (Controller_IsAI(self))
             fn_800F0AA0(self, &v20, f50, &v30);
     } else if (noTarget) {
         Vector_Negate(&v30, fn_800B1750(*Controller_GetActor(self)));
-        fn_8005A9B8(*Controller_GetActor(self), &v30);
+        gameThing_FaceDir(*Controller_GetActor(self), &v30);
     } else {
         Vector_Copy(&v30, fn_800B1750(*Controller_GetActor(self)));
-        fn_8005A9B8(*Controller_GetActor(self), &v30);
+        gameThing_FaceDir(*Controller_GetActor(self), &v30);
     }
     Matrix m;
     if (!fn_800862DC(Controller_GetActor(self)) && Controller_GetActor(self)->v1D0(0.15f))
@@ -5767,13 +5767,13 @@ int fn_800F0C70(register ActorController *self, int retarget, int noTarget, int 
         if (f50 && gameThing_IsActor(f50) && fn_80085928(gameThing_AsActor(f50)))
             fn_800B9CE8(fn_80085928(gameThing_AsActor(f50)), 6, f58, Controller_GetActor(self));
         if (fn_800B24AC(*(Ent *)f58))
-            fn_8006683C(*Controller_GetActor(self), f58);
+            Physics_DisableCollision(*Controller_GetActor(self), f58);
         f54 = fn_8009ABECA(f58);
     }
     if (f54)
         fn_8010D050(Controller_GetActor(self), 0xC, f54, 500, 0, 0, 0);
     if (face)
-        fn_8005A9B8(*Controller_GetActor(self), &v40);
+        gameThing_FaceDir(*Controller_GetActor(self), &v40);
     return 1;
 }
 
@@ -5839,7 +5839,7 @@ int fn_800F1644(register ActorController *self)
         if (tgt && gameThing_IsActor(tgt) && fn_80085928(gameThing_AsActor(tgt)))
             fn_800B9CE8(fn_80085928(gameThing_AsActor(tgt)), 6, proj, Controller_GetActor(self));
         if (fn_800B24AC(*(Ent *)proj))
-            fn_8006683C(*Controller_GetActor(self), proj);
+            Physics_DisableCollision(*Controller_GetActor(self), proj);
         voice = fn_8009ABECA(proj);
     } else {
         voice = 0;
@@ -5858,7 +5858,7 @@ int fn_800F1D8C(register ActorController *self, int prev)
         target = fn_80134870(fn_80085980(Controller_GetActor(self)));
     if (!target)
         return 0;
-    fn_8005A828(*Controller_GetActor(self), fn_800B1724(*target));
+    gameThing_FacePoint(*Controller_GetActor(self), fn_800B1724(*target));
     float dist = Vector_Distance(fn_800B1724(*Controller_GetActor(self)), fn_800B1724(*target));
     int motion;
     float ahead = Vector_Dot(&dir, fn_800B1750(*Controller_GetActor(self)));
@@ -5925,7 +5925,7 @@ void fn_800F21C0(register ActorController *self)
             int side;
             Vector_Sub(&dir, fn_800B1724(*target), fn_800B1724(*Controller_GetActor(self)));
             Vector_Normalize(&dir);
-            fn_8005A828(*Controller_GetActor(self), fn_800B1724(*target));
+            gameThing_FacePoint(*Controller_GetActor(self), fn_800B1724(*target));
             switch (*(int *)(fn_8009AF80(*Controller_GetActor(self)) + 0x18)) {
             case 0x16:
                 Vector_Negate(&vel, fn_800B17A8(*Controller_GetActor(self)));
@@ -5976,8 +5976,8 @@ int fn_800F25D8(register ActorController *self, int prev)
     Controller_DenyCancel(*self);
     self->f18 &= ~0x80000;
     self->f10 &= 0x70;
-    fn_80065AF8(*Controller_GetActor(self), 1, 0);
-    fn_8006668C(*Controller_GetActor(self), 100.0f);
+    Physics_SetGravity(*Controller_GetActor(self), 1, 0);
+    Physics_SetFriction(*Controller_GetActor(self), 100.0f);
     int handle = fn_80097CE8(*Controller_GetActor(self), 0x19, 1, 30.0f, 0, 7.5f, -1.0f);
     if (handle < 0) {
         self->v30(2);
@@ -6034,7 +6034,7 @@ ready:
         fn_800CB7A0(self);
         return;
     }
-    fn_80066604(*Controller_GetActor(self));
+    Physics_ZeroVelocity(*Controller_GetActor(self));
     Vector stick;
     float push = fn_800CC1D4(self, 0, &stick);
     if (fn_800CC0BC(self, 2)) {
@@ -6053,9 +6053,9 @@ ready:
             fn_8042FB28(&to)->z = 0.0f;
             float dist = Vector_NormalizeLen(&to);
             if (dist < fn_800B1884(*Controller_GetActor(self), 0xA3))
-                fn_8005A828(*Controller_GetActor(self), fn_800B1724(*target));
+                gameThing_FacePoint(*Controller_GetActor(self), fn_800B1724(*target));
         } else {
-            fn_8005A9B8(*Controller_GetActor(self), &dir);
+            gameThing_FaceDir(*Controller_GetActor(self), &dir);
         }
         if (Controller_IsPowered(self) && fn_80084A60(Controller_GetActor(self), fn_800B1884(*Controller_GetActor(self), 0x1F)))
             Controller_StartAttack(self, 0x36, 0);
@@ -6077,14 +6077,14 @@ ready:
     }
     if (fn_800CC0BC(self, 5) || fn_800CC0BC(self, 0xA) || fn_800CC0BC(self, 4) || fn_800CC0BC(self, 0)) {
         if (push > 0.5f)
-            fn_8005A9B8(*Controller_GetActor(self), &stick);
+            gameThing_FaceDir(*Controller_GetActor(self), &stick);
         fn_800F2F80(self);
     }
 }
 
 void fn_800F2F80(register ActorController *self)
 {
-    fn_8006668C(*Controller_GetActor(self), 0.0f);
+    Physics_SetFriction(*Controller_GetActor(self), 0.0f);
     fn_8009AEC8(*Controller_GetActor(self), 0);
     fn_80097CE8(*Controller_GetActor(self), 4, 1, 30.0f, 0, 7.5f, -1.0f);
     int handle = fn_80097CE8(*Controller_GetActor(self), 0x1A, 0, 30.0f, 0, 7.5f, -1.0f);
@@ -6107,7 +6107,7 @@ int fn_800F30E8(register ActorController *self, int prev)
     self->f18 &= 0xFFD5FFFF;
     if (fn_800862AC(Controller_GetActor(self)))
         fn_80446784(fn_8009AD80(*Controller_GetActor(self)));
-    fn_8006668C(*Controller_GetActor(self), 4.0f);
+    Physics_SetFriction(*Controller_GetActor(self), 4.0f);
     Controller_SetBlocking(self, 0);
     return 1;
 }
@@ -6206,11 +6206,11 @@ void fn_800F3384(register ActorController *self)
             Vector to;
             Vector_Sub(&to, fn_800B1724(*Controller_GetActor(self)), fn_800B1724(*Controller_GetTarget(self)));
             if ((to.z < 0.0f ? -to.z : to.z) <= 0.2f) {
-                fn_8005A828(*Controller_GetActor(self), fn_800B1724(*Controller_GetTarget(self)));
+                gameThing_FacePoint(*Controller_GetActor(self), fn_800B1724(*Controller_GetTarget(self)));
                 float dist = fn_804341BC(fn_800B1724(*Controller_GetActor(self)), fn_800B1724(*Controller_GetTarget(self)));
                 if (dist < 2.5f) {
                     Vector vel;
-                    fn_80067050(*Controller_GetActor(self), &vel);
+                    Physics_GetVelocity(*Controller_GetActor(self), &vel);
                     if (dist < 1.5)
                         fn_80447378(&vel, 0.3f);
                     else
@@ -6234,7 +6234,7 @@ int fn_800F3AE0(register ActorController *self, int unused)
     self->fD4 = now + fn_800B18EC(*Controller_GetActor(self), 60);
     self->f18 &= 0xFFD7FFFF;
     Controller_GetActor(self)->f30 &= ~2;
-    fn_80065AF8(*Controller_GetActor(self), 1, 0);
+    Physics_SetGravity(*Controller_GetActor(self), 1, 0);
     Controller_SetBlocking(self, 0);
     if (Controller_IsAI(self) && fn_80085980(Controller_GetActor(self))) {
         fn_80136214(fn_80085980(Controller_GetActor(self)), 0x19);
@@ -6285,11 +6285,11 @@ int fn_800F3C2C(register ActorController *self, Channel *ch, int type, int value
         break;
     case 0x28:
         self->f10 |= 0x10;
-        fn_80065AF8(*Controller_GetActor(self), 0, 0);
+        Physics_SetGravity(*Controller_GetActor(self), 0, 0);
         break;
     case 0x5A:
         self->f10 &= ~0x10;
-        fn_80065AF8(*Controller_GetActor(self), 1, 0);
+        Physics_SetGravity(*Controller_GetActor(self), 1, 0);
         break;
     default:
         return 0;
@@ -6322,7 +6322,7 @@ void fn_800F4110(register ActorController *self)
         if (!target)
             target = fn_80134870(fn_80085980(Controller_GetActor(self)));
         if (target)
-            fn_8005A828(*Controller_GetActor(self), fn_800B1724(*target));
+            gameThing_FacePoint(*Controller_GetActor(self), fn_800B1724(*target));
         if (Controller_CanCancel(self)) {
             Vector stick;
             if (fn_800CC0BC(self, 2) || fn_800CC0BC(self, 5) || fn_800CC0BC(self, 0xA) || fn_800CC0BC(self, 4) || fn_800CC0BC(self, 0)
@@ -6548,7 +6548,7 @@ int AttackVolume_Test(register Volume *self)
             if (target) {
                 if (fn_800F4560(self, gameThing_GetHandle(*target)))
                     continue;
-                body = fn_800690DC(target);
+                body = HitRegions_Find(target);
                 if (!body && !fn_800B24AC(*target))
                     continue;
             }

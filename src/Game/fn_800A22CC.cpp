@@ -55,11 +55,11 @@ extern int lbl_8066B9FC;
 extern "C" {
 int fn_800A4568(void *self);
 int fn_800A4598(void *self);
-int fn_80436964(void);
+int Physics_IsLocked(void);
 char *fn_8043E204(char *self);
 void *fn_800B24AC(void *self);
 int gameThing_GetHandle(void *self);
-void fn_8006C304(void *ev);
+void PhysQueue_Add(void *ev);
 void fn_80434988(void *self);
 void ExtentCtor(void *self) __asm__("__6Extent");
 void *fn_8007766C(void *a, int b, int c, short d);
@@ -85,7 +85,7 @@ void fn_8009AC18(void *self, int v);
 int fn_8009ABEC(void *self);
 int fn_8009ABC0(void *self);
 int fn_800B1D78(void *self);
-int fn_800664C0(void *self);
+int Physics_IsKeyframed(void *self);
 void *fn_80318EB4(void *p);
 void *fn_80318E84(void *p);
 void fn_8043632C(void *dst, void *src);
@@ -94,7 +94,7 @@ float *fn_80438360(void *self, int i);
 void fn_80436610(void *self);
 void fn_804364BC(void *self, float s, void *v);
 void fn_80319074(void *a, void *q);
-void fn_80066794(void *self, int v);
+void Physics_SetActive(void *self, int v);
 void fn_800A20A4(void *self, int v);
 void fn_80393894(void *self);
 void fn_8043B244(void *model, unsigned int bit);
@@ -109,7 +109,7 @@ extern "C" void fn_800A22CC(register Actor *self, unsigned char type, int a, int
         return;
     if (a && !fn_800A4598(self))
         return;
-    if (fn_80436964()) {
+    if (Physics_IsLocked()) {
         Event ev;
         fn_8043E204((char *)&ev);
         ev.kind = 10;
@@ -119,7 +119,7 @@ extern "C" void fn_800A22CC(register Actor *self, unsigned char type, int a, int
         ev.f48 = a;
         ev.f4C = b;
         ev.f50 = c;
-        fn_8006C304(&ev);
+        PhysQueue_Add(&ev);
         return;
     }
     Info *info = self->f2C4 ? *self->f2C4 : self->model->info;
@@ -171,14 +171,14 @@ extern "C" void fn_800A22CC(register Actor *self, unsigned char type, int a, int
                 fn_8009AC40(child, fn_8009ABEC(self));
                 fn_8009AC18(child, fn_8009ABC0(self));
             }
-            if (!fn_800B1D78(child) && !fn_800664C0(child) && fn_800B24AC(self)) {
+            if (!fn_800B1D78(child) && !Physics_IsKeyframed(child) && fn_800B24AC(self)) {
                 fn_8043632C(v1, fn_80318EB4(fn_800B24AC(self)));
                 fn_804349B0(v2, fn_80318E84(fn_800B24AC(child)), fn_80318E84(fn_800B24AC(self)));
                 *fn_80438360(v2, 2) = *fn_80438360(v2, 2) < 0.1f ? *fn_80438360(v2, 2) : 0.1f;
                 fn_80436610(v2);
                 fn_804364BC(v1, 5.0f, v2);
                 fn_80319074(fn_800B24AC(child), v1);
-                fn_80066794(child, 1);
+                Physics_SetActive(child, 1);
             }
         }
     }

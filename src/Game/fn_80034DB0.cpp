@@ -42,7 +42,7 @@ Vector *fn_800B1750(Actor &actor);
 void Vector_Copy(Vector *dst, void *src);
 void Vector_Sub(Vector *out, Vector *a, Vector *b);
 float Vector_NormalizeLen(Vector *v);
-void fn_80067050(Actor *actor, Vector *out);
+void Physics_GetVelocity(Actor *actor, Vector *out);
 float Vector_Dot(Vector *a, Vector *b);
 void Math_SinCosDeg(float deg, float *s, float *c);
 void Vector_AddScaled(Vector *out, Vector *a, Vector *b, float t);
@@ -61,7 +61,7 @@ extern "C" void fn_80034DB0(register Obj *self, int a, int b, int c)
     Vector_Sub(&v28, &self->vB0, &v18);
     float dist = Vector_NormalizeLen(&v28);
     Vector v40;
-    fn_80067050(self->p1F4, &v40);
+    Physics_GetVelocity(self->p1F4, &v40);
     float d = Vector_Dot(&v40, &self->v370);
     float target = d / fn_80433D20(lbl_8066C6C8, 0x30, 0);
     target = target >= 0.0f ? (target <= 1.0f ? target : 1.0f) : 0.0f;

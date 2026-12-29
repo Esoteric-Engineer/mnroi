@@ -51,7 +51,7 @@ int fn_800AE534(Entity *self, Property *prop, World *world);
 int fn_8007CA10(Entity *self, Property *prop, World *world);
 int gameThing_IsActor(Entity *self);
 int fn_80084498(Entity *self, Property *prop, World *world);
-int fn_80067248(Entity *self, Property *prop, World *world);
+int Physics_ApplyProp(Entity *self, Property *prop, World *world);
 int gameThing_IsProjectile(Entity *self);
 int fn_8009E6AC(Entity *self, Property *prop, World *world);
 int gameThing_IsProp(Entity *self);
@@ -138,7 +138,7 @@ int gameThing_ApplyProp(Entity *self, Property *prop, World *world)
         else
             return 0;
     case 8:
-        return fn_80067248(self, prop, world);
+        return Physics_ApplyProp(self, prop, world);
     case 9:
         if (gameThing_IsProjectile(self))
             return fn_8009E6AC(self, prop, world);

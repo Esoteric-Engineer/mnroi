@@ -165,11 +165,11 @@ extern int lbl_8066C724;
 
 extern "C" {
 
-void fn_80065CB0(SObj *o, Vector *v);
-void fn_80065D60(SObj *o, Vector *v);
-void fn_8006645C(SObj *o, int a);
-void fn_80066604(SObj *o);
-void fn_80066794(SObj *o, int v);
+void Physics_SetVelocity(SObj *o, Vector *v);
+void Physics_SetAngularVelocity(SObj *o, Vector *v);
+void Physics_SetKeyframed(SObj *o, int a);
+void Physics_ZeroVelocity(SObj *o);
+void Physics_SetActive(SObj *o, int v);
 unsigned int Script_GetParamUInt(cScript *self, unsigned int i);
 int Script_GetOwner(cScript *self);
 void fn_8007A448(int h);
@@ -1239,8 +1239,8 @@ void fn_801CEB98(register cBrooklynBridge_RockBomb *self) // slot 5
     SObj *o = fn_80081E6C(&self->obj);
     if (!o || !fn_800B24AC(*o) || fn_80317960(*fn_800B24AC(*o)).fn_80436294())
         return;
-    fn_8006645C(o, 1);
-    fn_80066604(o);
+    Physics_SetKeyframed(o, 1);
+    Physics_ZeroVelocity(o);
     fn_800820A0(&self->obj, 0);
     fn_80081F8C(&self->obj, 2);
 }
@@ -1263,7 +1263,7 @@ void fn_801CEC84(register cBrooklynBridge_RockBomb *self, unsigned char kind, fl
         SObj *o = fn_80080EFC(&self->obj);
         if (!o || !fn_800B24AC(*o) || fn_80317960(*fn_800B24AC(*o)).fn_80436294())
             return;
-        fn_80066604(o);
+        Physics_ZeroVelocity(o);
         fn_800838E0(&at);
         fn_80082E90(&self->obj, "asBoulderSmash", 0xff, 0xff);
         fn_80081F8C(&self->obj, 2);
@@ -1312,8 +1312,8 @@ void fn_801CF094(register cBrooklynBridge_RockBomb *self)
     SObj *o = fn_80080EFC(&r);
     if (!o)
         return;
-    fn_8006645C(o, 1);
-    fn_80066604(o);
+    Physics_SetKeyframed(o, 1);
+    Physics_ZeroVelocity(o);
 }
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
@@ -1332,8 +1332,8 @@ void fn_801CF15C(register cBrooklynBridge_RockBomb *self)
     fn_8046B5F0(&r, Script_GetOwner(self));
     SObj *o1 = fn_80080EFC(&r);
     if (o1) {
-        fn_8006645C(o1, 0);
-        fn_80066794(o1, 1);
+        Physics_SetKeyframed(o1, 0);
+        Physics_SetActive(o1, 1);
     }
     fn_80082190(&self->obj, "asBoulderSmash");
     fn_800838E0(&pos);
@@ -1347,7 +1347,7 @@ void fn_801CF15C(register cBrooklynBridge_RockBomb *self)
         return;
     pl->v5(&self->target, 0);
     self->target.y -= 1.0f;
-    fn_8006645C(o, 0);
+    Physics_SetKeyframed(o, 0);
     Vector d;
     Vector_Sub(&d, &self->target, fn_800B1724(o));
     float len = Vector_NormalizeLen(&d);
@@ -1378,12 +1378,12 @@ void fn_801CF15C(register cBrooklynBridge_RockBomb *self)
     fn_8042FB28(&rot)[1] = 0.0f;
     fn_801BEBBC(&d, lbl_80593DD0, &rot);
     fn_80435530(&d, t);
-    fn_80065CB0(o, &d);
+    Physics_SetVelocity(o, &d);
     Vector spin;
     spin.x = fn_80171F8C() * 4.656612873077392578125e-10f * 20.0f - 10.0f;
     spin.y = fn_80171F8C() * 4.656612873077392578125e-10f * 20.0f - 10.0f;
     spin.z = fn_80171F8C() * 4.656612873077392578125e-10f * 20.0f - 10.0f;
-    fn_80065D60(o, &spin);
+    Physics_SetAngularVelocity(o, &spin);
 }
 
 
