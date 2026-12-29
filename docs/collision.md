@@ -165,7 +165,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | # | Target | Range | Unit | Next action |
 |---|---|---|---|---|
 | 1 | Identify the edges | 0x80048518-0x80058C2C | | Done (section 2) |
-| 2 | `simCastList` | 0x80048518-0x80048958 | `Game/fn_80048518.cpp` | 7 functions |
+| 2 | `simCastList` | 0x80048518-0x80048958 | `Game/fn_80048518.cpp` | Done |
 | 3 | Reading a hit, the temporary body | 0x80048958-0x80048EBC | row 2's | 7 functions |
 | 4 | Overlap, pushing out, the ray mask | 0x80048EBC-0x80049B54 | row 2's | merge `Game/fn_80048EBC.cpp` (4 functions), then 3 more |
 | 5 | Ray casts | 0x80049B54-0x8004AE10 | row 2's | 9 functions; `fn_8004A2FC` is 0x45C |
