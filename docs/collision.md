@@ -139,7 +139,7 @@ The rest of the mask changes how the cast works:
 | `lbl_8066B7D4`, `lbl_8066B7E0` | the same pair for `fn_8004AFC8`'s second mode |
 | `lbl_8053F7E0` | the ray collector for mesh shapes (vtable 0x804F3260) |
 | `lbl_8053F8C0` | bodies outside any sector that every ray tests. `CollideComponent_Init` adds one, `Body_Destroy` removes it |
-| `lbl_8053F8F0` | the overlap collector, `Shape` in the matched unit (vtable 0x804F3240) |
+| `lbl_8053F8F0` | the overlap collector, `Shape` in `Game/fn_80048518.cpp` (vtable 0x804F3240) |
 | `lbl_8053F960` | 600 records of 0x18 bytes, filled by `fn_8004EA94` |
 | `lbl_805431A0`, `lbl_8066B7E8` | the handles a blast has already dealt with, and their count |
 | `lbl_805432E0` | the playing cutscene: its file `+0x78`, playing `+0x9C`, ended `+0xA0`, target `+0x14B0`, owner `+0x14B4`, camera name `+0x14B8` |
@@ -167,7 +167,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 1 | Identify the edges | 0x80048518-0x80058C2C | | Done (section 2) |
 | 2 | `simCastList` | 0x80048518-0x80048958 | `Game/fn_80048518.cpp` | Done |
 | 3 | Reading a hit, the temporary body | 0x80048958-0x80048EBC | row 2's | Done |
-| 4 | Overlap, pushing out, the ray mask | 0x80048EBC-0x80049B54 | row 2's | merge `Game/fn_80048EBC.cpp` (4 functions), then 3 more |
+| 4 | Overlap, pushing out, the ray mask | 0x80048EBC-0x80049B54 | row 2's | Done |
 | 5 | Ray casts | 0x80049B54-0x8004AE10 | row 2's | 9 functions; `fn_8004A2FC` is 0x45C |
 | 6 | Portal walk, tests on one body, impulses, the blast's handles | 0x8004AE10-0x8004BF80 | row 2's | 14 functions |
 | 7 | Blasts | 0x8004BF80-0x8004D224 | row 2's | 1 function, 0x12A4 |
