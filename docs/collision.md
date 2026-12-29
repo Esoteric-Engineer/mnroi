@@ -104,7 +104,7 @@ The rest of the mask changes how the cast works:
 
 **What a ray tests.** `fn_80049ED0` starts in one sector and follows the portals the ray crosses. In each it tests the entities, the sector's own body and up to four bodies shared between sectors. The mask applies only to entities. `fn_8004A2FC` then tests one body of the world's, the entities on the list `lbl_805528F0` (those that touch more than one sector) and the bodies on `lbl_8053F8C0`.
 
-**Sector fields** beside the ones in [`entity.md`](entity.md) section 4.4: flags 0x1000000, 0x2000000, 0x4000000 and 0x8000000 at `+0x4` say which of the four shared bodies (the table at world `+0x14C`) it has, `+0xDC` is a second stamp (`lbl_8066B7D4`) and `+0x118` its own body. World `+0x150` is the body every ray tests.
+**Sector fields** beside the ones in [`entity.md`](entity.md) section 4.4: flags 0x1000000, 0x2000000, 0x4000000 and 0x8000000 at `+0x4` say which of the four shared bodies (the table at world `+0x14C`) it has, `+0xDC` is a second stamp (`lbl_8066B7D4`), `+0xE0` a frame number compared with `lbl_8066C7D8` (when the sector was last seen, a guess) and `+0x118` its own body. World `+0x150` is the body every ray tests.
 
 **A hit** is 0x40 bytes (`Placement` in the matched units):
 
@@ -122,7 +122,7 @@ The rest of the mask changes how the cast works:
 | Offset | What |
 |---|---|
 | +0x00, +0x24 | centre and radius |
-| +0x28 | flags, read by the filter `fn_8043810C` (`Game/fn_80438044.cpp`). 0x80000000: sorted |
+| +0x28 | flags, read by the filter `fn_8043810C` (`Game/fn_80438044.cpp`). 0x80000000: sorted. 0x40: `fn_8004E75C` leaves out sectors whose `+0xE0` isn't this frame's |
 | +0x2C | sector |
 | +0x30 | an entity to leave out |
 | +0x38 | the next result `fn_8004E334` returns |
@@ -172,8 +172,8 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 5 | Ray casts | 0x80049B54-0x8004AE10 | row 2's | Done |
 | 6 | Portal walk, tests on one body, impulses, the blast's handles | 0x8004AE10-0x8004BF80 | row 2's | Done |
 | 7 | Blasts | 0x8004BF80-0x8004D224 | row 2's | Done |
-| 8 | Sectors, planes and shapes | 0x8004D224-0x8004E234 | row 2's | 7 functions left, from `fn_8004D8AC` |
-| 9 | Entities and sectors near a point | 0x8004E234-0x8004EA94 | row 2's | 9 functions |
+| 8 | Sectors, planes and shapes | 0x8004D224-0x8004E234 | row 2's | Done |
+| 9 | Entities and sectors near a point | 0x8004E234-0x8004EA94 | row 2's | Done |
 | 10 | `fn_8004EA94`, the file's end | 0x8004EA94-0x800503B8 | row 2's | 5 functions; `fn_8004EA94` is 0x1704 |
 | 11 | Projectile launch | 0x800503B8-0x80050BC4 | `Game/fn_800503B8.cpp` | 5 functions; `fn_80050568` is 0x520 |
 | 12 | The cutscene streamer | 0x80050BC4-0x800520CC | `Game/Sim/simCutPlayer.cpp` | 31 functions |

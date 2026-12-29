@@ -73,7 +73,8 @@ struct Ent {
     unsigned int thingFlags;   // +0x2C
     char pad30[0x44 - 0x30];
     float radius;              // +0x44
-    char pad48[8];
+    char pad48[4];
+    float height;              // +0x4C
     Box bounds;                // +0x50
     char pad70[8];
     Matrix matrix;             // +0x78
@@ -87,7 +88,6 @@ struct Ent {
     unsigned int physicsFlags; // +0x178
 };
 
-struct Sector;
 class Body;
 
 struct Actor : Ent {
@@ -108,18 +108,41 @@ struct Controller {
 struct ActorController : Controller {
 };
 
+struct Sector;
+
 struct QueryResult {
     int kind;
     Ent *object;    // +0x4
     char pad8[0x18];
     float distance; // +0x20
     char pad24[0xC];
+    QueryResult() __asm__("__13VectorHolderB");
 } __attribute__((aligned(8)));
 
-struct Query {
-    char pad0[0x40];
+class Query
+{
+public:
+    Vector center;
+    Vector v10;
+    float f20;                // +0x20
+    float radius;
+    unsigned int flags;       // +0x28
+    Sector *sector;
+    Ent *skip;                // +0x30
+    int pad34;
+    unsigned int next;        // +0x38
     QueryResult results[128]; // +0x40
-    unsigned int count;       // +0x1840
+    int count;                // +0x1840
+    int f1844;
+    unsigned int skipKinds;   // +0x1848
+    Query();
+};
+
+// Query with its constructor called by the name other units use
+class SectorQuery : public Query
+{
+public:
+    SectorQuery() __asm__("fn_8004E9C8");
 };
 
 struct Plane {
@@ -131,7 +154,9 @@ struct Portal {
     char pad0[8];
     Sector *other;     // +0x8
     char padC[4];
-    char verts[0x60];  // +0x10
+    Vector verts[4];   // +0x10
+    Vector normal;     // +0x50
+    char pad60[0x10];
 };
 
 struct Sector {
@@ -147,7 +172,8 @@ struct Sector {
     char pad28[0xD8 - 0x28];
     int stamp;                 // +0xD8
     int walkStamp;             // +0xDC
-    char padE0[0x1C0 - 0xE0];
+    int seenFrame;             // +0xE0
+    char padE4[0x1C0 - 0xE4];
 };
 
 struct SharedBody {
@@ -158,7 +184,9 @@ struct SharedBody {
 };
 
 struct World {
-    char pad0[0x12C];
+    char pad0[0xC];
+    unsigned int sectorCount; // +0xC
+    char pad10[0x12C - 0x10];
     Sector *sectors;     // +0x12C
     Ent *lists[3];       // +0x130
     char pad13C[0x14C - 0x13C];
@@ -336,6 +364,30 @@ class Body : public BodyBase
 {
 public:
     Flag flag() __asm__("fn_80317960");
+};
+
+struct Constraint;
+
+struct BoneBody {
+    Body *body;
+    char pad4[0x20];
+};
+
+struct RagdollBody : BoneBody {
+    float blend;
+};
+
+struct ConstraintComponent {
+    char pad0[0x60];
+    BoneBody bodies[15];  // +0x60
+    unsigned short count; // +0x27C
+};
+
+struct Ragdoll {
+    Ent *entity;
+    char pad4[0x1C];
+    RagdollBody bodies[18]; // +0x20
+    unsigned short count;   // +0x2F0
 };
 
 struct Kind {
@@ -527,7 +579,7 @@ int fn_80066538(Body *b);
 int fn_800B0F88(Ent *e);
 
 int fn_8004AD30(Ent *e, void *from, void *to, Vector *nearest);
-void fn_8004E4B4(Query *query, Vector *center, float radius, Sector *sector);
+int fn_8004E4B4(Query *query, Vector *center, float radius, Sector *sector);
 int fn_8004E048(Ent *e, Vector *center, float radius);
 Vector *fn_80437034(Query *query);
 float fn_8043705C(Query *query);
@@ -573,6 +625,32 @@ void fn_80436100(Vector *v, Matrix *m);
 int fn_80436AE8(Sector *sector, Vector *point);
 int fn_80436BAC(Sector *sector, Vector *from, Vector *dir, float *length);
 
+void *fn_8042FA34();
+void fn_804379BC(void *profiler, int section);
+void fn_804379E0(void *profiler, int section, int a);
+Constraint *fn_80437A08(BoneBody *item);
+int ConstraintDef_IgnoresForces(Constraint *constraint);
+int fn_80060DB8(Constraint *constraint);
+float Vector_Distance(const void *a, const void *b);
+int fn_801BA900(Vector *a, float ra, Vector *b, float rb, float *distance);
+int fn_801BA9A4(Vector *a, float ra, Vector *b, float rb, float hb, float *distance);
+int fn_801BA588(Vector *center, float radius, Matrix *matrix, Box *box, float *distance);
+int fn_801BAAC4(Vector *a, float ra, Vector *b, float rb, float hb);
+int fn_801BA784(Vector *center, float radius, Matrix *matrix, Box *box);
+
+void qsort(void *base, unsigned int n, unsigned int size, int (*compare)(const void *, const void *));
+int fn_8042FA58(QueryResult *result);
+void fn_80438044(Query *query, Vector *center, float radius, Sector *sector);
+int fn_8043810C(Query *query, Ent *e);
+int fn_80437784(Query *query, Sector *sector);
+void fn_80437758(Query *query, Sector *sector);
+void fn_80437540(Query *query, Sector *sector, float distance);
+void fn_8043764C(Query *query, Ent *e, float distance);
+int fn_80437004(Query *query);
+void fn_804370B4(Query *query);
+extern int lbl_8066C7D8 __attribute__((section(".sbss"))); // the frame counter
+
+int fn_8004E75C(Query *query, Vector *center, float radius, Sector *sector);
 int fn_8004D458(Vector *point, float radius, Sector *sector);
 int fn_8004D564(Matrix *matrix, Box *box, Sector *sector);
 void fn_80048814(World *world);
@@ -1613,4 +1691,304 @@ int fn_8004D564(Matrix *matrix, Box *box, Sector *sector)
     return 0;
 }
 
+int fn_8004D8AC(Vector *pos, float minUp, float depth, int unused)
+{
+    fn_804379BC(fn_8042FA34(), 0x26);
+    int found = 0;
+    Vector from;
+    Vector_AddScaled(&from, pos, &lbl_80593DE0, 0.5f);
+    Segment segment(&from, &lbl_80593DF0, depth + 0.5f);
+    NearestRay ray(&segment);
+    if (fn_80437AC0(&ray, 2, 0, 0, 0, unused)) {
+        if (fn_80437168(fn_804374E8(&ray))->v[2] >= minUp)
+            found = 1;
+        else
+            found = 0;
+    }
+    fn_804379E0(fn_8042FA34(), 0x26, 1);
+    return found;
+}
+
+void fn_8004DA08(register ConstraintComponent *self, RayBody *ray, unsigned int mask, int *testBody)
+{
+    BoneBody *item;
+    for (unsigned short i = 0; i < self->count; i++) {
+        item = &self->bodies[i];
+        if (!item->body)
+            continue;
+        if (ConstraintDef_IgnoresForces(fn_80437A08(item)))
+            continue;
+        if (mask & 0x4000)
+            fn_80437E50(item->body, ray, fn_80060DB8(fn_80437A08(item)));
+        else
+            fn_80437B60(item->body, ray, fn_80060DB8(fn_80437A08(item)));
+    }
+}
+
+void fn_8004DB38(register Ragdoll *self, RayBody *ray, unsigned int mask, int *testBody)
+{
+    RagdollBody *item;
+    if (!fn_80085EBC(gameThing_AsActor(self->entity)))
+        return;
+    if (mask & 0x400000)
+        return;
+    for (unsigned short i = 0; i < self->count; i++) {
+        item = &self->bodies[i];
+        if (!item->body)
+            continue;
+        if (ConstraintDef_IgnoresForces(fn_80437A08(item)))
+            continue;
+        if (mask & 0x4000)
+            fn_80437E50(item->body, ray, fn_80060DB8(fn_80437A08(item)));
+        else
+            fn_80437B60(item->body, ray, fn_80060DB8(fn_80437A08(item)));
+    }
+}
+
+Sector *fn_8004DCA0(register Sector *sector, void *pos)
+{
+    World *world = fn_80430BA0(sector);
+    if (fn_80436AE8(sector, (Vector *)pos))
+        return sector;
+    Sector *found = fn_8004DD38(world, pos);
+    if (found)
+        return found;
+    return sector;
+}
+
+Sector *fn_8004DD38(register World *world, void *pos)
+{
+    unsigned int i;
+    Sector *sector;
+    for (i = 0, sector = world->sectors; i < world->sectorCount; i++, sector++) {
+        if (fn_80436AE8(sector, (Vector *)pos))
+            return sector;
+    }
+    return 0;
+}
+
+int fn_8004DDD8(Ent *e, Vector *center, float radius, float *out)
+{
+    float distance;
+    switch (fn_800B1318(e)) {
+    case 0:
+        distance = Vector_Distance(fn_800B1724(e), center) - e->radius;
+        if (distance <= radius) {
+            if (out)
+                *out = distance;
+            return 1;
+        }
+        break;
+    case 1:
+    case 5: {
+        Vector middle;
+        Vector_AddScaled(&middle, fn_800B1724(e), &lbl_80593DE0, fn_800B2670(e));
+        if (fn_801BA900(&middle, e->radius, center, radius, &distance)) {
+            if (out)
+                *out = distance - e->radius;
+            return 1;
+        }
+        break;
+    }
+    case 2:
+    case 6:
+        if (fn_801BA9A4(center, radius, fn_800B1724(e), e->radius, e->height, &distance)) {
+            if (out)
+                *out = distance - e->radius;
+            return 1;
+        }
+        break;
+    case 3:
+    case 4:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+        if (fn_801BA588(center, radius, &e->matrix, &e->bounds, &distance)) {
+            if (out)
+                *out = distance;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+int fn_8004E048(Ent *e, Vector *center, float radius)
+{
+    float distance;
+    switch (fn_800B1318(e)) {
+    case 0:
+        distance = Vector_Distance(fn_800B1724(e), center);
+        if (distance + e->radius <= radius)
+            return 1;
+        break;
+    case 1:
+    case 5: {
+        Vector middle;
+        Vector_AddScaled(&middle, fn_800B1724(e), &lbl_80593DE0, fn_800B2670(e));
+        distance = Vector_Distance(&middle, center);
+        if (distance + e->radius <= radius)
+            return 1;
+        break;
+    }
+    case 2:
+    case 6:
+        if (fn_801BAAC4(center, radius, fn_800B1724(e), e->radius, e->height))
+            return 1;
+        break;
+    case 3:
+    case 4:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+        if (fn_801BA784(center, radius, &e->matrix, &e->bounds))
+            return 1;
+        break;
+    }
+    return 0;
+}
+
+int fn_8004E234(const void *a, const void *b)
+{
+    float da = ((const QueryResult *)a)->distance;
+    float db = ((const QueryResult *)b)->distance;
+    if (da > db)
+        return 1;
+    else if (da < db)
+        return -1;
+    else
+        return 0;
+}
+
+void fn_8004E2B8(register Query *self)
+{
+    if (self->flags & 0x80000000)
+        return;
+    qsort(self->results, self->count, sizeof(QueryResult), fn_8004E234);
+    self->next = 0;
+    self->flags |= 0x80000000;
+}
+
+QueryResult *fn_8004E334(register Query *self)
+{
+    if (!(self->flags & 0x80000000))
+        fn_8004E2B8(self);
+    if (self->next >= self->count)
+        return 0;
+    else
+        return &self->results[self->next++];
+}
+
+QueryResult *fn_8004E3C4(register Query *self, float distance)
+{
+    if (!(self->flags & 0x80000000))
+        fn_8004E2B8(self);
+    return &self->results[self->count - 1];
+}
+
+QueryResult *fn_8004E430(register Query *self)
+{
+    if (!(self->flags & 0x80000000))
+        fn_8004E2B8(self);
+    if (self->next >= self->count)
+        return 0;
+    else
+        return &self->results[self->next];
+}
+
+int fn_8004E4B4(register Query *self, Vector *center, float radius, Sector *sector)
+{
+    SectorQuery sectors;
+    int oldCount = self->count;
+    int i;
+    Vector_Copy(&self->center, center);
+    self->radius = radius;
+    self->sector = sector;
+    fn_804370B4(&sectors);
+    fn_8004E75C(&sectors, center, radius, sector);
+    fn_804370B4(self);
+    for (i = 0; i < sectors.count; i++) {
+        if (fn_8042FA58(&sectors.results[i]))
+            fn_80438044(self, center, radius, (Sector *)sectors.results[i].object);
+    }
+    for (i = 0; i < List_Count(lbl_805528F0); i++) {
+        Ent *e = (Ent *)List_Get(lbl_805528F0, i);
+        if (fn_8043810C(self, e))
+            continue;
+        if (fn_80437784(self, fn_800B1CC8(e)))
+            continue;
+        float distance;
+        if (fn_8004DDD8(e, center, radius, &distance))
+            fn_8043764C(self, e, distance);
+    }
+    return self->count;
+}
+
+int fn_8004E69C(register Query *self, Vector *center, float radius, float height, Sector *sector)
+{
+    SectorQuery sectors;
+    int oldCount = self->count;
+    unsigned int i;
+    fn_804370B4(&sectors);
+    fn_8004E75C(&sectors, center, radius, sector);
+    fn_804370B4(self);
+    for (i = 0; i < sectors.count; i++) {
+    }
+    return self->count;
+}
+
+// No code reads it
+__asm__(".section .rodata\n\t.float 0.0\n\t.text");
+
+int fn_8004E75C(register Query *self, Vector *center, float radius, Sector *sector)
+{
+    unsigned int i = 0;
+    fn_804370B4(self);
+    fn_804378CC(fn_80430BA0(sector));
+    lbl_8066B7DC = 1;
+    fn_80437758(self, sector);
+    fn_80437540(self, sector, 0.0f);
+    for (; i < self->count; i++) {
+        Sector *near = (Sector *)self->results[i].object;
+        if (!fn_8042FA58(&self->results[i]))
+            continue;
+        Portal *portal = near->portals;
+        for (unsigned int j = 0; j < near->portalCount; portal++, j++) {
+            Sector *other = portal->other;
+            if (fn_80437784(self, other))
+                continue;
+            if (fn_80437004(self) && other->seenFrame != lbl_8066C7D8) {
+                fn_80437758(self, portal->other);
+                continue;
+            }
+            float distance = portal->normal.v[0] * (center->v[0] - portal->verts[0].v[0])
+                + portal->normal.v[1] * (center->v[1] - portal->verts[0].v[1])
+                + portal->normal.v[2] * (center->v[2] - portal->verts[0].v[2]);
+            if (distance >= 0.0f && distance < radius) {
+                fn_80437540(self, portal->other, distance);
+                fn_80437758(self, portal->other);
+            }
+        }
+    }
+    lbl_8066B7DC = 0;
+    return self->count;
+}
+
 } // extern "C"
+
+__asm__(".text\n\t.globl fn_8004E9C8\n\t.type fn_8004E9C8,@function\nfn_8004E9C8:");
+Query::Query()
+{
+    count = 0;
+    flags = 0;
+    f20 = 0.0f;
+    skipKinds = 0;
+    f1844 = 0;
+    skip = 0;
+    sector = 0;
+}
+__asm__(".size fn_8004E9C8, 0xCC");
