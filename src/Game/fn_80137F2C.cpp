@@ -65,7 +65,7 @@ struct Ent {
     int pad;
 };
 
-struct PEnt : Ent { // matching_notes 50
+struct PEnt : Ent { // matching_notes: derived-class accessor
     int x;
     char pad8[0x300];
     unsigned int f308; // +0x308
@@ -114,7 +114,7 @@ struct Actor {
 #define ABS(x) ((x) < 0.0f ? -(x) : (x))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-struct SCtl : Base { // AI_GetActor's result, reference arguments convert (matching_notes 50)
+struct SCtl : Base { // AI_GetActor's result, reference arguments convert (matching_notes: derived-class accessor)
     int x;
 };
 
@@ -3525,7 +3525,7 @@ void List_Init(void *list, int capacity, float grow);
 void List_Destroy(void *list, int inChrg);
 }
 
-// The file's static init, hand-written (matching_notes 82) so that the .rodata tail below follows its 1.0f.
+// The file's static init, hand-written (matching_notes: generated static init) so that the .rodata tail below follows its 1.0f.
 extern "C" void fn_80145B74(int initialize, int priority)
 {
     if (priority == 65535) {

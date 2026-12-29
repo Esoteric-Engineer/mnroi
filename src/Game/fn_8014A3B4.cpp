@@ -1,5 +1,5 @@
 // The Mover (AIObject+0x210): init, destroy, update, aim points beside a target, height hold, volume probes, waypoint, chase, stop, clear path, heading point (docs/ai.md row 11).
-// .rodata 0x8049B3C0-0x8049B468, the whole file's. AI_GetEntity returns Sub * so Ent & arguments convert (matching_notes 50).
+// .rodata 0x8049B3C0-0x8049B468, the whole file's. AI_GetEntity returns Sub * so Ent & arguments convert (matching_notes: derived-class accessor).
 
 inline int sn_return_decl(int a) { return a; }
 
@@ -19,7 +19,7 @@ struct Ent {
     int pad;
 };
 
-struct Sub : Ent { // matching_notes 44
+struct Sub : Ent { // matching_notes: derived-class accessor
     int x;
 };
 
@@ -527,7 +527,7 @@ extern "C" int fn_8014BAD0(register Mover *self)
     return 0;
 }
 
-__asm__(".section .rodata\n\t.float 0.0\n\t.long 0x7F7FFFFF\n\t.float 5.0\n\t.text"); // 0x8049B410: linkonce pool words (matching_notes 23)
+__asm__(".section .rodata\n\t.float 0.0\n\t.long 0x7F7FFFFF\n\t.float 5.0\n\t.text"); // 0x8049B410: linkonce pool words (matching_notes: extra literal in a float pool)
 
 extern "C" {
 Vector *AI_GetMoverWaypoint(Mover *self);

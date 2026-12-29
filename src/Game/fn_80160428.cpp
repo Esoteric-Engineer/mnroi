@@ -22,7 +22,7 @@ struct Ent {
     float f60; // +0x60
     float f64; // +0x64
 };
-struct PEnt : Ent { // matching_notes 44
+struct PEnt : Ent { // matching_notes: derived-class accessor
     int x;
 };
 

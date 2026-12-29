@@ -81,7 +81,7 @@ struct Shape {
     Hull *hull; // +0x0
 };
 
-struct Colors { // matching_notes 98
+struct Colors { // matching_notes: local array fill
     unsigned int c[6];
 };
 

@@ -5,7 +5,7 @@ struct Ent {
     int pad;
 };
 
-struct PEnt : Ent { // matching_notes 44
+struct PEnt : Ent { // matching_notes: derived-class accessor
     int x;
     char pad8[0x300];
     unsigned int f308; // +0x308, bit 0x4000 tested by SEARCH
@@ -15,7 +15,7 @@ struct Ctl {
     int pad;
 };
 
-struct SCtl : Ctl { // reference arguments convert, matching_notes 50
+struct SCtl : Ctl { // reference arguments convert, matching_notes: derived-class accessor
     int x;
 };
 
@@ -981,7 +981,7 @@ struct Body {
     virtual void s5(Vector *out, int a); // vtable +0x30
 };
 
-struct BodyD : Body { // matching_notes 44
+struct BodyD : Body { // matching_notes: derived-class accessor
     int x;
 };
 
@@ -2246,7 +2246,7 @@ public:
     virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3(); virtual void s4();
     virtual void s5(int state); // vtable +0x30
 };
-struct PuppetD : Puppet { // matching_notes 50
+struct PuppetD : Puppet { // matching_notes: derived-class accessor
     int x;
 };
 

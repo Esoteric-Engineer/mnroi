@@ -71,7 +71,7 @@ public:
     virtual void s5(int v); // +0x30
     virtual void s6(int v); // +0x38
 };
-struct ScriptActorD : ScriptActor { // matching_notes 44
+struct ScriptActorD : ScriptActor { // matching_notes: derived-class accessor
     int x;
 };
 
@@ -81,7 +81,7 @@ ScriptActorD *fn_8044203CA(void *ai) __asm__("AI_GetActor");
 struct Ent {
     int pad;
 };
-struct PlayerEnt : Ent { // matching_notes 44
+struct PlayerEnt : Ent { // matching_notes: derived-class accessor
     int x;
 };
 

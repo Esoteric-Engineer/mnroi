@@ -7,7 +7,7 @@ inline int sn_return_decl(int a) { return a; }
 struct Ent {
     int pad;
 };
-struct PEnt : Ent { // matching_notes 44
+struct PEnt : Ent { // matching_notes: derived-class accessor
     int x;
 };
 

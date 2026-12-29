@@ -142,7 +142,7 @@ All of it is `-O0` game code. It is six files, not one: every file that includes
 
 ## 4. Notes
 
-- **Every unit's `.rodata` claim must end on an 8-byte boundary** (matching note 28), and header data that no code reads has to be written out. `Game/fn_800D93CC.cpp` shows how a unit writes the opening and the tail.
+- **Every unit's `.rodata` claim must end on an 8-byte boundary** ([`matching_notes.md`](matching_notes.md), the `.rodata` alignment entry), and header data that no code reads has to be written out. `Game/fn_800D93CC.cpp` shows how a unit writes the opening and the tail.
 - **The inline virtuals follow the static initializer** in the core and ragdoll files, in vtable order ([`prodg.md`](prodg.md#inline-functions-and-the-tail-of-text)).
 - **Havok calls** (0x802679C4-0x80411000) and most tail inlines are unmatched. Declare them; don't wait for them.
 

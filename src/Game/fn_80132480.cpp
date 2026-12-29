@@ -5,7 +5,7 @@
 struct Ent {
     int pad;
 };
-struct PlayerEnt : Ent { // matching_notes 44
+struct PlayerEnt : Ent { // matching_notes: derived-class accessor
     int x;
 };
 
@@ -1132,7 +1132,7 @@ public:
     virtual void s0(); virtual void s1(); virtual void s2(); virtual void s3(); virtual void s4();
     virtual void s5(int v); // +0x30
 };
-struct TeleActorD : TeleActor { // matching_notes 44
+struct TeleActorD : TeleActor { // matching_notes: derived-class accessor
     int x;
 };
 
@@ -1276,7 +1276,7 @@ extern "C" int fn_801352EC(register AIObject *self, Vector *pos, int *n)
     return 0;
 }
 
-struct AIWorldD : AIWorld { // matching_notes 44
+struct AIWorldD : AIWorld { // matching_notes: derived-class accessor
     int x;
 };
 

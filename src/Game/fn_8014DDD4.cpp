@@ -18,7 +18,7 @@ struct Ent {
     int pad;
 };
 
-struct PEnt : Ent { // matching_notes 44
+struct PEnt : Ent { // matching_notes: derived-class accessor
     int x;
 };
 
@@ -92,7 +92,7 @@ struct Ctrl : Ent {
     virtual int s42(); // +0x158
 };
 
-struct Sub : Ent { // matching_notes 50
+struct Sub : Ent { // matching_notes: derived-class accessor
     int x;
 };
 

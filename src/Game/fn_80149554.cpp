@@ -25,7 +25,7 @@ struct AIMessage2 : AIMessage { // the actor gets fn_8007F2C4(0)
 struct Ent {
     int pad;
 };
-struct Actor : Ent { // matching_notes 49
+struct Actor : Ent { // matching_notes: derived-class accessor
     int x;
 };
 

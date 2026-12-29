@@ -1,5 +1,5 @@
 // The Mover's path (Mover+0x20): build to an actor or point, cost, rebuild, update, waypoint arrival and spot steps (docs/ai.md row 11).
-// .rodata 0x8049B468-0x8049B520, the whole file's. AI_GetEntity returns Sub * so Ent & arguments convert (matching_notes 50).
+// .rodata 0x8049B468-0x8049B520, the whole file's. AI_GetEntity returns Sub * so Ent & arguments convert (matching_notes: derived-class accessor).
 
 inline int sn_return_decl(int a) { return a; }
 
@@ -17,7 +17,7 @@ struct Ent {
     int pad;
 };
 
-struct Sub : Ent { // matching_notes 44
+struct Sub : Ent { // matching_notes: derived-class accessor
     int x;
 };
 
@@ -206,7 +206,7 @@ extern "C" void fn_8014BF9C(register Nav *self, void *ai, Ent *dest, void *world
     self->f90 = 0;
 }
 
-__asm__(".section .rodata\n\t.float 5000\n\t.float 5000\n\t.text"); // two unloaded pool words (matching_notes 23)
+__asm__(".section .rodata\n\t.float 5000\n\t.float 5000\n\t.text"); // two unloaded pool words (matching_notes: extra literal in a float pool)
 
 extern "C" float fn_8014C0B8(register Nav *self, void *ai, Vector *from, Vector *to)
 {

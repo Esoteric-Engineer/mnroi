@@ -32,7 +32,7 @@ public:
 struct Ent {
     int pad;
 };
-struct PlayerEnt : Ent { // matching_notes 48
+struct PlayerEnt : Ent { // matching_notes: derived-class accessor
     int x;
 };
 
@@ -212,7 +212,7 @@ int fn_8015EA18(unsigned int n)
     return fn_80435904() % n;
 }
 
-// Pool words of linkonce functions whose kept copies are elsewhere (matching_notes 23).
+// Pool words of linkonce functions whose kept copies are elsewhere (matching_notes: extra literal in a float pool).
 __asm__(".section .rodata\n\t.long 0x3D072B02\n\t.float 2.0\n\t.float 0.0\n\t.float 28.0\n\t.float 0.0\n\t.float 0.0\n\t.float 1.0\n\t.text");
 
 // Picks an index below n with odds given by the weights w.

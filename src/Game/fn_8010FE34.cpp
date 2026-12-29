@@ -159,7 +159,7 @@ struct Record
     char pad38[0x10];
     int active;     // +0x48
     char pad4C[0x14];
-} __attribute__((aligned(8))); // matching_notes 42
+} __attribute__((aligned(8))); // matching_notes: global array field load
 
 extern Banks lbl_80568DB0;
 extern Record lbl_80567760[48];

@@ -30,7 +30,7 @@ struct Body {
     Byte91 byte91() __asm__("fn_80317960");
 };
 
-struct PBody : Body { // matching_notes 46
+struct PBody : Body { // matching_notes: derived-class accessor
     int pad;
 };
 
@@ -38,7 +38,7 @@ struct Ent {
     int pad;
 };
 
-struct PEnt : Ent { // matching_notes 44
+struct PEnt : Ent { // matching_notes: derived-class accessor
     int x;
 };
 
