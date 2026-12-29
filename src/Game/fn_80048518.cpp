@@ -41,16 +41,66 @@ struct Flag { // returned by value
     bool test() __asm__("fn_80436294");
 };
 
+class RayBody;
+
+class Component
+{
+public:
+    char pad0[0x10];
+    virtual void v08();
+    virtual void v10();
+    virtual void v18();
+    virtual void castRay(RayBody *ray, unsigned int mask, int *testBody); // +0x20
+};
+
 struct Ent {
     char pad0[0xDC];
     char castId[0x20];         // +0xDC
-    char padFC[0x178 - 0xFC];
+    char padFC[0x158 - 0xFC];
+    Component *components;     // +0x158
+    unsigned char *sectorIds;  // +0x15C
+    unsigned char sectorCount; // +0x160
+    char pad161[0x178 - 0x161];
     unsigned int physicsFlags; // +0x178
 };
 
+struct Sector;
+class Body;
+
+struct Portal {
+    char pad0[8];
+    Sector *other;     // +0x8
+    char padC[4];
+    char verts[0x60];  // +0x10
+};
+
+struct Sector {
+    char pad0[4];
+    unsigned int flags;        // +0x4
+    char pad8[0x16 - 0x8];
+    unsigned char portalCount; // +0x16
+    char pad17[5];
+    Portal *portals;           // +0x1C
+    char pad20[4];
+    Ent *entities;             // +0x24
+    char pad28[0xD8 - 0x28];
+    int stamp;                 // +0xD8
+    char padDC[0x1C0 - 0xDC];
+};
+
+struct SharedBody {
+    char pad0[0x60];
+    int stamp;  // +0x60
+    char pad64[4];
+    Body *body; // +0x68
+};
+
 struct World {
-    char pad0[0x130];
-    Ent *lists[3]; // +0x130
+    char pad0[0x12C];
+    Sector *sectors;     // +0x12C
+    Ent *lists[3];       // +0x130
+    char pad13C[0x14C - 0x13C];
+    SharedBody **shared; // +0x14C
 };
 
 struct CastEntry {
@@ -64,6 +114,48 @@ struct Placement {
     int triangle;       // +0x34
     char pad38[4];
     unsigned int sound; // +0x3C
+};
+
+class Segment
+{
+public:
+    char d[0x40];
+    Segment(void *from, void *dir, float length) __asm__("__12VectorTriplePvT1f");
+} __attribute__((aligned(8)));
+
+class RayBody
+{
+public:
+    char d[0x88];
+    virtual void addHit(Placement *hit);
+    virtual int hitHandle(); // +0x10
+};
+
+class NearestRay : public RayBody
+{
+public:
+    char pad8C[0xD0 - 0x8C];
+    NearestRay(void *segment) __asm__("__5BodyBPv");
+} __attribute__((aligned(8)));
+
+class FirstRay : public RayBody
+{
+public:
+    char pad8C[0xD0 - 0x8C];
+    FirstRay(void *segment) __asm__("__5BodyAPv");
+} __attribute__((aligned(8)));
+
+class CallbackRay : public RayBody
+{
+public:
+    char pad8C[0xF0 - 0x8C];
+    CallbackRay(void *segment, int callback, int context, bool stop) __asm__("__5BodyCPviii");
+} __attribute__((aligned(8)));
+
+struct NearMiss {
+    int handle;
+    char pad4[0xC];
+    Vector pos; // +0x10
 };
 
 class PropertyValue
@@ -237,6 +329,58 @@ int gameThing_HasModel(Ent *e);
 Ent *gameThing_AsModel(Ent *e);
 unsigned int fn_8009ABC0(Ent *model);
 
+extern int lbl_8066B7D0;
+extern int lbl_8066B7D8;
+extern int lbl_8066B7DC;
+extern unsigned short lbl_8066B7E6;
+extern NearMiss lbl_8053F840[4];
+extern char lbl_8053F8C0[];
+extern char lbl_805528F0[];
+extern char lbl_8052F060[];
+extern const float lbl_804867C8[]; // 1.25f
+
+int List_Count(void *list);
+void *List_Get(void *list, int i);
+void Vector_Sub(void *out, const void *a, const void *b);
+void Vector_Copy(void *out, const void *v);
+float Vector_NormalizeLen(void *v);
+World *fn_80430050(void *p);
+World *fn_80430BA0(Sector *sector);
+void fn_804378CC(World *world);
+Body *fn_80436D5C(World *world);
+Body *fn_80436ABC(Sector *sector);
+Sector *fn_8004DD38(World *world, void *pos);
+Sector *fn_8004DCA0(Sector *sector, void *pos);
+int fn_8043798C(Portal *p);
+void *fn_80437960(Portal *p);
+int fn_801BAF48(void *from, void *dir, float length, void *verts, void *normal);
+float fn_801BB7EC(void *p0, void *p1, void *q0, void *q1, void *outP, void *outQ);
+void *fn_80434EA8(RayBody *ray);
+void *fn_80437378(RayBody *ray);
+void *fn_804370E8(void *segment);
+void *fn_80437110(void *segment);
+void *fn_80434D88(void *segment);
+float fn_8043713C(void *segment);
+int fn_804373A4(RayBody *ray);
+int fn_804373D0(RayBody *ray);
+void fn_80437B60(Body *body, RayBody *ray, int arg);
+void fn_80437E50(Body *body, RayBody *ray, int arg);
+int fn_80437A94(Ent *e, unsigned int mask);
+int fn_80437AC0(RayBody *ray, unsigned int mask, Body *skip, Sector *sector, int skipHandle, int unused);
+Placement *fn_8043745C(FirstRay *ray);
+Placement *fn_804374E8(NearestRay *ray);
+Placement *fn_80437514(CallbackRay *ray);
+Component *fn_8043684C(Component *c);
+Component *HitRegions_Find(Ent *e);
+Body *fn_800B24AC(Ent *e);
+int fn_800B13A8(Ent *e);
+Ent *fn_800B1CF4(Ent *e);
+Sector *fn_800B1CC8(Ent *e);
+void *fn_800B1724(Ent *e);
+float fn_800B2670(Ent *e);
+float gameThing_GetHeight(Ent *e);
+
+int fn_8004AD30(Ent *e, void *from, void *to, Vector *nearest);
 void fn_80048814(World *world);
 int fn_80049474(Phantom *phantom, unsigned int flags, Body *skip0, Body *skip1, float tolerance, Placement *out);
 int fn_80048EBC(Phantom *phantom, void *pos, unsigned int flags, Body *skip0, Body *skip1, float tolerance, Placement *out);
@@ -561,6 +705,229 @@ int fn_80049984(Ent *e, unsigned int mask)
     if (e->physicsFlags & kinds)
         return 1;
     return 0;
+}
+
+void fn_80049B54(Ent *e, RayBody *ray, unsigned int mask, Body *skip, int skipHandle)
+{
+    if (gameThing_GetHandle(e) == skipHandle)
+        return;
+    if (skip && fn_800B24AC(e) == skip)
+        return;
+    if (!fn_80049984(e, mask))
+        return;
+    int testBody = 1;
+    Component *c;
+    if (mask & 0x40000) {
+        for (c = e->components; c; c = fn_8043684C(c)) {
+            c->castRay(ray, mask, &testBody);
+            if (fn_804373D0(ray))
+                return;
+        }
+    } else if (mask & 0x100000) {
+        c = HitRegions_Find(e);
+        if (c)
+            c->castRay(ray, mask, &testBody);
+    }
+    if (testBody && fn_800B24AC(e) && !fn_800B13A8(e)) {
+        if (mask & 0x4000)
+            fn_80437E50(fn_800B24AC(e), ray, 0);
+        else
+            fn_80437B60(fn_800B24AC(e), ray, 0);
+        if (fn_804373D0(ray))
+            return;
+    }
+    if ((mask & 0x3000000) && ray->hitHandle() != gameThing_GetHandle(e) && lbl_8066B7E6 < 4 && fn_80437A94(e, mask)) {
+        if (fn_8004AD30(e, fn_804370E8(fn_80437378(ray)), fn_80437110(fn_80437378(ray)), &lbl_8053F840[lbl_8066B7E6].pos))
+            lbl_8053F840[lbl_8066B7E6++].handle = gameThing_GetHandle(e);
+    }
+}
+
+void fn_80049ED0(Sector *sector, RayBody *ray, unsigned int mask, Body *skip, int skipHandle)
+{
+    Ent *e;
+    SharedBody *shared;
+    Portal *portal;
+    unsigned short i;
+
+    sector->stamp = lbl_8066B7D0;
+    for (e = sector->entities; e; e = fn_800B1CF4(e)) {
+        fn_80049B54(e, ray, mask, skip, skipHandle);
+        if (fn_804373D0(ray))
+            return;
+    }
+    if (fn_80436ABC(sector)) {
+        fn_80437B60(fn_80436ABC(sector), ray, 0);
+        if (fn_804373D0(ray))
+            return;
+    }
+    if (sector->flags & 0x1000000) {
+        shared = fn_80430050(lbl_8052F060)->shared[0];
+        if (shared->stamp != lbl_8066B7D0) {
+            shared->stamp = lbl_8066B7D0;
+            fn_80437B60(shared->body, ray, 0);
+            if (fn_804373D0(ray))
+                return;
+        }
+    }
+    if (sector->flags & 0x2000000) {
+        shared = fn_80430050(lbl_8052F060)->shared[1];
+        if (shared->stamp != lbl_8066B7D0) {
+            shared->stamp = lbl_8066B7D0;
+            fn_80437B60(shared->body, ray, 0);
+            if (fn_804373D0(ray))
+                return;
+        }
+    }
+    if (sector->flags & 0x4000000) {
+        shared = fn_80430050(lbl_8052F060)->shared[2];
+        if (shared->stamp != lbl_8066B7D0) {
+            shared->stamp = lbl_8066B7D0;
+            fn_80437B60(shared->body, ray, 0);
+            if (fn_804373D0(ray))
+                return;
+        }
+    }
+    if (sector->flags & 0x8000000) {
+        shared = fn_80430050(lbl_8052F060)->shared[3];
+        if (shared->stamp != lbl_8066B7D0) {
+            shared->stamp = lbl_8066B7D0;
+            fn_80437B60(shared->body, ray, 0);
+            if (fn_804373D0(ray))
+                return;
+        }
+    }
+    portal = sector->portals;
+    for (i = 0; i < sector->portalCount; i++, portal++) {
+        if (fn_8043798C(portal))
+            continue;
+        if (portal->other->stamp == lbl_8066B7D0)
+            continue;
+        if (fn_801BAF48(fn_804370E8(fn_80437378(ray)), fn_80434D88(fn_80437378(ray)), fn_8043713C(fn_80437378(ray)),
+                        portal->verts, fn_80437960(portal))) {
+            fn_80049ED0(portal->other, ray, mask, skip, skipHandle);
+            if (fn_804373D0(ray))
+                return;
+        }
+    }
+}
+
+int fn_8004A2FC(RayBody *ray, unsigned int mask, Body *skip, Sector *sector, int skipHandle, int unused)
+{
+    Sector *start;
+    World *world;
+    int i;
+    int j;
+    Ent *e;
+    Body *body;
+
+    if (!sector)
+        start = fn_8004DD38(fn_80430050(lbl_8052F060), fn_804370E8(fn_80434EA8(ray)));
+    else if (mask & 0x8000)
+        start = fn_8004DCA0(sector, fn_804370E8(fn_80434EA8(ray)));
+    else
+        start = sector;
+    if (!start)
+        return 0;
+    world = fn_80430BA0(start);
+    fn_804378CC(world);
+    lbl_8066B7DC = 1;
+    lbl_8066B7E6 = 0;
+    fn_80049ED0(start, ray, mask, skip, skipHandle);
+    if (!fn_804373D0(ray) && fn_80436D5C(fn_80430050(lbl_8052F060)))
+        fn_80437B60(fn_80436D5C(fn_80430050(lbl_8052F060)), ray, 0);
+    for (i = 0; i < List_Count(lbl_805528F0); i++) {
+        e = (Ent *)List_Get(lbl_805528F0, i);
+        if (fn_800B1CC8(e)->stamp == lbl_8066B7D0)
+            continue;
+        for (j = 0; j < e->sectorCount; j++) {
+            if (world->sectors[e->sectorIds[j]].stamp == lbl_8066B7D0)
+                break;
+        }
+        if (j == e->sectorCount)
+            continue;
+        fn_80049B54(e, ray, mask, skip, skipHandle);
+        if (fn_804373D0(ray))
+            break;
+    }
+    for (i = 0; i < List_Count(lbl_8053F8C0); i++) {
+        body = (Body *)List_Get(lbl_8053F8C0, i);
+        e = fn_80436900(body);
+        if (body == skip)
+            continue;
+        if (e && gameThing_GetHandle(e) == skipHandle)
+            continue;
+        if (e && !fn_80049984(e, mask))
+            continue;
+        if (mask & 0x4000)
+            fn_80437E50(body, ray, 0);
+        else
+            fn_80437B60(body, ray, 0);
+        if (fn_804373D0(ray))
+            break;
+    }
+    lbl_8066B7DC = 0;
+    if (mask & 0x3000000) {
+        for (i = 0; i < lbl_8066B7E6; i++)
+            e = gameThing_FromHandle(lbl_8053F840[i].handle);
+    }
+    lbl_8066B7D8 = 0;
+    return fn_804373A4(ray);
+}
+
+int fn_8004A758(Vector *from, Vector *dir, float length, unsigned int mask, Placement *out, Body *skip, Sector *sector, int skipHandle, int unused)
+{
+    Segment segment(from, dir, length);
+    NearestRay ray(&segment);
+    int hit = fn_80437AC0(&ray, mask, skip, sector, skipHandle, unused);
+    if (hit && out)
+        *out = *fn_804374E8(&ray);
+    return hit;
+}
+
+int fn_8004A8A4(Segment *segment, unsigned int mask, Placement *out, Body *skip, Sector *sector, int skipHandle, int unused)
+{
+    NearestRay ray(segment);
+    int hit = fn_80437AC0(&ray, mask, skip, sector, skipHandle, unused);
+    if (hit && out)
+        *out = *fn_804374E8(&ray);
+    return hit;
+}
+
+int fn_8004A9CC(Vector *from, Vector *dir, float length, unsigned int mask, Placement *out, Body *skip, Sector *sector, int skipHandle, int unused)
+{
+    Segment segment(from, dir, length);
+    FirstRay ray(&segment);
+    int hit = fn_80437AC0(&ray, mask, skip, sector, skipHandle, unused);
+    if (hit && out)
+        *out = *fn_8043745C(&ray);
+    return hit;
+}
+
+int fn_8004AB18(Vector *from, Vector *dir, float length, int callback, int context, int stop, unsigned int mask, Placement *out, Sector *sector, int skipHandle, int unused)
+{
+    Segment segment(from, dir, length);
+    CallbackRay ray(&segment, callback, context, stop);
+    int hit = fn_80437AC0(&ray, mask, 0, sector, skipHandle, unused);
+    if (hit && out)
+        *out = *fn_80437514(&ray);
+    return hit;
+}
+
+int fn_8004AC84(Vector *from, Vector *to, int unused, int skipHandle, unsigned int mask)
+{
+    Vector dir;
+    Vector_Sub(&dir, to, from);
+    float length = Vector_NormalizeLen(&dir);
+    return fn_8004A9CC(from, &dir, length, mask, 0, 0, 0, skipHandle, unused);
+}
+
+int fn_8004AD30(Ent *e, void *from, void *to, Vector *nearest)
+{
+    Vector top;
+    Vector_Copy(&top, fn_800B1724(e));
+    top.v[2] += gameThing_GetHeight(e);
+    float distance = fn_801BB7EC(from, to, fn_800B1724(e), &top, nearest, 0);
+    return distance < fn_800B2670(e) * lbl_804867C8[0];
 }
 
 } // extern "C"

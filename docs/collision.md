@@ -22,7 +22,7 @@ See also:
 | `fn_8004A758` | finds the nearest hit; `fn_8004A8A4` is the same from a ready-made ray |
 | `fn_8004A9CC` | stops at the first hit, in no order: a line-of-sight test |
 | `fn_8004AC84(from, to, unused, handle, mask)` | `fn_8004A9CC` between two points |
-| `fn_8004AB18` | calls a callback for each hit |
+| `fn_8004AB18` | calls a callback for each hit. After the length it takes `(callback, its argument, stop flag, mask, hit out, sector, handle to skip, unused)`, with no body to skip |
 | `fn_8004B60C(body, from, dir, length, hit out)` | the nearest hit on one body, with no mask |
 
 - **Reading a hit** (section 3): `fn_800489BC` gives the handle of the entity hit, `fn_80048A74` the entity, `fn_80048C14` its `SOUNDTYPE`. The first two read body property 0; `fn_80048B44` gives the entity from property 3 ([`physics.md`](physics.md) section 3).
@@ -138,6 +138,7 @@ The rest of the mask changes how the cast works:
 | `lbl_8066B7D0` | the stamp a cast or query leaves on each sector it visits; `fn_804378CC` steps it. `lbl_8066B7DC` is set while it is in use |
 | `lbl_8066B7D4`, `lbl_8066B7E0` | the same pair for `fn_8004AFC8`'s second mode |
 | `lbl_8053F7E0` | the ray collector for mesh shapes (vtable 0x804F3260) |
+| `lbl_8053F840`, `lbl_8066B7E6` | four near-miss records of 0x20 bytes, the entity's handle and a point at `+0x10`, and their count |
 | `lbl_8053F8C0` | bodies outside any sector that every ray tests. `CollideComponent_Init` adds one, `Body_Destroy` removes it |
 | `lbl_8053F8F0` | the overlap collector, `Shape` in `Game/fn_80048518.cpp` (vtable 0x804F3240) |
 | `lbl_8053F960` | 600 records of 0x18 bytes, filled by `fn_8004EA94` |
@@ -168,8 +169,8 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 2 | `simCastList` | 0x80048518-0x80048958 | `Game/fn_80048518.cpp` | Done |
 | 3 | Reading a hit, the temporary body | 0x80048958-0x80048EBC | row 2's | Done |
 | 4 | Overlap, pushing out, the ray mask | 0x80048EBC-0x80049B54 | row 2's | Done |
-| 5 | Ray casts | 0x80049B54-0x8004AE10 | row 2's | 9 functions; `fn_8004A2FC` is 0x45C |
-| 6 | Portal walk, tests on one body, impulses, the blast's handles | 0x8004AE10-0x8004BF80 | row 2's | 14 functions |
+| 5 | Ray casts | 0x80049B54-0x8004AE10 | row 2's | Done |
+| 6 | Portal walk, tests on one body, impulses, the blast's handles | 0x8004AE10-0x8004BF80 | row 2's | 14 functions. Claim `.rodata` on to a multiple of 8, and write `fn_8004AD30`'s `lbl_804867C8[0]` as `1.25f` |
 | 7 | Blasts | 0x8004BF80-0x8004D224 | row 2's | 1 function, 0x12A4 |
 | 8 | Sectors, planes and shapes | 0x8004D224-0x8004E234 | row 2's | 13 functions |
 | 9 | Entities and sectors near a point | 0x8004E234-0x8004EA94 | row 2's | 9 functions |
