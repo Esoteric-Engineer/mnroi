@@ -85,7 +85,8 @@ struct Sector {
     Ent *entities;             // +0x24
     char pad28[0xD8 - 0x28];
     int stamp;                 // +0xD8
-    char padDC[0x1C0 - 0xDC];
+    int walkStamp;             // +0xDC
+    char padE0[0x1C0 - 0xE0];
 };
 
 struct SharedBody {
@@ -114,6 +115,7 @@ struct Placement {
     int triangle;       // +0x34
     char pad38[4];
     unsigned int sound; // +0x3C
+    Placement();
 };
 
 class Segment
@@ -127,7 +129,7 @@ class RayBody
 {
 public:
     char d[0x88];
-    virtual void addHit(Placement *hit);
+    virtual int addHit(Placement *hit);
     virtual int hitHandle(); // +0x10
 };
 
@@ -152,6 +154,15 @@ public:
     CallbackRay(void *segment, int callback, int context, bool stop) __asm__("__5BodyCPviii");
 } __attribute__((aligned(8)));
 
+struct MeshCollector {
+    float fraction;
+    const void *vptr;
+    RayBody *ray;  // +0x8
+    int padC;
+    Placement hit; // +0x10
+    int part;      // +0x50
+};
+
 struct NearMiss {
     int handle;
     char pad4[0xC];
@@ -165,12 +176,62 @@ public:
     int value;
 };
 
+class ShapeDataPair
+{
+public:
+    Vector from;
+    Vector to;
+    char pad20[0x10];
+    ShapeDataPair();
+};
+
+class ShapeData
+{
+public:
+    char pad0[0x10];
+    int key;        // +0x10
+    float fraction; // +0x14
+    char pad18[8];
+    ShapeData();
+};
+
 class CollisionShape
 {
 public:
     virtual void v08();
     virtual void v10();
     virtual int GetType(); // +0x18
+    virtual void v20();
+    virtual void v28();
+    virtual Flag castRay(ShapeDataPair *ends, ShapeData *result); // +0x30
+};
+
+class ShapeContainer
+{
+public:
+    virtual void v08();
+    virtual void v10();
+    virtual void v18();
+    virtual void v20();
+    virtual void v28();
+    virtual void v30();
+    virtual void v38();
+    virtual void v40();
+    virtual void v48();
+    virtual void v50();
+    virtual CollisionShape *getChild(int key, void *buffer); // +0x58
+};
+
+class ContainerShape
+{
+public:
+    ShapeContainer *container() __asm__("fn_802E85B4");
+};
+
+class MeshShape : public ContainerShape
+{
+public:
+    int pad;
 };
 
 class Shape;
@@ -337,7 +398,13 @@ extern NearMiss lbl_8053F840[4];
 extern char lbl_8053F8C0[];
 extern char lbl_805528F0[];
 extern char lbl_8052F060[];
-extern const float lbl_804867C8[]; // 1.25f
+extern int lbl_8066B7D4;
+extern int lbl_8066B7E0;
+extern unsigned short lbl_8066B7E8;
+extern int lbl_805431A0[11];
+extern char lbl_80549F30[];
+extern Vector lbl_80593DE0; // up
+extern Vector lbl_80593DF0; // down
 
 int List_Count(void *list);
 void *List_Get(void *list, int i);
@@ -376,9 +443,27 @@ Body *fn_800B24AC(Ent *e);
 int fn_800B13A8(Ent *e);
 Ent *fn_800B1CF4(Ent *e);
 Sector *fn_800B1CC8(Ent *e);
-void *fn_800B1724(Ent *e);
+Vector *fn_800B1724(Ent *e);
 float fn_800B2670(Ent *e);
 float gameThing_GetHeight(Ent *e);
+void Vector_AddScaled(void *out, const void *a, const void *b, float s);
+void Vector_AddScaledTo(void *v, const void *b, float s);
+void Vector_Scale(void *out, const void *v, float s);
+void Vector_Cross(void *out, const void *a, const void *b);
+float *fn_8042FB28(Vector *v);
+float *fn_804304CC(Vector *v);
+void fn_80433FC0(float *out, const float *v);
+void fn_80435530(Vector *v, float s);
+float fn_80434E0C(Placement *hit);
+Vector *fn_80437168(Placement *hit);
+int fn_80437194(Placement *hit);
+void fn_80437210(Placement *hit, void *collidable, void *segment, ShapeData *data, int part, int sound);
+int fn_80436728(void *collidable);
+MeshShape *fn_80435340M(void *collidable) __asm__("fn_80435340");
+void fn_8037E388(Vector *out, int transform, const Vector4 &v);
+void fn_80436F94(MeshCollector *self);
+int fn_80066538(Body *b);
+int fn_800B0F88(Ent *e);
 
 int fn_8004AD30(Ent *e, void *from, void *to, Vector *nearest);
 void fn_80048814(World *world);
@@ -927,7 +1012,233 @@ int fn_8004AD30(Ent *e, void *from, void *to, Vector *nearest)
     Vector_Copy(&top, fn_800B1724(e));
     top.v[2] += gameThing_GetHeight(e);
     float distance = fn_801BB7EC(from, to, fn_800B1724(e), &top, nearest, 0);
-    return distance < fn_800B2670(e) * lbl_804867C8[0];
+    return distance < fn_800B2670(e) * 1.25f;
+}
+
+int fn_8004AE10(Sector *sector, Vector *from, Vector *dir, float length, Sector *target, int walk)
+{
+    Portal *portal;
+    unsigned short i;
+
+    if (walk)
+        sector->walkStamp = lbl_8066B7D4;
+    else
+        sector->stamp = lbl_8066B7D0;
+    if (sector == target)
+        return 0;
+    portal = sector->portals;
+    for (i = 0; i < sector->portalCount; i++, portal++) {
+        if (fn_8043798C(portal))
+            continue;
+        if (walk && portal->other->walkStamp == lbl_8066B7D4)
+            continue;
+        if (!walk && portal->other->stamp == lbl_8066B7D0)
+            continue;
+        if (fn_801BAF48(from, dir, length, portal->verts, fn_80437960(portal))) {
+            if (!fn_8004AE10(portal->other, from, dir, length, target, walk))
+                return 0;
+        }
+    }
+    return 1;
+}
+
+int fn_8004AFC8(Vector *from, Vector *dir, float length, Sector *sector, int search, int walk)
+{
+    Sector *start = sector;
+    if (!start)
+        start = fn_8004DD38(fn_80430050(lbl_8052F060), from);
+    else if (search)
+        start = fn_8004DCA0(sector, from);
+    if (!start)
+        return 0;
+    Vector end;
+    Vector_AddScaled(&end, from, dir, length);
+    Sector *target = fn_8004DCA0(start, &end);
+    if (!target)
+        return 0;
+    fn_804378CC(fn_80430BA0(start));
+    if (walk)
+        lbl_8066B7E0 = 1;
+    else
+        lbl_8066B7DC = 1;
+    int blocked = fn_8004AE10(start, from, dir, length, target, walk);
+    if (walk)
+        lbl_8066B7E0 = 0;
+    else
+        lbl_8066B7DC = 0;
+    return blocked;
+}
+
+int fn_8004B150(void *collidable, Segment *segment, Placement *out)
+{
+    ShapeDataPair ends;
+    fn_8037E388(&ends.from, fn_80436728(collidable), Vector4(fn_804370E8(segment)));
+    fn_8037E388(&ends.to, fn_80436728(collidable), Vector4(fn_80437110(segment)));
+    ShapeData data;
+    if (fn_80435340(collidable)->castRay(&ends, &data).test()) {
+        if (out)
+            fn_80437210(out, collidable, segment, &data, 0, -1);
+        return 1;
+    } else
+        return 0;
+}
+
+int fn_8004B2DC(void *collidable, Segment *segment, int *key, Placement *out)
+{
+    ShapeDataPair ends;
+    fn_8037E388(&ends.from, fn_80436728(collidable), Vector4(fn_804370E8(segment)));
+    fn_8037E388(&ends.to, fn_80436728(collidable), Vector4(fn_80437110(segment)));
+    ShapeData data;
+    ShapeContainer *container = fn_80435340M(collidable)->container();
+    CollisionShape *child = container->getChild(*key, lbl_80549F30);
+    if (child->castRay(&ends, &data).test()) {
+        data.key = *key;
+        if (out)
+            fn_80437210(out, collidable, segment, &data, 0, -1);
+        return 1;
+    } else
+        return 0;
+}
+
+void fn_8004B4D8(register MeshCollector *self, RayBody *ray, int part)
+{
+    self->ray = ray;
+    self->part = part;
+    fn_80436F94(self);
+}
+
+void fn_8004B528(register MeshCollector *self, void *hit, ShapeData *data)
+{
+    fn_80437210(&self->hit, fn_80436754(hit), fn_80437378(self->ray), data, self->part, -1);
+    if (self->ray->addHit(&self->hit))
+        self->fraction = data->fraction;
+    if (fn_804373D0(self->ray))
+        self->fraction = 0.0f;
+}
+
+int fn_8004B60C(Body *body, Vector *from, Vector *dir, float length, Placement *out)
+{
+    Segment segment(from, dir, length);
+    NearestRay ray(&segment);
+    fn_80437B60(body, &ray, 0);
+    if (out)
+        *out = *fn_804374E8(&ray);
+    return fn_804373A4(&ray);
+}
+
+int fn_8004B734(Vector *from, Vector *dir, float length, unsigned int mask, Body *skip, int *part, Placement *out, Sector *sector, int skipHandle)
+{
+    Segment segment(from, dir, length);
+    NearestRay ray(&segment);
+    unsigned int rayMask = mask;
+    if (length < 50.0f)
+        rayMask |= 0x4000;
+    if (!(mask & 0x80000000))
+        rayMask |= 0x100000;
+    int hit = fn_8004A2FC(&ray, rayMask, skip, sector, skipHandle, 8);
+    if (!hit) {
+        if (part)
+            *part = 0;
+        return hit;
+    }
+    if (part) {
+        *part = fn_80437194(fn_804374E8(&ray));
+        if (!*part)
+            *part = 1;
+    }
+    if (out)
+        *out = *fn_804374E8(&ray);
+    return fn_804373A4(&ray);
+}
+
+int fn_8004B940(Ent *e, Vector *dir, float *height, float up, float forward, float down, float extra)
+{
+    Vector pos;
+    Placement hit;
+    if (fn_8004A758(fn_800B1724(e), &lbl_80593DE0, up, 0x40041, 0, 0, 0, 0, 10))
+        return 0;
+    Vector_Copy(&pos, fn_800B1724(e));
+    pos.v[2] += up;
+    float distance;
+    if (fn_8004A758(&pos, dir, forward, 0x40041, &hit, 0, 0, 0, 10))
+        distance = fn_80434E0C(&hit) - 0.1f;
+    else
+        distance = fn_800B2670(e) + extra;
+    if (distance < fn_800B2670(e))
+        return 0;
+    Vector_AddScaledTo(&pos, dir, distance);
+    if (!fn_8004A758(&pos, &lbl_80593DF0, down, 0x40043, &hit, 0, 0, 0, 10))
+        return 0;
+    if (fn_80437168(&hit)->v[2] < 0.9f)
+        return 0;
+    Ent *ground = fn_80048A74(hit);
+    if (ground && fn_800B0F88(ground))
+        return 0;
+    *height = pos.v[2] - fn_80434E0C(&hit);
+    return 1;
+}
+
+int fn_8004BBA8(Body *body, Vector *pos, Vector *center, float radius, float push, int limit, Vector *velocity, Vector *spin)
+{
+    if (!fn_80066538(body))
+        return 0;
+    Vector dir;
+    Vector_Sub(&dir, pos, center);
+    float distance = Vector_NormalizeLen(&dir);
+    if (distance == 0.0f)
+        fn_80433FC0(fn_8042FB28(&dir), fn_804304CC(&lbl_80593DE0));
+    if (body) {
+        Placement hit;
+        if (fn_8004B60C(body, center, &dir, distance, &hit))
+            distance = fn_80434E0C(&hit);
+        else
+            distance = 0.0f;
+    }
+    if (limit && distance > radius)
+        return 0;
+    float falloff = 1.0f - distance / radius;
+    float speed = falloff * push;
+    if (speed < 0.0f)
+        return 0;
+    float half = speed * 0.5f;
+    if (velocity) {
+        Vector_Scale(velocity, &dir, speed);
+        if (velocity->v[2] > 0.0f)
+            velocity->v[2] = velocity->v[2] + half;
+    }
+    if (spin) {
+        Vector_Cross(spin, &dir, &lbl_80593DE0);
+        fn_80435530(spin, half);
+    }
+    return 1;
+}
+
+void fn_8004BDF4()
+{
+    lbl_8066B7E8 = 0;
+}
+
+void fn_8004BE18(int handle)
+{
+    if (lbl_8066B7E8 > 10)
+        return;
+    lbl_805431A0[lbl_8066B7E8++] = handle;
+}
+
+int fn_8004BE7C(int handle, int *handles, unsigned int count)
+{
+    if (!handles || !count)
+        return 0;
+    for (unsigned int i = 0; i < count; i++) {
+        if (handles[i] == handle)
+            return 1;
+    }
+    return 0;
+}
+
+int fn_8004BF28(int handle)
+{
+    return fn_8004BE7C(handle, lbl_805431A0, lbl_8066B7E8);
 }
 
 } // extern "C"

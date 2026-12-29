@@ -136,7 +136,7 @@ The rest of the mask changes how the cast works:
 |---|---|
 | `lbl_8066B7C8`, `lbl_8066B7CC`, `lbl_8053F3E0` | `simCastList`'s table, its count and its 128 records `{name, handle}` |
 | `lbl_8066B7D0` | the stamp a cast or query leaves on each sector it visits; `fn_804378CC` steps it. `lbl_8066B7DC` is set while it is in use |
-| `lbl_8066B7D4`, `lbl_8066B7E0` | the same pair for `fn_8004AFC8`'s second mode |
+| `lbl_8066B7D4`, `lbl_8066B7E0` | the same pair for `fn_8004AFC8`'s second mode, which no caller uses; nothing steps the stamp |
 | `lbl_8053F7E0` | the ray collector for mesh shapes (vtable 0x804F3260) |
 | `lbl_8053F840`, `lbl_8066B7E6` | four near-miss records of 0x20 bytes, the entity's handle and a point at `+0x10`, and their count |
 | `lbl_8053F8C0` | bodies outside any sector that every ray tests. `CollideComponent_Init` adds one, `Body_Destroy` removes it |
@@ -170,7 +170,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 3 | Reading a hit, the temporary body | 0x80048958-0x80048EBC | row 2's | Done |
 | 4 | Overlap, pushing out, the ray mask | 0x80048EBC-0x80049B54 | row 2's | Done |
 | 5 | Ray casts | 0x80049B54-0x8004AE10 | row 2's | Done |
-| 6 | Portal walk, tests on one body, impulses, the blast's handles | 0x8004AE10-0x8004BF80 | row 2's | 14 functions. Claim `.rodata` on to a multiple of 8, and write `fn_8004AD30`'s `lbl_804867C8[0]` as `1.25f` |
+| 6 | Portal walk, tests on one body, impulses, the blast's handles | 0x8004AE10-0x8004BF80 | row 2's | Done |
 | 7 | Blasts | 0x8004BF80-0x8004D224 | row 2's | 1 function, 0x12A4 |
 | 8 | Sectors, planes and shapes | 0x8004D224-0x8004E234 | row 2's | 13 functions |
 | 9 | Entities and sectors near a point | 0x8004E234-0x8004EA94 | row 2's | 9 functions |
