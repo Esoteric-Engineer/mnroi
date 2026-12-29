@@ -10,9 +10,6 @@ Sections:
 	.sbss       type:bss align:4
 	.sdata2     type:rodata align:32
 
-Game/unlockables.c:
-	.data       start:0x804CA51C end:0x804CC55C
-
 Game/fn_80003808.cpp:
 	.text       start:0x80003808 end:0x80004B7C
 	.rodata     start:0x804829C8 end:0x80482B00
@@ -218,8 +215,16 @@ Game/fn_80046B4C.cpp:
 	.rodata     start:0x80486560 end:0x80486588
 
 Game/fn_80048518.cpp:
-	.text       start:0x80048518 end:0x8004EA94
-	.rodata     start:0x80486788 end:0x80486818
+	.text       start:0x80048518 end:0x800503B8
+	.ctors      start:0x804825EC end:0x804825F0
+	.dtors      start:0x80482870 end:0x80482874
+	.rodata     start:0x80486788 end:0x804868B8
+	.data       start:0x804CA504 end:0x804CA51C
+	.bss        start:0x8053F3E0 end:0x805431D0
+	.sdata      start:0x8066B7C0 end:0x8066B7EC
+
+Game/unlockables.c:
+	.data       start:0x804CA51C end:0x804CC55C
 
 Game/fn_80057AE8.cpp:
 	.text       start:0x80057AE8 end:0x80058C2C

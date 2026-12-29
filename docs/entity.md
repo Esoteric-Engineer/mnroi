@@ -128,7 +128,8 @@ What this range reads of them; `Game/fn_800A4DF8.cpp` fills them in from the sce
 | World +0x130, +0x134, +0x138 | heads of the three entity lists |
 | Sector +0x10, +0xF4 | `u16` count and 0x60-byte items, which `fn_800A9524` sorts live ones first (`+0x8` set, flag 0x4000000 clear) |
 | Sector +0x12, +0x58 | `u16` region count and the region entities |
-| Sector +0x14, +0x18 | `u16` count and 0x70-byte model records: sector, material (a guess) |
+| Sector +0x14, +0x18 | `u16` count and 0x70-byte model records: sector, material (a guess), `u8` vertex table `+0x12`, bounds `+0x20`, first index `+0x4C`, first vertex `+0x50`, `u16` counts of strip indices `+0x58` and of the list indices after them `+0x5A` |
+| Sector +0x2C, +0x38, +0x40, +0x54 | three vertex tables (8-byte entries: `u16` position, `u16` value at `+0x6`), the positions, the `int` values (colours, a guess), the `u16` indices |
 | Sector +0x16, +0x1C | `u8` portal count and the portals, 0x70 bytes each: flags (1 closed), the matching portal at `+0x4` and the sector on the other side at `+0x8` (indices until `fn_800A9524`), stamp `+0xC`, corners `+0x10`, normal `+0x50` |
 | Sector +0x24 | head of its entities |
 | Sector +0xD8 | stamp of the last flood that reached it (`lbl_8066B7D0`) |

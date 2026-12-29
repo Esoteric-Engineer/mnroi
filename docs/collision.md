@@ -53,7 +53,7 @@ All of it is `-O0` C++ game code, in four files.
 
 | Range | Contents | Rows |
 |---|---|---|
-| 0x80048518-0x800503B8 | **Collision.** `.rodata` 0x80486788-0x804868B8: `"simCastList"`, pool to 0x8048682C, tail with the pools of the tail inlines `fn_804362D4` to `fn_80438CC8`, `"invalid"` last. Static initializer `fn_80050198`, `_GLOBAL_.I` 0x80050340 (`.ctors` 0x804825EC), `_GLOBAL_.D` 0x8005037C (`.dtors` 0x80482870). `.data` `lbl_804CA504` (0x18, read by `fn_8004EA94`), vtables from 0x804F3240. `.bss` 0x8053F3E0-0x805431D0, `.sdata` from 0x8066B7C0 | 2-10 |
+| 0x80048518-0x800503B8 | **Collision.** One unit, `Game/fn_80048518.cpp`, with all its sections but the vtables 0x804F3240 and 0x804F3260, which lie among other files'. Its `.sdata` ends at 0x8066B7EC; 0x8066B7EC-0x8066B804 belongs to the next two files | 2-10 |
 | 0x800503B8-0x80050BC4 | **Projectile launch**, five functions, no `.ctors` entry. `.rodata` 0x804868B8-0x80486B20: the font and debris names open it, pool 0x80486AF4-0x80486B00 | 11 |
 | 0x80050BC4-0x800520CC | **`Game/Sim/simCutPlayer.cpp`**, the `cCutPlayer` streamer. `.rodata` 0x80486B20-0x80486CD0 from `"Loc:Instance"`, with the pools of the tail inlines `fn_80438FAC` to `fn_8043A20C` and the allocator tags, `"invalid"` last. Static initializer `fn_8005201C`, `_GLOBAL_.I` 0x80052088 (`.ctors` 0x804825F0). `.bss` 0x805431D0-0x80543260 | 12 |
 | 0x800520CC-0x80058C2C | **Cut file.** `.rodata` 0x80486CD0-0x80486FC8, also from `"Loc:Instance"`, pool from 0x80486DBC, tail with the pools of `__4Vec4` to `clearX__7Actor60`. `.sdata` 0x8066B804-0x8066B82C. `Game/fn_80057AE8.cpp` holds 0x80057AE8 to the end and already claims the file's `.ctors`, `.dtors` and `.bss` | 13-15 |
@@ -141,7 +141,7 @@ The rest of the mask changes how the cast works:
 | `lbl_8053F840`, `lbl_8066B7E6` | four near-miss records of 0x20 bytes, the entity's handle and a point at `+0x10`, and their count |
 | `lbl_8053F8C0` | bodies outside any sector that every ray tests. `CollideComponent_Init` adds one, `Body_Destroy` removes it |
 | `lbl_8053F8F0` | the overlap collector, `Shape` in `Game/fn_80048518.cpp` (vtable 0x804F3240) |
-| `lbl_8053F960` | 600 records of 0x18 bytes, filled by `fn_8004EA94` |
+| `lbl_8053F960` | 600 vertices of 0x18 bytes, three to a triangle: position, the sector's value for the vertex at `+0xC` (its colour, a guess), texture coordinates at `+0x10`. `fn_8004EA94` fills it with the sector triangles in front of a point and within a radius of it, and projects a square around the point onto them |
 | `lbl_805431A0`, `lbl_8066B7E8` | the handles a blast has already dealt with, and their count |
 | `lbl_805432E0` | the playing cutscene: its file `+0x78`, playing `+0x9C`, ended `+0xA0`, target `+0x14B0`, owner `+0x14B4`, camera name `+0x14B8` |
 | `lbl_8054482C` | the `cCutPlayer` streamer, with the `"CutTable"` name table |
@@ -152,7 +152,7 @@ The rest of the mask changes how the cast works:
 
 ## 4. Notes
 
-- **The tail inlines' pools lie inside these files' `.rodata`**: 0x80486850-0x804868AC, 0x80486C18-0x80486CAC and 0x80486F70-0x80486F84, read by matched units through `extern_pool`. The unit that claims the range has to write those words in place, as `Game/fn_8005AD18.cpp` does.
+- **The tail inlines' pools lie inside these files' `.rodata`**: 0x80486C18-0x80486CAC and 0x80486F70-0x80486F84, read by matched units through `extern_pool`. The unit that claims the range has to write those words in place, as `Game/fn_8005AD18.cpp` does.
 - **Every unit's `.rodata` claim must end on an 8-byte boundary**, or `main.dol` comes out 32 bytes long with every function at 100%. The four ranges in section 2 do.
 - **`fn_8004DA08` and `fn_8004DB38` are virtuals of other files' classes**: slot +0x20 of the constraint component and of the ragdoll ([`physics.md`](physics.md) section 3). `fn_8004B528` is the mesh collector's.
 - **Havok calls** (0x802679C4-0x80411000) and most tail inlines are unmatched. Declare them; don't wait for them.
@@ -174,7 +174,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 | 7 | Blasts | 0x8004BF80-0x8004D224 | row 2's | Done |
 | 8 | Sectors, planes and shapes | 0x8004D224-0x8004E234 | row 2's | Done |
 | 9 | Entities and sectors near a point | 0x8004E234-0x8004EA94 | row 2's | Done |
-| 10 | `fn_8004EA94`, the file's end | 0x8004EA94-0x800503B8 | row 2's | 5 functions; `fn_8004EA94` is 0x1704 |
+| 10 | `fn_8004EA94`, the file's end | 0x8004EA94-0x800503B8 | row 2's | Done |
 | 11 | Projectile launch | 0x800503B8-0x80050BC4 | `Game/fn_800503B8.cpp` | 5 functions; `fn_80050568` is 0x520 |
 | 12 | The cutscene streamer | 0x80050BC4-0x800520CC | `Game/Sim/simCutPlayer.cpp` | 31 functions |
 | 13 | Cut file: preloads, movies, the playing cutscene's accessors | 0x800520CC-0x800531D4 | `Game/fn_800520CC.cpp` | 32 functions |
@@ -188,5 +188,5 @@ Out of scope: Havok, the throw and replay code before 0x80048518, and the `cCutP
 
 ## 6. Open Questions
 
-- What does `fn_8004EA94` collect the sector geometry near a point for? Its one caller is `fn_8038BEE8`, in the effect code.
+- Are the triangles `fn_8004EA94` collects for decals (a guess from the texture coordinates)? Its one caller, `fn_8038BEE8` in the effect code, copies them into a record with the position and the time.
 - What do `fn_80085AF0`, and the physics flags 0x400, 0x8000 and 0x20000 that the ray mask's kinds come from, stand for?

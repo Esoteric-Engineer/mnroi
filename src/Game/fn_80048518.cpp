@@ -3,6 +3,7 @@
 inline int sn_return_decl(int a) { return a; }
 
 #define MIN(a, b) (!((a) > (b)) ? (a) : (b))
+#define ABS(x) ((x) < 0.0f ? -(x) : (x))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 class Vector4
@@ -66,6 +67,20 @@ public:
 struct Box {
     Vector min;
     Vector max;
+    Box() __asm__("__7Segment");
+};
+
+class Vec2
+{
+public:
+    float v[2];
+    Vec2() __asm__("Vec2_Init");
+};
+
+struct SurfaceVertex {
+    float pos[3];
+    int color; // +0xC
+    Vec2 uv;
 };
 
 struct Ent {
@@ -159,17 +174,34 @@ struct Portal {
     char pad60[0x10];
 };
 
+struct SectorModel {
+    char pad0[0x12];
+    unsigned char vertexSet;    // +0x12
+    char pad13[0xD];
+    Box bounds;                 // +0x20
+    char pad40[0xC];
+    int firstIndex;             // +0x4C
+    int firstVertex;
+    int pad54;
+    unsigned short stripCount;  // +0x58, in indices
+    unsigned short listCount;
+    char pad5C[0x14];
+};
+
 struct Sector {
     char pad0[4];
     unsigned int flags;        // +0x4
-    char pad8[0x16 - 0x8];
+    char pad8[0x14 - 0x8];
+    unsigned short modelCount; // +0x14
     unsigned char portalCount; // +0x16
     unsigned char planeCount;  // +0x17
-    char pad18[4];
+    SectorModel *models;       // +0x18
     Portal *portals;           // +0x1C
     Plane *planes;             // +0x20
     Ent *entities;             // +0x24
-    char pad28[0xD8 - 0x28];
+    char pad28[0x54 - 0x28];
+    unsigned short *indices;   // +0x54
+    char pad58[0xD8 - 0x58];
     int stamp;                 // +0xD8
     int walkStamp;             // +0xDC
     int seenFrame;             // +0xE0
@@ -435,12 +467,24 @@ public:
     void addHit(Hit *hit);
 };
 
+int lbl_8066B7C0 = 0;
+int lbl_8066B7C4 = 0;
+void *lbl_8066B7C8 = 0;
+unsigned int lbl_8066B7CC = 0;
+int lbl_8066B7D0 = 0;
+int lbl_8066B7D4 = 0;
+int lbl_8066B7D8 = 0;
+int lbl_8066B7DC = 0;
+int lbl_8066B7E0 = 0;
+unsigned short lbl_8066B7E4 = 0;
+unsigned short lbl_8066B7E6 = 0;
+unsigned short lbl_8066B7E8 = 0;
+
+// The two axes to project on, by the normal's longest one
+int lbl_804CA504[3][2] = { { 2, 1 }, { 0, 2 }, { 1, 0 } };
+
 extern "C" {
 
-extern int lbl_8066B7C0;
-extern int lbl_8066B7C4;
-extern void *lbl_8066B7C8;
-extern unsigned int lbl_8066B7CC;
 extern CastEntry lbl_8053F3E0[128];
 
 void *Hashtable_Create(int capacity, const char *name);
@@ -503,17 +547,10 @@ int gameThing_HasModel(Ent *e);
 Ent *gameThing_AsModel(Ent *e);
 unsigned int fn_8009ABC0(Ent *model);
 
-extern int lbl_8066B7D0;
-extern int lbl_8066B7D8;
-extern int lbl_8066B7DC;
-extern unsigned short lbl_8066B7E6;
 extern NearMiss lbl_8053F840[4];
 extern char lbl_8053F8C0[];
 extern char lbl_805528F0[];
 extern char lbl_8052F060[];
-extern int lbl_8066B7D4;
-extern int lbl_8066B7E0;
-extern unsigned short lbl_8066B7E8;
 extern int lbl_805431A0[11];
 extern char lbl_80549F30[];
 extern Vector lbl_80593DE0; // up
@@ -649,6 +686,33 @@ void fn_8043764C(Query *query, Ent *e, float distance);
 int fn_80437004(Query *query);
 void fn_804370B4(Query *query);
 extern int lbl_8066C7D8 __attribute__((section(".sbss"))); // the frame counter
+
+Sector *fn_8042F1C4(QueryResult *result);
+int fn_8042F2C8(SectorModel *model);
+void *fn_8042F2FC(SectorModel *model);
+int fn_80236274(void *material);
+int fn_80436068(Box *a, Box *b);
+void fn_804369DC(Sector *sector, Vector *out, int set, int vertex);
+int fn_80436A54(Sector *sector, int set, int vertex);
+void fn_80436000(void *out, Vector *v, Vector *dir, float s);
+void Vec2_Copy(Vec2 *out, const Vec2 *v);
+void Vector_Add(void *out, const void *a, const void *b);
+void Vector_Normalize(Vector *v);
+double __ieee754_sqrt(double x);
+void __10ShapeBaseB(void *self);
+void __9Placement(Placement *self);
+void __12VectorHolder(NearMiss *self);
+void __5Shape(Shape *self);
+void __10BoundsLink(SurfaceVertex *self);
+void List_Init(void *list, int capacity, float grow);
+void List_Destroy(void *list, int inChrg);
+void fn_80435E28(MeshCollector *self, int inChrg);
+void fn_80435F1C(Shape *self, int inChrg);
+MeshCollector *fn_800502D8(MeshCollector *self);
+
+extern const char lbl_804F3260[]; // MeshCollector's vtable
+extern MeshCollector lbl_8053F7E0;
+extern SurfaceVertex lbl_8053F960[600];
 
 int fn_8004E75C(Query *query, Vector *center, float radius, Sector *sector);
 int fn_8004D458(Vector *point, float radius, Sector *sector);
@@ -1992,3 +2056,307 @@ Query::Query()
     sector = 0;
 }
 __asm__(".size fn_8004E9C8, 0xCC");
+
+extern "C" {
+
+int fn_8004EA94(Vector *center, float radius, Sector *sector)
+{
+    SectorQuery query;
+    fn_8004E75C(&query, center, radius, sector);
+    QueryResult *result;
+    unsigned int count = 0;
+    float radiusSq = radius * radius;
+    while ((result = fn_8004E334(&query))) {
+        if (!fn_8042FA58(result))
+            continue;
+        Sector *near = fn_8042F1C4(result);
+        Box bounds;
+        Vector extent;
+        Vector_Set(&extent, radius, radius, radius);
+        Vector_Add(&bounds.max, center, &extent);
+        Vector_Sub(&bounds.min, center, &extent);
+        for (unsigned int i = 0; i < near->modelCount; i++) {
+            SectorModel *model = &near->models[i];
+            if (fn_8042F2C8(model))
+                continue;
+            if (fn_80236274(fn_8042F2FC(model)))
+                continue;
+            if (!fn_80436068(&bounds, &model->bounds))
+                continue;
+            unsigned short *indices = near->indices + model->firstIndex;
+            Vector verts[3];
+            Vector edge0;
+            Vector edge1;
+            Vector normal;
+            Vector offset;
+            int flip = 0;
+            for (int j = 0; j < model->stripCount - 2; j++, flip = 1 - flip) {
+                fn_804369DC(near, &verts[0], model->vertexSet, indices[j] + model->firstVertex);
+                fn_804369DC(near, &verts[1], model->vertexSet, indices[j + flip + 1] + model->firstVertex);
+                fn_804369DC(near, &verts[2], model->vertexSet, indices[j + 2 - flip] + model->firstVertex);
+                Vector_Sub(&edge0, &verts[1], &verts[0]);
+                Vector_Sub(&edge1, &verts[2], &verts[0]);
+                Vector_Sub(&offset, center, &verts[0]);
+                Vector_Cross(&normal, &edge0, &edge1);
+                Vector_Normalize(&normal);
+                if (normal.v[0] == 0.0f && normal.v[1] == 0.0f && normal.v[2] == 0.0f)
+                    continue;
+                float distance = Vector_Dot(&offset, &normal);
+                if (distance < 0.0f && distance > -0.01f)
+                    distance = 0.0f;
+                if (distance > radius || distance < 0.0f)
+                    continue;
+                float scale = __ieee754_sqrt(radiusSq - distance * distance);
+                scale = 0.5f / scale;
+                float x = ABS(fn_8042FB28(&normal)[0]);
+                float y = ABS(fn_8042FB28(&normal)[1]);
+                float z = ABS(fn_8042FB28(&normal)[2]);
+                Vec2 unused;
+                int u;
+                int v;
+                if (x > y) {
+                    if (x > z) {
+                        u = lbl_804CA504[0][0];
+                        v = lbl_804CA504[0][1];
+                    } else {
+                        u = lbl_804CA504[2][0];
+                        v = lbl_804CA504[2][1];
+                    }
+                } else if (y > z) {
+                    u = lbl_804CA504[1][0];
+                    v = lbl_804CA504[1][1];
+                } else {
+                    u = lbl_804CA504[2][0];
+                    v = lbl_804CA504[2][1];
+                }
+                Vec2 uv[3];
+                Vec2 origin;
+                origin.v[0] = fn_8042FB28(center)[u];
+                origin.v[1] = fn_8042FB28(center)[v];
+                uv[0].v[0] = (fn_8042FB28(&verts[0])[u] - origin.v[0]) * scale + 0.5f;
+                uv[0].v[1] = (fn_8042FB28(&verts[0])[v] - origin.v[1]) * scale + 0.5f;
+                uv[1].v[0] = (fn_8042FB28(&verts[1])[u] - origin.v[0]) * scale + 0.5f;
+                uv[1].v[1] = (fn_8042FB28(&verts[1])[v] - origin.v[1]) * scale + 0.5f;
+                uv[2].v[0] = (fn_8042FB28(&verts[2])[u] - origin.v[0]) * scale + 0.5f;
+                uv[2].v[1] = (fn_8042FB28(&verts[2])[v] - origin.v[1]) * scale + 0.5f;
+                if ((uv[0].v[0] > 1.0f && uv[1].v[0] > 1.0f && uv[2].v[0] > 1.0f)
+                    | (uv[0].v[1] > 1.0f && uv[1].v[1] > 1.0f && uv[2].v[1] > 1.0f)
+                    | (uv[0].v[0] < 0.0f && uv[1].v[0] < 0.0f && uv[2].v[0] < 0.0f)
+                    | (uv[0].v[1] < 0.0f && uv[1].v[1] < 0.0f && uv[2].v[1] < 0.0f))
+                    continue;
+                fn_80436000(lbl_8053F960[count].pos, &verts[0], &normal, 0.0f);
+                Vec2_Copy(&lbl_8053F960[count].uv, &uv[0]);
+                lbl_8053F960[count].color = fn_80436A54(near, model->vertexSet, indices[j]);
+                fn_80436000(lbl_8053F960[count + 1].pos, &verts[1], &normal, 0.0f);
+                Vec2_Copy(&lbl_8053F960[count + 1].uv, &uv[1]);
+                lbl_8053F960[count + 1].color = fn_80436A54(near, model->vertexSet, indices[j + flip + 1]);
+                fn_80436000(lbl_8053F960[count + 2].pos, &verts[2], &normal, 0.0f);
+                Vec2_Copy(&lbl_8053F960[count + 2].uv, &uv[2]);
+                lbl_8053F960[count + 2].color = fn_80436A54(near, model->vertexSet, indices[j + 2 - flip]);
+                count += 3;
+                if (count + 3 >= 600)
+                    return count;
+            }
+            for (int k = model->stripCount; k < model->listCount + model->stripCount; k += 3) {
+                fn_804369DC(near, &verts[0], model->vertexSet, indices[k] + model->firstVertex);
+                fn_804369DC(near, &verts[1], model->vertexSet, indices[k + 1] + model->firstVertex);
+                fn_804369DC(near, &verts[2], model->vertexSet, indices[k + 2] + model->firstVertex);
+                Vector_Sub(&edge0, &verts[1], &verts[0]);
+                Vector_Sub(&edge1, &verts[2], &verts[0]);
+                Vector_Sub(&offset, center, &verts[0]);
+                Vector_Cross(&normal, &edge0, &edge1);
+                Vector_Normalize(&normal);
+                if (normal.v[0] == 0.0f && normal.v[1] == 0.0f && normal.v[2] == 0.0f)
+                    continue;
+                float distance = Vector_Dot(&offset, &normal);
+                if (distance < 0.0f && distance > -0.01f)
+                    distance = 0.0f;
+                if (distance > radius || distance < 0.0f)
+                    continue;
+                float scale = __ieee754_sqrt(radiusSq - distance * distance);
+                scale = 0.5f / scale;
+                float x = ABS(fn_8042FB28(&normal)[0]);
+                float y = ABS(fn_8042FB28(&normal)[1]);
+                float z = ABS(fn_8042FB28(&normal)[2]);
+                Vec2 unused;
+                int u;
+                int v;
+                if (x > y) {
+                    if (x > z) {
+                        u = lbl_804CA504[0][0];
+                        v = lbl_804CA504[0][1];
+                    } else {
+                        u = lbl_804CA504[2][0];
+                        v = lbl_804CA504[2][1];
+                    }
+                } else if (y > z) {
+                    u = lbl_804CA504[1][0];
+                    v = lbl_804CA504[1][1];
+                } else {
+                    u = lbl_804CA504[2][0];
+                    v = lbl_804CA504[2][1];
+                }
+                Vec2 uv[3];
+                Vec2 origin;
+                origin.v[0] = fn_8042FB28(center)[u];
+                origin.v[1] = fn_8042FB28(center)[v];
+                uv[0].v[0] = (fn_8042FB28(&verts[0])[u] - origin.v[0]) * scale + 0.5f;
+                uv[0].v[1] = (fn_8042FB28(&verts[0])[v] - origin.v[1]) * scale + 0.5f;
+                uv[1].v[0] = (fn_8042FB28(&verts[1])[u] - origin.v[0]) * scale + 0.5f;
+                uv[1].v[1] = (fn_8042FB28(&verts[1])[v] - origin.v[1]) * scale + 0.5f;
+                uv[2].v[0] = (fn_8042FB28(&verts[2])[u] - origin.v[0]) * scale + 0.5f;
+                uv[2].v[1] = (fn_8042FB28(&verts[2])[v] - origin.v[1]) * scale + 0.5f;
+                if ((uv[0].v[0] > 1.0f && uv[1].v[0] > 1.0f && uv[2].v[0] > 1.0f)
+                    || (uv[0].v[1] > 1.0f && uv[1].v[1] > 1.0f && uv[2].v[1] > 1.0f)
+                    || (uv[0].v[0] < 0.0f && uv[1].v[0] < 0.0f && uv[2].v[0] < 0.0f)
+                    || (uv[0].v[1] < 0.0f && uv[1].v[1] < 0.0f && uv[2].v[1] < 0.0f))
+                    continue;
+                fn_80436000(lbl_8053F960[count].pos, &verts[0], &normal, 0.0f);
+                Vec2_Copy(&lbl_8053F960[count].uv, &uv[0]);
+                lbl_8053F960[count].color = fn_80436A54(near, model->vertexSet, indices[k]);
+                fn_80436000(lbl_8053F960[count + 1].pos, &verts[1], &normal, 0.0f);
+                Vec2_Copy(&lbl_8053F960[count + 1].uv, &uv[1]);
+                lbl_8053F960[count + 1].color = fn_80436A54(near, model->vertexSet, indices[k + 1]);
+                fn_80436000(lbl_8053F960[count + 2].pos, &verts[2], &normal, 0.0f);
+                Vec2_Copy(&lbl_8053F960[count + 2].uv, &uv[2]);
+                lbl_8053F960[count + 2].color = fn_80436A54(near, model->vertexSet, indices[k + 2]);
+                count += 3;
+                if (count + 3 >= 600)
+                    return count;
+            }
+        }
+    }
+    return count;
+}
+
+void fn_80050198(int initialize, int priority)
+{
+    if (priority == 65535) {
+        if (initialize) {
+            fn_800502D8(&lbl_8053F7E0);
+            {
+                register NearMiss *base;
+                register int n;
+                register NearMiss *p;
+                base = lbl_8053F840;
+                p = lbl_8053F840;
+                n = 4 - 1;
+                if (n != -1) {
+                    for (;;) {
+                        __12VectorHolder(p);
+                        p++;
+                        n--;
+                        if (n == -1)
+                            break;
+                    }
+                }
+            }
+            List_Init(lbl_8053F8C0, 10, 1.0f);
+            __5Shape(&lbl_8053F8F0);
+            {
+                register SurfaceVertex *base;
+                register int n;
+                register SurfaceVertex *p;
+                base = lbl_8053F960;
+                p = lbl_8053F960;
+                n = 600 - 1;
+                if (n != -1) {
+                    for (;;) {
+                        __10BoundsLink(p);
+                        p++;
+                        n--;
+                        if (n == -1)
+                            break;
+                    }
+                }
+            }
+        } else {
+            fn_80435F1C(&lbl_8053F8F0, 2);
+            List_Destroy(lbl_8053F8C0, 2);
+            fn_80435E28(&lbl_8053F7E0, 2);
+        }
+    }
+}
+
+MeshCollector *fn_800502D8(register MeshCollector *self)
+{
+    __10ShapeBaseB(self);
+    self->vptr = lbl_804F3260;
+    __9Placement(&self->hit);
+    self->ray = 0;
+    self->part = 1;
+    return self;
+}
+
+void fn_80050340()
+{
+    fn_80050198(1, 65535);
+}
+
+void fn_8005037C()
+{
+    fn_80050198(0, 65535);
+}
+
+} // extern "C"
+
+static void (*const sCtorEntry)(void) __attribute__((section(".ctors"))) = fn_80050340;
+static void (*const sDtorEntry)(void) __attribute__((section(".dtors"))) = fn_8005037C;
+
+// .rodata 0x8048682C-0x804868B8: only tail inlines read it
+__asm__(".section .rodata\n\t.type unused_rodata,@object\nunused_rodata:\n"
+        "\t.4byte 0x3F800000, 0x00000000, 0x3F800000, 0x00000000, 0x3F800000, 0x00000000\n"
+        "\t.4byte 0x3F800000, 0x00000000, 0x3F800000\n"
+        "\t.size unused_rodata,0x24\n"
+        "\t.globl lbl_80486850\n\t.type lbl_80486850,@object\nlbl_80486850:\n"
+        "\t.4byte 0x00000000\n"
+        "\t.size lbl_80486850,0x4\n"
+        "\t.globl lbl_80486854\n\t.type lbl_80486854,@object\nlbl_80486854:\n"
+        "\t.4byte 0x00000000\n"
+        "\t.size lbl_80486854,0x4\n"
+        "\t.globl lbl_80486858\n\t.type lbl_80486858,@object\nlbl_80486858:\n"
+        "\t.4byte 0x00000000\n"
+        "\t.size lbl_80486858,0x4\n"
+        "\t.globl lbl_8048685C\n\t.type lbl_8048685C,@object\nlbl_8048685C:\n"
+        "\t.4byte 0x00000000\n"
+        "\t.size lbl_8048685C,0x4\n"
+        "\t.globl lbl_80486860\n\t.type lbl_80486860,@object\nlbl_80486860:\n"
+        "\t.4byte 0x7F7FFFFF\n"
+        "\t.size lbl_80486860,0x4\n"
+        "\t.globl lbl_80486864\n\t.type lbl_80486864,@object\nlbl_80486864:\n"
+        "\t.4byte 0x3F800000\n"
+        "\t.size lbl_80486864,0x4\n"
+        "\t.globl lbl_80486868\n\t.type lbl_80486868,@object\nlbl_80486868:\n"
+        "\t.4byte 0x00000000, 0x3F99999A, 0x3F4CCCCD, 0x40000000, 0x3F000000, 0x3F4CCCCD\n"
+        "\t.4byte 0x3F4CCCCD, 0x3F800000, 0x3FA00000, 0x3F400000, 0x000007D0\n"
+        "\t.size lbl_80486868,0x2C\n"
+        "\t.globl lbl_80486894\n\t.type lbl_80486894,@object\nlbl_80486894:\n"
+        "\t.4byte 0x3F800000\n"
+        "\t.size lbl_80486894,0x4\n"
+        "\t.globl lbl_80486898\n\t.type lbl_80486898,@object\nlbl_80486898:\n"
+        "\t.4byte 0x00000000\n"
+        "\t.size lbl_80486898,0x4\n"
+        "\t.globl lbl_8048689C\n\t.type lbl_8048689C,@object\nlbl_8048689C:\n"
+        "\t.4byte 0x3F800000\n"
+        "\t.size lbl_8048689C,0x4\n"
+        "\t.globl lbl_804868A0\n\t.type lbl_804868A0,@object\nlbl_804868A0:\n"
+        "\t.4byte 0x00000000\n"
+        "\t.size lbl_804868A0,0x4\n"
+        "\t.globl lbl_804868A4\n\t.type lbl_804868A4,@object\nlbl_804868A4:\n"
+        "\t.4byte 0x3F000000\n"
+        "\t.size lbl_804868A4,0x4\n"
+        "\t.globl lbl_804868A8\n\t.type lbl_804868A8,@object\nlbl_804868A8:\n"
+        "\t.4byte 0x40400000, 0x00000000\n"
+        "\t.asciz \"invalid\"\n"
+        "\t.size lbl_804868A8,0x10\n"
+        "\t.text");
+
+__asm__(".section .bss\n\t.balign 8\n"
+        "\t.globl lbl_8053F3E0\n\t.type lbl_8053F3E0,@object\nlbl_8053F3E0:\n\t.space 0x400\n\t.size lbl_8053F3E0,0x400\n"
+        "\t.globl lbl_8053F7E0\n\t.type lbl_8053F7E0,@object\nlbl_8053F7E0:\n\t.space 0x60\n\t.size lbl_8053F7E0,0x60\n"
+        "\t.globl lbl_8053F840\n\t.type lbl_8053F840,@object\nlbl_8053F840:\n\t.space 0x80\n\t.size lbl_8053F840,0x80\n"
+        "\t.globl lbl_8053F8C0\n\t.type lbl_8053F8C0,@object\nlbl_8053F8C0:\n\t.space 0x30\n\t.size lbl_8053F8C0,0x30\n"
+        "\t.globl lbl_8053F8F0\n\t.type lbl_8053F8F0,@object\nlbl_8053F8F0:\n\t.space 0x70\n\t.size lbl_8053F8F0,0x70\n"
+        "\t.globl lbl_8053F960\n\t.type lbl_8053F960,@object\nlbl_8053F960:\n\t.space 0x3840\n\t.size lbl_8053F960,0x3840\n"
+        "\t.globl lbl_805431A0\n\t.type lbl_805431A0,@object\nlbl_805431A0:\n\t.space 0x30\n\t.size lbl_805431A0,0x30\n"
+        "\t.text");
