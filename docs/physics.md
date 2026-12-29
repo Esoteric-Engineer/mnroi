@@ -136,7 +136,7 @@ All of it is `-O0` game code. It is six files, not one: every file that includes
 | `lbl_8066D5E8` to `lbl_8066D5F8` (`.sbss`) | the same for `MASS`, `FRICTION` (0.5 by default), `ELASTICITY` (0.2), `VELDRAG` and `ROTDRAG`. `Physics_ApplyProp` ignores `PHYSICS_THRUST` |
 | `lbl_8054A130` (`.bss`) | a pose, 192 matrices: the ragdoll file copies the skeleton's here before it changes it |
 
-**Body properties** (Havok's, by type): 3 is the entity's handle (`Body_SetEntity` sets it, `Body_GetEntity` gives the entity). 1 and 2 hold a pointer and 4 an int; what they are for is unknown.
+**Body properties** (Havok's, by type): 0 is the owning entity's handle, or 0 (`fn_8043E254` sets it). 3 is an entity's handle too (`Body_SetEntity` sets it, `Body_GetEntity` gives the entity). 1 and 2 hold a pointer and 4 an int; what they are for is unknown.
 
 ---
 

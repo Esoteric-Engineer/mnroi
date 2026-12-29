@@ -25,7 +25,7 @@ See also:
 | `fn_8004AB18` | calls a callback for each hit |
 | `fn_8004B60C(body, from, dir, length, hit out)` | the nearest hit on one body, with no mask |
 
-- **Reading a hit** (section 3): `fn_800489BC` gives the handle of the entity hit, `fn_80048A74` the entity, `fn_80048C14` its `SOUNDTYPE`.
+- **Reading a hit** (section 3): `fn_800489BC` gives the handle of the entity hit, `fn_80048A74` the entity, `fn_80048C14` its `SOUNDTYPE`. The first two read body property 0; `fn_80048B44` gives the entity from property 3 ([`physics.md`](physics.md) section 3).
 - **Overlap.** `fn_80048EBC(body, position, flags, skip, skip, tolerance, hit out)` moves a query body there and tests it; the controller uses it before it moves an actor. `fn_80048DD0` does it with a temporary copy of an entity's body. `fn_800497CC` pushes a body out of what it overlaps.
 - **Sectors along a line.** `fn_8004AFC8` returns 1 when no chain of open portals leads along a segment to the sector its end is in.
 - **Ground.** `fn_8004D8AC` casts down for a surface whose normal is upright enough.
@@ -166,7 +166,7 @@ Work the rows in order and skip whatever is done; `configure.py` is the authorit
 |---|---|---|---|---|
 | 1 | Identify the edges | 0x80048518-0x80058C2C | | Done (section 2) |
 | 2 | `simCastList` | 0x80048518-0x80048958 | `Game/fn_80048518.cpp` | Done |
-| 3 | Reading a hit, the temporary body | 0x80048958-0x80048EBC | row 2's | 7 functions |
+| 3 | Reading a hit, the temporary body | 0x80048958-0x80048EBC | row 2's | Done |
 | 4 | Overlap, pushing out, the ray mask | 0x80048EBC-0x80049B54 | row 2's | merge `Game/fn_80048EBC.cpp` (4 functions), then 3 more |
 | 5 | Ray casts | 0x80049B54-0x8004AE10 | row 2's | 9 functions; `fn_8004A2FC` is 0x45C |
 | 6 | Portal walk, tests on one body, impulses, the blast's handles | 0x8004AE10-0x8004BF80 | row 2's | 14 functions |
